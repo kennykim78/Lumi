@@ -9734,6 +9734,12 @@ export async function boot() {
   // ★ 라우팅 활성화는 온보딩/게이트 통과 후에만. hashchange 리스너를 앞에서 걸면
   //   해시 변경(딥링크·URL 편집)이 mount 를 호출해 온보딩을 우회한다 → 통과 후 등록.
   const proceed = () => {
+    // A reload during a play keeps the entry held for Back (web/play/shell.js, loaded only with a room): drop it now,
+    // unmarked first so the shell does not step back a second time.
+    if (window.history.state?.lumiPlay) {
+      window.history.replaceState({ ...window.history.state, lumiPlay: false }, '');
+      window.history.back();
+    }
     window.addEventListener('hashchange', () => { hasMovedInApp = true; });
     window.addEventListener('hashchange', mount);
     mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)

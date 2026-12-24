@@ -1065,7 +1065,8 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
      Back still leaves to the screen before; after a reload the entry is already there and is only listened for. */
   let atMount = true;
   const holdBrowserBack = (byItself) => {
-    if (room || typeof history === 'undefined' || !history.pushState || byItself && !marked()) return;
+    // A pressed start whose cards arrive after the screen was left adds no entry (at mount the root may not be attached yet).
+    if (room || typeof history === 'undefined' || !history.pushState || (byItself ? !marked() : root.isConnected === false)) return;
     stepsHash = location.hash;
     if (!marked()) history.pushState({ coupleSteps: true }, '');
     window.addEventListener('popstate', onPop);

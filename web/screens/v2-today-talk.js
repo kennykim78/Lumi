@@ -1013,7 +1013,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         // Without them (module or words missing) the talk opens as it is with the flag off.
         extrasOn ? import('./v2-today-extras.js').then(async parts => ({ parts, words: await parts.loadExtrasPack() })).catch(() => null) : null]);
       if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');
-      if (root.hidden) return;
+      if (root.hidden || root.isConnected === false) return;   // left for the earlier screen, or for another one
       if (added?.words && !extras) {
         style.textContent = STYLES + added.parts.STYLES;
         extras = added.parts.createExtras({ pack: added.words, person, when, self, todo: readTalkTodo(), resultShown: state.step === 'result',
@@ -1024,7 +1024,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       // A reopened talk starts where it stopped; the earlier turns are above.
       if (state.step !== 'topic') active.children[0]?.scrollIntoView?.({ block: 'start' });
     } catch {
-      if (root.hidden) return;
+      if (root.hidden || root.isConnected === false) return;
       clear(active); const message = line(t('v2talk.unavailable')); message.setAttribute('role', 'status'); active.appendChild(message);
       active.appendChild(button(t('common.retry'), () => load(true)));
     }
