@@ -17,6 +17,7 @@ class Node extends FakeNode {
     return super.appendChild(child);
   }
   insertBefore(child, reference) {
+    if (child.parentNode) child.parentNode.children.splice(child.parentNode.children.indexOf(child), 1);
     const index = this.children.indexOf(reference);
     child.parentNode = this;
     this.children.splice(index < 0 ? this.children.length : index, 0, child);
@@ -221,4 +222,47 @@ test('group entry: with face-down cards Start opens none; the first person picks
   byClass(root, 'board-queue__back')[0].click();
   assert.equal(items().filter(node => !node.hidden).length, 1);
   root.disposeQueue();
+});
+
+test('group pick: opened cards are listed newest first, also after a route return', async () => {
+  await env();
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2GroupParts: true });
+  const board = generateBoard(roomOf(6, 'entry-group-newest'), PACK, { closeFriends: false });
+  const resultPeople = ['a', 'b', 'c'].map(id => ({ id, nickname: id }));
+  const make = () => BoardView(board, { ...offLabels(t), resultPeople, motion: { schedule: () => 1, cancel: () => {} } }, () => {});
+  const listed = root => one(root, 'board-opened').children.map(serialize);
+  let root = make();
+  choose(root, 'bestMatch');
+  one(root, 'entry-group__start').click();
+  const seen = [];
+  for (let i = 0; i < 3; i += 1) {
+    byClass(root, 'board-queue__back').find(n => !n.disabled).click();
+    seen.unshift(one(root, 'board-opened').children[0]);
+    assert.deepEqual(one(root, 'board-opened').children, seen);
+  }
+  const before = listed(root).map(s => JSON.stringify(s));
+  root.disposeQueue();
+  root = make();
+  assert.equal(listed(root).length, 3);
+  assert.deepEqual(one(root, 'board-opened').children.map(n => n.textContent), seen.map(n => n.textContent));
+  assert.equal(before.length, 3);
+  root.disposeQueue();
+});
+
+test('group parts css: names wrap, panel side padding 12, queue title line height 1.4', () => {
+  const css = readFileSync(new URL('../public/assets/base.css', import.meta.url), 'utf8');
+  const rule = sel => css.match(new RegExp('^' + sel.replace(/\./g, '\\.') + ' \\{([^}]*)\\}', 'm'))[1];
+  const name = rule('.board-star__name');
+  assert.doesNotMatch(name, /nowrap|ellipsis|overflow: hidden/);
+  assert.match(name, /overflow-wrap: anywhere/);
+  assert.match(rule('.board-star'), /padding: var\(--space-lg\) var\(--space-md\);/);
+  assert.match(css, /^\[data-picks\] \.board-queue__title \{ line-height: 1\.4; \}/m);
+  // On a 320 screen the panel takes the drawn width, or eight stars touch their neighbours' names.
+  assert.match(css, /@media \(max-width: 340px\) \{ \.board-star \{ margin-inline: calc\(-1 \* 6px\); \} \}/);
+  // A card moved into the opened list keeps the card layout it had in the role grid.
+  assert.match(css, /^\.board-opened \.board-card \{ width: auto; \}/m);
+  const v2 = readFileSync(new URL('../public/assets/v2-today.css', import.meta.url), 'utf8');
+  assert.match(v2, /:is\(\.board-roles, \.board-opened\) > \.board-card \{ display: grid;/);
+  // 9 to 12 people is not drawn: that layout keeps what it had.
+  assert.match(rule('.board-star__sky--crowded .board-star__name'), /white-space: nowrap/);
 });

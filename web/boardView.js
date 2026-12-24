@@ -895,7 +895,16 @@ export function BoardView(board, labels, onShare) {
     const groupParts = flag('v2GroupParts') === true;
     const star = groupParts && people.length > 1 ? createStarJoin(t, people, memKey) : null;
     if (star) wrap.appendChild(star);
+    const pickNames = flag('v2GroupParts') === true ? people.map((p) => p.nickname) : [];
+    const opened = pickNames.length ? document.createElement('div') : null;
+    if (opened) opened.className = 'stack board-opened';
     const sync = () => {
+      // Face-down picking lists opened cards newest first under the queue (approved P5 page, part 2).
+      for (const id of opened ? state.snapshot().opened : []) {
+        const it = qItems.find((x) => x.id === id);
+        if (!it || it.el.parentNode === opened || !state.isShown(id)) continue;
+        opened.insertBefore(it.el, opened.children[0] || null);
+      }
       for (const it of qItems) {
         const shown = state.isShown(it.id);
         it.el.hidden = !shown;
@@ -928,6 +937,7 @@ export function BoardView(board, labels, onShare) {
     if (echo) qSlot.appendChild(echo.el);
     if (seal) qSlot.appendChild(seal.el);
     if (entryOrder) entryOrder.mount(qSlot, [panel.el, echo?.el, seal?.el], sync, sealedNow);
+    if (opened) qSlot.appendChild(opened);
     sync();
     /* ★D-B2(0430 · FX-B) — 돌아온 판: 이탈 때 Echo 타이머를 끊었고 「판마다 1」은 안 소진됐으니, 복원된 마지막 공개를 기준으로 다시 건다(이미 떴던 판이면 onReveal 이 막는다). */
     if (echo && restoredAny) echo.onReveal();

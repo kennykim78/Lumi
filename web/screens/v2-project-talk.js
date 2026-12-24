@@ -185,7 +185,7 @@ export function mountProjectTalk({ body, person = {}, when, daily, pack, frame, 
     const at = STAGES.includes(stage) ? stage : 'mid'; // the stage whose boxes are drawn
     const line = [copy('tool.done', { job: jobs()[end] }), unapproved(`result.page.${at}.${end}`)].filter(Boolean).join(' ');
     const job = unapproved(`result.todo.${at}.${end}`);
-    // 「바로 볼게요.」 before the second question: the drawing keeps an answer on the sharing stage, so it
+    // 「바로 볼게요.」 before the second question: a recommendation, not drawn on a result page. It
     // reads the sharing sentences. The "you said" card below stays tied to a real answer.
     const answered = hard ?? 'share';
     return {

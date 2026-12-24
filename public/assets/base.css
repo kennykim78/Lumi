@@ -1571,6 +1571,12 @@ body:has([data-birth-later]) .tabbar {
 /* Face-down cards (approved P5 page, part 2). */
 .board-queue__pick { display: flex; flex-direction: column; gap: 12px; }
 .board-queue__pick[hidden], .board-star[hidden] { display: none; }
+[data-picks] .board-queue__title { line-height: 1.4; }
+/* Opened face-down cards leave the role grid: same card width as there, one column. */
+.board-opened { margin-top: var(--space-md); gap: var(--space-md); }
+.board-opened .board-card { width: auto; }
+.board-opened .board-hero .board-card { width: 100%; }
+.board-opened:empty { display: none; }
 .board-queue__turn { margin: 0; font-size: 16px; font-weight: 700; }
 .board-queue__backs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .board-queue__back { display: block; min-width: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -1578,7 +1584,9 @@ body:has([data-birth-later]) .tabbar {
 .board-queue__back[data-opened] { visibility: hidden; }
 .board-queue__back:disabled { opacity: .45; cursor: default; }
 /* Star joining (approved P5 page, part 1). */
-.board-star { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.board-star { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg) var(--space-md); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+/* At 320 the app page is 6px narrower on each side than the drawn one: take the drawn width there. */
+@media (max-width: 340px) { .board-star { margin-inline: calc(-1 * 6px); } }
 .board-star__title, .board-star__say, .board-star__note { margin: 0; }
 .board-star__title { font-size: 18px; font-weight: 700; }
 .board-star__say, .board-star__note { font-size: 15px; }
@@ -1590,7 +1598,9 @@ body:has([data-birth-later]) .tabbar {
 .board-star__art { display: block; }
 .board-star__star svg { display: block; width: 44px; height: 46px; margin: 0 auto; overflow: visible; }
 .board-star__star .f { fill: var(--color-surface); stroke: var(--talk-obj-wood-deep); stroke-width: 2; stroke-dasharray: 3, 3; }
-.board-star__name { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; padding: 1px 6px; border-radius: 6px; background: var(--color-surface); }
+.board-star__name { padding: 1px 6px; border-radius: 6px; background: var(--color-surface); overflow-wrap: anywhere; }
+/* 9 to 12 people is not on the approved page: that layout keeps one clipped line. */
+.board-star__sky--crowded .board-star__name { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }
 .board-star__star[aria-pressed="true"] { font-weight: 700; cursor: default; }
 .board-star__star:focus-visible, .board-queue__back:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 /* R4-14b 플립 시작 */

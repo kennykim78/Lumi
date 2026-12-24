@@ -172,7 +172,7 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
   /** This game's own parts of the shared school result: the note said by the cookie, and its copy button. */
   function own(answers, n) {
     const line = copy(noteKey(answers.dist, answers.go, n));
-    // 「바로 볼게요.」 before the second question: as drawn (stage 6 mock), it reads as "go first".
+    // 「바로 볼게요.」 before the second question: a recommendation, not drawn. It reads as "go first".
     const go = answers.go ?? 'go';
     const say = text('', 'talk-ck__say', 'div');
     say.append(cookie(true, true), text(line, ''));
