@@ -63,7 +63,7 @@ for (const failure of ['network', 'parse', 'db_error', 'unknown', 'malformed', '
         return failure === 'malformed' ? {} : { error: failure };
       },
       isError, clearActiveParty: () => clears++, renderPartyCreate: () => el('form'),
-      mountHostRoom: () => mounts++,
+      mountHostRoom: () => mounts++, scrollToTop() {},
       replaceWithExpiredRoom: fn(app, 'replaceWithExpiredRoom', { el, t: x => x, renderPartyCreate: () => el('form') }),
     });
     const root = render(), [resume, fresh, note] = root.children.slice(2);
@@ -89,7 +89,7 @@ for (const comp of [true, false]) {
       mountRoomCreate: (_r, _c, h) => { handlers = h; },
       getCountry: () => 'KR', getLanguage: () => 'ko', isError,
       createRoom: () => { requests++; return pending.promise; },
-      setActiveParty() {}, trackRoomJoin() {}, mountHostRoom: () => mounts++,
+      setActiveParty() {}, trackRoomJoin() {}, mountHostRoom: () => mounts++, scrollToTop() {},
       screenHeader: () => el('header'), todayStr: () => '2026-11-27', buildBirthPickerLabels: () => ({}),
       BirthInput: () => ({ el: birthEl, read: () => ({ birth: '1990-01-02', nickname: 'name' }), isValid: () => true }),
       selfAgeNote: async () => null,
@@ -134,7 +134,7 @@ test('A2b 기본 방 만들기: 연령 확인 reject 뒤 잠금 해제·입력 �
       assert.equal(body.birth, input.birth); assert.equal(body.nickname, input.nickname);
       return { roomId: 'room-a', code: '123456' };
     },
-    setActiveParty() {}, trackRoomJoin() {}, mountHostRoom: () => mounts++,
+    setActiveParty() {}, trackRoomJoin() {}, mountHostRoom: () => mounts++, scrollToTop() {},
   })();
   const button = root.children.find(x => x.textContent === 'party.create');
   const note = root.children.find(x => x.className === 'form-note');
