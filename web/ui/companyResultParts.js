@@ -10,6 +10,7 @@ export const PAIR_STYLES = `
 .talk-duo > div + div { background:var(--situation-work); border-color:var(--color-border-strong); }
 .talk-duo b { display:block; margin-bottom:4px; font-size:14px; }
 .talk-duo p { font-weight:500; }
+@media (max-width:240px) { .talk-duo { grid-template-columns:minmax(0,1fr); } }
 .talk-res__sec--todo .btn { width:100%; min-height:48px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); font-weight:500; }
 /* The page's side gutter is 14px in the mock; the app screen's is 24px. */
 [data-talk-play="collab"] .talk-res, [data-talk-play="coworker"] .talk-res { margin-inline:-10px; }

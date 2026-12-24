@@ -1431,6 +1431,13 @@
 /* Friend chat result at 240px or large text: the two element columns stack and the zodiac chip shrinks. */
 .v2-friend-talk .v2-pair-result__element-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6em), 1fr)); }
 .v2-friend-talk .v2-relationship-result__zodiac { width: min(76px, 100%); height: auto; aspect-ratio: 1; }
+/* 200% zoom (under 240px wide): the action words drop under the die, the two dice wrap, and the axis word takes its own line. */
+@media (max-width: 240px) {
+  .v2-friend-talk .v2-friend-talk__job, .v2-friend-talk .v2-friend-talk__pair { flex-wrap: wrap; }
+  .v2-friend-talk .v2-friend-talk__axis .v2-friend-talk__fit { grid-column: 1 / -1; }
+  .talk .talk-lover-res__scene, .talk .talk-lover-res__grade { flex-wrap: wrap; }
+  .talk .talk-lover-res__scene > div:last-child, .talk .talk-lover-res__grade p { flex: 1 1 100%; }
+}
 
 /* Today chat card turn (rc41Cards.js tap view): face down until tapped, mock 2026-12-21. */
 .v2-talk .rc41-reader--tap > [class*="bubble"] { text-align: left; }
