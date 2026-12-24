@@ -6304,6 +6304,7 @@ function renderPartyCreateComp() {
     if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume
     mountHostRoom(slot, res.roomId, res.code);
     slot.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
+    scrollToTop(); // the room replaces the form in place: start at its head
   };
 
   /* ★0156 QA-001 — **고친 값이 화면에 보여야 고친 것이다.** 바텀시트에서 별명을 바꾸면
@@ -6525,6 +6526,7 @@ function renderPartyCreate() {
     if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume
     mountHostRoom(slot, res.roomId, res.code);
     slot.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
+    scrollToTop(); // the room replaces the form in place: start at its head
   });
 
   return wrap;
