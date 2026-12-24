@@ -951,7 +951,7 @@ async function readTwice(read) {
 }
 
 /**
- * ★0364 §18-3 DR2b —코드 합류 갈래 판정(roomId 없음 ∧ code 있음 · 기존 검증 셋 통과 뒤).
+ * ★0364 §18-3 DR2b — 코드 합류 갈래 판정(roomId 없음 ∧ code 있음 · 기존 검증 셋 통과 뒤).
  *   resolve(code) → {roomId} → get(roomId) → isV2Room(kind==='pair' ∧ day 있음)이면 'v2'(호출부가 19b 로 바꿔 그린다 · 쓰기 0).
  *   ★이름 붙은 규칙 `codeJoin.fallbackHead`: 그 밖 전부(resolve 오류 · action 모름 · 네트워크 · get 실패 · 파티 · v1 pair)
  *   = HEAD 길 그대로 `joinRoom({roomId: undefined, code, birth, nickname})` — 몸 · 오류 화면 · 문구 HEAD 바이트.
