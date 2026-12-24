@@ -399,6 +399,13 @@ test('long nicknames: the score bars cut with an ellipsis', () => {
   assert.match(css, /\.gg-bars b \{[^}]*min-width: 0;[^}]*text-overflow: ellipsis/);
 });
 
+test('frames 108-113: the two ends are 15px pills, 14px only inside a result box', () => {
+  const css = read('../../../public/assets/play-gauge.css');
+  assert.match(css, /\.play-root \.ends \{[^}]*font-size: 15px/);
+  assert.match(css, /\.play-root \.ends b \{[^}]*border-radius: 999px/);
+  assert.match(css, /\.play-root \.box \.ends \{[^}]*font-size: 14px/);
+});
+
 test('a tie for closest: the summary names the same player as the compatibility', () => {
   const s = open({ ending: { cards: 1, best: () => 2 } });
   s.next();

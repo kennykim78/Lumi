@@ -9,8 +9,9 @@
 .play-root .gauge-game .sheet li > span:first-child { flex: none; }
 
 /* The two ends and the scale (frames 108-116, 118). Long pairs wrap. */
-.play-root .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: -4px; font-size: 14px; }
-.play-root .ends b { min-width: 0; max-width: 100%; padding: 4px 14px; border-radius: 16px; background: var(--b-c); color: var(--b-i); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+.play-root .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: -4px; font-size: 15px; }
+.play-root .box .ends { font-size: 14px; }
+.play-root .ends b { min-width: 0; max-width: 100%; padding: 4px 14px; border-radius: 999px; background: var(--b-c); color: var(--b-i); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
 .play-root .ends b + b { margin-left: auto; background: var(--a-c); color: var(--a-i); text-align: right; }
 .play-root .art > svg[role="img"] { max-width: 100%; height: auto; }
 .play-root .slide { animation: play-gauge-slide 1.6s ease-in-out infinite; }

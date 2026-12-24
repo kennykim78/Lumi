@@ -26,7 +26,7 @@
 
 /* Bet, call and the reveals (frames 150-154). */
 .play-root .mind .art > svg { max-width: 100%; height: auto; }
-.play-root .mind .m-pic > svg { width: 128px; height: 128px; }
+.play-root .mind .m-pic > svg { width: 140px; height: 140px; }
 .play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .play-root .mind .votes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
 .play-root .mind .votes b { font-size: 18px; font-weight: 600; color: var(--primary); }
