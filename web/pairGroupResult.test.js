@@ -84,7 +84,7 @@ async function env(on = true, locale = 'ko') {
   resetGroupEntryOrderForTest();
   await initI18n(locale);
   await loadFlags(locale === 'vi' ? 'VN' : 'KR');
-  _setFlagsForTest({ v2Category4: on, v2EntryScreens: on, ...(locale !== 'vi' ? { v2Share: true } : {}) });
+  _setFlagsForTest({ v2Category4: on, v2EntryScreens: on, v2GroupParts: on, ...(locale !== 'vi' ? { v2Share: true } : {}) });
 }
 
 test('new locale text retains Korean and Vietnamese Unicode characters', () => {

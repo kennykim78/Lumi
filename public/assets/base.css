@@ -1571,7 +1571,7 @@ body:has([data-birth-later]) .tabbar {
 /* Face-down cards (approved P5 page, part 2). */
 .board-queue__pick { display: flex; flex-direction: column; gap: 12px; }
 .board-queue__pick[hidden], .board-star[hidden] { display: none; }
-.board-queue__title { line-height: 1.4; }
+[data-picks] .board-queue__title { line-height: 1.4; }
 /* Opened face-down cards leave the role grid: same card width as there, one column. */
 .board-opened { margin-top: var(--space-md); gap: var(--space-md); }
 .board-opened .board-card { width: auto; }

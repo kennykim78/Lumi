@@ -211,6 +211,7 @@ test('group entry: host end-of-session parts stay hidden until the last card is 
 
 test('group entry: with face-down cards Start opens none; the first person picks one', async () => {
   await env();
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2GroupParts: true });
   const board = generateBoard(roomOf(6, 'entry-group-pick'), PACK, { closeFriends: false });
   const resultPeople = ['a', 'b', 'c'].map(id => ({ id, nickname: id }));
   const root = BoardView(board, { ...offLabels(t), resultPeople, motion: { schedule: () => 1, cancel: () => {} } }, () => {});
@@ -225,6 +226,7 @@ test('group entry: with face-down cards Start opens none; the first person picks
 
 test('group pick: opened cards are listed newest first, also after a route return', async () => {
   await env();
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2GroupParts: true });
   const board = generateBoard(roomOf(6, 'entry-group-newest'), PACK, { closeFriends: false });
   const resultPeople = ['a', 'b', 'c'].map(id => ({ id, nickname: id }));
   const make = () => BoardView(board, { ...offLabels(t), resultPeople, motion: { schedule: () => 1, cancel: () => {} } }, () => {});
@@ -254,7 +256,7 @@ test('group parts css: names wrap, panel side padding 12, queue title line heigh
   assert.doesNotMatch(name, /nowrap|ellipsis|overflow: hidden/);
   assert.match(name, /overflow-wrap: anywhere/);
   assert.match(rule('.board-star'), /padding: var\(--space-lg\) var\(--space-md\);/);
-  assert.match(css, /^\.board-queue__title \{ line-height: 1\.4; \}/m);
+  assert.match(css, /^\[data-picks\] \.board-queue__title \{ line-height: 1\.4; \}/m);
   // On a 320 screen the panel takes the drawn width, or eight stars touch their neighbours' names.
   assert.match(css, /@media \(max-width: 340px\) \{ \.board-star \{ margin-inline: calc\(-1 \* 6px\); \} \}/);
   // A card moved into the opened list keeps the card layout it had in the role grid.

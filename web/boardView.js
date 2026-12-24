@@ -891,9 +891,11 @@ export function BoardView(board, labels, onShare) {
       : null;
     const sealedNow = () => !!(seal && seal.isSealed());
     // Star joining sits at the very bottom of the board (approved P5 page, part 1); one phone, two people or more.
-    const star = people.length > 1 ? createStarJoin(t, people, memKey) : null;
+    // Off with the card backs below until long names wrap as drawn.
+    const groupParts = flag('v2GroupParts') === true;
+    const star = groupParts && people.length > 1 ? createStarJoin(t, people, memKey) : null;
     if (star) wrap.appendChild(star);
-    const pickNames = people.map((p) => p.nickname);
+    const pickNames = flag('v2GroupParts') === true ? people.map((p) => p.nickname) : [];
     const opened = pickNames.length ? document.createElement('div') : null;
     if (opened) opened.className = 'stack board-opened';
     const sync = () => {
@@ -930,7 +932,7 @@ export function BoardView(board, labels, onShare) {
       try { relCard = renderAggregateCard({ shown: true, traitKey: rel.agg.traitKey, n: rel.agg.n, total: rel.agg.total, majority: rel.agg.majority }, t); } catch { relCard = null; }
       if (relCard) qSlot.appendChild(createReleasedSeal(t, { card: relCard, onOpen: rel.onOpen }).el);
     }
-    panel = createQueuePanel(t, state, { memberCount, onChange: sync, ...(seal ? { isClosed: sealedNow } : {}), names: pickNames });
+    panel = createQueuePanel(t, state, { memberCount, onChange: sync, ...(seal ? { isClosed: sealedNow } : {}), ...(groupParts ? { names: people.map((p) => p.nickname) } : {}) });
     qSlot.appendChild(panel.el);
     if (echo) qSlot.appendChild(echo.el);
     if (seal) qSlot.appendChild(seal.el);
