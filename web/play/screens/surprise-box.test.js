@@ -273,7 +273,7 @@ test('frames 129-131: out player, winner, cards, the gathered page and what come
 
 test('frames 130 and 131: who tricked whom, with the owner of the surprise first', () => {
   const marks = [];
-  const s = start({ ending: { paint: (_, seat, redo, mark) => marks.push(mark.seats) } });
+  const s = start({ ending: { tieLine: () => '현우 님이 힘을 보태 줘요', paint: (_, seat, redo, mark) => marks.push(mark.seats) } });
   s.first('선물', '깜짝', '선물');
   s.call(2, 2);
   s.tap('내 상자를 열게요!');
@@ -293,6 +293,7 @@ test('frames 130 and 131: who tricked whom, with the owner of the surprise first
   s.main();
   assert.equal(s.heading(), '가장 많이 속인 사이예요');
   assert.equal(s.shell.root.querySelector('h2').textContent, '서연 님의 궁합');
+  assert.equal(s.sub(), '그래도 현우 님이 힘을 보태 줘요.'); // frame 130
   s.main();
   const rows = s.text(s.cls('rows')[0]);
   assert.match(rows, /가장 믿은 사이\|지우 님과 현우 님\|현우 님 상자는 모두 선물이었어요\.\|2번/);

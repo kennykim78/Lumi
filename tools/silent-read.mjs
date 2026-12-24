@@ -237,6 +237,8 @@ export const FAKE_INTERP_KNOWN = Object.freeze([
       + 'joinFormHtml의 바깥 백틱 안에서 esc(t(...))로 실제 보간된다. '
       + '앞선 pass 라벨의 중첩 템플릿·보간 안 주석을 quotedStrings가 완전한 JS 문법으로 읽지 못해 '
       + 'HTML 속성 따옴표를 문자열 경계로 오인했다. RC39 B4 실렌더에서 두 번역값을 확인한다' },
+  { at: 'web/play/screens/surprise-box-art.js', why: '**오탐** — `wonArt` 의 `--d:-${wait(3)}s` 는 바깥 템플릿 보간 안에 든 '
+      + '중첩 백틱 템플릿이라 실제로 보간된다. 스캐너가 중첩 템플릿 안의 HTML 속성 따옴표를 문자열 경계로 오인했다' },
 ]);
 
 /* 줄 번호 — **자르지 않고 센다.** 앞 판은 `src.slice(0,i).split('\n').length` 라

@@ -54,7 +54,7 @@ function open({ count = 3, ...options } = {}) {
   const doc = fakeDoc(), host = doc.createElement('div'), exits = [], ready = [], games = [], revoked = [];
   const hide = hider(doc);
   const shell = mountShell({ host, doc, backLabel: '뒤로 가기', onExit: () => exits.push(1) });
-  openIdealType({
+  const game = openIdealType({
     shell, doc, pack, parts, players: NAMES.slice(0, count).map(name => ({ name })), storage: memoryStore(), seed: 5,
     random: pseudo(), memory: { extras: [] }, onReady: (...args) => ready.push(args),
     create: (...args) => { const game = createGame(...args); games.push(game); return game; },
@@ -66,7 +66,7 @@ function open({ count = 3, ...options } = {}) {
   const button = label => root().all(n => n.tagName === 'button').find(b => text(b).split('|').includes(label));
   const heading = () => root().querySelector('h3')?.textContent;
   const s = {
-    hide, shell, exits, ready, games, revoked, cls, text, button, heading,
+    game, hide, shell, exits, ready, games, revoked, cls, text, button, heading,
     tap: label => { const b = button(label); assert.ok(b, `button ${label}`); b.click(); },
     title: () => root().querySelector('h2').textContent,
     back: () => cls('back')[0].click(),
@@ -147,6 +147,10 @@ test('the close-friend card needs the flag, its pack and the switch', () => {
   assert.equal(toggle.getAttribute('aria-checked'), 'true');
   s.tap('내 카드를 만들게요!');
   assert.ok(s.games[0].categories.includes('close'));
+  // Frame 61 does not list the close-friend card; frame 67 asks it with its own heading.
+  assert.equal(s.cls('kinds')[0].children.length, s.games[0].categories.length - 1);
+  assert.ok(!s.text(s.cls('kinds')[0]).includes('친한친구 카드'));
+  assert.equal(pack.ui.sentence?.['head.close'] ?? pack.ui.label['head.close'], '솔직히 이것도 나예요?');
 });
 
 test('frames 61 and 62: the drawn categories, and other ones after a redraw or a game before', () => {
@@ -593,4 +597,18 @@ test('a hidden phone covers an opened name and the own order, and a finger held 
   s.tap('내가 고른 순서를 볼게요');
   s.hide();
   assert.equal(s.cls('hold').length, 1);
+});
+
+test('the close-friend switch changed after Back: the paused page is not offered again', () => {
+  const s = open({ flags: { v2PlayClose: true }, closePack, close: true });
+  const toggle = () => s.shell.root.all(n => n.attrs.role === 'switch')[0];
+  s.tap('내 카드를 만들게요!');
+  s.back();
+  assert.ok(s.button('하던 놀이를 이어서 할게요'));
+  toggle().click();
+  assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
+  // Opened again from the list: the same game, with the switch still off and still no offer.
+  assert.equal(s.game.reopen(), true);
+  assert.equal(toggle().getAttribute('aria-checked'), 'false');
+  assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
 });

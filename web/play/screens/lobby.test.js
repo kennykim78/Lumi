@@ -242,18 +242,18 @@ test('nine or more: who plays is tapped in seat order for each game; eight or fe
   assert.equal(s.card('내 안의 마피아').disabled, false);
   s.card('내 안의 마피아').click();
   const cards = () => s.cls('name');
-  const confirm = () => s.cls('btn')[0];
+  const okButton = () => s.cls('btn')[0];
   const tap = i => cards()[i].click();
   assert.equal(s.heading(), '누가 할까요?');
-  assert.equal(confirm().disabled, true);
+  assert.equal(okButton().disabled, true);
   [2, 0, 1].forEach(tap);
-  assert.equal(confirm().textContent, '1명을 더 골라 주세요');
+  assert.equal(okButton().textContent, '1명을 더 골라 주세요');
   tap(0); // taken out again, the numbers behind it move up
   assert.deepEqual(s.words(cards()[1]).slice(1), ['2번']);
   [0, 3, 4, 5, 6, 7].forEach(tap);
-  assert.equal(confirm().textContent, '이 8명으로 할게요');
+  assert.equal(okButton().textContent, '이 8명으로 할게요');
   assert.equal(cards()[8].disabled, true);
-  confirm().click();
+  okButton().click();
   assert.deepEqual(s.started[0].order, [2, 1, 0, 3, 4, 5, 6, 7]);
 
   s.shell.show({ title: '', paint() {} });
