@@ -812,15 +812,6 @@ function loadingSkeleton(rows = 3) {
   return wrap;
 }
 
-/** 단순 placeholder 화면(B3/B4에서 본문 대체). */
-function placeholderScreen(titleKey, bodyKey) {
-  const wrap = el('section', 'stack');
-  wrap.appendChild(screenHeader(t(titleKey)));
-  const body = el('p', 't-body-relaxed t-muted', t(bodyKey));
-  wrap.appendChild(body);
-  return wrap;
-}
-
 /* ── 화면들 ─────────────────────────────────────────────────────── */
 
 /**
