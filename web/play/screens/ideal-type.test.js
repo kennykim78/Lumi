@@ -634,3 +634,15 @@ test('opted out while a game with the switch on is paused: its page is not offer
   assert.equal(s.cls('spicy').length, 0);
   assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
 });
+
+test('opted out on the start screen itself: resume does not bring the close-friend page back', t => {
+  t.after(() => setSpicyOptOut(false));
+  const s = open({ flags: { v2PlayClose: true }, closePack, close: true });
+  begin(s);
+  s.back();
+  setSpicyOptOut(true);
+  s.tap('하던 놀이를 이어서 할게요');
+  assert.equal(s.heading(), '내 이상형이 이 안에 있어요', 'still the start screen');
+  assert.equal(s.cls('spicy').length, 0);
+  assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
+});

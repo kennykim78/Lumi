@@ -48,8 +48,10 @@ const until = async (check, ms) => {
 };
 
 /** A host in the waiting room of a three-person party. */
-async function hostRoom() {
+async function hostRoom({ play } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  // `play: false` = the group talk's board: group play takes its place when v2Play is on.
+  if (play === false) await ctx.addInitScript(() => localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2Play: false })));
   await ctx.addInitScript(() => {
     for (const k of ['introSeen', 'ageConfirmed']) localStorage.setItem('lumi:' + k, '1');
     localStorage.setItem('lumi:lang', 'ko');
@@ -115,7 +117,7 @@ test('leaving the board stops the repeats', async () => {
 });
 
 test('phone Back closes the group talk and keeps the board; the next Back leaves it', async () => {
-  const { ctx, page, errors } = await hostRoom();
+  const { ctx, page, errors } = await hostRoom({ play: false });
   await page.locator('[data-act="openBoard"]').click();
   await boardShown(page);
   const entry = page.locator('button', { hasText: COPY.groupEntry });
@@ -137,7 +139,7 @@ test('phone Back closes the group talk and keeps the board; the next Back leaves
 });
 
 test('a slow discovery file: the board is shown first and the block arrives in its place', async () => {
-  const { ctx, page, errors } = await hostRoom();
+  const { ctx, page, errors } = await hostRoom({ play: false });
   let release;
   const held = new Promise((r) => { release = r; });
   await page.route(isDiscovery, async (route) => { await held; await route.continue(); });

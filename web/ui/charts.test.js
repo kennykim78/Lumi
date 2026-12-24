@@ -444,8 +444,8 @@ test('dayColumns: above and below 0, today marked, missing day has no mark', () 
 
 /** Mock 2, 3, 5 are grids: a narrow screen makes the cells narrower and never scales height or letters. */
 function assertFixedHeight(svg, h) {
-  assert.ok(svg.includes(`width="286" height="${h}"`) && svg.includes(`width:100%;max-width:286px;height:${h}px;`));
-  assert.doesNotMatch(svg, /viewBox/);
+  assert.ok(svg.includes(`width="286" height="${h}"`) && svg.includes(`width:100%;height:${h}px;`));
+  assert.doesNotMatch(svg, /max-width|viewBox/); // approved charts page: the cells run over the whole card
 }
 
 test('needCells: 6 or 8 cells, a real 0 shows empty cells, missing draws nothing', () => {
