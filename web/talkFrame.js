@@ -10,9 +10,9 @@
 //     headless (the screen already shows back, title and tag) · onBack (the frame draws the back button)
 //     result?(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } | { node, controls? } }
 //   controls: a whole result also gets the tone choice and "read again". Children of node: data-talk-fixed stays
-//   on top, data-talk-block 'fold' stays at the bottom, the others follow the tone like blocks.
+//   on top, data-talk-block 'fold' stays at the bottom; a tone changes the last line only.
 //   Without result() the chat ends at the finished tool: no "see now" and no "meaning" button.
-//   Block k: 'answer' first; 'todo', 'why', 'score' are placed by tone. Unanswered = undefined or null.
+//   Block k: 'answer' first, 'todo' after the others. Unanswered = undefined or null.
 // Saved at readAction(face, when, pairId, self).progress.talk[play.id] (ids and values only). Not
 // record.talk: the store does not return it for 'work', and friend chat replaces it on 'couple'.
 // The caller checks the play pack; answers never change a score or a seed.
@@ -30,16 +30,11 @@ const FRAME_KEYS = ['toneQuestion', ...TALK_TONES.flatMap(tone => [`tone.${tone}
   'meaning', 'will', 'willDone', 'again'];
 export const framePackReady = pack => !!pack && FRAME_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
 
-export function orderBlocks(blocks, tone) {
+// The drawn order for every tone: a tone changes the last line only (Kenny 12/24 09:27 item 3).
+export function orderBlocks(blocks) {
   const [first, ...others] = blocks;
   const todo = others.filter(block => block.k === 'todo'), rest = others.filter(block => block.k !== 'todo');
-  const last = { k: 'last' };
-  if (tone === 'short') return [first, ...todo, last, ...rest];
-  if (tone === 'honest') {
-    const proof = block => block.k === 'why' || block.k === 'score';
-    return [first, ...rest.filter(proof), ...todo, ...rest.filter(block => !proof(block)), last];
-  }
-  return [first, ...rest, ...todo, last];
+  return [first, ...rest, ...todo, { k: 'last' }];
 }
 
 const allowed = (step, value) => step.kind === 'slider' || step.kind === 'dist'
