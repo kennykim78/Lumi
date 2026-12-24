@@ -737,6 +737,21 @@ test('flag on: a double tap on the pass page does not play the turn unseen', { s
   await handing.waitFor();
 });
 
+test('flag on: a double tap on the back arrow of the list does not leave the room as well', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  const room = page.url();
+  const box = await page.locator('.play-root .back').boundingBox();
+  const at = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.waitForTimeout(450);
+  await page.mouse.click(...at);
+  await page.waitForTimeout(120);
+  await page.mouse.click(...at);
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('.play-root').count(), 0);
+  assert.equal(page.url(), room, 'still in the room');
+  assert.ok(await page.locator('[data-act="play"]').count(), 'the room is on screen');
+});
+
 test('flag on: one slow game file does not hold back the list; its card joins when it arrives', { skip }, async t => {
   const s = await host(t, true), { page } = s;
   let release;
