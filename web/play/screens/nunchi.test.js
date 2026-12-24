@@ -202,6 +202,24 @@ test('a walk of six rounds to the results', () => {
   assert.deepEqual([decided.length, s.exits.length], [1, 0]);
 });
 
+for (const count of [2, 5, 6, 8]) {
+  test(`${count} players on one phone: six rounds through to the winner`, () => {
+    const names = [...NAMES, '수빈', '하준', '예린', '도윤'].slice(0, count);
+    const s = open({ players: names.map(name => ({ name })) });
+    s.next();
+    for (let round = 0; round < 6; round++) {
+      names.forEach((name, seat) => turn(s, name, 1 + (seat + round) % 8));
+      while (!/차례예요/.test(s.heading()) && !s.cls('sum').length && !/등/.test(s.heading())) {
+        const tally = s.cls('nc-tally')[0];
+        if (tally) assert.equal(tally.children.length, count);
+        s.next();
+      }
+    }
+    for (let step = 0; step < 4 && !/1등/.test(s.heading()); step++) s.next();
+    assert.match(s.heading(), /1등/);
+  });
+}
+
 test('frame 105 without a game to go on to offers the other games', () => {
   const others = [], s = open({ count: 2, onOtherGame: () => others.push(1) });
   s.next();

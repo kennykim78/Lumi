@@ -28,11 +28,11 @@ test('seven rounds on own phones, six on one phone', () => {
   assert.deepEqual(each.scores, { a: 0, b: 0 });
 });
 
-test('2 to 8 players; one phone max 5', () => {
+test('2 to 8 players, on one phone and on own phones', () => {
   const make = (n, phones) => createGame(
     { players: Array.from({ length: n }, (_, i) => `p${i}`), phones, mix: NONE }, () => 0);
-  assert.doesNotThrow(() => make(5, 'one'));
-  assert.throws(() => make(6, 'one'), TypeError);
+  assert.doesNotThrow(() => make(8, 'one'));
+  assert.throws(() => make(9, 'one'), TypeError);
   assert.doesNotThrow(() => make(8, 'each'));
   assert.throws(() => make(9, 'each'), TypeError);
   assert.throws(() => make(1, 'each'), TypeError);

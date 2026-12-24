@@ -109,7 +109,7 @@ const sum = (prizes, kind) => prizes.reduce((total, p) => total + (p.kind === ki
  * @param {object} options.shell mounted play shell
  * @param {object} options.pack loaded nunchi pack
  * @param {object} options.parts loaded parts pack (turn and flip words)
- * @param {{ name: string }[]} options.players 2 to 5 (one phone)
+ * @param {{ name: string }[]} options.players 2 to 8 (one phone)
  * @param {number[]} [options.order] seat order as player indexes (lobby setup.order)
  * @param {{ cloud: number, reverse: number, double: number }} [options.mix]
  * @param {object} [options.ending] the shared ending (job A6), all optional:
@@ -233,7 +233,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
 
   function tally({ hot, delta = {} }) {
     const row = el('div', 'tally nc-tally');
-    row.setAttribute('style', `--n:${seats.length}`);
+    row.setAttribute('style', `--n:${seats.length > 5 ? 4 : seats.length}`); // six to eight go in two rows
     for (const seat of seats) {
       const cell = add(el('span', seat === hot ? 'hot' : ''), faceSpan(seat, 40), el('small', '', name(seat)),
         el('b', '', String(state.scores[seat])));

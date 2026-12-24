@@ -87,10 +87,10 @@ test('frame 2: count limits per game', () => {
   assert.equal(two.cls('game').filter(c => c.disabled).length, 3);
   const seven = open({ count: 7 });
   assert.ok(seven.words(seven.card('깜짝 상자')).includes('6명까지 할 수 있어요'));
-  // This game is played on one phone only, up to five players, with invite on as well.
-  assert.ok(seven.words(seven.card('눈치 한 장')).includes('5명까지 할 수 있어요'));
-  assert.equal(open({ count: 6, flags: { v2PlayInvite: true } }).card('눈치 한 장').disabled, true);
-  assert.equal(open({ count: 5 }).card('눈치 한 장').disabled, false);
+  // This game is played on one phone only, up to eight players, with invite on as well.
+  assert.equal(seven.card('눈치 한 장').disabled, false);
+  assert.equal(open({ count: 8, flags: { v2PlayInvite: true } }).card('눈치 한 장').disabled, false);
+  assert.ok(seven.words(seven.card('눈치 한 장')).includes('2~8명'));
   assert.ok(open({ count: 9 }).cls('game').every(c => !c.disabled)); // nine or more pick who plays
 });
 
