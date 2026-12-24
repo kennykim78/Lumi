@@ -29,6 +29,7 @@
     "v2DecideTalk": true,
     "v2CollabTalk": true,
     "v2FocusTalk": true,
+    "v2CoworkerTalk": true,
     "v2LoverTalk": false,
     "v2CoupleStart": true,
     "v2GroupPair": false,

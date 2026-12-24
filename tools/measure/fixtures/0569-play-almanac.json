@@ -70,16 +70,6 @@
         ]
       ]
     },
-    "web/play/screens/bomb.js": {
-      "before": "6ed64733b589e6a0ed78c55cbc38f55ec5647e0be78a6b51e1681ef1c1e1ccde",
-      "after": "408e90b7e42f7553642700c1989df86c06183494a95c4d09ccf557fc89583e1c",
-      "reverse": [
-        [
-          "    draw.mark(item);\n    question = item.text.replace(/\\.$/, ''); // frame 22: a question has no full stop\n  }\n",
-          "    draw.mark(item);\n    question = item.text;\n  }\n"
-        ]
-      ]
-    },
     "web/play/screens/gauge.js": {
       "before": "51840e5dcd9630f84de232be9bcc1afa784fec13360ead164404ccebfc2c2138",
       "after": "0ebd941d76980ba57cce26ad0243bd67c51f32e9930562dfa039fc2f804bb2c5",
@@ -244,16 +234,6 @@
         ]
       ]
     },
-    "web/play/screens/ideal-type.js": {
-      "before": "197b7fcf6ea227366a8ec297fc157c835170b35605cf66228d8544ba35f327d4",
-      "after": "fdb8a6d141d07f5ec090e3aa70cda1449e98176dab632b3cc8284139a71f7ce4",
-      "reverse": [
-        [
-          "        const kinds = el('div', 'kinds');\n        /* Frame 61 shows no chip for the close-friend cards. */\n        for (const category of state.categories.filter(c => c !== 'close')) {\n          add(kinds,add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n",
-          "        const kinds = el('div', 'kinds');\n        for (const category of state.categories) {\n          add(kinds, add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n"
-        ]
-      ]
-    },
     "web/play/screens/surprise-box.js": {
       "before": "73deb0265350557f1d5f900655284ecf07a1dab04e31635dd2a838b9fe6b8013",
       "after": "a919e3d457c7f1b9d735b50e191b7be56cadeb74cfe12aaea14d21c5c3a601c4",
@@ -265,6 +245,76 @@
         [
           "      paint(body, foot, screen) {\n        add(body, art(endArt(picture, [faceName(seat), faceName(other)])), head(t(`pair.${kind}`), sub));\n        if (cards > 1) {\n",
           "      paint(body, foot, screen) {\n        add(body, art(endArt(picture, [faceName(seat), faceName(other)])), head(t(`pair.${kind}`), ending.tieLine?.(seat, other) ?? ''));\n        if (cards > 1) {\n"
+        ]
+      ]
+    },
+    "locale/kr/config.json": {
+      "before": "95575676f7c79b293f378030c9d1888543198d1c2c0121f1aa81f8eea010a0b8",
+      "after": "be738a8f528eb09957b54f7ba327c24bd9570d4ec8dec67f2ce2579f7ed3097d",
+      "reverse": [
+        [
+          "    \"v2FocusTalk\": true,\n    \"v2CoworkerTalk\": true,\n    \"v2LoverTalk\": false,\n",
+          "    \"v2FocusTalk\": true,\n    \"v2LoverTalk\": false,\n"
+        ]
+      ]
+    },
+    "web/play/screens/bomb.js": {
+      "before": "6ed64733b589e6a0ed78c55cbc38f55ec5647e0be78a6b51e1681ef1c1e1ccde",
+      "after": "9991f740251d4222cc2face57add5d1fbd6a75764464cec173a5a3b52de25e02",
+      "reverse": [
+        [
+          "  let resume = null, penalty = '', over = false;\n  /* The switch was used on a paused game: its page may no longer fit, but the game is still this one. */\n  let dropped = false;\n\n",
+          "  let resume = null, penalty = '', over = false;\n\n"
+        ],
+        [
+          "        add(body, art, head(t('start.head')));\n        const again = parts && resume ? button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); }) : null;\n        if (canClose) {\n",
+          "        add(body, art, head(t('start.head')));\n        if (canClose) {\n"
+        ],
+        [
+          "          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            if (resume) { resume = null; dropped = true; again?.remove(); }\n          });\n          const paintToggle = () => {\n",
+          "          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
+        ],
+        [
+          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(again ? [again] : []), sound);\n      },\n",
+          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); })] : []), sound);\n      },\n"
+        ],
+        [
+          "    draw.mark(item);\n    question = item.text.replace(/\\.$/, ''); // frame 22: a question has no full stop\n  }\n",
+          "    draw.mark(item);\n    question = item.text;\n  }\n"
+        ],
+        [
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
+        ]
+      ]
+    },
+    "web/play/screens/ideal-type.js": {
+      "before": "197b7fcf6ea227366a8ec297fc157c835170b35605cf66228d8544ba35f327d4",
+      "after": "c4505ac807bb8fff29fd5c67cb9615288f5b94bf143b59d6dd96c7b1d0bcdc0e",
+      "reverse": [
+        [
+          "  let resume = null, over = false;\n  /* The switch was used on a paused game: its deal may no longer fit, but the game is still this one. */\n  let dropped = false;\n  /** Back to the start page, which then offers this same screen again. */\n",
+          "  let resume = null, over = false;\n  /** Back to the start page, which then offers this same screen again. */\n"
+        ],
+        [
+          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        const resumer = again ? button(screen, 'quiet', part('resume'), again) : null;\n        if (canClose) {\n",
+          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        if (canClose) {\n"
+        ],
+        [
+          "          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            if (resume) { resume = null; dropped = true; resumer.remove(); }\n          });\n          const paintToggle = () => {\n",
+          "          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
+        ],
+        [
+          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(resumer ? [resumer] : []), how);\n      },\n",
+          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);\n      },\n"
+        ],
+        [
+          "        const kinds = el('div', 'kinds');\n        /* Frame 61 shows no chip for the close-friend cards. */\n        for (const category of state.categories.filter(c => c !== 'close')) {\n          add(kinds,add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n",
+          "        const kinds = el('div', 'kinds');\n        for (const category of state.categories) {\n          add(kinds, add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n"
+        ],
+        [
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
         ]
       ]
     }
