@@ -276,34 +276,6 @@
         ]
       ]
     },
-    "public/assets/base.css": {
-      "before": "8113ef8884d85099b44fa1a10cb7785f43c22d67e857198178c57b427aa37219",
-      "after": "9b21d1c43bd656a90a76c43aa7b542eca405a4bac319dba8ca56f18a57b43f6e",
-      "reverse": [
-        [
-          "}\n/* A play screen is the whole page (no tab bar): the bottom gutter goes too, or a light band shows under dark screens. */\n.screen-bleed:has(> .play-root) { margin-bottom: calc(-1 * var(--space-2xl)); }\n\n",
-          "}\n\n"
-        ],
-        [
-          ".board-queue__remaining { margin: 0; text-align: center; }\n/* Face-down cards (approved P5 page, part 2). */\n.board-queue__pick { display: flex; flex-direction: column; gap: 12px; }\n.board-queue__pick[hidden], .board-star[hidden] { display: none; }\n[data-picks] .board-queue__title { line-height: 1.4; }\n/* Opened face-down cards leave the role grid: same card width as there, one column. */\n.board-opened { margin-top: var(--space-md); gap: var(--space-md); }\n.board-opened .board-card { width: auto; }\n.board-opened .board-hero .board-card { width: 100%; }\n.board-opened:empty { display: none; }\n.board-queue__turn { margin: 0; font-size: 16px; font-weight: 700; }\n.board-queue__backs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }\n.board-queue__back { display: block; min-width: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }\n.board-queue__back img { display: block; width: 100%; height: auto; }\n.board-queue__back[data-opened] { visibility: hidden; }\n.board-queue__back:disabled { opacity: .45; cursor: default; }\n/* Star joining (approved P5 page, part 1). */\n.board-star { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg) var(--space-md); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }\n/* At 320 the app page is 6px narrower on each side than the drawn one: take the drawn width there. */\n@media (max-width: 340px) { .board-star { margin-inline: calc(-1 * 6px); } }\n.board-star__title, .board-star__say, .board-star__note { margin: 0; }\n.board-star__title { font-size: 18px; font-weight: 700; }\n.board-star__say, .board-star__note { font-size: 15px; }\n.board-star__sky { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1 / 1; margin: 0 auto; }\n.board-star__sky--crowded { aspect-ratio: 5 / 8; }\n.board-star__sky--crowded .board-star__star { width: 52px; }\n.board-star__lines, .board-star__lines > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }\n.board-star__star { position: absolute; width: 64px; min-height: 64px; padding: 0; transform: translate(-50%, -26px); border: 0; background: none; color: var(--color-text); font: inherit; font-size: 14px; line-height: 1.3; text-align: center; cursor: pointer; }\n.board-star__art { display: block; }\n.board-star__star svg { display: block; width: 44px; height: 46px; margin: 0 auto; overflow: visible; }\n.board-star__star .f { fill: var(--color-surface); stroke: var(--talk-obj-wood-deep); stroke-width: 2; stroke-dasharray: 3, 3; }\n.board-star__name { padding: 1px 6px; border-radius: 6px; background: var(--color-surface); overflow-wrap: anywhere; }\n/* 9 to 12 people is not on the approved page: that layout keeps one clipped line. */\n.board-star__sky--crowded .board-star__name { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }\n.board-star__star[aria-pressed=\"true\"] { font-weight: 700; cursor: default; }\n.board-star__star:focus-visible, .board-queue__back:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }\n/* R4-14b 플립 시작 */\n",
-          ".board-queue__remaining { margin: 0; text-align: center; }\n/* R4-14b 플립 시작 */\n"
-        ]
-      ]
-    },
-    "public/assets/v2-today.css": {
-      "before": "b0d079b8701e31dcd9937522e932d4fb8dcb59d45266f002310c91fed4ecf292",
-      "after": "07ccad7b57a24525e232fbddd77dfaee2c523025158d87870ab93a79c71635de",
-      "reverse": [
-        [
-          ".v2-group-result .board-card { border-radius: var(--v2-radius-card-l); box-shadow: var(--v2-shadow-object-s); padding: var(--v2-space-card); }\n.v2-group-result :is(.board-roles, .board-opened) > .board-card { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-md); position: relative; }\n.v2-group-result .board-card__head { grid-column: 2; }\n",
-          ".v2-group-result .board-card { border-radius: var(--v2-radius-card-l); box-shadow: var(--v2-shadow-object-s); padding: var(--v2-space-card); }\n.v2-group-result .board-roles > .board-card { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-md); position: relative; }\n.v2-group-result .board-card__head { grid-column: 2; }\n"
-        ],
-        [
-          ".v2-group-result .board-card:nth-child(3n) .board-card__emoji { background: var(--situation-party); }\n/* Opened cards are prepended (newest first): count from the end so a card keeps its circle colour. */\n.v2-group-result .board-opened > .board-card .board-card__emoji { background: var(--situation-bond); }\n.v2-group-result .board-opened > .board-card:nth-last-child(2n) .board-card__emoji { background: var(--situation-bored); }\n.v2-group-result .board-opened > .board-card:nth-last-child(3n) .board-card__emoji { background: var(--situation-party); }\n.v2-group-result .board-card > :not(.board-card__head) { grid-column: 2; margin-top: var(--space-sm); }\n",
-          ".v2-group-result .board-card:nth-child(3n) .board-card__emoji { background: var(--situation-party); }\n.v2-group-result .board-card > :not(.board-card__head) { grid-column: 2; margin-top: var(--space-sm); }\n"
-        ]
-      ]
-    },
     "web/boardView.js": {
       "before": "79fce97998b1cfe05024eb9c348f4dee155d6415e2574a2adb0b50b38cefe52c",
       "after": "b08af64c0477a4954d6ced1dd1e447e1bda39d95e79fdf8e3ee5f398bd027d0b",
@@ -349,24 +321,6 @@
         [
           "    play.tool.art = cover;\n    // 「바로 볼게요.」 before a question: a recommendation, not drawn. The worry reads as \"hard\", the way as listening.\n    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers.care ?? 'hard', answers.way ?? 'listen', n) });\n  }\n",
           "    play.tool.art = cover;\n    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers.care, answers.way ?? 'listen', n) });\n  }\n"
-        ]
-      ]
-    },
-    "web/screens/join-waiting.js": {
-      "before": "3229fd9128a0d5a701e65f793477e1cf37ce71896d2e71a114730f5fd3f46668",
-      "after": "8286fa20ee65a366d26e1064fccd6784e116cd337694275c0866cc91c87e3bb9",
-      "reverse": [
-        [
-          "export const SEAT_CSS = `<style>\n.jw-seats.party-roster { padding: 18px 8px; border-radius: 22px; }\n.join-waiting__status[data-role=\"joinStatus\"] { flex-wrap: wrap; justify-content: center; text-align: center; }\n.jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 22px 20px 0; }\n.jw-title { font-size: 16px; font-weight: 600; min-width: 0; }\n",
-          "export const SEAT_CSS = `<style>\n.jw-seats.party-roster { padding: 18px 8px; }\n.join-waiting__status[data-role=\"joinStatus\"] { flex-wrap: wrap; justify-content: center; text-align: center; }\n.jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 0; }\n.jw-title { font-size: 16px; font-weight: 600; min-width: 0; }\n"
-        ],
-        [
-          ".jw-back { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 20px; line-height: 1; cursor: pointer; }\n.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(3.9em, 23%), 100%), 1fr)); align-items: start; gap: 10px 4px; }\n.jw-seats .party-roster__row, .jw-seats .party-roster__waiting { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; text-align: center; }\n",
-          ".jw-back { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 20px; line-height: 1; cursor: pointer; }\n.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(3.9em, 100%), 1fr)); align-items: start; gap: 10px 4px; }\n.jw-seats .party-roster__row, .jw-seats .party-roster__waiting { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; text-align: center; }\n"
-        ],
-        [
-          ".jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; }\n.jw-seats .party-roster__waiting .party-roster__name { font-weight: 400; }\n/* Frames 167/168 spacing and type; the markup keeps the mirrored inline values. */\n.jw-screen > div:first-of-type { gap: 14px !important; padding-bottom: 0 !important; }\n.jw-screen .jw-talk .join-waiting__status { font-size: var(--type-body-size); line-height: var(--type-body-line); }\n.jw-screen h1 { font-size: 22px !important; line-height: 31px; }\n.jw-screen .jw-body { padding: 18px 20px 20px !important; gap: 18px !important; }\n.jw-screen .join-waiting__action { font-size: 16px !important; line-height: 24px; font-weight: 500 !important; padding: 12px 16px !important; }\n.jw-screen .join-waiting__action:not(:disabled) { color: var(--color-text) !important; border-color: var(--color-border-strong) !important; }\n</style>`;\n",
-          ".jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; }\n</style>`;\n"
         ]
       ]
     },
@@ -556,24 +510,6 @@
         ]
       ]
     },
-    "public/assets/play.css": {
-      "before": "2ea0d9f6c746340b3b07cda7ebaf45a212a3a02f83de47a4b6fa5cd4f279576a",
-      "after": "13faef4498c85f8bc5cfd03615f26ffb8db56691a1d981cb3edb7cfd6cf87e4c",
-      "reverse": [
-        [
-          ".play-root .who .name b { text-align: center; }\n.play-root .who .name small:empty { display: none; } /* not picked: no gap for a number that is not there */\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n",
-          ".play-root .who .name b { text-align: center; }\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n"
-        ],
-        [
-          ".play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root .m-hop .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root .duo .won svg { transform-origin: 50% 100%; animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n",
-          ".play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root :is(.m-hop, .votes, .tally > span:has(em), .bars > div:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root :is(.names, .whos) [aria-pressed=\"true\"] .mv { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button[aria-pressed=\"true\"] svg, .play-root .duo .won svg { transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n"
-        ],
-        [
-          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; max-width: 84px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n",
-          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n"
-        ]
-      ]
-    },
     "public/index.html": {
       "before": "a748cf27653176e306eaf48f29b8a502ac82a94310ea7752ab3d3dd2f7b151c0",
       "after": "b0506738af3013b6f4b0ba3bcfeba1100123362079d52d6b39ed33fb3c3fc40c",
@@ -732,80 +668,6 @@
         ]
       ]
     },
-    "tools/copy-plain.baseline.json": {
-      "before": "571574a56a2d6e29cb88ff3890a1956efddfdb7dfdb5482ff5d8740befb0beba",
-      "after": "b9373a4aba0cfbf068688bcaa3bd85163449ae9895ac1d4d21f72687a9d8e7ff",
-      "reverse": [
-        [
-          "    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say.help\", \"rule\": \"length\", \"text\": \"{good}일은 도움 되는 것이 가장 많고, {care}일은 신경 쓸 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n",
-          "    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n"
-        ],
-        [
-          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.message\", \"rule\": \"ending\", \"text\": \"너도 오늘 카드 뽑아 봐\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; 12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.notCard\", \"rule\": \"metaphor\", \"text\": \"내 카드와 결과\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n",
-          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n"
-        ],
-        [
-          "      \"/josa/topic/1\": \"label\",\n      \"/josa/subject/0\": \"label\",\n      \"/josa/subject/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n",
-          "      \"/josa/topic/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n"
-        ],
-        [
-          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\",\n      \"/almanac/name\": \"label\",\n      \"/almanac/say\": \"sentence\",\n      \"/almanac/me\": \"sentence\",\n      \"/almanac/picked\": \"sentence\",\n      \"/almanac/act\": \"label\",\n      \"/almanac/help\": \"sentence\",\n      \"/almanac/oneMore\": \"sentence\",\n      \"/almanac/turnAct\": \"label\",\n      \"/almanac/yesterday\": \"label\",\n      \"/almanac/dayOnly\": \"label\",\n      \"/almanac/date\": \"label\",\n      \"/almanac/opened\": \"sentence\",\n      \"/almanac/goodTitle\": \"label\",\n      \"/almanac/avoidTitle\": \"label\",\n      \"/almanac/silent\": \"sentence\",\n      \"/almanac/keep\": \"label\",\n      \"/almanac/answerGood\": \"sentence\",\n      \"/almanac/answerAvoid\": \"sentence\",\n      \"/almanac/pageTitle\": \"label\",\n      \"/almanac/timeTitle\": \"label\",\n      \"/almanac/time\": \"label\",\n      \"/almanac/slots/morning\": \"label\",\n      \"/almanac/slots/afternoon\": \"label\",\n      \"/almanac/slots/evening\": \"label\",\n      \"/almanac/slots/night\": \"label\",\n      \"/almanac/dirs/east\": \"label\",\n      \"/almanac/dirs/west\": \"label\",\n      \"/almanac/dirs/south\": \"label\",\n      \"/almanac/dirs/north\": \"label\",\n      \"/almanac/dirs/center\": \"label\",\n      \"/almanac/tagGood\": \"label\",\n      \"/almanac/tagAvoid\": \"label\",\n      \"/almanac/todoGood\": \"label\",\n      \"/almanac/why\": \"sentence\",\n      \"/almanac/things/0/id\": \"label\",\n      \"/almanac/things/0/topic\": \"label\",\n      \"/almanac/things/0/name\": \"label\",\n      \"/almanac/things/0/act\": \"label\",\n      \"/almanac/things/0/does\": \"label\",\n      \"/almanac/things/0/start\": \"label\",\n      \"/almanac/things/0/ready\": \"label\",\n      \"/almanac/things/1/id\": \"label\",\n      \"/almanac/things/1/topic\": \"label\",\n      \"/almanac/things/1/name\": \"label\",\n      \"/almanac/things/1/act\": \"label\",\n      \"/almanac/things/1/does\": \"label\",\n      \"/almanac/things/1/start\": \"label\",\n      \"/almanac/things/1/ready\": \"label\",\n      \"/almanac/things/2/id\": \"label\",\n      \"/almanac/things/2/topic\": \"label\",\n      \"/almanac/things/2/name\": \"label\",\n      \"/almanac/things/2/act\": \"label\",\n      \"/almanac/things/2/does\": \"label\",\n      \"/almanac/things/2/start\": \"label\",\n      \"/almanac/things/2/ready\": \"label\",\n      \"/almanac/things/3/id\": \"label\",\n      \"/almanac/things/3/topic\": \"label\",\n      \"/almanac/things/3/name\": \"label\",\n      \"/almanac/things/3/act\": \"label\",\n      \"/almanac/things/3/does\": \"label\",\n      \"/almanac/things/3/start\": \"label\",\n      \"/almanac/things/3/ready\": \"label\",\n      \"/almanac/book/move\": \"label\",\n      \"/almanac/book/letter\": \"label\",\n      \"/almanac/book/purse\": \"label\",\n      \"/almanac/book/shoes\": \"label\"\n    },\n",
-          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\"\n    },\n"
-        ],
-        [
-          "      \"/bag.caution\": \"label\",\n      \"/why.saju.0\": \"sentence\",\n      \"/why.saju.1\": \"sentence\",\n      \"/why.elements.0\": \"sentence\",\n      \"/why.elements.1\": \"sentence\",\n      \"/why.numbers.0\": \"sentence\",\n      \"/why.numbers.1\": \"sentence\",\n      \"/why.monthYear.0\": \"sentence\",\n      \"/why.monthYear.1\": \"sentence\",\n      \"/why.star.0\": \"sentence\",\n      \"/why.star.1\": \"sentence\",\n      \"/chart.elements.title\": \"label\",\n      \"/chart.week.title\": \"label\",\n",
-          "      \"/bag.caution\": \"label\",\n      \"/why.star\": \"sentence\",\n      \"/chart.week.title\": \"label\",\n"
-        ],
-        [
-          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn.good.0\": \"sentence\",\n      \"/result.answer.turn.good.1\": \"sentence\",\n      \"/result.answer.turn.good.2\": \"sentence\",\n      \"/result.answer.turn.good.3\": \"sentence\",\n      \"/result.answer.turn.good.4\": \"sentence\",\n      \"/result.answer.turn.good.5\": \"sentence\",\n      \"/result.answer.turn.good.6\": \"sentence\",\n      \"/result.answer.turn.low.0\": \"sentence\",\n      \"/result.answer.turn.low.1\": \"sentence\",\n      \"/result.answer.turn.low.2\": \"sentence\",\n      \"/result.answer.turn.low.3\": \"sentence\",\n      \"/result.answer.turn.low.4\": \"sentence\",\n      \"/result.answer.turn.low.5\": \"sentence\",\n      \"/result.answer.turn.low.6\": \"sentence\",\n      \"/result.answer.sleepy.good.0\": \"sentence\",\n      \"/result.answer.sleepy.good.1\": \"sentence\",\n      \"/result.answer.sleepy.good.2\": \"sentence\",\n      \"/result.answer.sleepy.good.3\": \"sentence\",\n      \"/result.answer.sleepy.good.4\": \"sentence\",\n      \"/result.answer.sleepy.good.5\": \"sentence\",\n      \"/result.answer.sleepy.good.6\": \"sentence\",\n      \"/result.answer.sleepy.low.0\": \"sentence\",\n      \"/result.answer.sleepy.low.1\": \"sentence\",\n      \"/result.answer.sleepy.low.2\": \"sentence\",\n      \"/result.answer.sleepy.low.3\": \"sentence\",\n      \"/result.answer.sleepy.low.4\": \"sentence\",\n      \"/result.answer.sleepy.low.5\": \"sentence\",\n      \"/result.answer.sleepy.low.6\": \"sentence\",\n      \"/result.answer.hard.good.0\": \"sentence\",\n      \"/result.answer.hard.good.1\": \"sentence\",\n      \"/result.answer.hard.good.2\": \"sentence\",\n      \"/result.answer.hard.good.3\": \"sentence\",\n      \"/result.answer.hard.good.4\": \"sentence\",\n      \"/result.answer.hard.good.5\": \"sentence\",\n      \"/result.answer.hard.good.6\": \"sentence\",\n      \"/result.answer.hard.low.0\": \"sentence\",\n      \"/result.answer.hard.low.1\": \"sentence\",\n      \"/result.answer.hard.low.2\": \"sentence\",\n      \"/result.answer.hard.low.3\": \"sentence\",\n      \"/result.answer.hard.low.4\": \"sentence\",\n      \"/result.answer.hard.low.5\": \"sentence\",\n      \"/result.answer.hard.low.6\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n",
-          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn\": \"sentence\",\n      \"/result.answer.sleepy\": \"sentence\",\n      \"/result.answer.hard\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n"
-        ],
-        [
-          "      \"/result.art\": \"sentence\",\n      \"/result.answer.stage.before\": \"sentence\",\n      \"/result.answer.stage.late\": \"sentence\",\n      \"/result.answer.share\": \"sentence\",\n",
-          "      \"/result.art\": \"sentence\",\n      \"/result.answer.share\": \"sentence\",\n"
-        ],
-        [
-          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/pick/title\": \"label\",\n      \"/board/pick/hint\": \"sentence\",\n      \"/board/pick/turn\": \"sentence\",\n      \"/board/pick/turnAgain\": \"sentence\",\n      \"/board/pick/back\": \"label\",\n      \"/board/starJoin/title\": \"label\",\n      \"/board/starJoin/none\": \"sentence\",\n      \"/board/starJoin/some\": \"sentence\",\n      \"/board/starJoin/done\": \"sentence\",\n      \"/board/starJoin/note\": \"sentence\",\n      \"/board/starJoin/again\": \"label\",\n      \"/board/recital/label\": \"label\",\n",
-          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/recital/label\": \"label\",\n"
-        ],
-        [
-          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmKeep\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n",
-          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n"
-        ],
-        [
-          "      \"/wheels.title\": \"label\",\n      \"/zodiac.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n",
-          "      \"/wheels.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n"
-        ],
-        [
-          "      \"/chart.saju.say\": \"sentence\",\n      \"/chart.saju.say.care\": \"sentence\",\n      \"/chart.saju.say.-1.0\": \"sentence\",\n",
-          "      \"/chart.saju.say\": \"sentence\",\n      \"/chart.saju.say.-1.0\": \"sentence\",\n"
-        ],
-        [
-          "      \"/chart.week.say\": \"sentence\",\n      \"/chart.week.say.help\": \"sentence\",\n      \"/chart.span.title\": \"label\",\n",
-          "      \"/chart.week.say\": \"sentence\",\n      \"/chart.span.title\": \"label\",\n"
-        ],
-        [
-          "      \"/chart.span.say\": \"sentence\",\n      \"/chart.span.say.care\": \"sentence\",\n      \"/chart.numbers.title\": \"label\",\n",
-          "      \"/chart.span.say\": \"sentence\",\n      \"/chart.numbers.title\": \"label\",\n"
-        ],
-        [
-          "      \"/tag.todo.later\": \"label\",\n      \"/tag.slip.1\": \"label\",\n      \"/tag.slip.2\": \"label\",\n      \"/tag.slip.3\": \"label\",\n      \"/tag.slip.4\": \"label\",\n      \"/tag.slip.5\": \"label\",\n      \"/tag.slip.6\": \"label\",\n      \"/tag.slip.7\": \"label\",\n      \"/tag.slip.8\": \"label\",\n      \"/tag.slip.9\": \"label\",\n      \"/tag.slip.10\": \"label\",\n      \"/tag.slip.11\": \"label\",\n      \"/tag.slip.12\": \"label\",\n      \"/tag.slip.13\": \"label\",\n      \"/tag.slip.14\": \"label\",\n      \"/tag.slip.15\": \"label\",\n      \"/tag.slip.16\": \"label\",\n      \"/tag.slip.17\": \"label\",\n      \"/tag.slip.18\": \"label\",\n      \"/tag.slip.19\": \"label\",\n      \"/tag.slip.20\": \"label\",\n      \"/tag.slip.21\": \"label\",\n      \"/asked\": \"sentence\",\n",
-          "      \"/tag.todo.later\": \"label\",\n      \"/asked\": \"sentence\",\n"
-        ],
-        [
-          "      \"/birthHelp\": \"sentence\",\n      \"/birthExample\": \"label\",\n      \"/calendarLabel\": \"label\",\n",
-          "      \"/birthHelp\": \"sentence\",\n      \"/calendarLabel\": \"label\",\n"
-        ],
-        [
-          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/tag.face.memo.0\": \"label\",\n      \"/tag.face.memo.1\": \"label\",\n      \"/tag.face.memo.2\": \"label\",\n      \"/tag.face.memo.3\": \"label\",\n      \"/tag.face.memo.4\": \"label\",\n      \"/tag.face.memo.5\": \"label\",\n      \"/tag.face.solve.0\": \"label\",\n      \"/tag.face.solve.1\": \"label\",\n      \"/tag.face.solve.2\": \"label\",\n      \"/tag.face.solve.3\": \"label\",\n      \"/tag.face.solve.4\": \"label\",\n      \"/tag.face.solve.5\": \"label\",\n      \"/tag.face.write.0\": \"label\",\n      \"/tag.face.write.1\": \"label\",\n      \"/tag.face.write.2\": \"label\",\n      \"/tag.face.write.3\": \"label\",\n      \"/tag.face.write.4\": \"label\",\n      \"/tag.face.write.5\": \"label\",\n      \"/prep.1.title\": \"label\",\n",
-          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/prep.1.title\": \"label\",\n"
-        ],
-        [
-          "    },\n    \"content/ko/_talk/keep.json\": {\n      \"/back\": \"label\",\n      \"/cards.title\": \"label\",\n      \"/cards.count\": \"sentence\",\n      \"/cards.newToday\": \"sentence\",\n      \"/cards.newName\": \"label\",\n      \"/cards.noneNew\": \"sentence\",\n      \"/cards.firstDay\": \"sentence\",\n      \"/cards.all\": \"sentence\",\n      \"/cards.empty\": \"sentence\",\n      \"/cards.pick\": \"label\",\n      \"/cards.hint\": \"sentence\",\n      \"/cards.times\": \"label\",\n      \"/cards.todayNew\": \"label\",\n      \"/cards.unmet\": \"label\",\n      \"/cards.week\": \"label\",\n      \"/cards.fine\": \"sentence\",\n      \"/one.first\": \"label\",\n      \"/one.total\": \"label\",\n      \"/one.picture\": \"label\",\n      \"/one.meaning\": \"label\",\n      \"/one.up\": \"label\",\n      \"/one.rev\": \"label\",\n      \"/one.back\": \"label\",\n      \"/date.monthDay\": \"label\",\n      \"/end.added\": \"sentence\",\n      \"/end.had\": \"sentence\",\n      \"/end.open\": \"label\",\n      \"/send.title\": \"label\",\n      \"/send.say\": \"sentence\",\n      \"/send.letterHead\": \"label\",\n      \"/send.message\": \"sentence\",\n      \"/send.notHead\": \"label\",\n      \"/send.notTopic\": \"label\",\n      \"/send.notCard\": \"label\",\n      \"/send.notName\": \"label\",\n      \"/send.go\": \"label\",\n      \"/send.copy\": \"label\",\n      \"/arrive.first\": \"sentence\",\n      \"/arrive.again\": \"sentence\",\n      \"/week.some\": \"sentence\",\n      \"/week.every\": \"sentence\",\n      \"/week.firstDay\": \"sentence\",\n      \"/week.none\": \"sentence\",\n      \"/week.countWords\": \"label\",\n      \"/week.head\": \"label\",\n      \"/week.hint\": \"sentence\",\n      \"/week.weekdays\": \"label\",\n      \"/week.date\": \"label\",\n      \"/week.day\": \"label\",\n      \"/week.today\": \"label\",\n      \"/week.topics\": \"label\",\n      \"/week.cards\": \"label\",\n      \"/week.notPicked\": \"label\",\n      \"/week.unseen\": \"sentence\",\n      \"/week.byTopic\": \"label\",\n      \"/week.again\": \"label\",\n      \"/week.times\": \"label\",\n      \"/week.counted\": \"sentence\",\n      \"/week.device\": \"sentence\",\n      \"/privacy.line\": \"sentence\"\n    },\n    \"content/ko/_talk/work-days.json\": {\n",
-          "    },\n    \"content/ko/_talk/work-days.json\": {\n"
-        ]
-      ]
-    },
     "web/examTalk.js": {
       "before": "5e06560f21766e3219435ecc7f920b24224ceea0e83eb01fb43b59b5db29844c",
       "after": "0b5d27fc11dca11b53d1983659a8c76b2cf5103d14e0c8faefbe59d28eb9adc4",
@@ -833,24 +695,6 @@
         [
           "export const SLIPS = Object.freeze(Array.from({ length: 21 }, (_, i) => i + 1));\n// Kenny 12/24, approved-mocks/2026-12-24-p5-group-parts.html part 5: one tag per slip, as the table.\nexport const SLIP_TAGS = Object.freeze(Object.fromEntries(\n  'start less check keep start keep start check start less less less keep check start start check keep less check keep'\n    .split(' ').map((tag, i) => [i + 1, tag])));\nexport const BANDS = Object.freeze(['good', 'mid', 'caution']);\n",
           "export const SLIPS = Object.freeze(Array.from({ length: 21 }, (_, i) => i + 1));\nexport const BANDS = Object.freeze(['good', 'mid', 'caution']);\n"
-        ]
-      ]
-    },
-    "web/presentTalk.test.js": {
-      "before": "66110ce7ff685a9c0ca0f200425c687e6ff301f057d838bcea7cf0c3cf201181",
-      "after": "acfdb6844a05ccd575a4118744d1aa01c03ac75d24cf3cc3a84659865e62fda0",
-      "reverse": [
-        [
-          "  ];\n  // 12/24 P3: the sentence sent to a friend and one line of what is not sent, as drawn.\n  const keepDrawn = 'Drawn in approved-mocks 2026-12-24-p3-keep-share.html; ';\n  const keepLine = keepDrawn + '12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)';\n  const keepShown = keepDrawn + 'APPROVED_DESIGNS P3 (all recommendations)';\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n",
-          "  ];\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n"
-        ],
-        [
-          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.week.say.help', 'length', 'Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)'],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n",
-          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n"
-        ],
-        [
-          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    ['keep.json', '/send.message', 'ending', keepLine],\n    ['keep.json', '/send.notCard', 'metaphor', keepShown],\n    // 12/24 P1 day tools, approved as written (17:55).\n",
-          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    // 12/24 P1 day tools, approved as written (17:55).\n"
         ]
       ]
     },
@@ -969,28 +813,6 @@
         [
           "      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${go}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle'), parts: [say, keep] },\n      unchanged: unapproved('result.unchanged'),\n      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${go}`) },\n      method: { title: unapproved(`result.methodTitle.${go}`), lines: [unapproved(`result.method.${go}`), unapproved('result.methodMore')] },\n    };\n",
           "      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${answers.go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answers.go}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${answers.go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle'), parts: [say, keep] },\n      unchanged: unapproved('result.unchanged'),\n      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${answers.go}`) },\n      method: { title: unapproved(`result.methodTitle.${answers.go}`), lines: [unapproved(`result.method.${answers.go}`), unapproved('result.methodMore')] },\n    };\n"
-        ]
-      ]
-    },
-    "web/ui/workResultBlocks.js": {
-      "before": "f5c97f6a1bd6b7c787766b60954e8c028a5f382a352a1f950236f3fd079f03de",
-      "after": "d617c0f2cf2b402ca1dce9fa3a313078f1796ac958cc0f985b4d002ae9b0db6f",
-      "reverse": [
-        [
-          "/** say(key, vars) -> the pack sentence or null. */\nfunction chart(id, data, say, side) {\n  const words = keys => { const said = keys.map(key => say(key)); return said.every(Boolean) ? said : null; };\n",
-          "/** say(key, vars) -> the pack sentence or null. */\nfunction chart(id, data, say) {\n  const words = keys => { const said = keys.map(key => say(key)); return said.every(Boolean) ? said : null; };\n"
-        ],
-        [
-          "    // The saju sentence of this mock was drawn for one pair of letter values; other pairs have their own key or none.\n    const known = chartSentence(id, data, side);\n    lines = [id === 'saju' && !known && why ? say(`chart.saju.say.${why.stemValue}.${why.branchValue}`)\n      // `.help` and `.care` are the other order of a pack's plain line; without one the plain line already reads that way.\n      : known && (say(side === 'help' ? `${known.key}.help` : known.key, known.values) ?? say(known.key.replace(/\\.care$/, ''), known.values))];\n  }\n",
-          "    // The saju sentence of this mock was drawn for one pair of letter values; other pairs have their own key or none.\n    const known = chartSentence(id, data);\n    lines = [id === 'saju' && !known && why ? say(`chart.saju.say.${why.stemValue}.${why.branchValue}`)\n      : known && say(known.key, known.values)];\n  }\n"
-        ],
-        [
-          " * @param {{title:string|null, lines:Array<string|null>}} o.fold\n * @param {'help'|'care'} [o.side] which side the chart sentences say first\n */\nexport function workResultCard({ say, day, art, topic, todo, fold, side, whyFirst = day?.basis === 'saju' }) {\n  const card = box('talk-res'); card.setAttribute('data-talk-result', 'work');\n",
-          " * @param {{title:string|null, lines:Array<string|null>}} o.fold\n */\nexport function workResultCard({ say, day, art, topic, todo, fold, whyFirst = day?.basis === 'saju' }) {\n  const card = box('talk-res'); card.setAttribute('data-talk-result', 'work');\n"
-        ],
-        [
-          "  }\n  if (day) add(card, chart(day.basis, day, say, side), chart('week', day, say, side));\n  add(card, topic);\n",
-          "  }\n  if (day) add(card, chart(day.basis, day, say), chart('week', day, say));\n  add(card, topic);\n"
         ]
       ]
     },
@@ -1179,28 +1001,6 @@
         [
           "      const deps = { el, ...room, firstChar: s => Array.from(String(s ?? ''))[0] || '', getSelfBirth: () => '1994-07-22', selfRealName: () => '민아', getCountry: () => 'KR', getLanguage: () => localStorage.getItem('lumi:lang'),\n        setActiveParty: () => {}, trackRoomJoin: () => {}, mountHostRoom: () => window.mounted = (window.mounted || 0) + 1, scrollToTop: () => {} };\n      document.querySelector('#surface').className = '';\n",
           "      const deps = { el, ...room, firstChar: s => Array.from(String(s ?? ''))[0] || '', getSelfBirth: () => '1994-07-22', selfRealName: () => '민아', getCountry: () => 'KR', getLanguage: () => localStorage.getItem('lumi:lang'),\n        setActiveParty: () => {}, trackRoomJoin: () => {}, mountHostRoom: () => window.mounted = (window.mounted || 0) + 1 };\n      document.querySelector('#surface').className = '';\n"
-        ]
-      ]
-    },
-    "web/join.js": {
-      "before": "3a484ad2e343f9317afe2c31f8f4d82eb8e7ea6b061f05c7b59c9fc530cb6e5b",
-      "after": "9de337064c631f87e2b8e812f7392280b5b226f882b98b6589946cabcefd0c2e",
-      "reverse": [
-        [
-          "import { joinUrlFor, appUrlFor } from './urls.js';\nimport { backTo } from './backTo.js';\nimport { upgradePersonBirth } from './savedPeople.js';\n",
-          "import { joinUrlFor, appUrlFor } from './urls.js';\nimport { upgradePersonBirth } from './savedPeople.js';\n"
-        ],
-        [
-          "  root.replaceChildren(wait);\n  globalThis.scrollTo?.(0, 0); // the form was scrolled to its button: the joined screen starts at its head\n\n",
-          "  root.replaceChildren(wait);\n\n"
-        ],
-        [
-          "      },\n      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { backTo(appUrlFor('#/')); } } // history can hold only the forward #board entry, so never a bare history.back()\n    );\n",
-          "      },\n      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { location.href = appUrlFor('#/'); } } // history can hold only the forward #board entry\n    );\n"
-        ],
-        [
-          "          empty: t('board.empty'),\n          // The approved group mock (12/22) has a back button on every screen. The '#' keeps the document when there is\n          // no waiting entry to step back to (hashchange then shows the waiting room).\n          onBack: () => { backTo(`${location.pathname}${location.search}#`); },\n          locale: getLanguage(), // ★0172 — 호스트와 대칭(빈 자리 인원 판의 조사 해소)\n",
-          "          empty: t('board.empty'),\n          locale: getLanguage(), // ★0172 — 호스트와 대칭(빈 자리 인원 판의 조사 해소)\n"
         ]
       ]
     },
@@ -1752,9 +1552,159 @@
         ]
       ]
     },
+    "web/roomClient.js": {
+      "before": "218c8bb09145e893002c29477a5f1f0f9644179178b846bc99762f8b6f317139",
+      "after": "56a70e8621c1268ad69984f2e15b1d2b5128d40decdc9b3722b8f8ec5afd4cb9",
+      "reverse": [
+        [
+          "export function getRoom(roomId) {\n  return get('get', { roomId }).then(keepSeenOrder);\n}\n\n/* 서버 순서는 created_at(1초)이고 동점 규칙이 없어 폴링 사이에 두 사람이 자리를 바꿀 수 있다.\n * 게임 자리·로스터 색은 순서를 따르므로, 이 화면이 먼저 본 순서를 지키고 새 사람은 뒤에 붙인다. */\nconst seenOrder = new Map(); // room id → member ids, in the order first seen\n\nfunction keepSeenOrder(room) {\n  if (!room?.id || !Array.isArray(room.members)) return room;\n  const seen = seenOrder.get(room.id) ?? [];\n  for (const m of room.members) if (m?.id && !seen.includes(m.id)) seen.push(m.id);\n  seenOrder.set(room.id, seen);\n  const at = (m) => { const i = seen.indexOf(m?.id); return i < 0 ? seen.length : i; };\n  return { ...room, members: [...room.members].sort((a, b) => at(a) - at(b)) };\n}\n",
+          "export function getRoom(roomId) {\n  return get('get', { roomId });\n}\n"
+        ]
+      ]
+    },
+    "public/assets/base.css": {
+      "before": "8113ef8884d85099b44fa1a10cb7785f43c22d67e857198178c57b427aa37219",
+      "after": "b3056ac8bc4e2a3bde8c335006aecacf3c6aa23beb6dbbb5eeea4728d75b24ab",
+      "reverse": [
+        [
+          "}\n/* A play screen is the whole page (no tab bar): the bottom gutter goes too, or a light band shows under dark screens. */\n.screen-bleed:has(> .play-root) { margin-bottom: calc(-1 * var(--space-2xl)); }\n\n",
+          "}\n\n"
+        ],
+        [
+          "}\n/* 200% zoom (under 240px wide): the whole date placeholder stays inside the field; the field's size is set inline. */\n@media (max-width: 240px) {\n  .onb-birth > input {\n    font-size: var(--type-h2-size) !important;\n  }\n}\n.onb-content {\n",
+          "}\n.onb-content {\n"
+        ],
+        [
+          ".board-queue__remaining { margin: 0; text-align: center; }\n/* Face-down cards (approved P5 page, part 2). */\n.board-queue__pick { display: flex; flex-direction: column; gap: 12px; }\n.board-queue__pick[hidden], .board-star[hidden] { display: none; }\n[data-picks] .board-queue__title { line-height: 1.4; }\n/* Opened face-down cards leave the role grid: same card width as there, one column. */\n.board-opened { margin-top: var(--space-md); gap: var(--space-md); }\n.board-opened .board-card { width: auto; }\n.board-opened .board-hero .board-card { width: 100%; }\n.board-opened:empty { display: none; }\n.board-queue__turn { margin: 0; font-size: 16px; font-weight: 700; }\n.board-queue__backs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }\n.board-queue__back { display: block; min-width: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }\n.board-queue__back img { display: block; width: 100%; height: auto; }\n.board-queue__back[data-opened] { visibility: hidden; }\n.board-queue__back:disabled { opacity: .45; cursor: default; }\n/* Star joining (approved P5 page, part 1). */\n.board-star { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg) var(--space-md); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }\n/* At 320 the app page is 6px narrower on each side than the drawn one: take the drawn width there. */\n@media (max-width: 340px) { .board-star { margin-inline: calc(-1 * 6px); } }\n.board-star__title, .board-star__say, .board-star__note { margin: 0; }\n.board-star__title { font-size: 18px; font-weight: 700; }\n.board-star__say, .board-star__note { font-size: 15px; }\n.board-star__sky { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1 / 1; margin: 0 auto; }\n.board-star__sky--crowded { aspect-ratio: 5 / 8; }\n.board-star__sky--crowded .board-star__star { width: 52px; }\n.board-star__lines, .board-star__lines > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }\n.board-star__star { position: absolute; width: 64px; min-height: 64px; padding: 0; transform: translate(-50%, -26px); border: 0; background: none; color: var(--color-text); font: inherit; font-size: 14px; line-height: 1.3; text-align: center; cursor: pointer; }\n.board-star__art { display: block; }\n.board-star__star svg { display: block; width: 44px; height: 46px; margin: 0 auto; overflow: visible; }\n.board-star__star .f { fill: var(--color-surface); stroke: var(--talk-obj-wood-deep); stroke-width: 2; stroke-dasharray: 3, 3; }\n.board-star__name { padding: 1px 6px; border-radius: 6px; background: var(--color-surface); overflow-wrap: anywhere; }\n/* 9 to 12 people is not on the approved page: that layout keeps one clipped line. */\n.board-star__sky--crowded .board-star__name { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }\n.board-star__star[aria-pressed=\"true\"] { font-weight: 700; cursor: default; }\n.board-star__star:focus-visible, .board-queue__back:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }\n/* R4-14b 플립 시작 */\n",
+          ".board-queue__remaining { margin: 0; text-align: center; }\n/* R4-14b 플립 시작 */\n"
+        ],
+        [
+          "\n/* 200% zoom on a small phone (180-200px): the date example fits, the friend-mode switch stays in its card. */\n@media (max-width: 220px) {\n  #app .join-form [data-role=\"birth\"]::placeholder { font-size: var(--type-body-size); }\n  #app .room-waiting [role=\"switch\"] { flex-wrap: wrap; justify-content: flex-end; padding-inline: var(--space-sm) !important; }\n}\n\n/* 그림의 작은 움직임(Kenny 12/22 · 본 = 모임 놀이 시안의 눈 깜박임·두리번·흔들림·폴짝·숨기).\n",
+          "\n/* 그림의 작은 움직임(Kenny 12/22 · 본 = 모임 놀이 시안의 눈 깜박임·두리번·흔들림·폴짝·숨기).\n"
+        ]
+      ]
+    },
+    "public/assets/play.css": {
+      "before": "2ea0d9f6c746340b3b07cda7ebaf45a212a3a02f83de47a4b6fa5cd4f279576a",
+      "after": "93390a83c2f2df4e51aee11a2d46c443d635f3b4e66c20d97b0004865eba2bfc",
+      "reverse": [
+        [
+          ".play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }\n/* 200% zoom: two cards a row would break the Korean names mid-phrase. */\n@media (max-width: 240px) { .play-root .games { grid-template-columns: minmax(0, 1fr); } }\n.play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }\n",
+          ".play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }\n.play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }\n"
+        ],
+        [
+          ".play-root .who .name b { text-align: center; }\n.play-root .who .name small:empty { display: none; } /* not picked: no gap for a number that is not there */\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n",
+          ".play-root .who .name b { text-align: center; }\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n"
+        ],
+        [
+          ".play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root .m-hop .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root .duo .won svg { transform-origin: 50% 100%; animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n",
+          ".play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root :is(.m-hop, .votes, .tally > span:has(em), .bars > div:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root :is(.names, .whos) [aria-pressed=\"true\"] .mv { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button[aria-pressed=\"true\"] svg, .play-root .duo .won svg { transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n"
+        ],
+        [
+          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; max-width: 84px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n",
+          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n"
+        ]
+      ]
+    },
+    "public/assets/v2-today.css": {
+      "before": "b0d079b8701e31dcd9937522e932d4fb8dcb59d45266f002310c91fed4ecf292",
+      "after": "aab460be8d2f73cf63f945e4c95a6775001302e28b8c2b18aeefec746683394b",
+      "reverse": [
+        [
+          ".v2-group-result .board-card { border-radius: var(--v2-radius-card-l); box-shadow: var(--v2-shadow-object-s); padding: var(--v2-space-card); }\n.v2-group-result :is(.board-roles, .board-opened) > .board-card { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-md); position: relative; }\n.v2-group-result .board-card__head { grid-column: 2; }\n",
+          ".v2-group-result .board-card { border-radius: var(--v2-radius-card-l); box-shadow: var(--v2-shadow-object-s); padding: var(--v2-space-card); }\n.v2-group-result .board-roles > .board-card { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-md); position: relative; }\n.v2-group-result .board-card__head { grid-column: 2; }\n"
+        ],
+        [
+          ".v2-group-result .board-card:nth-child(3n) .board-card__emoji { background: var(--situation-party); }\n/* Opened cards are prepended (newest first): count from the end so a card keeps its circle colour. */\n.v2-group-result .board-opened > .board-card .board-card__emoji { background: var(--situation-bond); }\n.v2-group-result .board-opened > .board-card:nth-last-child(2n) .board-card__emoji { background: var(--situation-bored); }\n.v2-group-result .board-opened > .board-card:nth-last-child(3n) .board-card__emoji { background: var(--situation-party); }\n.v2-group-result .board-card > :not(.board-card__head) { grid-column: 2; margin-top: var(--space-sm); }\n",
+          ".v2-group-result .board-card:nth-child(3n) .board-card__emoji { background: var(--situation-party); }\n.v2-group-result .board-card > :not(.board-card__head) { grid-column: 2; margin-top: var(--space-sm); }\n"
+        ],
+        [
+          ".v2-friend-talk .v2-relationship-result__zodiac { width: min(76px, 100%); height: auto; aspect-ratio: 1; }\n/* 200% zoom (under 240px wide): the action words drop under the die, the two dice wrap, and the axis word takes its own line. */\n@media (max-width: 240px) {\n  .v2-friend-talk .v2-friend-talk__job, .v2-friend-talk .v2-friend-talk__pair { flex-wrap: wrap; }\n  .v2-friend-talk .v2-friend-talk__axis .v2-friend-talk__fit { grid-column: 1 / -1; }\n  .talk .talk-lover-res__scene, .talk .talk-lover-res__grade { flex-wrap: wrap; }\n  .talk .talk-lover-res__scene > div:last-child, .talk .talk-lover-res__grade p { flex: 1 1 100%; }\n}\n\n",
+          ".v2-friend-talk .v2-relationship-result__zodiac { width: min(76px, 100%); height: auto; aspect-ratio: 1; }\n\n"
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "before": "571574a56a2d6e29cb88ff3890a1956efddfdb7dfdb5482ff5d8740befb0beba",
+      "after": "f53f62552a70581371a2fd8cc167c255bb2d3b0f841d3fb86e3c005fe49ba7da",
+      "reverse": [
+        [
+          "    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say.help\", \"rule\": \"length\", \"text\": \"{good}일은 도움 되는 것이 가장 많고, {care}일은 신경 쓸 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n",
+          "    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n"
+        ],
+        [
+          "    {\"file\": \"content/ko/_talk/collab-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/friend-result.json\", \"key\": \"/star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n",
+          "    {\"file\": \"content/ko/_talk/collab-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/coworker-talk.json\", \"key\": \"/result.big\", \"rule\": \"metaphor\", \"text\": \"서로에게 필요한 기운을 두 사람이 가지고 있어요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/friend-result.json\", \"key\": \"/star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n"
+        ],
+        [
+          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.message\", \"rule\": \"ending\", \"text\": \"너도 오늘 카드 뽑아 봐\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; 12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.notCard\", \"rule\": \"metaphor\", \"text\": \"내 카드와 결과\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n",
+          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n"
+        ],
+        [
+          "      \"/josa/topic/1\": \"label\",\n      \"/josa/subject/0\": \"label\",\n      \"/josa/subject/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n",
+          "      \"/josa/topic/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n"
+        ],
+        [
+          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\",\n      \"/almanac/name\": \"label\",\n      \"/almanac/say\": \"sentence\",\n      \"/almanac/me\": \"sentence\",\n      \"/almanac/picked\": \"sentence\",\n      \"/almanac/act\": \"label\",\n      \"/almanac/help\": \"sentence\",\n      \"/almanac/oneMore\": \"sentence\",\n      \"/almanac/turnAct\": \"label\",\n      \"/almanac/yesterday\": \"label\",\n      \"/almanac/dayOnly\": \"label\",\n      \"/almanac/date\": \"label\",\n      \"/almanac/opened\": \"sentence\",\n      \"/almanac/goodTitle\": \"label\",\n      \"/almanac/avoidTitle\": \"label\",\n      \"/almanac/silent\": \"sentence\",\n      \"/almanac/keep\": \"label\",\n      \"/almanac/answerGood\": \"sentence\",\n      \"/almanac/answerAvoid\": \"sentence\",\n      \"/almanac/pageTitle\": \"label\",\n      \"/almanac/timeTitle\": \"label\",\n      \"/almanac/time\": \"label\",\n      \"/almanac/slots/morning\": \"label\",\n      \"/almanac/slots/afternoon\": \"label\",\n      \"/almanac/slots/evening\": \"label\",\n      \"/almanac/slots/night\": \"label\",\n      \"/almanac/dirs/east\": \"label\",\n      \"/almanac/dirs/west\": \"label\",\n      \"/almanac/dirs/south\": \"label\",\n      \"/almanac/dirs/north\": \"label\",\n      \"/almanac/dirs/center\": \"label\",\n      \"/almanac/tagGood\": \"label\",\n      \"/almanac/tagAvoid\": \"label\",\n      \"/almanac/todoGood\": \"label\",\n      \"/almanac/why\": \"sentence\",\n      \"/almanac/things/0/id\": \"label\",\n      \"/almanac/things/0/topic\": \"label\",\n      \"/almanac/things/0/name\": \"label\",\n      \"/almanac/things/0/act\": \"label\",\n      \"/almanac/things/0/does\": \"label\",\n      \"/almanac/things/0/start\": \"label\",\n      \"/almanac/things/0/ready\": \"label\",\n      \"/almanac/things/1/id\": \"label\",\n      \"/almanac/things/1/topic\": \"label\",\n      \"/almanac/things/1/name\": \"label\",\n      \"/almanac/things/1/act\": \"label\",\n      \"/almanac/things/1/does\": \"label\",\n      \"/almanac/things/1/start\": \"label\",\n      \"/almanac/things/1/ready\": \"label\",\n      \"/almanac/things/2/id\": \"label\",\n      \"/almanac/things/2/topic\": \"label\",\n      \"/almanac/things/2/name\": \"label\",\n      \"/almanac/things/2/act\": \"label\",\n      \"/almanac/things/2/does\": \"label\",\n      \"/almanac/things/2/start\": \"label\",\n      \"/almanac/things/2/ready\": \"label\",\n      \"/almanac/things/3/id\": \"label\",\n      \"/almanac/things/3/topic\": \"label\",\n      \"/almanac/things/3/name\": \"label\",\n      \"/almanac/things/3/act\": \"label\",\n      \"/almanac/things/3/does\": \"label\",\n      \"/almanac/things/3/start\": \"label\",\n      \"/almanac/things/3/ready\": \"label\",\n      \"/almanac/book/move\": \"label\",\n      \"/almanac/book/letter\": \"label\",\n      \"/almanac/book/purse\": \"label\",\n      \"/almanac/book/shoes\": \"label\"\n    },\n",
+          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\"\n    },\n"
+        ],
+        [
+          "      \"/bag.caution\": \"label\",\n      \"/why.saju.0\": \"sentence\",\n      \"/why.saju.1\": \"sentence\",\n      \"/why.elements.0\": \"sentence\",\n      \"/why.elements.1\": \"sentence\",\n      \"/why.numbers.0\": \"sentence\",\n      \"/why.numbers.1\": \"sentence\",\n      \"/why.monthYear.0\": \"sentence\",\n      \"/why.monthYear.1\": \"sentence\",\n      \"/why.star.0\": \"sentence\",\n      \"/why.star.1\": \"sentence\",\n      \"/chart.elements.title\": \"label\",\n      \"/chart.week.title\": \"label\",\n",
+          "      \"/bag.caution\": \"label\",\n      \"/why.star\": \"sentence\",\n      \"/chart.week.title\": \"label\",\n"
+        ],
+        [
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn.good.0\": \"sentence\",\n      \"/result.answer.turn.good.1\": \"sentence\",\n      \"/result.answer.turn.good.2\": \"sentence\",\n      \"/result.answer.turn.good.3\": \"sentence\",\n      \"/result.answer.turn.good.4\": \"sentence\",\n      \"/result.answer.turn.good.5\": \"sentence\",\n      \"/result.answer.turn.good.6\": \"sentence\",\n      \"/result.answer.turn.low.0\": \"sentence\",\n      \"/result.answer.turn.low.1\": \"sentence\",\n      \"/result.answer.turn.low.2\": \"sentence\",\n      \"/result.answer.turn.low.3\": \"sentence\",\n      \"/result.answer.turn.low.4\": \"sentence\",\n      \"/result.answer.turn.low.5\": \"sentence\",\n      \"/result.answer.turn.low.6\": \"sentence\",\n      \"/result.answer.sleepy.good.0\": \"sentence\",\n      \"/result.answer.sleepy.good.1\": \"sentence\",\n      \"/result.answer.sleepy.good.2\": \"sentence\",\n      \"/result.answer.sleepy.good.3\": \"sentence\",\n      \"/result.answer.sleepy.good.4\": \"sentence\",\n      \"/result.answer.sleepy.good.5\": \"sentence\",\n      \"/result.answer.sleepy.good.6\": \"sentence\",\n      \"/result.answer.sleepy.low.0\": \"sentence\",\n      \"/result.answer.sleepy.low.1\": \"sentence\",\n      \"/result.answer.sleepy.low.2\": \"sentence\",\n      \"/result.answer.sleepy.low.3\": \"sentence\",\n      \"/result.answer.sleepy.low.4\": \"sentence\",\n      \"/result.answer.sleepy.low.5\": \"sentence\",\n      \"/result.answer.sleepy.low.6\": \"sentence\",\n      \"/result.answer.hard.good.0\": \"sentence\",\n      \"/result.answer.hard.good.1\": \"sentence\",\n      \"/result.answer.hard.good.2\": \"sentence\",\n      \"/result.answer.hard.good.3\": \"sentence\",\n      \"/result.answer.hard.good.4\": \"sentence\",\n      \"/result.answer.hard.good.5\": \"sentence\",\n      \"/result.answer.hard.good.6\": \"sentence\",\n      \"/result.answer.hard.low.0\": \"sentence\",\n      \"/result.answer.hard.low.1\": \"sentence\",\n      \"/result.answer.hard.low.2\": \"sentence\",\n      \"/result.answer.hard.low.3\": \"sentence\",\n      \"/result.answer.hard.low.4\": \"sentence\",\n      \"/result.answer.hard.low.5\": \"sentence\",\n      \"/result.answer.hard.low.6\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n",
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn\": \"sentence\",\n      \"/result.answer.sleepy\": \"sentence\",\n      \"/result.answer.hard\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n"
+        ],
+        [
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.stage.before\": \"sentence\",\n      \"/result.answer.stage.late\": \"sentence\",\n      \"/result.answer.share\": \"sentence\",\n",
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.share\": \"sentence\",\n"
+        ],
+        [
+          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/pick/title\": \"label\",\n      \"/board/pick/hint\": \"sentence\",\n      \"/board/pick/turn\": \"sentence\",\n      \"/board/pick/turnAgain\": \"sentence\",\n      \"/board/pick/back\": \"label\",\n      \"/board/starJoin/title\": \"label\",\n      \"/board/starJoin/none\": \"sentence\",\n      \"/board/starJoin/some\": \"sentence\",\n      \"/board/starJoin/done\": \"sentence\",\n      \"/board/starJoin/note\": \"sentence\",\n      \"/board/starJoin/again\": \"label\",\n      \"/board/recital/label\": \"label\",\n",
+          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/recital/label\": \"label\",\n"
+        ],
+        [
+          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmKeep\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n",
+          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n"
+        ],
+        [
+          "      \"/wheels.title\": \"label\",\n      \"/zodiac.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n",
+          "      \"/wheels.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n"
+        ],
+        [
+          "      \"/chart.saju.say\": \"sentence\",\n      \"/chart.saju.say.care\": \"sentence\",\n      \"/chart.saju.say.-1.0\": \"sentence\",\n",
+          "      \"/chart.saju.say\": \"sentence\",\n      \"/chart.saju.say.-1.0\": \"sentence\",\n"
+        ],
+        [
+          "      \"/chart.week.say\": \"sentence\",\n      \"/chart.week.say.help\": \"sentence\",\n      \"/chart.span.title\": \"label\",\n",
+          "      \"/chart.week.say\": \"sentence\",\n      \"/chart.span.title\": \"label\",\n"
+        ],
+        [
+          "      \"/chart.span.say\": \"sentence\",\n      \"/chart.span.say.care\": \"sentence\",\n      \"/chart.numbers.title\": \"label\",\n",
+          "      \"/chart.span.say\": \"sentence\",\n      \"/chart.numbers.title\": \"label\",\n"
+        ],
+        [
+          "      \"/tag.todo.later\": \"label\",\n      \"/tag.slip.1\": \"label\",\n      \"/tag.slip.2\": \"label\",\n      \"/tag.slip.3\": \"label\",\n      \"/tag.slip.4\": \"label\",\n      \"/tag.slip.5\": \"label\",\n      \"/tag.slip.6\": \"label\",\n      \"/tag.slip.7\": \"label\",\n      \"/tag.slip.8\": \"label\",\n      \"/tag.slip.9\": \"label\",\n      \"/tag.slip.10\": \"label\",\n      \"/tag.slip.11\": \"label\",\n      \"/tag.slip.12\": \"label\",\n      \"/tag.slip.13\": \"label\",\n      \"/tag.slip.14\": \"label\",\n      \"/tag.slip.15\": \"label\",\n      \"/tag.slip.16\": \"label\",\n      \"/tag.slip.17\": \"label\",\n      \"/tag.slip.18\": \"label\",\n      \"/tag.slip.19\": \"label\",\n      \"/tag.slip.20\": \"label\",\n      \"/tag.slip.21\": \"label\",\n      \"/asked\": \"sentence\",\n",
+          "      \"/tag.todo.later\": \"label\",\n      \"/asked\": \"sentence\",\n"
+        ],
+        [
+          "      \"/birthHelp\": \"sentence\",\n      \"/birthExample\": \"label\",\n      \"/calendarLabel\": \"label\",\n",
+          "      \"/birthHelp\": \"sentence\",\n      \"/calendarLabel\": \"label\",\n"
+        ],
+        [
+          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/tag.face.memo.0\": \"label\",\n      \"/tag.face.memo.1\": \"label\",\n      \"/tag.face.memo.2\": \"label\",\n      \"/tag.face.memo.3\": \"label\",\n      \"/tag.face.memo.4\": \"label\",\n      \"/tag.face.memo.5\": \"label\",\n      \"/tag.face.solve.0\": \"label\",\n      \"/tag.face.solve.1\": \"label\",\n      \"/tag.face.solve.2\": \"label\",\n      \"/tag.face.solve.3\": \"label\",\n      \"/tag.face.solve.4\": \"label\",\n      \"/tag.face.solve.5\": \"label\",\n      \"/tag.face.write.0\": \"label\",\n      \"/tag.face.write.1\": \"label\",\n      \"/tag.face.write.2\": \"label\",\n      \"/tag.face.write.3\": \"label\",\n      \"/tag.face.write.4\": \"label\",\n      \"/tag.face.write.5\": \"label\",\n      \"/prep.1.title\": \"label\",\n",
+          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/prep.1.title\": \"label\",\n"
+        ],
+        [
+          "    },\n    \"content/ko/_talk/keep.json\": {\n      \"/back\": \"label\",\n      \"/cards.title\": \"label\",\n      \"/cards.count\": \"sentence\",\n      \"/cards.newToday\": \"sentence\",\n      \"/cards.newName\": \"label\",\n      \"/cards.noneNew\": \"sentence\",\n      \"/cards.firstDay\": \"sentence\",\n      \"/cards.all\": \"sentence\",\n      \"/cards.empty\": \"sentence\",\n      \"/cards.pick\": \"label\",\n      \"/cards.hint\": \"sentence\",\n      \"/cards.times\": \"label\",\n      \"/cards.todayNew\": \"label\",\n      \"/cards.unmet\": \"label\",\n      \"/cards.week\": \"label\",\n      \"/cards.fine\": \"sentence\",\n      \"/one.first\": \"label\",\n      \"/one.total\": \"label\",\n      \"/one.picture\": \"label\",\n      \"/one.meaning\": \"label\",\n      \"/one.up\": \"label\",\n      \"/one.rev\": \"label\",\n      \"/one.back\": \"label\",\n      \"/date.monthDay\": \"label\",\n      \"/end.added\": \"sentence\",\n      \"/end.had\": \"sentence\",\n      \"/end.open\": \"label\",\n      \"/send.title\": \"label\",\n      \"/send.say\": \"sentence\",\n      \"/send.letterHead\": \"label\",\n      \"/send.message\": \"sentence\",\n      \"/send.notHead\": \"label\",\n      \"/send.notTopic\": \"label\",\n      \"/send.notCard\": \"label\",\n      \"/send.notName\": \"label\",\n      \"/send.go\": \"label\",\n      \"/send.copy\": \"label\",\n      \"/arrive.first\": \"sentence\",\n      \"/arrive.again\": \"sentence\",\n      \"/week.some\": \"sentence\",\n      \"/week.every\": \"sentence\",\n      \"/week.firstDay\": \"sentence\",\n      \"/week.none\": \"sentence\",\n      \"/week.countWords\": \"label\",\n      \"/week.head\": \"label\",\n      \"/week.hint\": \"sentence\",\n      \"/week.weekdays\": \"label\",\n      \"/week.date\": \"label\",\n      \"/week.day\": \"label\",\n      \"/week.today\": \"label\",\n      \"/week.topics\": \"label\",\n      \"/week.cards\": \"label\",\n      \"/week.notPicked\": \"label\",\n      \"/week.unseen\": \"sentence\",\n      \"/week.byTopic\": \"label\",\n      \"/week.again\": \"label\",\n      \"/week.times\": \"label\",\n      \"/week.counted\": \"sentence\",\n      \"/week.device\": \"sentence\",\n      \"/privacy.line\": \"sentence\"\n    },\n    \"content/ko/_talk/work-days.json\": {\n",
+          "    },\n    \"content/ko/_talk/work-days.json\": {\n"
+        ]
+      ]
+    },
     "web/app.js": {
       "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
-      "after": "15eea4bd3098655a4df85a37392c10f320e78940d0feca7c37cfdd9dad276141",
+      "after": "8febbe50c8a75440e8e2632ba0eeec67295bbdb69e51dc57c45f2f5f348a0dc3",
       "reverse": [
         [
           " * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.\n */\nimport { backTo } from './backTo.js';\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';\n",
@@ -1819,6 +1769,10 @@
         [
           "    {\n      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.\n      onBack: () => { _partyLiveRoom = null; backTo('#/'); },\n      onShareInvite: () => shareInviteLink(roomId, t('party.title')),\n      // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).\n",
           "    {\n      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.\n      onBack: () => { _partyLiveRoom = null; location.hash = '#/'; },\n      onShareInvite: () => shareInviteLink(roomId, t('party.title')),\n      // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).\n"
+        ],
+        [
+          "    // Not awaited: the board must not wait for the network. A failed send is repeated until the screen is left.\n    let left = false, retryTimer = null;\n    let openFail = null; // made only when every repeat failed: guests are still waiting, so say so\n    const sendOpened = async (delays) => {\n      const res = await setRoomFlags({ roomId, closeFriends: spicyOn, opened: true }).catch(() => ({ error: 'network' }));\n      if (left || !isError(res) || res.error === 'room_not_found' || res.error === 'room_expired') return;\n      if (delays.length) {\n        retryTimer = setTimeout(() => sendOpened(delays.slice(1)), delays[0]);\n        return;\n      }\n      if (!openFail) {\n        openFail = ConnectionBanner({\n          message: t('error.generic'),\n          retryLabel: t('offline.retry'),\n          onRetry: () => { openFail.hide(); sendOpened([]); },\n        });\n        slot.prepend(openFail.el);\n      }\n      openFail.show();\n    };\n    chainCleanup(() => { left = true; clearTimeout(retryTimer); });\n",
+          "    // Not awaited: the board must not wait for the network. A failed send is repeated until the screen is left.\n    let left = false, retryTimer = null;\n    const sendOpened = async (delays) => {\n      const res = await setRoomFlags({ roomId, closeFriends: spicyOn, opened: true }).catch(() => ({ error: 'network' }));\n      if (left || !isError(res) || res.error === 'room_not_found' || res.error === 'room_expired' || !delays.length) return;\n      retryTimer = setTimeout(() => sendOpened(delays.slice(1)), delays[0]);\n    };\n    chainCleanup(() => { left = true; clearTimeout(retryTimer); });\n"
         ],
         [
           "          title: t('board.title'),\n          shareAll: t('board.shareAll'),\n          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { backTo('#/party'); } } : {}),\n          empty: t('board.empty'),\n          // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.\n",
@@ -1918,13 +1872,149 @@
         ]
       ]
     },
-    "web/roomClient.js": {
-      "before": "218c8bb09145e893002c29477a5f1f0f9644179178b846bc99762f8b6f317139",
-      "after": "56a70e8621c1268ad69984f2e15b1d2b5128d40decdc9b3722b8f8ec5afd4cb9",
+    "web/join.js": {
+      "before": "3a484ad2e343f9317afe2c31f8f4d82eb8e7ea6b061f05c7b59c9fc530cb6e5b",
+      "after": "e9a22b9d17bee4b64bb9637604949c31b5960b2fe9f1048c088a202fc073642b",
       "reverse": [
         [
-          "export function getRoom(roomId) {\n  return get('get', { roomId }).then(keepSeenOrder);\n}\n\n/* 서버 순서는 created_at(1초)이고 동점 규칙이 없어 폴링 사이에 두 사람이 자리를 바꿀 수 있다.\n * 게임 자리·로스터 색은 순서를 따르므로, 이 화면이 먼저 본 순서를 지키고 새 사람은 뒤에 붙인다. */\nconst seenOrder = new Map(); // room id → member ids, in the order first seen\n\nfunction keepSeenOrder(room) {\n  if (!room?.id || !Array.isArray(room.members)) return room;\n  const seen = seenOrder.get(room.id) ?? [];\n  for (const m of room.members) if (m?.id && !seen.includes(m.id)) seen.push(m.id);\n  seenOrder.set(room.id, seen);\n  const at = (m) => { const i = seen.indexOf(m?.id); return i < 0 ? seen.length : i; };\n  return { ...room, members: [...room.members].sort((a, b) => at(a) - at(b)) };\n}\n",
-          "export function getRoom(roomId) {\n  return get('get', { roomId });\n}\n"
+          "import { joinUrlFor, appUrlFor } from './urls.js';\nimport { backTo } from './backTo.js';\nimport { upgradePersonBirth } from './savedPeople.js';\n",
+          "import { joinUrlFor, appUrlFor } from './urls.js';\nimport { upgradePersonBirth } from './savedPeople.js';\n"
+        ],
+        [
+          "  root.replaceChildren(wait);\n  globalThis.scrollTo?.(0, 0); // the form was scrolled to its button: the joined screen starts at its head\n\n",
+          "  root.replaceChildren(wait);\n\n"
+        ],
+        [
+          "      },\n      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { backTo(appUrlFor('#/')); } } // history can hold only the forward #board entry, so never a bare history.back()\n    );\n",
+          "      },\n      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { location.href = appUrlFor('#/'); } } // history can hold only the forward #board entry\n    );\n"
+        ],
+        [
+          "          empty: t('board.empty'),\n          // The approved group mock (12/22) has a back button on every screen. The '#' keeps the document when there is\n          // no waiting entry to step back to (hashchange then shows the waiting room).\n          onBack: () => { backTo(`${location.pathname}${location.search}#`); },\n          locale: getLanguage(), // ★0172 — 호스트와 대칭(빈 자리 인원 판의 조사 해소)\n",
+          "          empty: t('board.empty'),\n          locale: getLanguage(), // ★0172 — 호스트와 대칭(빈 자리 인원 판의 조사 해소)\n"
+        ],
+        [
+          "\n/* A busy or failing server gets one quiet second try before the fallback: without the room read, a\n * two-person room is shown the old form and the guest is never asked for the birth hour and calendar. */\nconst READ_RETRY_WAIT_MS = 1000;\nconst PASSING_ERRORS = ['rate_limited', 'db_error', 'internal_error', 'db_connect_failed', 'config_missing', 'config_invalid', 'network'];\nasync function readTwice(read) {\n  try {\n    const res = await read();\n    if (!(isError(res) && PASSING_ERRORS.includes(res.error))) return res;\n  } catch { /* cut connection: one more try */ }\n  await new Promise((resolve) => setTimeout(resolve, READ_RETRY_WAIT_MS));\n  return read();\n}\n\n/**\n",
+          "\n/**\n"
+        ],
+        [
+          "  try {\n    const found = await readTwice(() => api.resolveCode(code));\n    if (found && !isError(found) && typeof found.roomId === 'string' && found.roomId) {\n      const room = await readTwice(() => api.getRoom(found.roomId));\n      if (room && !isError(room) && isV2Room(room)) return { route: 'v2', roomId: found.roomId, room };\n",
+          "  try {\n    const found = await api.resolveCode(code);\n    if (found && !isError(found) && typeof found.roomId === 'string' && found.roomId) {\n      const room = await api.getRoom(found.roomId);\n      if (room && !isError(room) && isV2Room(room)) return { route: 'v2', roomId: found.roomId, room };\n"
+        ],
+        [
+          "  renderProbing(root);\n  const room = await readTwice(() => getRoom(roomId)).catch(() => null);\n  _roomProbed = true;\n",
+          "  renderProbing(root);\n  const room = await getRoom(roomId).catch(() => null);\n  _roomProbed = true;\n"
+        ]
+      ]
+    },
+    "web/presentTalk.test.js": {
+      "before": "66110ce7ff685a9c0ca0f200425c687e6ff301f057d838bcea7cf0c3cf201181",
+      "after": "49b4c8d87748d3b8bf8e05c79241df1cabcb6e09aab5b5b929bd231b490d897b",
+      "reverse": [
+        [
+          "  ];\n  // 12/24 P3: the sentence sent to a friend and one line of what is not sent, as drawn.\n  const keepDrawn = 'Drawn in approved-mocks 2026-12-24-p3-keep-share.html; ';\n  const keepLine = keepDrawn + '12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)';\n  const keepShown = keepDrawn + 'APPROVED_DESIGNS P3 (all recommendations)';\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n",
+          "  ];\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n"
+        ],
+        [
+          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.week.say.help', 'length', 'Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)'],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n",
+          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n"
+        ],
+        [
+          "    ['collab-talk.json', '/chart.star.air', 'metaphor', air],\n    ['friend-result.json', '/star.air', 'metaphor', air],\n",
+          "    ['collab-talk.json', '/chart.star.air', 'metaphor', air],\n    ['coworker-talk.json', '/result.big', 'metaphor', 'Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock'],\n    ['friend-result.json', '/star.air', 'metaphor', air],\n"
+        ],
+        [
+          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    ['keep.json', '/send.message', 'ending', keepLine],\n    ['keep.json', '/send.notCard', 'metaphor', keepShown],\n    // 12/24 P1 day tools, approved as written (17:55).\n",
+          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    // 12/24 P1 day tools, approved as written (17:55).\n"
+        ]
+      ]
+    },
+    "web/screens/join-waiting.js": {
+      "before": "3229fd9128a0d5a701e65f793477e1cf37ce71896d2e71a114730f5fd3f46668",
+      "after": "199e41840a3702b9df5c5b17acfb7d34cdbc5d17ee44f4b77cdc042b0ecf00bf",
+      "reverse": [
+        [
+          "export const SEAT_CSS = `<style>\n.jw-seats.party-roster { padding: 18px 8px; border-radius: 22px; }\n.join-waiting__status[data-role=\"joinStatus\"] { flex-wrap: wrap; justify-content: center; text-align: center; }\n.jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 22px 20px 0; }\n.jw-title { font-size: 16px; font-weight: 600; min-width: 0; }\n.jw-head > .jw-count { margin-left: auto; }\n@media (max-width: 220px) { .jw-head { flex-wrap: wrap; } .jw-title { white-space: nowrap; } }\n.jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }\n",
+          "export const SEAT_CSS = `<style>\n.jw-seats.party-roster { padding: 18px 8px; }\n.join-waiting__status[data-role=\"joinStatus\"] { flex-wrap: wrap; justify-content: center; text-align: center; }\n.jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 0; }\n.jw-title { font-size: 16px; font-weight: 600; min-width: 0; }\n.jw-head > .jw-count { margin-left: auto; }\n.jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }\n"
+        ],
+        [
+          ".jw-back { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 20px; line-height: 1; cursor: pointer; }\n.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(3.9em, 23%), 100%), 1fr)); align-items: start; gap: 10px 4px; }\n.jw-seats .party-roster__row, .jw-seats .party-roster__waiting { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; text-align: center; }\n",
+          ".jw-back { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 20px; line-height: 1; cursor: pointer; }\n.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(3.9em, 100%), 1fr)); align-items: start; gap: 10px 4px; }\n.jw-seats .party-roster__row, .jw-seats .party-roster__waiting { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; text-align: center; }\n"
+        ],
+        [
+          ".jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; }\n.jw-seats .party-roster__waiting .party-roster__name { font-weight: 400; }\n/* Frames 167/168 spacing and type; the markup keeps the mirrored inline values. */\n.jw-screen > div:first-of-type { gap: 14px !important; padding-bottom: 0 !important; }\n.jw-screen .jw-talk .join-waiting__status { font-size: var(--type-body-size); line-height: var(--type-body-line); }\n.jw-screen h1 { font-size: 22px !important; line-height: 31px; }\n.jw-screen .jw-body { padding: 18px 20px 20px !important; gap: 18px !important; }\n.jw-screen .join-waiting__action { font-size: 16px !important; line-height: 24px; font-weight: 500 !important; padding: 12px 16px !important; }\n.jw-screen .join-waiting__action:not(:disabled) { color: var(--color-text) !important; border-color: var(--color-border-strong) !important; }\n</style>`;\n",
+          ".jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; }\n</style>`;\n"
+        ]
+      ]
+    },
+    "web/screens/v2-room-reveal.js": {
+      "before": "ab524b14578e3a03541170188cc3d4786a85eeac79a8476770ae1d8d1d409399",
+      "after": "0c22f810f6f9df77e17b71f2587188da7bc5a6c34ba281b334e1cf55a8fe9f43",
+      "reverse": [
+        [
+          " *   poll:(fn:Function, opts:object)=>{stop:()=>void},\n *   onGone?:()=>void, onNet?:(failCount:number)=>void, onPickLost?:(lost:boolean)=>void,\n *   timer?:{set:Function, clear:Function}\n",
+          " *   poll:(fn:Function, opts:object)=>{stop:()=>void},\n *   onGone?:()=>void, onNet?:(failCount:number)=>void,\n *   timer?:{set:Function, clear:Function}\n"
+        ],
+        [
+          "  const onNet = typeof deps.onNet === 'function' ? deps.onNet : () => {};\n  const onPickLost = typeof deps.onPickLost === 'function' ? deps.onPickLost : () => {};\n  const timer = deps.timer || { set: (f, ms) => setTimeout(f, ms), clear: (id) => clearTimeout(id) };\n",
+          "  const onNet = typeof deps.onNet === 'function' ? deps.onNet : () => {};\n  const timer = deps.timer || { set: (f, ms) => setTimeout(f, ms), clear: (id) => clearTimeout(id) };\n"
+        ],
+        [
+          "  const clearRetry = () => { if (retryId !== null) { timer.clear(retryId); retryId = null; } };\n  /* 망 실패는 서버가 비트를 모른다는 뜻이 아니다 — 안 닿으면 상대가 계속 기다린다. 뒤에서 다시 보낸다(이 화면은 안 기다린다).\n     다 실패하면 알린다(onPickLost) — 안 알리면 고른 사람은 전해진 줄 안다. */\n  let lost = false;\n  const setLost = (v) => { if (lost !== v) { lost = v; onPickLost(v); } };\n  const send = (left) => {\n    Promise.resolve()\n      .then(() => pick({ roomId, memberId: meId }))\n      .then((res) => {\n        if (disposed) return;\n        if (res && ROOM_GONE.has(res.error)) gone();\n        else if (res && res.error === 'db_error') resend(left - 1);\n      }, () => resend(left - 1));\n  };\n  const resend = (left) => {\n    if (disposed) return;\n    if (left <= 0) { setLost(true); return; }\n    retryId = timer.set(() => { retryId = null; send(left); }, REVEAL_POLL_MS);\n  };\n",
+          "  const clearRetry = () => { if (retryId !== null) { timer.clear(retryId); retryId = null; } };\n  /* 망 실패는 서버가 비트를 모른다는 뜻이 아니다 — 안 닿으면 상대가 계속 기다린다. 뒤에서 다시 보낸다(이 화면은 안 기다린다). */\n  const resend = (left) => {\n    if (disposed || left <= 0) return;\n    retryId = timer.set(() => {\n      retryId = null;\n      Promise.resolve()\n        .then(() => pick({ roomId, memberId: meId }))\n        .then((res) => { if (res && res.error === 'db_error') resend(left - 1); }, () => resend(left - 1));\n    }, REVEAL_POLL_MS);\n  };\n"
+        ],
+        [
+          "\n    /** 「다 실패」 알림의 「다시 시도」 — 한 번 더 보낸다. 또 실패하면 다시 알린다. */\n    resendPick() {\n      if (disposed || !lost) return;\n      setLost(false);\n      send(1);\n    },\n\n    /** 화면 이탈 · 방 이동 — 폴러 · 타이머 · 구독을 전부 놓는다(누수 0). */\n",
+          "\n    /** 화면 이탈 · 방 이동 — 폴러 · 타이머 · 구독을 전부 놓는다(누수 0). */\n"
+        ]
+      ]
+    },
+    "web/screens/v2-room-view.js": {
+      "before": "ceb2e68ccf9ef07f3620dadcfba4e55291014ac9d54c411e44e7d2838af4e14a",
+      "after": "215aa4901429c5c34e99eed5f8b5f8b155426125ac0a6f8b9b5242c5a30e3640",
+      "reverse": [
+        [
+          "     꺼짐 = gate null → 아래 room 옵션에 reveal 도 onLeave 포장도 0(요청 본문 · 화면 바이트 동일). 파티 방은 이 함수에 안 온다. */\n  let view = null;\n  let pickFail = null;               // made only when every resend failed: the other person is still waiting\n  const onPickLost = (lost) => {\n    if (!pickFail) {\n      if (!lost) return;\n      pickFail = ConnectionBanner({ message: t('error.generic'), retryLabel: t('offline.retry'), onRetry: () => gate.resendPick() });\n      view.before(pickFail.el);\n    }\n    if (lost) pickFail.show(); else pickFail.hide();\n  };\n  const gate = flag('v2PairReveal') === true && room.kind === 'pair'\n    ? createRevealGate({ roomId: room.id, meId, room, enabled: true, pick: pickRoom, fetchRoom: getRoom, poll: startPolling, onGone, onNet, onPickLost })\n    : null;\n",
+          "     꺼짐 = gate null → 아래 room 옵션에 reveal 도 onLeave 포장도 0(요청 본문 · 화면 바이트 동일). 파티 방은 이 함수에 안 온다. */\n  const gate = flag('v2PairReveal') === true && room.kind === 'pair'\n    ? createRevealGate({ roomId: room.id, meId, room, enabled: true, pick: pickRoom, fetchRoom: getRoom, poll: startPolling, onGone, onNet })\n    : null;\n"
+        ],
+        [
+          "  const differs = dayDiffers(room.day, today);\n  view = renderV2CoupleSteps(inputs.me, room.day, {\n    partner: { ...inputs.them, name: themName },\n",
+          "  const differs = dayDiffers(room.day, today);\n  const view = renderV2CoupleSteps(inputs.me, room.day, {\n    partner: { ...inputs.them, name: themName },\n"
+        ]
+      ]
+    },
+    "web/ui/companyResultParts.js": {
+      "before": "611b1caf90f9853561baf0cb19d5fb55ce7b2ba953dc0a034445d5f4166261d3",
+      "after": "94a7ceaa247d5ef8f7867171c5686a44c7b762caee56cac00285e6537479e85a",
+      "reverse": [
+        [
+          ".talk-duo p { font-weight:500; }\n@media (max-width:240px) { .talk-duo { grid-template-columns:minmax(0,1fr); } }\n.talk-res__sec--todo .btn { width:100%; min-height:48px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); font-weight:500; }\n",
+          ".talk-duo p { font-weight:500; }\n.talk-res__sec--todo .btn { width:100%; min-height:48px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); font-weight:500; }\n"
+        ]
+      ]
+    },
+    "web/ui/workResultBlocks.js": {
+      "before": "f5c97f6a1bd6b7c787766b60954e8c028a5f382a352a1f950236f3fd079f03de",
+      "after": "22750baf54e7ae332ec4bcd286ce33b7520facc4c2f39331343b4d976f7975c3",
+      "reverse": [
+        [
+          "@media (max-width:340px) { .talk-res__scene { gap:10px; } }\n@media (max-width:240px) { .talk-res__scene { flex-wrap:wrap; } .talk-res__scene > div { flex:1 1 100%; } }\n`;\n",
+          "@media (max-width:340px) { .talk-res__scene { gap:10px; } }\n`;\n"
+        ],
+        [
+          "/** say(key, vars) -> the pack sentence or null. */\nfunction chart(id, data, say, side) {\n  const words = keys => { const said = keys.map(key => say(key)); return said.every(Boolean) ? said : null; };\n",
+          "/** say(key, vars) -> the pack sentence or null. */\nfunction chart(id, data, say) {\n  const words = keys => { const said = keys.map(key => say(key)); return said.every(Boolean) ? said : null; };\n"
+        ],
+        [
+          "    // The saju sentence of this mock was drawn for one pair of letter values; other pairs have their own key or none.\n    const known = chartSentence(id, data, side);\n    lines = [id === 'saju' && !known && why ? say(`chart.saju.say.${why.stemValue}.${why.branchValue}`)\n      // `.help` and `.care` are the other order of a pack's plain line; without one the plain line already reads that way.\n      : known && (say(side === 'help' ? `${known.key}.help` : known.key, known.values) ?? say(known.key.replace(/\\.care$/, ''), known.values))];\n  }\n",
+          "    // The saju sentence of this mock was drawn for one pair of letter values; other pairs have their own key or none.\n    const known = chartSentence(id, data);\n    lines = [id === 'saju' && !known && why ? say(`chart.saju.say.${why.stemValue}.${why.branchValue}`)\n      : known && say(known.key, known.values)];\n  }\n"
+        ],
+        [
+          " * @param {{title:string|null, lines:Array<string|null>}} o.fold\n * @param {'help'|'care'} [o.side] which side the chart sentences say first\n */\nexport function workResultCard({ say, day, art, topic, todo, fold, side, whyFirst = day?.basis === 'saju' }) {\n  const card = box('talk-res'); card.setAttribute('data-talk-result', 'work');\n",
+          " * @param {{title:string|null, lines:Array<string|null>}} o.fold\n */\nexport function workResultCard({ say, day, art, topic, todo, fold, whyFirst = day?.basis === 'saju' }) {\n  const card = box('talk-res'); card.setAttribute('data-talk-result', 'work');\n"
+        ],
+        [
+          "  }\n  if (day) add(card, chart(day.basis, day, say, side), chart('week', day, say, side));\n  add(card, topic);\n",
+          "  }\n  if (day) add(card, chart(day.basis, day, say), chart('week', day, say));\n  add(card, topic);\n"
         ]
       ]
     }
