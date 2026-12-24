@@ -6776,7 +6776,14 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     let openFail = null; // made only when every repeat failed: guests are still waiting, so say so
     const sendOpened = async (delays) => {
       const res = await setRoomFlags({ roomId, closeFriends: spicyOn, opened: true }).catch(() => ({ error: 'network' }));
-      if (left || !isError(res) || res.error === 'room_not_found' || res.error === 'room_expired') return;
+      if (left || !isError(res)) return;
+      if (res.error === 'room_not_found' || res.error === 'room_expired') {
+        // Sending again cannot help: say the room is gone and leave the board as it is.
+        const goneNote = el('p', 't-body t-muted', t('v2room.gone'));
+        goneNote.setAttribute('role', 'status');
+        slot.prepend(goneNote);
+        return;
+      }
       if (delays.length) {
         retryTimer = setTimeout(() => sendOpened(delays.slice(1)), delays[0]);
         return;

@@ -119,6 +119,31 @@ test('when every repeat fails the host is told, and a tap sends the flag again',
   await ctx.close();
 });
 
+for (const [error, after] of [['room_not_found', 'first send'], ['room_expired', 'repeat']]) {
+  test(`${error} on the ${after}: the host is told the room is gone, the board stays`, async () => {
+    const { ctx, page, errors } = await hostRoom();
+    let calls = 0;
+    await page.route(isUpdate, (route) => {
+      if (++calls === 1 && after === 'repeat') return route.abort();
+      return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error }) });
+    });
+    await page.locator('[data-act="openBoard"]').click();
+    await boardShown(page);
+    const note = page.getByRole('status').filter({ hasText: KO.v2room.gone });
+    await note.waitFor({ timeout: 8000 });
+    assert.ok(await page.evaluate((text) => {
+      const line = [...document.querySelectorAll('[role="status"]')].find((n) => n.textContent === text);
+      return !!(line.compareDocumentPosition(document.querySelector('[data-kind]')) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }, KO.v2room.gone), 'the line is above the board');
+    assert.equal(await page.getByRole('button', { name: KO.offline.retry }).count(), 0);
+    await sleep(2500);
+    assert.equal(calls, after === 'repeat' ? 2 : 1, 'no further send');
+    assert.equal(await page.locator('[data-kind]').count() > 0, true, 'the board is still there');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
 test('leaving the board stops the repeats', async () => {
   const { ctx, page, errors } = await hostRoom();
   let calls = 0;
