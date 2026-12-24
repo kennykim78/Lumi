@@ -236,7 +236,20 @@ export function resolveCode(code) {
  * @returns {Promise<object|{error:string, message?:string}>} Room 또는 {error}
  */
 export function getRoom(roomId) {
-  return get('get', { roomId });
+  return get('get', { roomId }).then(keepSeenOrder);
+}
+
+/* 서버 순서는 created_at(1초)이고 동점 규칙이 없어 폴링 사이에 두 사람이 자리를 바꿀 수 있다.
+ * 게임 자리·로스터 색은 순서를 따르므로, 이 화면이 먼저 본 순서를 지키고 새 사람은 뒤에 붙인다. */
+const seenOrder = new Map(); // room id → member ids, in the order first seen
+
+function keepSeenOrder(room) {
+  if (!room?.id || !Array.isArray(room.members)) return room;
+  const seen = seenOrder.get(room.id) ?? [];
+  for (const m of room.members) if (m?.id && !seen.includes(m.id)) seen.push(m.id);
+  seenOrder.set(room.id, seen);
+  const at = (m) => { const i = seen.indexOf(m?.id); return i < 0 ? seen.length : i; };
+  return { ...room, members: [...room.members].sort((a, b) => at(a) - at(b)) };
 }
 
 /**
