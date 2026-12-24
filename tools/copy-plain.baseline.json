@@ -21695,6 +21695,7 @@
       "/v2talk/tone/honest": "label",
       "/v2talk/tone/short": "label",
       "/v2talk/topicQuestion": "sentence",
+      "/v2talk/topicTap": "sentence",
       "/v2talk/topic/people": "label",
       "/v2talk/topic/work": "label",
       "/v2talk/topic/money": "label",

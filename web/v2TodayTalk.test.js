@@ -498,6 +498,8 @@ test('see now keeps what was already said',async()=>{
   root=await mount(); assert.equal(step(root),'result');
   const text=one(talk(root),'v2-talk__history').textContent;
   for(const key of ['v2talk.topicQuestion','v2talk.whenQuestion','v2talk.seeNow']) assert.ok(text.includes(t(key)),key);
+  // Mock: the first topic question also says to tap a picture, in the same bubble.
+  assert.ok(text.includes(`${t('v2talk.topicQuestion')} ${t('v2talk.topicTap')}`));
   assert.doesNotMatch(text,new RegExp(t('v2talk.sizeSkipReply')));
 });
 
