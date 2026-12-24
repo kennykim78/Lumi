@@ -7,6 +7,7 @@ import { setPicksOnce, setScene, clearActions } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { parseFeatures, _setFlagsForTest, _resetFlags } from './flags.js';
 import { collectionSentence } from './screens/v2-keep.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 
 const data = new Map();
 globalThis.localStorage = {
@@ -71,7 +72,8 @@ test('the today action store feeds the record only while the flag is on', () => 
 });
 
 test('the sentence over the grid follows the mock', () => {
-  const pack = JSON.parse(readFileSync(new URL('../content/ko/_talk/keep.json', import.meta.url), 'utf8'));
+  const raw = JSON.parse(readFileSync(new URL('../content/ko/_talk/keep.json', import.meta.url), 'utf8'));
+  const pack = strictKeys(raw, Object.keys(raw), 'keepStore: keep.ko');
   const copy = (key, values = {}) => Object.entries(values).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, v), pack[key]);
   const tarot = { 'tarot.emperor.display.name': '황제' };
   const old = { first: '2026-12-20', last: '2026-12-20', count: 1 };
