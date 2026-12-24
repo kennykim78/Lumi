@@ -318,3 +318,7 @@ test('the ending styles are in play.css', () => {
   for (const name of ['dots', 'secret', 'sum', 'whos', 'shead', 'box', 'rows', 'privy', 'luck', 'say']) assert.ok(css.includes(`.play-root .${name}`), name);
   for (const name of ['play-rockabit', 'play-peekbtn']) assert.ok(css.includes(`@keyframes ${name} `), name);
 });
+
+test('long names: the who row of the results stays a row, each name in its own column', () => {
+  assert.match(read('../../../public/assets/play.css'), /\.play-root \.whos button \{[^}]*max-width: 84px;/);
+});
