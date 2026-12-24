@@ -25,17 +25,18 @@ export const CHART_STYLES = `
 `;
 
 /** The wheel at the friend result's crop: larger words, light words on the darker parts. */
-const largeWheel = svg => svg.replace('viewBox="0 0 200 200"', 'viewBox="17 17 166 166"').split('<path ').map(part => {
-  const sized = part.replace(/font-size="11"/g, 'font-size="18.5" dy="-2"').replace(/font-size="12"/g, 'font-size="18.5" dy="2"');
+const largeWheel = (svg, label) => svg.replace('viewBox="0 0 200 200"', 'viewBox="17 17 166 166"').split('<path ').map(part => {
+  const sized = part.replace(/font-size="11"/g, `font-size="${label}" dy="-2"`).replace(/font-size="12"/g, `font-size="${label}" dy="2"`);
   return Number(/fill-opacity="([\d.]+)"/.exec(part)?.[1]) >= 0.61 ? sized.replace(/fill="var\(--color-text\)"/g, 'fill="var(--color-surface)"') : sized;
 }).join('<path ');
 
 /** @returns {Node[]} sections in the mock's order; a chart without its data or words is left out. */
 // The defaults are the company page (page 2). The lover page (page 3) sets the options: the needed energy on
 // elements days only and with its closing line, the star cells on its own turns, long names cut, and
-// namesNameless off, which leaves out a sentence that would name a person by the placeholder label.
+// namesNameless off, which leaves out a sentence that would name a person by the placeholder label, and
+// wheel labels of 16 (the friend and company results keep 18.5).
 export function pairCharts({ say, paired, labels, basis, when, withNeed = true, needBoth = false,
-  starCellsDay = starTurn(when), cutNames = false, namesNameless = true }) {
+  starCellsDay = starTurn(when), cutNames = false, namesNameless = true, wheelLabel = 18.5 }) {
   const named = namesNameless || (!!labels.them && labels.them !== t('v2steps.namePlaceholder'));
   const line = (key, vars) => {
     const raw = say(key);
@@ -64,7 +65,7 @@ export function pairCharts({ say, paired, labels, basis, when, withNeed = true, 
       if (!counts) continue;
       const svg = elementWheel({ counts, labels: Object.fromEntries(ELEMENTS.map(el => [el, elementName(el)])),
         ariaLabel: `${name}: ${ELEMENTS.map(el => `${elementName(el)} ${counts[el] || 0}`).join(', ')}` });
-      const cell = text('', '', 'div'); cell.append(figure(largeWheel(svg), ''), text(name, '', 'b')); grid.appendChild(cell);
+      const cell = text('', '', 'div'); cell.append(figure(largeWheel(svg, wheelLabel), ''), text(name, '', 'b')); grid.appendChild(cell);
     }
     const most = counts => subject(joined(ELEMENTS.filter(el => counts[el] === Math.max(...ELEMENTS.map(key => counts[key]))).map(elementName)));
     const [me, them] = sides;

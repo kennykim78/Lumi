@@ -22567,6 +22567,7 @@
       "/scoreNote": "sentence",
       "/scoreSeed": "sentence",
       "/fixed": "sentence",
+      "/help.quarrel": "sentence",
       "/title": "label",
       "/tag": "label",
       "/set.a.question.want": "sentence",
@@ -23285,7 +23286,8 @@
       "/todo.later.w3": "sentence",
       "/prep.title": "sentence",
       "/prep.total": "sentence",
-      "/result.todoTag": "label"
+      "/result.todoTag": "label",
+      "/help.worry": "sentence"
     },
     "content/ko/_talk/decide-talk.json": {
       "/title": "sentence",
