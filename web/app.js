@@ -8676,7 +8676,7 @@ function renderOnboardingProfile(root, minAge, onDone, edit = null) {
     if (ev.target && ev.target.matches && ev.target.matches('[data-role="birth"]')) note.hidden = true;
   });
   // 신뢰 카피는 모듈이 소유(trust) — 개인정보처리방침 링크는 컴프 밖 컴플라이언스 유지(하단).
-  const privacy = el('a', 't-caption t-muted', t('settings.privacy'));
+  const privacy = el('a', 't-caption t-muted tap-hit', t('settings.privacy'));
   privacy.href = '#/legal/privacy';
   wrap.appendChild(privacy);
 
