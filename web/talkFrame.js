@@ -85,6 +85,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   const speaker = t('v2talk.yeona');
 
   const root = text('', 'talk', 'section'); root.setAttribute('data-talk-play', play.id);
+  if (play.plainLast) root.setAttribute('data-talk-plain', '');
   const style = document.createElement('style'); style.textContent = TALK_STYLES; root.appendChild(style);
   const bar = text('', 'talk__bar', 'div');
   // The head row of the mock: back, title, tag. A screen that already has that row hides this one.
@@ -206,7 +207,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   }
   // The tone control sits above the text it changes.
   function toneChoice(fill, answerBox) {
-    act.appendChild(text(frame.toneQuestion, 't-body', 'h3'));
+    act.appendChild(text(frame.toneQuestion, 't-body talk__tonelab', 'h3'));
     const tones = text('', 'talk__tones', 'div'); tones.setAttribute('role', 'group'); tones.setAttribute('aria-label', frame.toneQuestion);
     const choices = TALK_TONES.map(value => {
       const choice = button(frame[`tone.${value}.label`], () => {
