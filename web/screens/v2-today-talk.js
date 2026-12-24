@@ -8,6 +8,7 @@ import { todayToolSignal, todayToolName, diceAnimal } from '../todayTool.js';
 import { cardBack, cardImage, readingView, rc41Line, rc41Text } from '../rc41Cards.js';
 import { Mascot } from '../ui/mascot.js';
 import { dayColumns, elementWheel, nineCells, starCells, valueBars } from '../ui/charts.js';
+import { animateCharts } from '../ui/chartMotion.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { loadTalkPack, loadTalkCardsPack } from '../v2Pack.js';
 import { EVENTS, track } from '../analytics.js';
@@ -387,14 +388,17 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   }
   function chart(model) {
     const chart = line('', 'v2-talk__chart', 'div');
-    for (const item of daily.timeline) {
+    chart.setAttribute('data-motion-chart', '');
+    for (const [step, item] of daily.timeline.entries()) {
       const column = line('', 'v2-talk__slot', 'div');
       column.setAttribute('data-slot', item.slot); column.setAttribute('data-chosen', String(item.slot === model.chosen));
       column.setAttribute('data-best', String(item.slot === model.best));
       const track = line('', 'v2-talk__bar-track', 'div'); track.setAttribute('aria-hidden', 'true');
       const fill = line('', 'v2-talk__bar-fill', 'span'); fill.style.height = `${item.score}%`; track.appendChild(fill);
+      fill.setAttribute('data-motion', 'grow-up'); fill.setAttribute('data-step', String(step));
       column.appendChild(track); column.appendChild(line(slotName(item.slot)));
-      column.appendChild(line(rc41Text('v2talk.score', { score: item.score })));
+      const value = column.appendChild(line(rc41Text('v2talk.score', { score: item.score })));
+      value.setAttribute?.('data-motion', 'value'); value.setAttribute?.('data-step', String(step));
       if (item.slot === model.chosen) column.appendChild(line(t('v2talk.chosen')));
       if (item.slot === model.best) column.appendChild(line(t('v2talk.best')));
       chart.appendChild(column);
@@ -549,6 +553,12 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       history.appendChild(result); return;
     }
     active.appendChild(result);
+    // Each chart plays once: a repaint of the same round shows the ones that already played as drawn.
+    result.querySelectorAll?.('[data-block="timeline"], [data-chart]').forEach(block => {
+      const key = `${(state.past || []).length}:${block.getAttribute('data-block')}`;
+      block.setAttribute('data-motion-key', key);
+      if (!played.has(key)) animateCharts(block);
+    });
     const seen = reading ? onSeen?.(reading.final) : null;
     if (seen) active.appendChild(seen);
     for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);
@@ -561,6 +571,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     // Starts the questions over with an empty conversation; today's three cards stay.
     if (!birthless) active.appendChild(button(t('v2talk.restart'), () => {
       track(EVENTS.TODAY_TALK_START);
+      played.clear();
+      active.querySelectorAll?.('[data-motion-key]').forEach(block => block.removeAttribute('data-motion-key'));
       advance('topic', { again: true, topic: null, slot: null, size: null, todo: null, skippedAt: null, past: [],
         asked: undefined, shuffled: false, picked: false, auto: false, cutRead: false, direct: false });
     }, 'btn btn--text v2-talk__restart'));
@@ -748,10 +760,15 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       if (!live) result(talkRules({ ...round, tone: state.tone }, worded(), reading?.agree || 'open'), round, true);
     });
   }
+  const played = new Set();
   function paint(focus = false) {
     const turn = ++revision;
     let focusTarget = null;
     let prompt = null;
+    // A chart with no paused animation left has played (or never had one).
+    active.querySelectorAll?.('[data-motion-key]').forEach(block => {
+      if (block.getAnimations && !block.getAnimations({ subtree: true }).some(a => a.playState === 'paused')) played.add(block.getAttribute('data-motion-key'));
+    });
     clear(history); clear(active);
     root.setAttribute('data-talk-step', state.step);
     // While picking cards the lower "open for me" button does this job.
