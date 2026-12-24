@@ -886,10 +886,10 @@
     },
     "locale/kr/config.json": {
       "before": "95575676f7c79b293f378030c9d1888543198d1c2c0121f1aa81f8eea010a0b8",
-      "after": "75d5f868c63734bf3436552485130edc1408a6fd4f8ff8bf2623b04ba0ff838a",
+      "after": "3067aa046b94ba9bdc0b09e9857cb093d3346fdc59dc095841b2eecd87b43716",
       "reverse": [
         [
-          "    \"v2FocusTalk\": true,\n    \"v2CoworkerTalk\": true,\n    \"v2LoverTalk\": true,\n    \"v2CoupleStart\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n",
+          "    \"v2FocusTalk\": true,\n    \"v2CoworkerTalk\": true,\n    \"v2LoverTalk\": true,\n    \"v2CoupleStart\": true,\n    \"v2ClassTalk\": true,\n    \"v2ProjectTalk\": true,\n    \"v2SchoolmateTalk\": true,\n    \"v2Keep\": true,\n    \"v2SameQuestion\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n",
           "    \"v2FocusTalk\": true,\n    \"v2LoverTalk\": false,\n    \"v2CoupleStart\": true,\n    \"v2GroupPair\": false,\n"
         ]
       ]
