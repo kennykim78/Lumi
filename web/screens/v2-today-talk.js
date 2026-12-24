@@ -158,7 +158,7 @@ const STYLES = `
 .v2-talk__result h2 { margin:0 0 6px; font-size:15px; font-weight:700; }
 .v2-talk__cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; text-align:center; }
 .v2-talk__cards > div { display:flex; flex-direction:column; gap:4px; min-width:0; }
-.v2-talk__cards img { width:100%; height:118px; object-fit:contain; border-radius:8px; background:var(--token-mid-bg); }
+.v2-talk .v2-talk__cards img { width:100%; height:118px; object-fit:contain; border-radius:8px; background:var(--token-mid-bg); }
 .v2-talk__cards img[data-reversed="true"] { transform:rotate(180deg); }
 .v2-talk__cards img { animation:art-rock 4s ease-in-out infinite; }
 /* A tool that waits for a touch: the die rocks, the face-down cards lift (confirmed motion, 12/24). */
