@@ -26,7 +26,9 @@
 .play-root.pm-bare .head { display: none; }
 .play-root .scene { margin: -22px -20px 0; }
 .play-root .scene--day { margin-top: 0; }
-.play-root .scene > svg { width: 100%; height: auto; overflow: hidden; }
+/* The whole scene picture stays put and only its pieces move, as in the mockup: the mascot hop rule in base.css would
+ * otherwise scale the full-width picture (the sun is painted in it) and the page would scroll sideways. */
+.play-root .scene > svg { width: 100%; height: auto; overflow: hidden; animation: none; }
 .play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }
 .play-root :is(.deal, .duck, .peekup) { transform-box: fill-box; }
 .play-root .deal { transform-origin: 50% 100%; animation: play-mafia-deal 3.4s ease-out var(--d) infinite; }

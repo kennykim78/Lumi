@@ -62,8 +62,16 @@ const HOST_CSS = `<style>
   .room-waiting [data-region="qr"] canvas { width: 100px !important; height: 100px !important; }
   #app .room-waiting .room-waiting__code { letter-spacing: 0.08em !important; }
 }
-.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled="true"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; }
-#app .room-waiting .room-waiting__dock { gap: 4px; padding-bottom: 8px; }
+.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled="true"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; width: auto !important; }
+/* The two text links share one line, so the fixed dock covers less of the room. */
+#app .room-waiting .room-waiting__dock { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px; padding-bottom: 8px; }
+.room-waiting__dock > .room-waiting__reason, .room-waiting__dock > .room-waiting__play { flex: 0 0 100%; }
+/* Short phones: tighter spacing keeps the close friends row above the dock with up to four people. */
+@media (max-height: 820px) {
+  #app .room-waiting .room-waiting__body { padding-top: 10px !important; gap: 10px !important; }
+  #app .room-waiting .room-waiting__card { padding-block: 12px !important; gap: 8px !important; }
+  #app .room-waiting .jw-seats.party-roster { padding-block: 10px; }
+}
 </style>`;
 
 /** QR 플레이스홀더(step4 실 QR 주입 · quiet 모듈 = var(--color-surface)). */
