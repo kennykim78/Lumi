@@ -774,6 +774,9 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
           shareAll: t('board.shareAll'),
           ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')) } : {}),
           empty: t('board.empty'),
+          // The approved group mock (12/22) has a back button on every screen. The '#' keeps the document when there is
+          // no waiting entry to step back to (hashchange then shows the waiting room).
+          onBack: () => { backTo(`${location.pathname}${location.search}#`); },
           locale: getLanguage(), // ★0172 — 호스트와 대칭(빈 자리 인원 판의 조사 해소)
           // R4-14a(플래그 boardQueue · 기본 꺼짐) — 호스트와 대칭. 꺼짐이면 이 키가 **아예 없다**(보드 화면 바이트 동일).
           ...(flag('boardQueue') ? { queue: true } : {}),
