@@ -19,7 +19,7 @@ export const FACE_TAGS = Object.freeze(Object.fromEntries(Object.entries({
   solve: 'start check check keep keep check',
   write: 'start start start check keep less',
 }).flatMap(([kind, tags]) => tags.split(' ').map((tag, face) => [`${kind}.${face}`, tag]))));
-export const BANDS =Object.freeze(['good', 'mid', 'caution']);
+export const BANDS = Object.freeze(['good', 'mid', 'caution']);
 const SLOT_WORD = Object.freeze({ morning: 'am', afternoon: 'pm', evening: 'eve', night: 'night' });
 const SETS = ['a', 'b'];
 const SIZE_WORDS = ['big', 'mid', 'small'];

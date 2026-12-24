@@ -14,7 +14,7 @@ export const SLIPS = Object.freeze(Array.from({ length: 21 }, (_, i) => i + 1));
 export const SLIP_TAGS = Object.freeze(Object.fromEntries(
   'start less check keep start keep start check start less less less keep check start start check keep less check keep'
     .split(' ').map((tag, i) => [i + 1, tag])));
-export const BANDS =Object.freeze(['good', 'mid', 'caution']);
+export const BANDS = Object.freeze(['good', 'mid', 'caution']);
 const SLOT_WORD = Object.freeze({ morning: 'am', afternoon: 'pm', evening: 'eve', night: 'night' });
 const SETS = ['a', 'b'];
 const STEPS = Object.freeze({ who: WHO, worry: WORRIES, when: WHEN, ready: READY });

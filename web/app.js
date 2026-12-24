@@ -9285,7 +9285,7 @@ function renderHistory(roomId) {
   const baseCtx = buildHistoryCtx(snap);
   const draw = (replay) => {
     mountHistory(moduleEl, { ...baseCtx, replay }, {
-      onBack: () => { if (hasMovedInApp) window.history.back(); else location.hash = '#/'; },
+      onBack: () => { if (hasMovedInApp) window.history.back(); else backTo('#/'); },
       onRetry: () => buildHistoryReplay(snap).then((next) => {
         draw(next);
         const retry = moduleEl.querySelector('[data-act="retry"]');
