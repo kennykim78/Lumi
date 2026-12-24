@@ -172,6 +172,15 @@ export function loadFrameTalkPack() {
   return cached('ko/frameTalk', new URL('../content/ko/_talk/frame-talk.json', import.meta.url));
 }
 
+/** The files of the work person chat: its own words, then the two friend files its chart lines come from. */
+export function loadCoworkerTalkParts() {
+  return Promise.all([
+    cached('ko/coworkerTalk', new URL('../content/ko/_talk/coworker-talk.json', import.meta.url)),
+    cached('ko/friendTalk', new URL('../content/ko/_talk/friend-talk.json', import.meta.url)),
+    cached('ko/friendResult', new URL('../content/ko/_talk/friend-result.json', import.meta.url)),
+  ]);
+}
+
 /** Card collection, same question and 7-day look back (flags v2Keep, v2SameQuestion). Korean only. */
 export function loadKeepPack() {
   return cached('ko/keep', new URL('../content/ko/_talk/keep.json', import.meta.url));

@@ -189,7 +189,27 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
   function exit() {
     if (disposed) return;
     close(true);
+    guardPageBelow();
     onExit?.();
+  }
+  /* A double tap on the way out: its second half would press whatever lies under the play, such as the room's
+   * own back arrow. The root is gone by then, so the page listens, only for as long as such a half can come. */
+  function guardPageBelow() {
+    if (!lastTap || !doc.addEventListener) return;
+    const spot = lastTap;
+    let below = false;
+    const down = event => {
+      const gap = event.timeStamp - spot.time;
+      below = gap >= 0 && gap < DOUBLE_TAP_MS && Math.hypot(event.clientX - spot.x, event.clientY - spot.y) < DOUBLE_TAP_PX;
+      if (below) swallow(event);
+    };
+    const click = event => { if (below && event.detail) swallow(event); };
+    doc.addEventListener('pointerdown', down, true);
+    doc.addEventListener('click', click, true);
+    win?.setTimeout(() => {
+      doc.removeEventListener('pointerdown', down, true);
+      doc.removeEventListener('click', click, true);
+    }, DOUBLE_TAP_MS * 2);
   }
   function show({ title = '', tag = null, night = false, onBack: back = null, paint }) {
     if (disposed) return;
