@@ -18,3 +18,14 @@ test('0569 restores exact prior bytes and rejects unregistered edits', () => {
   }
   assert.equal(beforePlayAlmanac('engine/seed.js', 'untouched'), 'untouched');
 });
+
+test('0569 puts removed text keys back in their old place', () => {
+  for (const file of ['i18n/ko.json', 'i18n/vi.json']) {
+    const source = read(file);
+    const parsed = beforePlayAlmanac(file, JSON.parse(source)), old = JSON.parse(beforePlayAlmanac(file, source));
+    assert.deepEqual(parsed, old, file);
+    for (const group of ['today', 'couple', 'party', 'settings']) {
+      if (old[group]) assert.deepEqual(Object.keys(parsed[group]), Object.keys(old[group]), file + ' ' + group);
+    }
+  }
+});

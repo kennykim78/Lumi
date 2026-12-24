@@ -202,34 +202,6 @@
         ]
       ]
     },
-    "i18n/ko.json": {
-      "before": "dc51c410a4d83bb3c75f7ef450b32a3f40c10924861e97a409c7a8aa05497cee",
-      "after": "b98131da2c2c09c864d1d14cfb25e7e93fb967e755763d6e737ed7bd26e6bff7",
-      "reverse": [
-        [
-          "    },\n    \"pick\": {\n      \"title\": \"뒤집어 놓은 카드 {count}개 가운데 하나를 골라요\",\n      \"hint\": \"어떤 카드를 먼저 골라도 카드 내용은 바뀌지 않아요. 카드를 고른 사람이 적힌 일을 맡는 것은 아니에요.\",\n      \"turn\": \"{name}님이 고를 차례예요.\",\n      \"turnAgain\": \"모두 한 장씩 골랐어요. 남은 카드는 {name}님부터 다시 골라 주세요.\",\n      \"back\": \"뒤집어 놓은 카드 {i}번\"\n    },\n    \"starJoin\": {\n      \"title\": \"별 잇기\",\n      \"none\": \"자기 이름이 적힌 별을 한 사람씩 눌러 주세요. 누른 차례대로 별이 이어져요.\",\n      \"some\": \"별 {total}개 가운데 {n}개를 이었어요. 다음 사람이 자기 별을 눌러 주세요.\",\n      \"done\": \"오늘 모임의 별자리가 완성됐어요. {total}명이 함께 만들었어요.\",\n      \"note\": \"별을 누르는 차례는 자유롭게 정해도 돼요. 궁합 점수와 카드 내용은 바뀌지 않아요.\",\n      \"again\": \"다시 잇기\"\n    },\n    \"recital\": {\n",
-          "    },\n    \"recital\": {\n"
-        ],
-        [
-          "    \"deleteConfirm\": \"이 기기에 있는 내 생일, 이름, 태어난 시, 성별을 지워요. 저장한 사람, 모임 기록, 리포트 기록, 오늘의 카드 기록, 앱 설정도 지워요. 저장한 사람은 서버에도 지워 달라고 요청해요. 여기에서 지워도 서버에 있는 방과 리포트는 지워지지 않아요. 지우면 되돌릴 수 없어요\",\n    \"deleteConfirmKeep\": \"이 기기에 있는 내 생일, 이름, 태어난 시, 성별을 지워요. 저장한 사람, 모임 기록, 리포트 기록, 오늘의 카드 기록, 앱 설정도 지워요. 카드 모음도 지워요. 저장한 사람은 서버에도 지워 달라고 요청해요. 여기에서 지워도 서버에 있는 방과 리포트는 지워지지 않아요. 지우면 되돌릴 수 없어요\",\n    \"deleteConfirmYes\": \"모두 삭제\",\n",
-          "    \"deleteConfirm\": \"이 기기에 있는 내 생일, 이름, 태어난 시, 성별을 지워요. 저장한 사람, 모임 기록, 리포트 기록, 오늘의 카드 기록, 앱 설정도 지워요. 저장한 사람은 서버에도 지워 달라고 요청해요. 여기에서 지워도 서버에 있는 방과 리포트는 지워지지 않아요. 지우면 되돌릴 수 없어요\",\n    \"deleteConfirmYes\": \"모두 삭제\",\n"
-        ]
-      ]
-    },
-    "i18n/vi.json": {
-      "before": "d2ebf57988592e387cf328830042cf0d85d781e4f0ce9bd29c189bcfe528f73e",
-      "after": "5d990ac48ecab7d5ab1ebad6cccb90b73f324697b46d3ceea35c02a496c808e2",
-      "reverse": [
-        [
-          "    },\n    \"pick\": {\n      \"title\": \"Hãy chọn một trong {count} lá bài đang úp\",\n      \"hint\": \"Chọn lá nào trước thì nội dung lá bài cũng không đổi. Người chọn lá bài không nhất thiết là người làm việc được ghi trên đó.\",\n      \"turn\": \"Đến lượt {name} chọn.\",\n      \"turnAgain\": \"Mọi người đã chọn mỗi người một lá. Các lá còn lại, hãy chọn tiếp bắt đầu từ {name}.\",\n      \"back\": \"Lá bài úp số {i}\"\n    },\n    \"starJoin\": {\n      \"title\": \"Nối các ngôi sao\",\n      \"none\": \"Mỗi người lần lượt nhấn vào ngôi sao có tên mình. Các ngôi sao được nối theo thứ tự nhấn.\",\n      \"some\": \"Đã nối {n} trong {total} ngôi sao. Người tiếp theo hãy nhấn vào ngôi sao của mình.\",\n      \"done\": \"Chòm sao của buổi gặp hôm nay đã hoàn thành. {total} người đã cùng làm.\",\n      \"note\": \"Thứ tự nhấn sao có thể tùy chọn. Điểm hợp và nội dung lá bài không thay đổi.\",\n      \"again\": \"Nối lại\"\n    },\n    \"recital\": {\n",
-          "    },\n    \"recital\": {\n"
-        ],
-        [
-          "    \"deleteConfirm\": \"Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác\",\n    \"deleteConfirmKeep\": \"Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày, bộ sưu tập thẻ và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác\",\n    \"deleteConfirmYes\": \"Xóa tất cả\",\n",
-          "    \"deleteConfirm\": \"Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác\",\n    \"deleteConfirmYes\": \"Xóa tất cả\",\n"
-        ]
-      ]
-    },
     "tools/round-walk.mjs": {
       "before": "d5c2eaac79a66f5f3006acc7873415dc914ffe3b12b434ddea2db68a407c56ba",
       "after": "595841935c06c7524647354a54eb7b907a6c002fe49d48a5794fd870875ac4eb",
@@ -271,56 +243,6 @@
         [
           "function writeRaw(face, when, state, pairId = null) {\n  // Today's cards and topics also go to the collection and the 7-day record (flag v2Keep).\n  if (face === 'today' && keepOn('v2Keep')) recordTodayState(when, state, state[STAMP_FIELD]);\n  const raw = JSON.stringify(state);\n",
           "function writeRaw(face, when, state, pairId = null) {\n  const raw = JSON.stringify(state);\n"
-        ]
-      ]
-    },
-    "web/app.js": {
-      "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
-      "after": "029656e5e2180c5ec0fcb295e6d62d658376bd95cac7a44ce77755f9ba11034f",
-      "reverse": [
-        [
-          "import { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n",
-          "import { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n"
-        ],
-        [
-          "import { clearActions, readAction } from './actionStore.js';\nimport { clearKeep, clearKeepWeek, pruneKeepWeek, keepOn } from './keepStore.js';\nimport { clearStarJoin } from './starJoin.js';\nimport { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';\nimport { todayContinueState } from './todayTalk.js';\n",
-          "import { clearActions, readAction } from './actionStore.js';\nimport { todayContinueState } from './todayTalk.js';\n"
-        ],
-        [
-          "    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n",
-          "    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n"
-        ],
-        [
-          "    title: t('settings.deleteData'),\n    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n",
-          "    title: t('settings.deleteData'),\n    body: t('settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n"
-        ],
-        [
-          "  clearActions();\n  clearKeep(); // P3: card collection and 7-day record (memory fallback included)\n  clearStarJoin(); // star chains carry member ids (memory only)\n  clearPlans();\n",
-          "  clearActions();\n  clearPlans();\n"
-        ],
-        [
-          "    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date, friendOnlyQuery(queryStr)));\n}\n\n/** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */\nfunction friendOnlyQuery(queryStr) {\n  return keepOn('v2SameQuestion') && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';\n}\n",
-          "    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date));\n}\n"
-        ],
-        [
-          "\n  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.\n  const keepPack = keepOn('v2Keep') ? await loadKeepPack() : null;\n\n  const nodes = [];\n",
-          "\n  const nodes = [];\n"
-        ],
-        [
-          "\n  for (const [index, s] of (Array.isArray(privacy.sections) ? privacy.sections : []).entries()) {\n    if (!s || typeof s !== 'object') continue;\n",
-          "\n  for (const s of Array.isArray(privacy.sections) ? privacy.sections : []) {\n    if (!s || typeof s !== 'object') continue;\n"
-        ],
-        [
-          "    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    // Section 4 is the retention and deletion section.\n    if (index === 3 && keepPack?.['privacy.line']) sec.appendChild(el('p', 't-body-relaxed', keepPack['privacy.line']));\n    nodes.push(sec);\n",
-          "    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    nodes.push(sec);\n"
-        ],
-        [
-          "      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      /* P3 card collection (flag v2Keep; off = notFound). */\n      if (seg[1] === 'cards' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));\n      if (seg[1] === 'send' && keepOn('v2SameQuestion')) return () => bleedV2Face(renderKeepSend());\n      if (seg[1] === 'week' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepWeek(todayStr()));\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n",
-          "      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n"
-        ],
-        [
-          "    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n",
-          "    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    installHomeDayRefresh();\n"
         ]
       ]
     },
@@ -1029,6 +951,120 @@
         [
           "    \"v2FocusTalk\": true,\n    \"v2CoworkerTalk\": true,\n    \"v2LoverTalk\": true,\n    \"v2CoupleStart\": true,\n    \"v2ClassTalk\": true,\n    \"v2ProjectTalk\": true,\n    \"v2SchoolmateTalk\": true,\n    \"v2Keep\": true,\n    \"v2SameQuestion\": true,\n    \"v2Sound\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": true,\n    \"v2PlayClose\": true,\n    \"v2PlayRomance\": true,\n    \"v2TodayExtras\": true,\n    \"v2SeasonTool\": true,\n    \"v2Revisit\": true,\n",
           "    \"v2FocusTalk\": true,\n    \"v2LoverTalk\": false,\n    \"v2CoupleStart\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": false,\n    \"v2Revisit\": true,\n"
+        ]
+      ]
+    },
+    "i18n/ko.json": {
+      "before": "dc51c410a4d83bb3c75f7ef450b32a3f40c10924861e97a409c7a8aa05497cee",
+      "after": "9c19d811f053d7907f16c9069137a525b7f046221da1c419804c3731ba7c5d96",
+      "reverse": [
+        [
+          "    \"reveal\": \"오늘의 나 보기\",\n    \"intro\": \"생년월일을 입력하면 오늘 운세를 볼 수 있어요.\",\n",
+          "    \"reveal\": \"오늘의 나 보기\",\n    \"placeholder\": \"오늘 화면은 곧 준비됩니다\",\n    \"intro\": \"생년월일을 입력하면 오늘 운세를 볼 수 있어요.\",\n"
+        ],
+        [
+          "    \"titleDate\": \"오늘 소개팅 궁합\",\n    \"intro\": \"두 사람의 생일로 오늘의 궁합을 살펴봐요. 함께할 때 참고할 점과 대화 제안을 보여드려요. 생일을 입력한 뒤 아래 버튼으로 결과를 열어요.\",\n",
+          "    \"titleDate\": \"오늘 소개팅 궁합\",\n    \"placeholder\": \"궁합 화면은 곧 준비됩니다\",\n    \"intro\": \"두 사람의 생일로 오늘의 궁합을 살펴봐요. 함께할 때 참고할 점과 대화 제안을 보여드려요. 생일을 입력한 뒤 아래 버튼으로 결과를 열어요.\",\n"
+        ],
+        [
+          "    \"redirecting\": \"합류 화면으로 이동 중…\",\n    \"intro\": \"방을 만들고 코드나 QR로 친구들을 불러요\",\n",
+          "    \"redirecting\": \"합류 화면으로 이동 중…\",\n    \"placeholder\": \"함께노는 궁합은 곧 준비됩니다\",\n    \"intro\": \"방을 만들고 코드나 QR로 친구들을 불러요\",\n"
+        ],
+        [
+          "    },\n    \"pick\": {\n      \"title\": \"뒤집어 놓은 카드 {count}개 가운데 하나를 골라요\",\n      \"hint\": \"어떤 카드를 먼저 골라도 카드 내용은 바뀌지 않아요. 카드를 고른 사람이 적힌 일을 맡는 것은 아니에요.\",\n      \"turn\": \"{name}님이 고를 차례예요.\",\n      \"turnAgain\": \"모두 한 장씩 골랐어요. 남은 카드는 {name}님부터 다시 골라 주세요.\",\n      \"back\": \"뒤집어 놓은 카드 {i}번\"\n    },\n    \"starJoin\": {\n      \"title\": \"별 잇기\",\n      \"none\": \"자기 이름이 적힌 별을 한 사람씩 눌러 주세요. 누른 차례대로 별이 이어져요.\",\n      \"some\": \"별 {total}개 가운데 {n}개를 이었어요. 다음 사람이 자기 별을 눌러 주세요.\",\n      \"done\": \"오늘 모임의 별자리가 완성됐어요. {total}명이 함께 만들었어요.\",\n      \"note\": \"별을 누르는 차례는 자유롭게 정해도 돼요. 궁합 점수와 카드 내용은 바뀌지 않아요.\",\n      \"again\": \"다시 잇기\"\n    },\n    \"recital\": {\n",
+          "    },\n    \"recital\": {\n"
+        ],
+        [
+          "    \"about\": \"Yeona 정보\",\n    \"spicyShow\": \"매운맛 카드 보기\",\n",
+          "    \"about\": \"Yeona 정보\",\n    \"placeholder\": \"설정 화면은 곧 준비됩니다\",\n    \"spicyShow\": \"매운맛 카드 보기\",\n"
+        ],
+        [
+          "    \"deleteConfirm\": \"이 기기에 있는 내 생일, 이름, 태어난 시, 성별을 지워요. 저장한 사람, 모임 기록, 리포트 기록, 오늘의 카드 기록, 앱 설정도 지워요. 저장한 사람은 서버에도 지워 달라고 요청해요. 여기에서 지워도 서버에 있는 방과 리포트는 지워지지 않아요. 지우면 되돌릴 수 없어요\",\n    \"deleteConfirmKeep\": \"이 기기에 있는 내 생일, 이름, 태어난 시, 성별을 지워요. 저장한 사람, 모임 기록, 리포트 기록, 오늘의 카드 기록, 앱 설정도 지워요. 카드 모음도 지워요. 저장한 사람은 서버에도 지워 달라고 요청해요. 여기에서 지워도 서버에 있는 방과 리포트는 지워지지 않아요. 지우면 되돌릴 수 없어요\",\n    \"deleteConfirmYes\": \"모두 삭제\",\n",
+          "    \"deleteConfirm\": \"이 기기에 있는 내 생일, 이름, 태어난 시, 성별을 지워요. 저장한 사람, 모임 기록, 리포트 기록, 오늘의 카드 기록, 앱 설정도 지워요. 저장한 사람은 서버에도 지워 달라고 요청해요. 여기에서 지워도 서버에 있는 방과 리포트는 지워지지 않아요. 지우면 되돌릴 수 없어요\",\n    \"deleteConfirmYes\": \"모두 삭제\",\n"
+        ]
+      ]
+    },
+    "i18n/vi.json": {
+      "before": "d2ebf57988592e387cf328830042cf0d85d781e4f0ce9bd29c189bcfe528f73e",
+      "after": "e782e3940fbad8eb55d23dcd0fa12b4b48d48eda3a679316002f88a80cd43e52",
+      "reverse": [
+        [
+          "    \"reveal\": \"Xem dòng chảy hôm nay\",\n    \"intro\": \"Nhập ngày sinh để xem dòng chảy hôm nay\",\n",
+          "    \"reveal\": \"Xem dòng chảy hôm nay\",\n    \"placeholder\": \"Màn hình hôm nay sắp ra mắt\",\n    \"intro\": \"Nhập ngày sinh để xem dòng chảy hôm nay\",\n"
+        ],
+        [
+          "    \"titleDate\": \"Độ hợp hẹn hò hôm nay\",\n    \"intro\": \"Nhập ngày sinh của hai người để xem độ hợp hôm nay\",\n",
+          "    \"titleDate\": \"Độ hợp hẹn hò hôm nay\",\n    \"placeholder\": \"Màn hình độ hợp sắp ra mắt\",\n    \"intro\": \"Nhập ngày sinh của hai người để xem độ hợp hôm nay\",\n"
+        ],
+        [
+          "    \"redirecting\": \"Đang chuyển đến màn hình tham gia…\",\n    \"intro\": \"Tạo phòng rồi mời bạn bè bằng mã hoặc QR\",\n",
+          "    \"redirecting\": \"Đang chuyển đến màn hình tham gia…\",\n    \"placeholder\": \"Độ hợp nhóm sắp ra mắt\",\n    \"intro\": \"Tạo phòng rồi mời bạn bè bằng mã hoặc QR\",\n"
+        ],
+        [
+          "    },\n    \"pick\": {\n      \"title\": \"Hãy chọn một trong {count} lá bài đang úp\",\n      \"hint\": \"Chọn lá nào trước thì nội dung lá bài cũng không đổi. Người chọn lá bài không nhất thiết là người làm việc được ghi trên đó.\",\n      \"turn\": \"Đến lượt {name} chọn.\",\n      \"turnAgain\": \"Mọi người đã chọn mỗi người một lá. Các lá còn lại, hãy chọn tiếp bắt đầu từ {name}.\",\n      \"back\": \"Lá bài úp số {i}\"\n    },\n    \"starJoin\": {\n      \"title\": \"Nối các ngôi sao\",\n      \"none\": \"Mỗi người lần lượt nhấn vào ngôi sao có tên mình. Các ngôi sao được nối theo thứ tự nhấn.\",\n      \"some\": \"Đã nối {n} trong {total} ngôi sao. Người tiếp theo hãy nhấn vào ngôi sao của mình.\",\n      \"done\": \"Chòm sao của buổi gặp hôm nay đã hoàn thành. {total} người đã cùng làm.\",\n      \"note\": \"Thứ tự nhấn sao có thể tùy chọn. Điểm hợp và nội dung lá bài không thay đổi.\",\n      \"again\": \"Nối lại\"\n    },\n    \"recital\": {\n",
+          "    },\n    \"recital\": {\n"
+        ],
+        [
+          "    \"about\": \"Về Yeona\",\n    \"spicyShow\": \"Hiện lá bài trêu đùa\",\n",
+          "    \"about\": \"Về Yeona\",\n    \"placeholder\": \"Màn hình cài đặt sắp ra mắt\",\n    \"spicyShow\": \"Hiện lá bài trêu đùa\",\n"
+        ],
+        [
+          "    \"deleteConfirm\": \"Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác\",\n    \"deleteConfirmKeep\": \"Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày, bộ sưu tập thẻ và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác\",\n    \"deleteConfirmYes\": \"Xóa tất cả\",\n",
+          "    \"deleteConfirm\": \"Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác\",\n    \"deleteConfirmYes\": \"Xóa tất cả\",\n"
+        ]
+      ]
+    },
+    "web/app.js": {
+      "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
+      "after": "aa0163dca6f4cf87cbacf96770ba06762f0b515e04fcfe0bd9fc8c681763940b",
+      "reverse": [
+        [
+          "import { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n",
+          "import { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n"
+        ],
+        [
+          "import { clearActions, readAction } from './actionStore.js';\nimport { clearKeep, clearKeepWeek, pruneKeepWeek, keepOn } from './keepStore.js';\nimport { clearStarJoin } from './starJoin.js';\nimport { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';\nimport { todayContinueState } from './todayTalk.js';\n",
+          "import { clearActions, readAction } from './actionStore.js';\nimport { todayContinueState } from './todayTalk.js';\n"
+        ],
+        [
+          "\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n",
+          "\n/** 단순 placeholder 화면(B3/B4에서 본문 대체). */\nfunction placeholderScreen(titleKey, bodyKey) {\n  const wrap = el('section', 'stack');\n  wrap.appendChild(screenHeader(t(titleKey)));\n  const body = el('p', 't-body-relaxed t-muted', t(bodyKey));\n  wrap.appendChild(body);\n  return wrap;\n}\n\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n"
+        ],
+        [
+          "    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n",
+          "    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n"
+        ],
+        [
+          "    title: t('settings.deleteData'),\n    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n",
+          "    title: t('settings.deleteData'),\n    body: t('settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n"
+        ],
+        [
+          "  clearActions();\n  clearKeep(); // P3: card collection and 7-day record (memory fallback included)\n  clearStarJoin(); // star chains carry member ids (memory only)\n  clearPlans();\n",
+          "  clearActions();\n  clearPlans();\n"
+        ],
+        [
+          "    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date, friendOnlyQuery(queryStr)));\n}\n\n/** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */\nfunction friendOnlyQuery(queryStr) {\n  return keepOn('v2SameQuestion') && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';\n}\n",
+          "    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date));\n}\n"
+        ],
+        [
+          "\n  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.\n  const keepPack = keepOn('v2Keep') ? await loadKeepPack() : null;\n\n  const nodes = [];\n",
+          "\n  const nodes = [];\n"
+        ],
+        [
+          "\n  for (const [index, s] of (Array.isArray(privacy.sections) ? privacy.sections : []).entries()) {\n    if (!s || typeof s !== 'object') continue;\n",
+          "\n  for (const s of Array.isArray(privacy.sections) ? privacy.sections : []) {\n    if (!s || typeof s !== 'object') continue;\n"
+        ],
+        [
+          "    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    // Section 4 is the retention and deletion section.\n    if (index === 3 && keepPack?.['privacy.line']) sec.appendChild(el('p', 't-body-relaxed', keepPack['privacy.line']));\n    nodes.push(sec);\n",
+          "    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    nodes.push(sec);\n"
+        ],
+        [
+          "      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      /* P3 card collection (flag v2Keep; off = notFound). */\n      if (seg[1] === 'cards' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));\n      if (seg[1] === 'send' && keepOn('v2SameQuestion')) return () => bleedV2Face(renderKeepSend());\n      if (seg[1] === 'week' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepWeek(todayStr()));\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n",
+          "      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n"
+        ],
+        [
+          "    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n",
+          "    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    installHomeDayRefresh();\n"
         ]
       ]
     }
