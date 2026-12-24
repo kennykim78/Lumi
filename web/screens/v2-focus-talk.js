@@ -1,6 +1,6 @@
 // Focus chat: how much time, what is in the way, then an hourglass is sized and turned over (stage 6 mock
 // 2026-12-23 22:03, glassTool). The result is the company
-// card of the 2026-12-24 00:40 mock (ui/workResultBlocks.js). No timer is drawn there.
+// card of the 2026-12-24 00:40 mock (ui/workResultBlocks.js). The timer button and clock are the stage 6 ones.
 // mountFocusTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/focus-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
@@ -35,6 +35,8 @@ const STYLES = `${ART_ROCK}
 .talk-glass__result { display:flex; align-items:center; justify-content:center; gap:20px; padding:8px 0; }
 .talk-glass__result b { font-size:18px; line-height:1.6; }
 .talk .talk-res button.btn { width:100%; min-height:48px; padding:10px 16px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); color:var(--color-text); }
+.talk .talk-res button.btn[hidden], .talk-clock[hidden] { display:none; }
+.talk-clock { font-size:32px; line-height:44px; font-weight:600; text-align:center; font-variant-numeric:tabular-nums; }
 .talk-mins { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; text-align:center; }
 .talk-mins[data-cols="6"] { grid-template-columns:repeat(6,1fr); }
 .talk-mins i { display:grid; place-items:center; height:40px; border-radius:8px; font-size:13px; font-style:normal; font-weight:600; }
@@ -174,6 +176,48 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
 
   const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
   let day;   // read once, when a result is first drawn
+  // One timer per talk, kept by end time so a repaint of the same result goes on from where it was.
+  let timer = null; // { answers, total, left, end, on, id }
+  function stopTimer() { if (timer) clearTimeout(timer.id); timer = null; }
+
+  function clockButton(answers, min) {
+    const words = { start: say('result.plan.button', { min }), stop: say('result.plan.stop'),
+      resume: say('result.plan.resume'), done: say('result.plan.done') };
+    if (!words.start || !words.stop || !words.resume || !words.done || !say('result.plan.left')) return [];
+    if (timer?.answers !== answers || timer?.total !== min * 60) {
+      stopTimer();
+      timer = { answers, total: min * 60, left: min * 60, end: 0, on: false, id: 0 };
+    }
+    const own = timer;
+    clearTimeout(own.id);
+    const clock = text('', 'talk-clock', 'p'); clock.setAttribute('role', 'timer');
+    const press = button(words.start, () => {
+      if (own !== timer) return;
+      if (own.on) { own.left = remaining(); own.on = false; clearTimeout(own.id); }
+      else { own.on = true; own.end = Date.now() + own.left * 1000; }
+      draw(); wait();
+    }, 'planStart', 'btn btn--line');
+    const remaining = () => (own.on ? Math.max(0, Math.ceil((own.end - Date.now()) / 1000)) : own.left);
+    function draw() {
+      own.left = remaining();
+      if (!own.left) own.on = false;
+      press.hidden = !own.left;
+      press.textContent = own.on ? words.stop : own.left < own.total ? words.resume : words.start;
+      clock.hidden = !own.on && own.left === own.total;
+      clock.textContent = own.left
+        ? say('result.plan.left', { m: Math.floor(own.left / 60), ss: String(own.left % 60).padStart(2, '0') }) : words.done;
+    }
+    // Leaving the screen or starting again takes the clock out of the page, which ends the ticking.
+    function wait() {
+      clearTimeout(own.id);
+      if (own.on) own.id = setTimeout(() => {
+        if (own !== timer || clock.isConnected === false) { own.on = false; return; }
+        draw(); wait();
+      }, 500);
+    }
+    draw(); wait();
+    return [press, clock];
+  }
 
   function resultGlass(min) {
     const top = text('', 'talk-glass__result', 'div');
@@ -185,7 +229,8 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
   }
 
   // The chosen time drawn as cells; a time and glass without a written note has no block.
-  function plan(time, min) {
+  function plan(answers, min, live) {
+    const { time } = answers;
     if (!PLAN_CELLS[time]) return null; // "see now" before the time question: no cells to draw
     const { cells: count, each, cols } = PLAN_CELLS[time], on = min / each;
     const aria = say(count > on ? 'result.plan.aria' : 'result.plan.aria.full', { cells: count, on, rest: count - on });
@@ -198,19 +243,17 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
       cell.setAttribute('data-full', String(full));
       cell.setAttribute('data-motion', 'show'); cell.setAttribute('data-step', String(i)); cells.appendChild(cell);
     }
-    let press = null;
+    // An earlier round keeps its button, which the frame disables, and has no clock.
     const start = say('result.plan.button', { min });
-    if (start) {
-      press = button(start, () => { press.disabled = true; }, 'planStart', 'btn btn--line');
-    }
+    const controls = live ? clockButton(answers, min) : start ? [button(start, () => {}, 'planStart', 'btn btn--line')] : [];
     const daily = say(`result.daily.${dayTurn(when).ten}`);
-    return resultSection(say('result.plan.title', { time: copy(`time.${time}.label`) }), [cells, text(note), daily && text(daily), press]);
+    return resultSection(say('result.plan.title', { time: copy(`time.${time}.label`) }), [cells, text(note), daily && text(daily), ...controls]);
   }
 
-  function result(answers, min) {
+  function result(answers, min, live) {
     day ??= workDay(person, when);
     const { time, thing } = answers;
-    return { controls: true, node: workResultCard({ say, day, art: resultGlass(min), topic: plan(time, min),
+    return { controls: true, node: workResultCard({ say, day, art: resultGlass(min), topic: plan(answers, min, live),
       todo: { title: say(`result.todo.${thing}.title`), tag: say(`result.todo.${thing}.tag`), job: say(`result.todo.${thing}.job`) },
       fold: { title: say('result.fold.title'), lines: [say(`result.fold.time.${time}`), say(`result.fold.thing.${thing}`)] } }) };
   }
