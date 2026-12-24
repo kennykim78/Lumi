@@ -42,11 +42,8 @@ let _memory = new Map();
 /** `localStorage` 안전 접근. 차단/미지원 → `null` → in-memory 폴백(throw 0). */
 function safeStorage() {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const probe = '__lumi_rprobe__';
-    localStorage.setItem(probe, '1');
-    localStorage.removeItem(probe);
-    return localStorage;
+    // 쓰기 탐침 없음 — 가득 차도 저장한 리포트는 읽혀야 한다. 예외는 호출부가 잡는다.
+    return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
     return null;
   }
@@ -113,7 +110,8 @@ export function packHash(pack) {
 function readRaw(key) {
   const store = safeStorage();
   let raw = null;
-  try { raw = store ? store.getItem(key) : _memory.get(key); } catch { raw = null; }
+  // 메모리에 있다 = 저장하지 못한 핀이다.
+  try { raw = _memory.has(key) || !store ? _memory.get(key) : store.getItem(key); } catch { raw = null; }
   if (raw == null) return null;
   try {
     const v = JSON.parse(raw);
@@ -145,7 +143,10 @@ export function savePinOnce(person, when, trace, meta = {}) {
   if (!trace || typeof trace !== 'object') throw new TypeError('v2ReportPin: trace must be an object');
   const key = pinKey(person, when);
   const found = readRaw(key);
-  if (found) return { pin: found, kept: true, saved: true, reason: null };
+  if (found) {
+    const saved = !_memory.has(key);
+    return { pin: found, kept: true, saved, reason: saved ? null : 'storage blocked' };
+  }
   const pin = {
     engineVersion: meta.engineVersion || ENGINE_VERSION,
     /* ⚠️판 번호는 **모른다** — `_v2` 팩에 그 값이 없다(머리). ⛔`unknown` 같은 글자를 지어내지 않는다. */
@@ -185,8 +186,8 @@ export function savePinOnce(person, when, trace, meta = {}) {
 export function openReport(person, when, deps = {}) {
   const found = readPin(person, when);
   if (found) {
-    // 저장소가 막혀 있으면 찾은 핀은 메모리 사본이다 — 저장됐다고 말하지 않는다.
-    const durable = !!safeStorage();
+    // 메모리 사본은 저장됐다고 말하지 않는다.
+    const durable = !_memory.has(pinKey(person, when));
     return { trace: found.trace, pin: found, fresh: false, saved: durable, reason: durable ? null : 'storage blocked', engineCalls: 0 };
   }
   const judge = deps.judge;

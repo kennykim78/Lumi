@@ -32,11 +32,8 @@ const LANG_KEY = 'lumi:lang';
 /** localStorage 안전 접근(사생활 모드/차단 시 null · throw 0). */
 function safeStorage() {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const probe = '__lumi_i18n_probe__';
-    localStorage.setItem(probe, '1');
-    localStorage.removeItem(probe);
-    return localStorage;
+    // 쓰기 탐침 없음 — 가득 차도 고른 언어는 읽혀야 한다. 예외는 호출부가 잡는다.
+    return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
     return null;
   }
@@ -83,17 +80,16 @@ export function getLanguage() {
  * 실제 사전 재적재는 호출부가 화면을 재부팅(location.reload)해 initI18n 이
  * 저장된 선호를 다시 읽도록 한다 — 여기서는 선호 저장만(throw 0).
  * @param {string} lang 'ko' | 'vi'
- * @returns {boolean} 저장(전환 대상)됐으면 true
+ * @returns {boolean} 저장됐으면 true
  */
 export function setLanguage(lang) {
   if (!SUPPORTED_LOCALES.includes(lang)) return false;
   const store = safeStorage();
-  if (store) {
-    try {
-      store.setItem(LANG_KEY, lang);
-    } catch {
-      /* 저장 실패(사생활 모드) → 이번 세션에선 전환 반영 못 함(무음) */
-    }
+  if (!store) return false;
+  try {
+    store.setItem(LANG_KEY, lang);
+  } catch {
+    return false; // 저장 실패 → 다시 읽어도 안 바뀐다. 호출부가 알린다.
   }
   return true;
 }

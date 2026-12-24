@@ -1,0 +1,96 @@
+// Full phone storage in the real screens: a save that did not stick is not shown as saved.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { extname, join, normalize, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
+
+let chromium = null;
+let SKIP = false;
+try { ({ chromium } = await import('playwright')); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.woff2': 'font/woff2',
+};
+function serve() {
+  const server = createServer(async (req, res) => {
+    const path = decodeURIComponent((req.url || '/').split('?')[0]);
+    const file = normalize(join(ROOT, path));
+    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    let body;
+    try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
+    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(
+    { server, base: `http://127.0.0.1:${server.address().port}` },
+  )));
+}
+
+const SEED = {
+  'lumi:anonId': 'anon_full', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17',
+  'lumi:selfName': '하늘', 'lumi:people': JSON.stringify([{ id: 'p_1', nickname: '저장친구', birth: '1991-03-04', relation: 'friend' }]),
+};
+
+async function withPage(run) {
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ko-KR', serviceWorkers: 'block' });
+    await ctx.route((url) => !String(url).startsWith(base) || /\/api\//.test(String(url)), (r) => r.abort());
+    await ctx.addInitScript((seed) => {
+      localStorage.clear();
+      for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+      Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); };
+    }, SEED);
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
+    await run(page, base);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+test('full storage: saved people stay listed and a name change is not called saved', { skip: SKIP, timeout: 90000 }, async () => {
+  await withPage(async (page, base) => {
+    await page.goto(`${base}/public/index.html#/people`);
+    await page.getByText('저장친구').first().waitFor();
+    await page.evaluate(() => { location.hash = '#/settings'; });
+    await page.locator('[data-row="name"]').first().click();
+    const input = page.getByRole('textbox', { name: KO.settings.rowName });
+    await input.fill('바다');
+    await page.getByRole('button', { name: KO.common.save, exact: true }).click();
+    const note = page.locator('.form-note:visible').first();
+    await note.waitFor();
+    assert.equal(await note.textContent(), KO.error.generic);
+  });
+});
+
+test('full storage: the notice for an added or retagged person stays on the screen it lands on', { skip: SKIP, timeout: 90000 }, async () => {
+  await withPage(async (page, base) => {
+    await page.goto(`${base}/public/index.html#/people`);
+    await page.getByText('저장친구').first().waitFor();
+    await page.getByText('사람 추가', { exact: true }).first().click();
+    await page.locator('.people-add-sheet input[type="text"]:visible').first().fill('새친구');
+    await page.locator('.people-add-sheet button:visible', { hasText: '추가하기' }).last().click();
+    await page.waitForURL(/#\/people\/.+/);
+    await page.waitForTimeout(800);
+    assert.deepEqual(await page.locator('.feedback-toast__msg').allTextContents(), [KO.error.generic]);
+    await page.evaluate(() => { location.hash = '#/people/p_1'; });
+    await page.locator('[data-tag]').first().click();
+    await page.waitForTimeout(800);
+    assert.deepEqual(await page.locator('.feedback-toast__msg').allTextContents(), [KO.error.generic]);
+  });
+});

@@ -41,19 +41,21 @@ let _memoryPeople = null;
 let _peopleWriteFailed = false;
 
 /**
- * localStorage 안전 접근(identity.safeStorage 와 동일 규약). 사생활 모드/차단 시 null.
+ * localStorage 객체. 쓰기 탐침을 하지 않는다 — 저장 공간이 가득 차도 저장한 사람은 읽혀야 한다
+ * (숨으면 「내 데이터 삭제」가 서버 삭제를 못 보낸다). 읽기·쓰기 예외는 호출부가 잡는다.
  * @returns {Storage|null}
  */
 function safeStorage() {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const probe = '__lumi_probe__';
-    localStorage.setItem(probe, '1');
-    localStorage.removeItem(probe);
-    return localStorage;
+    return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
     return null;
   }
+}
+
+/** 마지막 사람 목록 쓰기가 저장소에 남지 않았다(화면은 「저장했다」고 말하지 않는다). */
+export function isPeopleUnsaved() {
+  return _peopleWriteFailed;
 }
 
 /**
@@ -86,6 +88,7 @@ function writeAll(list) {
   const store = safeStorage();
   if (!store) {
     _memoryPeople = list;
+    _peopleWriteFailed = true;
     return;
   }
   try {
@@ -146,26 +149,55 @@ function endpoint(action) {
   return url;
 }
 
-/**
- * best-effort 서버 동기(fire-and-forget). 성공/실패 모두 무음 — 로컬이 진실원이라
- * 절대 throw/reject 를 호출부로 전파하지 않는다(불변: 로컬 성공 유지).
- * @param {string} action create|delete
- * @param {object} body
+/*
+ * api/save.php 의 create 는 **다른 id**(같은 주인·이름·생일의 옛 행)를 돌려줄 수 있다 — 지우기에 실패한
+ * 사람을 다시 저장한 경우다. 그 id 를 `serverIds`(로컬 전용)에 적어 두고 삭제 때 함께 지운다.
  */
-function bestEffortSync(action, body) {
+
+/** 서버 delete 가 받는 id 형식(api/save.php valid_person_id). */
+const SERVER_ID = /^(p_[0-9a-fA-F-]{36}|[a-f0-9]{8,32})$/;
+
+/** 이 화면에서 지운 id — create 응답이 삭제보다 늦게 올 수 있다. */
+const _deletedIds = new Set();
+
+/**
+ * best-effort 서버 create(fire-and-forget). 답의 id 만 챙긴다. 실패는 무음 — 로컬이 진실원이라
+ * 절대 throw/reject 를 호출부로 전파하지 않는다(불변: 로컬 성공 유지).
+ */
+function bestEffortSync(body) {
   if (typeof fetch !== 'function') return;
   try {
-    const p = fetch(endpoint(action), {
+    fetch(endpoint('create'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
       body: JSON.stringify(body),
       cache: 'no-cache',
-    });
-    // 반환 Promise 를 삼킨다(unhandledRejection 방지).
-    if (p && typeof p.then === 'function') p.then(() => {}, () => {});
+    })
+      .then(async (res) => noteServerId(body, (await res.json())?.id))
+      .then(() => {}, () => {});
   } catch {
     /* 동기 예외도 무음 */
   }
+}
+
+/**
+ * 늦게 온 답은 `serverIds` 만 더한다(다른 필드·지운 사람은 되살리지 않는다).
+ * 이미 지운 사람이면 그 서버 행을 지운다 — 삭제가 create 보다 먼저 닿았을 수 있다.
+ * 기기에 남은 다른 사람이 그 id 를 갖고 있으면 그 사람을 지울 때 함께 지워진다.
+ */
+function noteServerId({ ownerId, id }, serverId) {
+  if (typeof serverId !== 'string' || !SERVER_ID.test(serverId)) return;
+  const list = readAll().slice();
+  if (_deletedIds.has(id)) {
+    const held = list.some((p) => p.id === serverId || (p.serverIds || []).includes(serverId));
+    if (!held) syncDelete({ ownerId, id: serverId });
+    return;
+  }
+  if (serverId === id) return;
+  const idx = list.findIndex((p) => p.id === id);
+  if (idx < 0 || (list[idx].serverIds || []).includes(serverId)) return;
+  list[idx] = { ...list[idx], serverIds: [...(list[idx].serverIds || []), serverId] };
+  writeAll(list);
 }
 
 /**
@@ -324,7 +356,7 @@ export function savePerson(input = {}, opts = {}) {
   if (opts.local === true) return saved;
 
   // best-effort 서버 백업(owner=anonId). 실패해도 로컬 성공 불변.
-  bestEffortSync('create', {
+  bestEffortSync({
     ownerId: getAnonId(),
     id: saved.id,
     nickname: saved.nickname,
@@ -378,7 +410,7 @@ export function updatePerson(id, patch = {}) {
 
   // 서버는 생일 없는 행을 받지 않는다(invalid_birth). 같은 id 로 upsert 한다.
   if (birth) {
-    bestEffortSync('create', { ownerId: getAnonId(), id, nickname, birth, relation: next.relation });
+    bestEffortSync({ ownerId: getAnonId(), id, nickname, birth, relation: next.relation });
   }
   return { person: { ...next } };
 }
@@ -464,7 +496,10 @@ export function deletePerson(id) {
 
   /* 서버에도 삭제(존재 여부와 무관). ★`bestEffortSync` 대신 `syncDelete` — **요청 수는 같고**
      결과만 붙잡는다. 호출부가 `flushDeleteSync()` 를 안 부르면 예전과 똑같이 조용하다(회귀 0). */
-  syncDelete({ ownerId: getAnonId(), id });
+  const serverIds = list.find((p) => p.id === id)?.serverIds || [];
+  _deletedIds.add(id);
+  const ownerId = getAnonId();
+  for (const sid of new Set([id, ...serverIds])) syncDelete({ ownerId, id: sid });
 
   return removed;
 }

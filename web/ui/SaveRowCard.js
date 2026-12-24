@@ -20,7 +20,7 @@
  * @param {string} opts.relationLabel t('save.relationLabel') — select aria-label
  * @param {Array<{value:string,label:string}>} opts.relationOptions relation 선택지
  * @param {string} [opts.defaultRelation] 기본 relation(bond=friend · date=partner)
- * @param {(relation:string)=>void} opts.onSave 저장 실행(호출부가 savePerson+trackPersonSave)
+ * @param {(relation:string)=>(boolean|void)} opts.onSave 저장 실행(호출부가 savePerson+trackPersonSave)
  * @returns {HTMLElement}
  */
 const TONE = {
@@ -108,11 +108,12 @@ export function SaveRowCard({
   let saved = false;
   btn.addEventListener('click', () => {
     if (saved) return;
+    // false = 저장되지 않았다 → 버튼을 그대로 두어 다시 누를 수 있게 한다.
+    if (typeof onSave === 'function' && onSave(select.value) === false) return;
     saved = true;
     btn.disabled = true;
     select.disabled = true;
     btn.textContent = savedLabel;
-    if (typeof onSave === 'function') onSave(select.value);
   });
 
   return card;

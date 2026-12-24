@@ -15,11 +15,8 @@
 /** localStorage 안전 접근(identity/settingsStore 규약). 차단 시 null. */
 function safeStorage() {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const probe = '__lumi_export_probe__';
-    localStorage.setItem(probe, '1');
-    localStorage.removeItem(probe);
-    return localStorage;
+    // 쓰기 탐침 없음 — 가득 차도 내보내기는 읽기만 하면 된다.
+    return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
     return null;
   }
@@ -54,12 +51,22 @@ function readLocalData() {
           if (v != null) data[k] = v;
         } catch {
           /* 개별 키 읽기 실패는 건너뜀(부분 내보내기라도 진행) */
+          if (Object.keys(data).length === 0) ok = false;
         }
       }
     }
   } catch {
     /* 전체 실패 → throw 0 · ok=false(내보내기는 실패로 처리) */
     ok = false;
+  }
+  // 읽힌 것이 없으면 쓰기가 되는 저장소일 때만 「비어 있음」으로 본다 — 막힌 저장소의 빈 파일 금지.
+  if (ok && Object.keys(data).length === 0) {
+    try {
+      store.setItem('__lumi_export_probe__', '1');
+      store.removeItem('__lumi_export_probe__');
+    } catch {
+      ok = false;
+    }
   }
   return { ok, data };
 }

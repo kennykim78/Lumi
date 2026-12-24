@@ -17,7 +17,7 @@
  * @param {string} opts.relationLabel relation 셀렉트 라벨(t('save.relationLabel'))
  * @param {Array<{value:string, label:string}>} opts.relationOptions relation 선택지(value=enum, label=t())
  * @param {string} [opts.defaultRelation='friend'] 기본 relation
- * @param {(relation:string) => void} opts.onSave 저장 실행(호출부가 savePerson+trackPersonSave)
+ * @param {(relation:string) => (boolean|void)} opts.onSave 저장 실행(호출부가 savePerson+trackPersonSave)
  * @returns {HTMLElement}
  */
 export function SavePersonRow({
@@ -73,11 +73,12 @@ export function SavePersonRow({
   let saved = false;
   btn.addEventListener('click', () => {
     if (saved) return;
+    // false = 저장되지 않았다 → 버튼을 그대로 두어 다시 누를 수 있게 한다.
+    if (typeof onSave === 'function' && onSave(select.value) === false) return;
     saved = true;
     btn.disabled = true;
     select.disabled = true;
     btn.textContent = savedLabel;
-    if (typeof onSave === 'function') onSave(select.value);
   });
 
   return row;

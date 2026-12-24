@@ -27,11 +27,8 @@ let _memory = new Map();
 
 function safeStorage() {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const probe = '__lumi_nprobe__';
-    localStorage.setItem(probe, '1');
-    localStorage.removeItem(probe);
-    return localStorage;
+    // 쓰기 탐침 없음 — 가득 차도 저장한 값은 읽혀야 한다.
+    return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
     return null;
   }
@@ -64,7 +61,7 @@ export function saveCallName(birth, raw) {
     return null;
   }
   if (store) {
-    try { store.setItem(callNameKey(birth), name); return name; } catch { /* 용량 초과 → 폴백 */ }
+    try { store.setItem(callNameKey(birth), name); _memory.delete(key); return name; } catch { /* 용량 초과 → 폴백 */ }
   }
   _memory.set(key, name);
   return name;
@@ -75,8 +72,8 @@ export function callNameOf(birth) {
   const key = callNameKey(birth);
   const store = safeStorage();
   let raw = null;
-  try { raw = store ? store.getItem(key) : _memory.get(key); } catch { raw = null; }
-  if (raw == null) raw = _memory.get(key) || null;
+  // 메모리에 있다 = 저장하지 못한 더 새 값이다.
+  try { raw = _memory.has(key) || !store ? _memory.get(key) : store.getItem(key); } catch { raw = null; }
   return trimName(raw);
 }
 

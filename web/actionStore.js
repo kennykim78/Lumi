@@ -38,11 +38,8 @@ let _memory = new Map();
 /** `localStorage` 안전 접근. 차단/미지원 → `null` → in-memory 폴백(throw 0). */
 function safeStorage() {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const probe = '__lumi_aprobe__';
-    localStorage.setItem(probe, '1');
-    localStorage.removeItem(probe);
-    return localStorage;
+    // 쓰기 탐침 없음 — 가득 차도 저장한 값은 읽혀야 한다. 예외는 호출부가 잡는다.
+    return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
     return null;
   }
@@ -88,22 +85,15 @@ function parseKey(key) {
 export function sweep(today) {
   const cutoff = dayIndex(today);
   const store = safeStorage();
-  if (!store) {
-    let n = 0;
-    for (const key of [..._memory.keys()]) {
-      const p = parseKey(key);
-      if (p && dayIndex(p.date) < cutoff) { _memory.delete(key); n += 1; }
-    }
-    return n;
-  }
-  const doomed = [];
-  for (let i = 0; i < store.length; i += 1) {
-    const key = store.key(i);
-    const p = parseKey(key);
-    if (p && dayIndex(p.date) < cutoff) doomed.push(key);
-  }
-  for (const key of doomed) store.removeItem(key);
-  return doomed.length;
+  const old = (key) => { const p = parseKey(key); return !!p && dayIndex(p.date) < cutoff; };
+  const doomed = new Set([..._memory.keys()].filter(old));
+  for (const key of doomed) _memory.delete(key);
+  try {
+    const stored = [];
+    for (let i = 0; i < store.length; i += 1) stored.push(store.key(i));
+    for (const key of stored.filter(old)) { store.removeItem(key); doomed.add(key); }
+  } catch { /* 저장소 차단 — 청소는 다음에 */ }
+  return doomed.size;
 }
 
 /** 날것 읽기 — 없거나 깨졌으면 `null`. ⛔깨진 값을 고쳐 쓰지 않는다(버린다). */

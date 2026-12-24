@@ -24,25 +24,28 @@ const SCHEMA_V = 1;
 
 /** localStorage 차단(사생활 모드·iOS)에서도 세션 동안 동작하는 폴백. 삭제 대상에 포함된다. */
 let _memory = { ritual: null, journal: null };
+/** 저장하지 못한 칸 — 저장소의 옛 값보다 메모리의 새 값이 이긴다. */
+const _unsaved = new Set();
 
 function store() {
   try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; }
 }
 function read(key, fallbackField, empty) {
   const s = store();
-  if (!s) return _memory[fallbackField] || empty();
+  if (!s || _unsaved.has(fallbackField)) return _memory[fallbackField] || empty();
   try {
     const raw = s.getItem(key);
     if (!raw) return empty();
     const o = JSON.parse(raw);
     return o && o.v === SCHEMA_V ? o : empty();   // 스키마 불일치는 조용히 버린다(추측 복구 금지)
-  } catch { return empty(); }
+  } catch { return _memory[fallbackField] || empty(); }
 }
 function write(key, fallbackField, value) {
   _memory[fallbackField] = value;
   const s = store();
   if (!s) return false;
-  try { s.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+  try { s.setItem(key, JSON.stringify(value)); _unsaved.delete(fallbackField); return true; }
+  catch { _unsaved.add(fallbackField); return false; }
 }
 
 const emptyRitual = () => ({ v: SCHEMA_V });
@@ -107,6 +110,7 @@ export function patchJournal(date, kind, patch) {
  */
 export function clearRitual() {
   _memory = { ritual: null, journal: null };
+  _unsaved.clear();
   const s = store();
   if (!s) return;
   try { s.removeItem(RITUAL_KEY); s.removeItem(JOURNAL_KEY); } catch { /* 무음 */ }
