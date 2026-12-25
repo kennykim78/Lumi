@@ -17703,7 +17703,6 @@
     "content/ko/legal.json": {
       "/version": "data:number",
       "/privacy/updatedAt": "label",
-      "/privacy/reviewNotice": "sentence",
       "/privacy/intro": "sentence",
       "/privacy/sections/0/heading": "label",
       "/privacy/sections/0/body": "sentence",
@@ -17722,7 +17721,6 @@
       "/privacy/sections/7/heading": "label",
       "/privacy/sections/7/body": "sentence",
       "/terms/updatedAt": "label",
-      "/terms/reviewNotice": "sentence",
       "/terms/intro": "sentence",
       "/terms/sections/0/heading": "label",
       "/terms/sections/0/body": "sentence",
@@ -27654,12 +27652,6 @@
     },
     {
       "file": "content/ko/legal.json",
-      "key": "/privacy/reviewNotice",
-      "rule": "ending",
-      "count": 1
-    },
-    {
-      "file": "content/ko/legal.json",
       "key": "/privacy/intro",
       "rule": "dot",
       "count": 4
@@ -27745,18 +27737,6 @@
     {
       "file": "content/ko/legal.json",
       "key": "/privacy/sections/5/body",
-      "rule": "length",
-      "count": 1
-    },
-    {
-      "file": "content/ko/legal.json",
-      "key": "/terms/reviewNotice",
-      "rule": "ending",
-      "count": 1
-    },
-    {
-      "file": "content/ko/legal.json",
-      "key": "/terms/reviewNotice",
       "rule": "length",
       "count": 1
     },

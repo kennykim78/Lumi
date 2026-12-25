@@ -603,8 +603,19 @@ html:has(.onboarding-profile .onb-dock) {
 body:has([data-birth-later]) .tabbar {
   display: none;
 }
-/* 200% zoom (under 240px wide): the whole date placeholder stays inside the field; the field's size is set inline. */
+/* 200% zoom (under 240px wide): the whole date placeholder stays inside the field; the field's size is set inline.
+ * The button panel scrolls with the page there: fixed, it covers most of the form (Kenny 12/25 item 4). */
 @media (max-width: 240px) {
+  .onb-dock {
+    position: static;
+  }
+  .onboarding-profile:has(.onb-dock),
+  .onboarding-profile:has(.onb-dock > a) {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  html:has(.onboarding-profile .onb-dock) {
+    scroll-padding-bottom: 0;
+  }
   .onb-birth > input {
     font-size: var(--type-h2-size) !important;
   }
@@ -4571,15 +4582,10 @@ body.has-tabbar .install-banner {
 .feedback-toast.is-open { opacity: 1; transform: translateY(0); }
 .feedback-toast.is-leaving { opacity: 0; transform: translateY(8px); }
 .feedback-toast--action { pointer-events: auto; }
-/* RC39 16e-r1: 두 줄까지. */
+/* No line limit (Kenny 12/25 item 1): the whole sentence stays readable with large text. */
 .feedback-toast__msg {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   white-space: normal;
   word-break: keep-all;
   overflow-wrap: anywhere;

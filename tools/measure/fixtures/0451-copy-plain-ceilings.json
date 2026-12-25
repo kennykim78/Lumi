@@ -3196,12 +3196,6 @@
     },
     {
       "file": "content/ko/legal.json",
-      "key": "/privacy/reviewNotice",
-      "rule": "ending",
-      "count": 1
-    },
-    {
-      "file": "content/ko/legal.json",
       "key": "/privacy/intro",
       "rule": "dot",
       "count": 4
@@ -3287,18 +3281,6 @@
     {
       "file": "content/ko/legal.json",
       "key": "/privacy/sections/5/body",
-      "rule": "length",
-      "count": 1
-    },
-    {
-      "file": "content/ko/legal.json",
-      "key": "/terms/reviewNotice",
-      "rule": "ending",
-      "count": 1
-    },
-    {
-      "file": "content/ko/legal.json",
-      "key": "/terms/reviewNotice",
       "rule": "length",
       "count": 1
     },

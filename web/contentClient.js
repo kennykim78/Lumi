@@ -388,7 +388,7 @@ export async function loadDailyPeoplePack(locale) {
 
 /**
  * 개인정보처리방침 본문 로드(T4 #/legal/privacy): legal 도메인
- * ({ version, privacy: { updatedAt, reviewNotice, intro, sections:[{heading,body}] } }).
+ * ({ version, privacy: { updatedAt, reviewNotice?, intro, sections:[{heading,body}] } }).
  * graceful — 404/빈이면 null(렌더가 팩 부재 안내). loadPack 재사용(버전 캐시 공유).
  * 정책 본문은 이 팩 경유(하드코딩 0) — 화면 크롬만 t() 키.
  * @param {string} locale 콘텐츠 로케일('ko' | 'vi' …)

@@ -72,8 +72,9 @@ test('W2 strict: 전 범위 정확 일치, 위반 0, 전문 표현 0, 위반 주
  assert.equal(reduced.length,195);
  assert.ok(reduced.every(r=>r.after===0));
  // 합계만 보면 통끼리 뒤바뀌어도 모른다: 통마다 따로 못 박는다.
- assert.equal(baseline.violations.length,2378);assert.equal(w12Reductions.filter(r=>r.after===0).length,2);assert.equal(w10Reductions.filter(r=>r.after===0).length,3);assert.equal(w8Reductions.filter(r=>r.after===0).length,4);assert.equal(w6Reductions.length,5);
- assert.equal(baseline.violations.length+7/*0537*/+w12Reductions.filter(r=>r.after===0).length+w10Reductions.filter(r=>r.after===0).length+reduced.length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2594);
+ // 2378 to 2375 (Kenny 12/25 item 8): the two ko review notices are gone, with their three rows.
+ assert.equal(baseline.violations.length,2375);assert.equal(w12Reductions.filter(r=>r.after===0).length,2);assert.equal(w10Reductions.filter(r=>r.after===0).length,3);assert.equal(w8Reductions.filter(r=>r.after===0).length,4);assert.equal(w6Reductions.length,5);
+ assert.equal(baseline.violations.length+3/*legal notices 12/25*/+7/*0537*/+w12Reductions.filter(r=>r.after===0).length+w10Reductions.filter(r=>r.after===0).length+reduced.length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2594);
  for(const r of coupleRows.filter(r=>!r.protectedW1)) {
   assert.ok(baseline.strict.some(s=>s.file===r.file&&s.keyPrefix===pointer(r)&&s.exact),r.key);
   assert.ok(!baseline.violations.some(v=>v.file===r.file&&v.key===pointer(r)),r.key);

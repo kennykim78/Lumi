@@ -79,3 +79,15 @@ test('T1 share_create removes expired cards on every share, after the rate limit
   assert.ok(at(fn, "rate_limit('share_create'") < del);
   assert.ok(del < at(fn, 'INSERT INTO lumi_shares'));
 });
+
+test('T4 request-limit rows (IP address and count) are due for removal after 2 HOURS', () => {
+  const limit = src('api/ratelimit.php');
+  at(body('api/ratelimit.php', 'rate_limit'), "'DELETE FROM lumi_rate_limits WHERE window_start < ?',");
+  at(limit, '[$now - (2 * $window)]');
+  const windows = [...limit.matchAll(/'window' => (\d+)\]/g)].map((m) => m[1]);
+  assert.ok(windows.length > 0 && windows.every((w) => w === '3600'), windows.join());
+  for (const file of ['report', 'room', 'save', 'share']) {
+    const calls = [...src(`api/${file}.php`).matchAll(/rate_limit\('\w+', \d+, (\d+)\)/g)].map((m) => m[1]);
+    assert.ok(calls.length > 0 && calls.every((w) => w === '3600'), file + ': ' + calls.join());
+  }
+});

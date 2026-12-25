@@ -56,6 +56,14 @@ function cssRules(raw) {
   }
   return out;
 }
+// Kenny 12/25 item 4: the one block under 240px wide (200% zoom), where the dock scrolls with the page. Checked in SA3.
+const NARROW_HEAD = '@media (max-width: 240px) {';
+const narrowBlocks = (raw) => cssNoComments(raw).split(NARROW_HEAD).slice(1).map((part) => {
+  const end = part.search(/\}\s*\}/);
+  assert.ok(end >= 0, 'narrow block end');
+  return part.slice(0, end + 1);
+});
+const normalWidth = (raw) => narrowBlocks(raw).reduce((css, block) => css.replace(block, ''), cssNoComments(raw));
 const rulesFor = (raw, sel) => cssRules(raw).filter((r) => r.sel === sel);
 const px = (v) => { const m = /^(-?\d+(?:\.\d+)?)px$/.exec(String(v || '')); return m ? Number(m[1]) : null; };
 
@@ -78,7 +86,7 @@ const FOLD_SRC = stripComments(rd('web/ui/OptionalFold.js'), 'OptionalFold.js');
 
 /* ──────────────── SA — ① 마지막 내용 줄은 묶음 위(여백 140) ──────────────── */
 test('SA1 ★MU-QA1 — 온보딩 호스트가 묶음 높이만큼 아래 여백을 비운다(140 · 판 20b .scr)', () => {
-  const host = rulesFor(BASE, '.onboarding-profile:has(.onb-dock)');
+  const host = rulesFor(normalWidth(BASE), '.onboarding-profile:has(.onb-dock)');
   assert.equal(host.length, 1, `호스트 규칙 개수 ${host.length} (정확히 1)`);
   /* RC39 17c-r2: 여백 = 140 + 안전 영역. 정확히 이 꼴만 허용한다(바탕 140 이 줄면 빨강). */
   const raw = host[0].decl['padding-bottom'];
@@ -92,11 +100,11 @@ test('SA1 ★MU-QA1 — 온보딩 호스트가 묶음 높이만큼 아래 여백
 });
 
 test('SA2 ★묶음은 position:fixed(흐름 자리 0) ∧ 호스트 여백을 덮는 다른 규칙 0 ∧ 개인정보처리방침은 묶음 밖·같은 호스트 안 마지막 자식', () => {
-  const dock = rulesFor(BASE, '.onb-dock').filter((r) => r.decl.position);
+  const dock = rulesFor(normalWidth(BASE), '.onb-dock').filter((r) => r.decl.position);
   assert.equal(dock.length, 1, `.onb-dock position 선언 규칙 ${dock.length}/1`);
   assert.equal(dock[0].decl.position, 'fixed');
   assert.equal(dock[0].decl.bottom, '0');
-  const hostLike = cssRules(BASE).concat(cssRules(COUPLE)).filter((r) => /\.onboarding-profile\b/.test(r.sel) && (r.decl['padding-bottom'] || r.decl.padding));
+  const hostLike = cssRules(normalWidth(BASE)).concat(cssRules(COUPLE)).filter((r) => /\.onboarding-profile\b/.test(r.sel) && (r.decl['padding-bottom'] || r.decl.padding));
   // Kenny 12/23 (frozen page): only the later form carries the link inside the dock, with its own taller padding.
   assert.deepEqual(hostLike.map((r) => r.sel), ['.onboarding-profile:has(.onb-dock)', '.onboarding-profile:has(.onb-dock > a)']);
   assert.equal(px(/^calc\((\d+px) /.exec(hostLike[1].decl['padding-bottom'])[1]), 180);
@@ -116,6 +124,16 @@ test('SA2 ★묶음은 position:fixed(흐름 자리 0) ∧ 호스트 여백을 �
   assert.ok(!onb.slice(dockOpen).includes('legal/privacy'), '개인정보처리방침 링크는 묶음 안에 없다');
   assert.ok(app.includes('if (edit) moduleEl.querySelector(\'[data-role="dock"]\').appendChild(privacy);'), 'only the later form moves the link into the dock');
   note(`# SA2 position:fixed 1/1 · 호스트 여백 선언 ${hostLike.length}/2 · 링크 순서 모듈 ${iMod} < 링크 ${iPriv}`);
+});
+
+test('SA3 only under 240px wide the dock scrolls with the page and its reserved space goes', () => {
+  const blocks = narrowBlocks(BASE).filter((block) => block.includes('.onb-dock'));
+  assert.equal(blocks.length, 1);
+  assert.deepEqual(rulesFor(blocks[0], '.onb-dock').map((r) => r.decl), [{ position: 'static' }]);
+  for (const sel of ['.onboarding-profile:has(.onb-dock)', '.onboarding-profile:has(.onb-dock > a)']) {
+    assert.deepEqual(rulesFor(blocks[0], sel).map((r) => r.decl), [{ 'padding-bottom': 'env(safe-area-inset-bottom)' }]);
+  }
+  assert.deepEqual(rulesFor(blocks[0], 'html:has(.onboarding-profile .onb-dock)').map((r) => r.decl), [{ 'scroll-padding-bottom': '0' }]);
 });
 
 /* ──────────────── SB — ② 묶음 바탕 = --color-bg ──────────────── */

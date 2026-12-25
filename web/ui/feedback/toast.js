@@ -2,7 +2,7 @@
  * yeona feedback 계층 2 — 토스트 (완료 확인·비차단 알림). design.md §10.
  * 하단 자동 소멸(2.5s)·탭바 위·큐잉(중첩 금지)·aria-live. 문구는 호출부 t() 주입(하드코딩 0).
  * ★ 컴프 9a 정식화(2026-07-20): 차콜 카드(--color-text bg / --color-bg 글자)·radius-md·보더 없음·
- *   탭바 위 16px(bottom 88px)·세이지 체크 아이콘. RC39 16e-r1: 두 줄까지, 두 줄은 4초.
+ *   탭바 위 16px(bottom 88px)·세이지 체크 아이콘. 두 줄부터 4초(줄 수 제한 없음 · Kenny 12/25).
  *
  * @example toast(t('feedback.copied'))
  * @example toast(t('feedback.saved'), { action: { label: t('feedback.undo'), onAct: undo } })
