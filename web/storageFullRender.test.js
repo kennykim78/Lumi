@@ -90,6 +90,37 @@ test('full storage: a birth date from #/birth that was not stored is said so on 
   }, noBirth);
 });
 
+test('full storage: a result does not say my info is saved when the birth date was not stored', { skip: SKIP, timeout: 90000 }, async () => {
+  const { 'lumi:selfBirth': _birth, ...noBirth } = SEED;
+  await withPage(async (page, base) => {
+    // The line sits on the work result, which the chat drawers replace: turn them off.
+    const config = JSON.parse(readFileSync(join(ROOT, 'locale/kr/config.json'), 'utf8'));
+    config.features.v2Category4 = false;
+    await page.route(/locale\/kr\/config\.json/, (r) => r.fulfill({ json: config }));
+    await page.goto(`${base}/public/index.html#/birth`);
+    await page.locator('#onb-birth').fill('19900517');
+    await page.getByRole('button', { name: KO.birthLater.cta }).click();
+    await page.waitForURL(/#\/today/);
+    await page.evaluate(() => { location.hash = '#/today?s=work'; });
+    await page.locator('[data-act="submit"]').click();
+    await page.locator('[data-anchor]').first().waitFor();
+    await page.waitForTimeout(800);
+    assert.equal(await page.getByText(KO.home.selfSaved).count(), 0);
+  }, noBirth);
+});
+
+test('blocked storage: a first visitor gets past the age question', { skip: SKIP, timeout: 90000 }, async () => {
+  await withPage(async (page, base) => {
+    await page.addInitScript(() => {
+      for (const n of ['localStorage', 'sessionStorage']) Object.defineProperty(window, n, { configurable: true, get() { throw new DOMException('blocked', 'SecurityError'); } });
+    });
+    await page.goto(`${base}/public/index.html`);
+    const yes = page.getByRole('button', { name: KO.ageOne.yes.replace('{age}', '15') });
+    await yes.click();
+    await yes.waitFor({ state: 'detached', timeout: 8000 });
+  }, {});
+});
+
 test('full storage: the notice for an added or retagged person stays on the screen it lands on', { skip: SKIP, timeout: 90000 }, async () => {
   await withPage(async (page, base) => {
     await page.goto(`${base}/public/index.html#/people`);
