@@ -22,6 +22,7 @@ import { handleMockApi } from '../tools/mock-api.mjs';
 import { pairSeed } from '../engine/seed.js';
 import { getAnonId, clearSelfMemory } from './identity.js';
 import { listPeople, savePerson } from './savedPeople.js';
+import { callsNotice, checkPolicyNotices } from '../.claude/skills/lumi-qa/policy-notices.mjs';
 
 const ROOT = pjoin(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(pjoin(ROOT, p), 'utf8');
@@ -35,6 +36,16 @@ function makeStorage() {
   };
 }
 beforeEach(() => { globalThis.localStorage = makeStorage(); clearSelfMemory(); });
+
+test('policy notice check: a notice may give way only to the blocked-storage message', () => {
+  assert.deepEqual(checkPolicyNotices(ROOT), []);
+  assert.ok(callsNotice("t('a.b')", 'a.b'));
+  assert.ok(callsNotice("t(isStorageBlocked() ? 'error.storageBlocked' : 'a.b')", 'a.b'));
+  for (const src of ["t(isStorageBlocked() ? 'error.storageBlocked' : 'a.c')", "t(off ? 'error.storageBlocked' : 'a.b')",
+    "t(isStorageBlocked() ? 'other' : 'a.b')", "t(!isStorageBlocked() ? 'error.storageBlocked' : 'a.b')", "'a.b'"]) {
+    assert.ok(!callsNotice(src, 'a.b'), src);
+  }
+});
 
 /* 목 백엔드를 실제로 부른다(shape 을 손으로 짓지 않는다). */
 function fakeRes() {

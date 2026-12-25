@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { extractArtboard, mapRows, MARGIN_WARN, artboardIds, bindOwnedHtml, mirrorHtml, declarations, loadTokens, compareBind } from './comp-mirror-diff.mjs';
+import { extractArtboard, mapRows, MARGIN_WARN, artboardIds, bindOwnedHtml, mirrorHtml, declarations, loadTokens, compareBind, BIND_APPROVED, unapprovedBind } from './comp-mirror-diff.mjs';
 import { BLOCKS, appliesTo } from './comp-block-manifest.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -35,14 +35,13 @@ test('B4: 6b 로스터 두 앵커만 신 정본으로 대체 — 나머지 선�
   const gone = html.lastIndexOf('<div style="flex:1;">', html.indexOf('아직 안 온 친구 소환하기'));
   assert.ok(gone > end);
   assert.deepEqual(declarations(scoped, tokens), declarations(html.slice(0, start) + html.slice(end, gone), tokens));
-  // Exact list, so any other difference still fails. Product side: the peach top tint (dc56f9eb) and the flame's two fills
-  // (bd2c17eb), both mock 167/168. Old comp side: the plain background, the code label (13px, muted), then the removed summon box and its sun (e6a3c241).
-  assert.deepEqual(compareBind(path, 'web/screens/room-waiting.js', tokens, anchors), {
-    onlyLive: ['background:#FBFAF7', 'font-size:13px', 'color:#6E6A63',
-      'background:#F9E8D6', 'padding:15px 18px', 'gap:12px', 'width:32px', 'height:32px', 'display:inline-block',
-      'stroke:#E3A878', 'fill:#EBB585', 'fill:#8A5A34', 'fill:none', 'stroke:#8A5A34'],
-    onlyMirror: ['background:linear-gradient(180deg,#F9E8D6 0,transparent 200px),#FBFAF7', 'fill:#E39A6A', 'fill:#E9C99A'], // --wood is in tokens.css now, so it resolves (mock-group 168)
-  });
+  // Exact list (sources in BIND_APPROVED), so any other difference still fails, here and in the gate.
+  const diff = compareBind(path, 'web/screens/room-waiting.js', tokens, anchors);
+  assert.deepEqual(diff, BIND_APPROVED['web/screens/room-waiting.js']);
+  assert.deepEqual(unapprovedBind('web/screens/room-waiting.js', diff), { onlyLive: [], onlyMirror: [], stale: [] });
+  assert.deepEqual(unapprovedBind('web/screens/room-waiting.js', { onlyLive: [...diff.onlyLive.slice(1), 'gap:99px'], onlyMirror: diff.onlyMirror }),
+    { onlyLive: ['gap:99px'], onlyMirror: [], stale: ['background:#FBFAF7'] });
+  assert.deepEqual(unapprovedBind('web/screens/room-solo.js', { onlyLive: ['font-size:13px'], onlyMirror: [] }).onlyLive, ['font-size:13px']);
   const old = anchors.map(({ supersededBy, src, ...a }) => a);
   assert.equal(compareBind(path, 'web/screens/room-waiting.js', tokens, old).onlyLive.length, 31); // the 14 above + 17 of the old roster
 });

@@ -446,6 +446,29 @@ export function compareBind(mirrorPath, bindPath, tokens, anchors) {
 }
 
 /**
+ * Differences between an old comp and the product that a later approved mock asked for, one exact line each.
+ * 6b: product side = the peach top tint (dc56f9eb) and the flame's two fills (bd2c17eb), both approved mock-group
+ * frames 167/168. Comp side = the plain background, the code label (13px, muted), then the summon box and its sun,
+ * removed by REC_BUILD_1224 B4 (e6a3c241).
+ */
+export const BIND_APPROVED = {
+  'web/screens/room-waiting.js': {
+    onlyLive: ['background:#FBFAF7', 'font-size:13px', 'color:#6E6A63',
+      'background:#F9E8D6', 'padding:15px 18px', 'gap:12px', 'width:32px', 'height:32px', 'display:inline-block',
+      'stroke:#E3A878', 'fill:#EBB585', 'fill:#8A5A34', 'fill:none', 'stroke:#8A5A34'],
+    onlyMirror: ['background:linear-gradient(180deg,#F9E8D6 0,transparent 200px),#FBFAF7', 'fill:#E39A6A', 'fill:#E9C99A'], // --wood is in tokens.css, so it resolves
+  },
+};
+
+/** What is left of a compareBind result after BIND_APPROVED. `stale` = approved lines that no longer differ (remove them). */
+export function unapprovedBind(bindPath, diff, approved = BIND_APPROVED) {
+  const ok = approved[bindPath] || { onlyLive: [], onlyMirror: [] };
+  const left = (side) => diff[side].filter((d) => !ok[side].includes(d));
+  const stale = ['onlyLive', 'onlyMirror'].flatMap((side) => ok[side].filter((d) => !diff[side].includes(d)));
+  return { onlyLive: left('onlyLive'), onlyMirror: left('onlyMirror'), stale };
+}
+
+/**
  * 미러 ↔ 아트보드 **매핑 산출** (`--map`).
  *
  * ★왜 필요한가 — 권위 있는 매핑이 없다. 미러 헤더의 `SOURCE(... L37-65 · 8a ...)` 주석은

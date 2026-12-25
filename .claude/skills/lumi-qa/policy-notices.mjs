@@ -183,6 +183,15 @@ export function atPath(obj, path) {
     .reduce((o, k) => (o == null ? undefined : o[k]), obj);
 }
 
+/**
+ * Does the source call t() with this key? One more form counts: the notice gives way to 'error.storageBlocked'
+ * only while storage is blocked (Kenny decision 9). Exactly that condition and key: any other ternary fails.
+ */
+export function callsNotice(src, key) {
+  const blocked = `(?:isStorageBlocked\\(\\)\\s*\\?\\s*'error\\.storageBlocked'\\s*:\\s*)?`;
+  return new RegExp(`t\\(\\s*${blocked}['"\`]${key.replace(/\./g, '\\.')}['"\`]`).test(src);
+}
+
 export function checkPolicyNotices(root) {
   const fails = [];
   const ko = JSON.parse(readFileSync(join(root, 'i18n', 'ko.json'), 'utf8'));
@@ -198,7 +207,7 @@ export function checkPolicyNotices(root) {
       // ① 주석을 지운 뒤 본다 — 주석 처리된 호출은 "렌더한다"가 아니다.
       const src = stripComments(readFileSync(p, 'utf8'), s);
       // t('key') · t("key") · t(`key`) 어느 표기든 잡는다.
-      if (!new RegExp(`t\\(\\s*['"\`]${n.key.replace(/\./g, '\\.')}['"\`]`).test(src)) {
+      if (!callsNotice(src, n.key)) {
         fails.push(`${s} 가 '${n.key}' 를 더 이상 렌더하지 않음 — ${n.why}`);
       }
     }

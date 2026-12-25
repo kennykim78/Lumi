@@ -22,7 +22,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runGoldenLint, summarize as summarizeGolden, L7_CONTENT_SLOTS, v2GateSuffix } from "./golden-lint.mjs";
 import { findMismatches, extractMarkupBlocks } from "../../../tools/markup-wellformed.mjs";
-import { PAIRS as COMP_PAIRS, compareBind, loadTokens as loadCompTokens } from "../../../tools/comp-mirror-diff.mjs";
+import { PAIRS as COMP_PAIRS, compareBind, unapprovedBind,loadTokens as loadCompTokens } from "../../../tools/comp-mirror-diff.mjs";
 import { PAIR_EXCEPTIONS as COMP_EXCEPTIONS, mapRows as compMapRows, MARGIN_WARN } from "../../../tools/comp-mirror-diff.mjs";
 import { coverage as blockCoverage, summarize as blockSummarize, NORMALIZED_EXACT_MAX as NORM_MAX, LOOSE_ANCHOR_MAX as LOOSE_MAX, SUMMARY_KEYS as BLOCK_COUNT_KEYS, ART_MIRROR as BLOCK_ART_MIRROR } from "../../../tools/comp-block-coverage.mjs";
 // ★분모는 **정본에서 센다** — 아트보드 총수를 손으로 적으면 그 숫자가 또 하나의 사본이 된다(`0080`).
@@ -370,7 +370,9 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       for (const [art, mirrorPath] of COMP_PAIRS) {
         const bindPath = mirrorPath.replace(".static.js", ".js");
         // 미러 = 컴프 전체이므로 **소유 매니페스트로 스코프**한다(app 소유 블록을 유실로 세지 않게).
-        const r = compareBind(mirrorPath, bindPath, ctok, COMP_BLOCKS.filter((b) => compApplies(b, art)));
+        // Differences a later approved mock asked for are listed line by line in BIND_APPROVED; a stale line fails too.
+        const r = unapprovedBind(bindPath, compareBind(mirrorPath, bindPath, ctok, COMP_BLOCKS.filter((b) => compApplies(b, art))));
+        for (const d of r.stale) compBind.push(`${bindPath}: BIND_APPROVED 낡음 ${d}`);
         for (const d of r.onlyLive) compBind.push(`${bindPath}: 유실 ${d}`);
         for (const d of r.onlyMirror) compBind.push(`${bindPath}: 컴프 이탈 ${d}`);
       }
