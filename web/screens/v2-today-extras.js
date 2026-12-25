@@ -64,11 +64,15 @@ export function createExtras({ pack, person, when, self, todo, resultShown, ui: 
   const evening = resultShown && takeEveningAsk(when, self, todo) ? todo : null;
   const mine = (parent, text) => parent.appendChild(line(text, 'v2-talk__me'));
 
+  const firstKey = special ? `day.${special.kind}Q` : `${weekSet(when)}.${weekday(when)}`;
+
   return {
     say,
     evening,
+    // Some approved questions already end with what to tap; the pack lists them.
+    firstAsksPick: () => (pack.ownPick || []).includes(firstKey),
     greeting: () => special && say(`day.${special.kind}`, special.kind === 'term' ? { term: say(`term.${special.term}`) } : {}),
-    firstQuestion: () => say(special ? `day.${special.kind}Q` : `${weekSet(when)}.${weekday(when)}`),
+    firstQuestion: () => say(firstKey),
     notePick: () => notePick(when, self),
 
     /** The two guesses above the first card. */
