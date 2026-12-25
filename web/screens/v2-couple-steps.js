@@ -33,7 +33,8 @@ import { backTo } from '../backTo.js';
 import { t, getLanguage } from '../i18nClient.js';
 import { tomorrowNoteFor } from '../discoveryBlocks.js';
 import { honorificTail } from '../../locale/ko/particles.js';
-import { loadV2Pack, loadTomorrowPack, loadFriendTalkPack, loadLoverTalkPack, loadFrameTalkPack } from '../v2Pack.js';
+import { loadV2Pack, loadTomorrowPack, loadFriendTalkPack, loadLoverTalkPack, loadFrameTalkPack, loadWordingsPack } from '../v2Pack.js';
+import { WORDING_GROUPS, rowsOf, withDayWordings } from '../dayWordings.js';
 import { mountFriendTalk } from './v2-friend-talk.js';
 import { mountLoverTalk } from './v2-lover-talk.js';
 import { judgePair } from '../../engine/judge.js';
@@ -822,7 +823,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
           steps.appendChild(loading);
           /* Loaded on demand: with the flag off nothing more is requested. */
           import('./v2-coworker-talk.js').then(async talk => {
-            const [talkPack, frame] = await Promise.all([talk.loadCoworkerTalkPack(), loadFrameTalkPack()]);
+            const [basePack, frame, wordings] = await Promise.all([talk.loadCoworkerTalkPack(), loadFrameTalkPack(), loadWordingsPack()]);
+            // The day picks one of the wordings of a sentence; without the list the chat reads its base sentences.
+            const talkPack = withDayWordings(basePack, when, rowsOf(wordings, WORDING_GROUPS.coworker));
             return { talk, talkPack, frame };
           }).catch(() => null).then(loaded => {
             if (revision !== friendRevision || !Array.from(steps.children).includes(loading)) return;

@@ -12,7 +12,8 @@ import { Mascot } from '../ui/mascot.js';
 import { dayColumns, elementWheel, nineCells, starCells, valueBars } from '../ui/charts.js';
 import { animateCharts } from '../ui/chartMotion.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
-import { loadTalkPack, loadTalkCardsPack } from '../v2Pack.js';
+import { loadTalkPack, loadTalkCardsPack, loadWordingsPack } from '../v2Pack.js';
+import { WORDING_GROUPS, rowsOf, withDayWordings } from '../dayWordings.js';
 import { flag } from '../flags.js';
 import { SEASON_TOOLS } from '../seasonTool.js';
 import { EVENTS, track } from '../analytics.js';
@@ -1038,10 +1039,16 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       if (!daily?.timeline?.length) throw new Error('talk: daily unavailable');
       let added;
       // The additions are fetched only with the flag on, beside the packs.
-      [pack, cardPack, added] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage()),
+      let wordings;
+      [pack, cardPack, added, wordings] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage()),
         // Without them (module or words missing) the talk opens as it is with the flag off.
-        extrasOn ? import('./v2-today-extras.js').then(async parts => ({ parts, words: await parts.loadExtrasPack() })).catch(() => null) : null]);
+        extrasOn ? import('./v2-today-extras.js').then(async parts => ({ parts, words: await parts.loadExtrasPack() })).catch(() => null) : null,
+        getLanguage() === 'ko' ? loadWordingsPack() : null]);
       if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');
+      // The day picks one of the wordings of a sentence; without the list the talk reads its base sentences.
+      const rows = rowsOf(wordings, WORDING_GROUPS.today);
+      pack = withDayWordings(pack, when, rows);
+      if (added?.words) added = { ...added, words: withDayWordings(added.words, when, rows) };
       if (root.hidden || root.isConnected === false) return;   // left for the earlier screen, or for another one
       if (added?.words && !extras) {
         style.textContent = STYLES + added.parts.STYLES;
