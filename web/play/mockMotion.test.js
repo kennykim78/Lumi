@@ -21,6 +21,7 @@ const CASES = {
     ['.crownhop', 'play-nunchi-crown', '2.4s'], ['.cf', 'play-nunchi-fall', '2.8s'],
     ['.nc-how li:nth-child(2) svg', 'play-nudge', '6s', '1s'], ['.nc-how li:nth-child(3) svg', 'play-nudge', '6s', '2s'],
   ]],
+  'play': ['<div class="sum"><svg><g class="mv"></g></svg></div>', [['.sum .mv', 'play-sway', '6s']]],
   'play-gauge': [`<svg><g class="slide"></g></svg>${how('gg-how')}`, [
     ['.slide', 'play-gauge-slide', '1.3s'],
     ['.gg-how li:nth-child(2) svg', 'play-nudge', '6s', '1s'], ['.gg-how li:nth-child(3) svg', 'play-nudge', '6s', '2s'],
