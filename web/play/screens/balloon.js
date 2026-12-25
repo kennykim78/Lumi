@@ -150,8 +150,11 @@ export function openBalloon({ shell, pack, parts, players, me, table, ending = {
   /* Frames 135, 136 and 141. */
   function showRide(view) {
     const { riders, event } = view, aboard = riders.includes(me), crow = event.kind === 'crow';
-    const sky = () => scene(skyArt({ kind: event.kind, riders: riders.map(faceName) }), t(crow ? 'art.crow' : 'art.stars'));
     const alone = riders.length === 1 && !crow;
+    /* Frame 141 draws everybody who got off still floating down. */
+    const off = alone ? seats.filter(seat => !riders.includes(seat)) : [];
+    const sky = () => scene(skyArt({ kind: event.kind, riders: riders.map(faceName), off: off.map(faceName) }),
+      t(crow ? 'art.crow' : 'art.stars'));
     show({
       paint(body, foot, screen) {
         add(body, sky());

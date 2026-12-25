@@ -170,6 +170,25 @@ test('frame 141: the last one on board takes all, and gets off', () => {
   assert.equal(s.heading(), '별 4개를 만났어요!');
 });
 
+/* One parachute per drawing of its canopy. */
+const chutes = s => s.markup().split('M-10 26a37').length - 1;
+
+test('frame 141 draws everybody who got off still floating down', () => {
+  const s = start({ steps: [stars(8), stars(8), stars(4)] });
+  s.tap('더 갈게요!');
+  s.table.others(0, [1, 2, 3]);
+  s.tap('우리는 더 가요!');
+  assert.equal(chutes(s), 3);
+});
+
+test('frames 137, 141 and 144 keep the mockup spacing, weight and bar timing', () => {
+  const css = read('../../../public/assets/play-balloon.css');
+  const rule = selector => css.match(new RegExp(`\\.balloon-game ${selector} \\{([^}]*)\\}`))[1];
+  assert.doesNotMatch(rule('\\.tally'), /margin/);
+  assert.match(rule('\\.bars em'), /font-weight: 600/);
+  assert.match(rule('\\.bars i::before'), /play-balloon-grow 1\.1s ease-out/);
+});
+
 /* Kenny 12/25 decision 7: the last one on board may also stay on (not drawn in frame 141). */
 test('the last one on board may go on instead of getting off', () => {
   const s = start({ steps: [stars(8), stars(8), stars(4), stars(5)] });
