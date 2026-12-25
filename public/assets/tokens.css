@@ -215,6 +215,7 @@
   --illus-curry-body:    #E3A878;
   --illus-curry-plate:   #F0E4D2;
   --illus-curry-steam:   #D8C4A8;
+  --lucky-coral:         #EE8A78; /* 행운의 색 이름 「코랄」 동그라미 전용(2026-12-25 확정 시안) */
 
   /* ── §2.11 R3 결과화면 장식/UI seam (컴프 3a·3b·3c 값 전사) ────
      역할 = 컴프 삽화·칩·버튼 보더 등 토큰 부재 seam. 컴프 목업 hex 그대로. */

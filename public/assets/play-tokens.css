@@ -8,6 +8,8 @@
   --mascot-block-body: #ABB4CB; --mascot-block-ink: #3E465C; --mascot-block-ray: #9AA3BD;
   --mascot-sun-body: #EBB585; --mascot-sun-ray: #E3A878; --mascot-sun-ink: #8A5A34; --mascot-sun-cheek: #E39A6A;
   --mascot-star: #C9A14B;
+  /* Lucky colour dot: ivory is the die face of the app tokens, coral is its one new colour (tokens.css). */
+  --v2-die-face: #FFF6E8; --lucky-coral: #EE8A78;
   --illus-rose-light: #F0CDD9; --illus-rose-label: #B5738A;
   --illus-number-frame: #C9BFE6; --illus-number-mark: #8B84C4; --illus-number-label: #7C74A8;
   --illus-curry-body: #E3A878; --illus-curry-plate: #F0E4D2;

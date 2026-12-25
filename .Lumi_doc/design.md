@@ -129,6 +129,8 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 
 > CSS 변수 `--situation-{bored,bond,party,date,work}`(`public/assets/tokens.css`). band `*.bg`(mint/cream/lilac)와 색상환에서 분리(blue·green·orange·pink·slate)해 한 화면 공존 시 혼동 최소화. 적용: ① 9:16 공유카드(`web/capture.js`) → ② 홈 상황 카드 5종(`.situation-card[data-situation]`) → ③ 결과 화면 헤더 무드(`.screen-header--mood`).
 
+**행운의 색 동그라미(2026-12-25 확정 시안 `lucky-colours`):** 모임 결과의 동그라미는 색 이름에 맞춘다. 청록 `--ok` · 살구 `--mascot-sun-body` · 라벤더 `--illus-number-frame` · 연두 `--mascot-cloud-body` · 코랄 `--lucky-coral`(`#EE8A78`, 새 토큰) · 아이보리 `--v2-die-face`(1px `--border-strong` 테두리) · 머스타드 `--mascot-star` · 인디고 `--primary` · 로즈 `--mascot-heart-body` · 민트 `--share-mascot-partner-body`. 이 칸에 한해 마스코트·primary 토큰의 색 값을 색 이름 표시에 쓴다. 표에 없는 이름은 라벤더.
+
 ### 2.16 보드 큐 컴포넌트 토큰 (낭독 · 플립 · Echo) ★ LB
 
 컴프에 값이 **글자로 있는** 토큰 없던 값을 추출 등재한다(「코드는 디자인을 만들지 않는다」 — 컴프에 없는 값은 여기 넣지 않는다). 정의 = `public/assets/tokens.css` `:root` 끝 블록. 소비 = `.board-recital*` · `.board-queue__item[data-flip]` · `.board-flip__dot` · `.board-echo*` 뿐(전역 토큰 값 변경 0).
