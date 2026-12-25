@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { handleMockApi } from './mock-api.mjs';
+import { SHORT_SECS } from '../web/play/rules/balloon-log.js';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const php = read('api/play.php');
@@ -78,4 +79,9 @@ test('the caps are the same and the key is stored only as a hash', () => {
   assert.match(php, /hash\('sha256', \$key\)/);
   assert.doesNotMatch(php, /error_log/);
   assert.doesNotMatch(php, /\btime\(\)|microtime|strtotime|new DateTime/, 'deadlines use the database clock');
+});
+
+test('the shortest round is the shortest the client opens, on PHP and on the mock', () => {
+  assert.match(php, new RegExp(`play_int\\(\\$in->open->secs \\?\\? null, ${SHORT_SECS}, 60\\)`));
+  assert.match(mockPlay, new RegExp(`isInt\\(secs, ${SHORT_SECS}, 60\\)`));
 });

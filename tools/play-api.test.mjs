@@ -140,3 +140,29 @@ test('the room read carries nothing of the game or the keys', async () => {
   const text = JSON.stringify((await call('room.php', { roomId: r.roomId }, { action: 'get' })).body);
   assert.doesNotMatch(text, /play|draws|rounds|00000000/);
 });
+
+test('while a round is open only a seat of the game may start the next one', async () => {
+  const r = await room(3);
+  const two = r.ids.slice(0, 2);
+  await r.phone(0, { start: { seats: two, rules: RULES } });
+  await r.phone(0, { open: first(2) });
+  const next = (i, game, seats = r.ids) => r.phone(i, { game, start: { seats, rules: RULES } });
+  const out = await next(2, 2);
+  assert.deepEqual([out.status, out.body.error, r.stored().play.game], [409, 'game_running', 1]);
+  assert.equal((await next(1, 2, two)).body.game, 2);
+  await r.phone(0, { game: 2, open: first(2) });
+  const now = _play.now;
+  try {
+    _play.now = () => now() + 61_000;
+    assert.equal((await next(2, 3, two)).body.game, 3, 'the deadline has passed');
+  } finally { _play.now = now; }
+  assert.equal((await next(2, 4)).body.game, 4, 'no round is open');
+});
+
+test('a round lasts at least 10 seconds', async () => {
+  const r = await room(2);
+  await r.start();
+  const short = await r.phone(0, { open: { ...first(2), secs: 9 } });
+  assert.deepEqual([short.status, short.body.error], [400, 'invalid_open']);
+  assert.equal((await r.phone(0, { open: { ...first(2), secs: 10 } })).status, 200);
+});

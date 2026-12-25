@@ -121,7 +121,7 @@ export async function joinBalloon({ slot, room, memberId, table, onExit, wanted 
     shell, id: room.id, playing, names, order: playing.map((_, i) => i), endingPack, parts, board, fortune,
     again: () => game.showStart(),
   });
-  game = openBalloon({ shell, pack, parts, players: names, me, table, ending });
+  game = openBalloon({ shell, pack, parts, players: names, me, table, ending, guest: true });
   game.join();
   return { dispose() { shell.dispose(); restore(); } };
 }
@@ -440,7 +440,8 @@ export function playEntry({ slot, room, flags, onInvite }) {
       try {
         const { openTable, deviceKey } = await import('./table.js');
         const device = deviceKey(id);
-        const open = (seats, more) => openTable({ roomId: id, memberId: hostId, key: device.key, seats, onAnswer: device.keep, ...more });
+        const open = (seats, more) => openTable({ roomId: id, memberId: hostId, key: device.key, seats, onAnswer: device.keep,
+          onError: error => { if (error.status === 404) device.drop(); }, ...more });
         const probe = open(() => [], { poll: () => ({ stop() {} }) });
         await probe.sync();
         const [pack, screen] = await Promise.all([loadPlayPack('balloon'), import('./screens/balloon.js')]);

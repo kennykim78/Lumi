@@ -109,6 +109,7 @@ test('the guest goes in by itself, both play to the results, Back stays out, a n
   assert.equal(await inGame(guest.page), 0);
   await startBalloon(host);
   await running(guest.page).waitFor();
+  const feet = page => page.locator('.play-root .foot button').allTextContents();
   const [key] = await keys(guest.page);
   assert.equal(key, `lumi:playKey:${s.roomId}`);
   const secret = await guest.page.evaluate(k => localStorage.getItem(k), key);
@@ -125,6 +126,9 @@ test('the guest goes in by itself, both play to the results, Back stays out, a n
     await host.page.waitForTimeout(500);
   }
   assert.ok(await done(host.page) && await done(guest.page), 'both phones reach the results');
+  // Kenny 12/25: the guest's 144 has the one button; the host's stays as the mock.
+  assert.deepEqual(await feet(guest.page), ['풍선을 다시 띄울게요!']);
+  assert.equal((await feet(host.page)).length, 2);
 
   // Frame 144 leads back through 143, 142 and 132 to the room.
   for (let i = 0; i < 6 && await inGame(guest.page); i++) await tap(guest.page, '.play-root .back');

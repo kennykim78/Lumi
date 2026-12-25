@@ -75,7 +75,12 @@ function play_act(?array &$play, array $memberIds, string $memberId, object $in,
             return [400, 'invalid_start'];
         }
         if ($game === ($play['game'] ?? 0) + 1) {
-            $play = ['game' => $game, 'rules' => $rules, 'seats' => $seats, 'draws' => play_draws(), 'rounds' => []];
+            /* While a round is open (an expired one was closed above) only a seat of that game may replace it. */
+            $last = $play === null || $play['rounds'] === [] ? null : $play['rounds'][count($play['rounds']) - 1];
+            if ($last !== null && !$last['closed'] && !in_array($memberId, $play['seats'], true)) {
+                return [409, 'game_running'];
+            }
+            $play =['game' => $game, 'rules' => $rules, 'seats' => $seats, 'draws' => play_draws(), 'rounds' => []];
             $changed = true;
             return null;
         }
@@ -92,7 +97,7 @@ function play_act(?array &$play, array $memberIds, string $memberId, object $in,
             return [403, 'no_seat'];
         }
         $n = play_int($in->open->n ?? null, 0, PLAY_ROUNDS_MAX - 1);
-        $secs = play_int($in->open->secs ?? null, 1, 60);
+        $secs = play_int($in->open->secs ?? null, 10, 60);
         $raw = $in->open->wait ?? null;
         $wait = [];
         if (is_array($raw)) {

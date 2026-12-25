@@ -193,8 +193,10 @@ async function caseParity() {
     note('stale game', await r.phone(1, { game: 7, move: { n: 1, value: 'go' } }));
     const id = (await late()).body.memberId;
     note('no seat', await server('play.php', { roomId: r.roomId, memberId: id, key: 'a'.repeat(32), game: 1, since: 0, move: { n: 1, value: 'go' } }));
+    note('start while open, no seat', await server('play.php', { roomId: r.roomId, memberId: id, key: 'a'.repeat(32), game: 2, since: 0, start: { seats: r.ids, rules: 1 } }));
     note('outsider', await r.phone(0, { memberId: 'nobody' }));
-    note('wrong key', await r.phone(0, { key: key(9) }));
+    note('short round', await r.phone(1, { open: { ...open(1, 3), secs: 9 } }));
+    note('wrong key',await r.phone(0, { key: key(9) }));
     note('short key', await r.phone(0, { key: 'short' }));
     note('not json', await server('play.php', null, { raw: 'x' }));
     note('too big', await r.phone(0, { pad: 'x'.repeat(3000) }));
@@ -247,10 +249,10 @@ async function caseTogether() {
 async function caseDeadline() {
   const r = await room(3);
   await r.start();
-  await r.phone(0, { open: open(0, 3, 2), move: { n: 0, value: 'go' } });
+  await r.phone(0, { open: open(0, 3, 10), move: { n: 0, value: 'go' } }); // 10 s: the shortest the server takes
   const early = await r.phone(0);
   check('deadline: still open before it', early.body.open === 0 && early.body.rounds.length === 0, show(early.body));
-  await sleep(2600);
+  await sleep(10600);
   const poll = await r.phone(0);
   check('deadline: one phone polling closes the round', poll.body.open === null && show(poll.body.rounds[0]?.moves) === show([[0, 'go']]) && poll.body.rounds[0].draws.length === 4, show(poll.body));
   const late = await r.phone(1, { move: { n: 0, value: 'go' } });

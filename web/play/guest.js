@@ -15,6 +15,7 @@ const RETRY_MS = 5000;
 export function watchBalloon({ slot, memberId, room, reload }) {
   let table = null, view = null, opening = false, stopped = false;
   let left = 0; // the game this phone went back from: it does not pull the guest in again
+  let retry = null; // at most one waits, however many calls of enter() failed
 
   function listen() {
     const { id } = room();
@@ -23,14 +24,19 @@ export function watchBalloon({ slot, memberId, room, reload }) {
       roomId: id, memberId, key: device.key, onAnswer: device.keep,
       seats: () => mine.info().seats,
       // No play file, or this phone may not play: asking again cannot help.
-      onError: ({ status }) => { if (status >= 400 && status < 500 && status !== 429) mine.stop(); },
+      onError: ({ status }) => {
+        if (status === 404) device.drop();
+        if (status >= 400 && status < 500 && status !== 429) mine.stop();
+      },
     });
     mine.subscribe(enter);
   }
 
   /* A file or the room that does not load leaves the room screen as it is; tried again a little later. */
   function enter() {
-    check().catch(() => { if (!stopped) setTimeout(enter, RETRY_MS); });
+    check().catch(() => {
+      if (!stopped) retry ??= setTimeout(() => { retry = null; enter(); }, RETRY_MS);
+    });
   }
 
   async function check() {
@@ -57,6 +63,7 @@ export function watchBalloon({ slot, memberId, room, reload }) {
     inGame: () => !!view,
     stop() {
       stopped = true;
+      clearTimeout(retry);
       table.stop();
       view?.dispose();
       view = null;
