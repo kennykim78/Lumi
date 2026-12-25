@@ -1,6 +1,7 @@
 /* Balloon, frames 132, 133 and 135-144 of the approved mockup (134, the waiting room, is built elsewhere).
  * Everybody plays on an own phone. This module never holds the state: a `table` does, and tells each phone only
- * what rules/balloon.js publicView() allows. No server table exists yet, so the lobby does not offer this game.
+ * what rules/balloon.js publicView() allows.
+ * The lobby offers this game only when the server answers for it (table.js).
  * All words come from content/ko/_play/balloon.json and parts.json. */
 import { useSheet } from '../shell.js';
 import { BALLOONS } from '../rules/balloon.js';
@@ -30,9 +31,10 @@ const PICK_AFTER_MS = 2200;
  * @param {() => void} [options.onBack] back on frame 132; without it the shell closes
  * @param {() => void} [options.onDecide] opens the together game from frame 144; without it onOtherGame is offered
  * @param {() => void} [options.onOtherGame] without it the shell closes
+ * @param {boolean} [options.guest] a guest phone: frame 144 has only the new-game button (Kenny 12/25)
  */
 export function openBalloon({ shell, pack, parts, players, me, table, ending = {}, onBack = null, onDecide = null,
-  onOtherGame, doc = document }) {
+  onOtherGame, guest = false, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
     if (!Object.hasOwn(words, key)) throw new Error(`play balloon: no text "${key}"`);
@@ -322,8 +324,8 @@ export function openBalloon({ shell, pack, parts, players, me, table, ending = {
         ending.paint?.(sum, selected, () => again(selected), { seats: [result.partner[selected].other], text: t('sum.best.note') });
         add(body, sum);
         add(foot, button(screen, 'btn', t('sum.again'), () => { joined = true; painted = ''; table.start(me); render(); }),
-          onDecide ? button(screen, 'quiet', t('sum.decide'), onDecide)
-            : button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
+          ...(guest ? [] : [onDecide ? button(screen, 'quiet', t('sum.decide'), onDecide)
+            : button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit()))]));
       },
     });
   }
@@ -336,5 +338,6 @@ export function openBalloon({ shell, pack, parts, players, me, table, ending = {
     showStart();
     return true;
   }
-  return { showStart, reopen };
+  /* join: straight to the running page, for a phone that did not start the game itself. */
+  return { showStart, reopen, join };
 }

@@ -535,7 +535,8 @@ function playAct(room, memberId, inp) {
     if (!Array.isArray(seats) || !isInt(seats.length, 2, 8) || new Set(seats).size !== seats.length
       || !seats.every((id) => members.has(id)) || !isInt(rules, 1, 1000)) return [400, 'invalid_start'];
     if (inp.game === (play?.game ?? 0) + 1) {
-      room.play = { game: inp.game, rules, seats: [...seats], draws: fourDraws(), rounds: [] };
+      if (play?.rounds.at(-1)?.closed === false && !play.seats.includes(memberId)) return [409, 'game_running'];
+      room.play ={ game: inp.game, rules, seats: [...seats], draws: fourDraws(), rounds: [] };
       return null;
     }
   }
@@ -547,7 +548,7 @@ function playAct(room, memberId, inp) {
     const { n, wait, need, secs } = inp.open || {};
     if (seat < 0) return [403, 'no_seat'];
     if (!isInt(n, 0, PLAY_ROUNDS_MAX - 1) || !Array.isArray(wait) || !wait.length || new Set(wait).size !== wait.length
-      || !wait.every((x) => isInt(x, 0, play.seats.length - 1)) || !isInt(need, 1, wait.length) || !isInt(secs, 1, 60)) {
+      || !wait.every((x) => isInt(x, 0, play.seats.length - 1)) || !isInt(need, 1, wait.length) || !isInt(secs, 10, 60)) {
       return [400, 'invalid_open'];
     }
     const had = play.rounds[n];

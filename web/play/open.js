@@ -42,6 +42,90 @@ const within = (load, fallback, ms) => new Promise(resolve => {
 /** The waiting rooms' names, equal ones numbered: a secret must reach the right person. */
 const seatNames = (members, hostId) => toPartyRosterMembers(members, hostId).map(({ name }) => name);
 
+const seatedPeople = ({ members, hostId }) => seatNames(members, hostId)
+  .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));
+
+const cardPacks = () => [
+  within(loadEnginePack(getLanguage()), { chemistry: [] }, CARD_WAIT_MS),
+  within(loadFortunePack(getLanguage()), { fragments: [] }, CARD_WAIT_MS),
+];
+
+/** The two seats the board ranks highest (players with a birthday only), or null. */
+function bestPair(id, playing, board) {
+  const known = playing.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.birth ?? ''))
+    .map(p => ({ id: p.id, nickname: p.name, birth: p.birth, ...(p.birthHour != null ? { birthHour: p.birthHour } : {}) }));
+  const top = known.length > 1 ? computeBoard({ id, members: known }, board).ranking[0] : null;
+  return top ? [top.aId, top.bId].map(memberId => playing.findIndex(p => p.id === memberId)) : null;
+}
+
+/** The shared ending of one game. Without cards to draw from, a game ends on its own page. */
+function endingFor({ shell, id, playing, names, order, endingPack, parts, board, fortune, again }) {
+  // An empty board must not be computed: it is cached.
+  if (!endingPack || !parts || !board.chemistry.length || !fortune.fragments.length) return {};
+  const data = buildEnding({ room: { id }, players: playing, date: todayISO(), packs: { board, fortune }, order });
+  const shared = openEnding({ shell, pack: endingPack, parts, ending: data, auto: false, again: { run: again } });
+  return {
+    cards: shared.count,
+    pairTitle: seat => lobbyText(endingPack)('person.title', { name: names[seat].name }),
+    onNext: (seat, done, back) => shared.showCards(seat, { done, back }),
+    paint: shared.paint,
+    tieLine: shared.tieLine,
+    bondLine: shared.bondLine,
+    best: seat => data.people[seat].best?.seat ?? null,
+    roles: data.people.map(person => person.role),
+    pair: bestPair(id, playing, board),
+  };
+}
+
+/**
+ * A guest's way into the balloon the host started: the running page, over the room screen.
+ * @param {object} options
+ * @param {HTMLElement} options.slot the room screen
+ * @param {{ id: string, members: object[], hostId?: string }} options.room
+ * @param {string} options.memberId
+ * @param {object} options.table from table.js, already holding the running game
+ * @param {() => void} options.onExit
+ * @param {() => boolean} options.wanted asked once the files are here
+ * @returns {Promise<{ dispose: () => void } | null>} null when it could not be opened
+ */
+export async function joinBalloon({ slot, room, memberId, table, onExit, wanted }) {
+  ensurePlayStyles();
+  const [{ openBalloon }, words, pack, parts, endingPack, board, fortune] = await Promise.all([
+    import('./screens/balloon.js'),
+    loadPlayPack('lobby'), loadPlayPack('balloon'), loadPlayPack('parts'), loadPlayPack('ending'), ...cardPacks(),
+    within(loadAllSheets(document), false, SHEET_WAIT_MS),
+  ]);
+  const { seats } = table.info();
+  const people = seatedPeople(room);
+  const playing = seats.map(seat => people.find(person => person.id === seat));
+  const me = seats.indexOf(memberId);
+  if (!words || !pack || !parts || me < 0 || playing.includes(undefined) || !slot.isConnected || !wanted()) return null;
+  const names = playing.map(({ name }) => ({ name }));
+
+  const beside = [...(slot.parentNode?.children ?? [])].filter(node => node !== slot && !node.hidden);
+  beside.forEach(node => { node.hidden = true; });
+  // Held by style: the room screen toggles `hidden` itself while it polls.
+  const kept = [...slot.children].map(node => [node, node.style.display]);
+  kept.forEach(([node]) => { node.style.display = 'none'; });
+  const host = document.createElement('div');
+  host.className = 'screen-bleed';
+  slot.appendChild(host);
+  const restore = () => {
+    host.remove();
+    beside.forEach(node => { node.hidden = false; });
+    kept.forEach(([node, display]) => { node.style.display = display; });
+  };
+  const shell = mountShell({ host, backLabel: lobbyText(words)('back'), onExit: () => { restore(); onExit(); } });
+  let game = null;
+  const ending = endingFor({
+    shell, id: room.id, playing, names, order: playing.map((_, i) => i), endingPack, parts, board, fortune,
+    again: () => game.showStart(),
+  });
+  game = openBalloon({ shell, pack, parts, players: names, me, table, ending, guest: true });
+  game.join();
+  return { dispose() { shell.dispose(); restore(); } };
+}
+
 /**
  * @param {object} options
  * @param {HTMLElement} options.slot the room screen; the play is added to it
@@ -56,11 +140,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
   // Takes the room's current people into the list that is up (set by fill()).
   let follow = null;
   const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));
-  const seated = () => {
-    const { members, hostId } = room();
-    return seatNames(members, hostId)
-      .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));
-  };
+  const seated = () => seatedPeople(room());
   const restore = () => {
     shown.forEach(node => { node.hidden = false; });
     kept.forEach(([node, display]) => { node.style.display = display; });
@@ -70,6 +150,8 @@ export function playEntry({ slot, room, flags, onInvite }) {
   };
 
   const retrying = new WeakMap();
+  // The server has no play file, or will not take this phone: not asked again in this room.
+  let noPlay = false;
 
   /** Call on every room update: it touches the button, and the game list while that is up. */
   async function entry(button) {
@@ -116,10 +198,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
     const sheets = within(loadAllSheets(document), false, SHEET_WAIT_MS);
     const packs = ['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens', 'guess-my-mind', 'mafia', 'ideal-type', 'surprise-box'].map(name => loadPlayPack(name));
     const close = ['guess-my-mind', 'ideal-type', 'bomb'].map(closePack);
-    const cards = [
-      within(loadEnginePack(getLanguage()), { chemistry: [] }, CARD_WAIT_MS),
-      within(loadFortunePack(getLanguage()), { fragments: [] }, CARD_WAIT_MS),
-    ];
+    const cards = cardPacks();
     const soon = (request, fallback) => request && within(request, fallback, PACK_WAIT_MS);
     return {
       early: Promise.all([
@@ -205,21 +284,15 @@ export function playEntry({ slot, room, flags, onInvite }) {
       if (!fortune?.fragments.length) fortune = nextFortune;
     };
     take(loaded);
-    // Without cards to draw from, a game ends on its own page. An empty board must not be computed: it is cached.
-    const canEnd = () => !!endingPack && !!parts && board.chemistry.length > 0 && fortune.fragments.length > 0;
     let lobby = null;
+    // The balloon (a phone each, over play.php): its files and what the server told when the list opened.
+    let balloon = null, hostTable = null;
+    current.onCleanup(() => hostTable?.stop());
     /* One instance per game while this play is up, so a paused game is not lost on the way through the list. */
     const kept = {};
     /* The bomb's sound switch outlives its instance, for as long as this play is up. */
     /* Until the switch is used, the settings row (approved page p4, sound and vibration) decides. */
     let bombMuted = null;
-    /** The two seats the board ranks highest (players with a birthday only), or null. */
-    const bestPair = playing => {
-      const known = playing.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.birth ?? ''))
-        .map(p => ({ id: p.id, nickname: p.name, birth: p.birth, ...(p.birthHour != null ? { birthHour: p.birthHour } : {}) }));
-      const top = known.length > 1 ? computeBoard({ id, members: known }, board).ranking[0] : null;
-      return top ? [top.aId, top.bId].map(memberId => playing.findIndex(p => p.id === memberId)) : null;
-    };
     /* The close-friend mode is one for the evening: turned off anywhere, it is off in every game after that,
      * and another game paused with those questions is not offered again. Turning it on stays where it was done. */
     const closeOff = from => {
@@ -230,8 +303,8 @@ export function playEntry({ slot, room, flags, onInvite }) {
         delete kept[name];
       }
     };
-    /** Opens one game with the shared ending plugged into it. */
-    const play = (openGame, own, uses = []) => setup => {
+    /** Opens one game with the shared ending plugged into it. bySeat: the game's players are numbered by seat. */
+    const play = (openGame, own, uses = [], bySeat = false) => setup => {
       loadAllSheets(document); // asks again for one that failed
       // The ids in seat order: the same numbers can mean other people after someone joined or left.
       const seating = (setup.order ?? people.map((_, i) => i)).map(i => people[i].id);
@@ -257,29 +330,15 @@ export function playEntry({ slot, room, flags, onInvite }) {
       const carried = !!earlier?.();
       if (!carried) last?.game.discard?.();
       // Fewer seats than people ("who plays"): the game and its ending know only them, in the order picked.
-      const some = setup.order && setup.order.length < people.length ? setup.order : null;
+      const some = setup.order && (bySeat || setup.order.length < people.length) ? setup.order : null;
       // Copies: a paused round keeps its own people when someone joins the room.
       const playing = some ? some.map(i => people[i]) : [...people];
       const names = some ? some.map(i => list[i]) : [...list];
       const order = some ? some.map((_, i) => i) : setup.order;
-      let game = null, ending = {};
-      if (canEnd()) {
-        const data = buildEnding({ room: { id }, players: playing, date: todayISO(), packs: { board, fortune }, order });
-        const shared = openEnding({
-          shell: current, pack: endingPack, parts, ending: data, auto: false, again: { run: () => game.showStart() },
-        });
-        ending = {
-          cards: shared.count,
-          pairTitle: seat => lobbyText(endingPack)('person.title', { name: names[seat].name }),
-          onNext: (seat, done, back) => shared.showCards(seat, { done, back }),
-          paint: shared.paint,
-          tieLine: shared.tieLine,
-          bondLine: shared.bondLine,
-          best: seat => data.people[seat].best?.seat ?? null,
-          roles: data.people.map(person => person.role),
-          pair: bestPair(playing),
-        };
-      }
+      let game = null;
+      const ending = endingFor({
+        shell: current, id, playing, names, order, endingPack, parts, board, fortune, again: () => game.showStart(),
+      });
       game = openGame({
         shell: current, players: names, order, flags, ending,
         onBack: lobby.showList, onOtherGame: lobby.showList, onClose, earlier, ...own(setup),
@@ -290,7 +349,28 @@ export function playEntry({ slot, room, flags, onInvite }) {
     const games = {};
     // A gathered page leads on to picking what to do, with the same people in the same seats.
     const decide = setup => (games.decide ? () => games.decide(setup) : null);
+    /* The seat order: the running game's, else the picked people sorted by id. The host always has a seat. */
+    const balloonOrder = setup => {
+      const { hostId } = room();
+      const ids = (setup.order ?? people.map((_, i) => i)).map(i => people[i].id);
+      if (!ids.includes(hostId)) ids[ids.length - 1] = hostId;
+      const live = hostTable?.info() ?? balloon.server;
+      const running = live.running && live.seats.includes(hostId)
+        && live.seats.every(seat => people.some(person => person.id === seat));
+      return (running ? live.seats : ids.sort()).map(seat => people.findIndex(person => person.id === seat));
+    };
     const addGames = () => {
+      if (balloon && parts) {
+        games.balloon ??= setup => {
+          const order = balloonOrder(setup);
+          play(balloon.openBalloon, setup => {
+            const seats = order.map(i => people[i].id);
+            hostTable?.stop();
+            hostTable = balloon.table(() => seats);
+            return { pack: balloon.pack, parts, me: seats.indexOf(room().hostId), table: hostTable, onDecide: decide(setup) };
+          }, [], true)({ ...setup, order });
+        };
+      }
       if (bombPack) {
         games.bomb ??= play(openBomb, setup => ({
           pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,
@@ -350,7 +430,29 @@ export function playEntry({ slot, room, flags, onInvite }) {
       lobby.reseat(at);
     };
     follow();
+    if (flags.v2PlayInvite) offerBalloon();
     return arrive;
+
+    /* One question to play.php. Without an answer the list stays as it is. */
+    async function offerBalloon() {
+      const { hostId } = room();
+      if (noPlay || !hostId) return;
+      try {
+        const { openTable, deviceKey } = await import('./table.js');
+        const device = deviceKey(id);
+        const open = (seats, more) => openTable({ roomId: id, memberId: hostId, key: device.key, seats, onAnswer: device.keep,
+          onError: error => { if (error.status === 404) device.drop(); }, ...more });
+        const probe = open(() => [], { poll: () => ({ stop() {} }) });
+        await probe.sync();
+        const [pack, screen] = await Promise.all([loadPlayPack('balloon'), import('./screens/balloon.js')]);
+        if (!pack || current.disposed) return;
+        balloon = { pack, openBalloon: screen.openBalloon, server: probe.info(), table: seats => open(seats) };
+        addGames();
+        lobby.refresh();
+      } catch (error) {
+        if (error.status >= 400 && error.status < 500 && error.status !== 429) noPlay = true;
+      }
+    }
   }
 
   function dispose() {

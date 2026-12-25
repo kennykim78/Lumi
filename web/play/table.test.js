@@ -250,3 +250,53 @@ test('on the shared table: the winner and the gathered page (frames 142-144)', a
   assert.equal(s.cls('bars')[0].children.length, 2);
   s.dispose();
 });
+
+/* ── a game this phone cannot replay, and values that are not moves ── */
+const raw = (roomId, ids, i, extra) => post({ roomId, memberId: ids[i], key: String(i).repeat(32), game: 1, since: 0, ...extra });
+/* A round the rules do not ask for: they wait for both seats, this one waits for one, and its move closes it. */
+const narrow = (roomId, ids) => raw(roomId, ids, 0, { open: { n: 0, wait: [0], need: 1, secs: 60 }, move: { n: 0, value: 'go' } });
+
+async function recovers(phones, phone, errors) {
+  await phones[1].sync().catch(() => {});
+  await phones[1].sync().catch(() => {});
+  assert.equal(errors.length, 1, 'told once');
+  assert.deepEqual([phones[1].info().running, phones[1].view(1)], [false, null]);
+  const back = phone(0); // reloaded: it knows no game number
+  deal(stars(9));
+  back.start(0);
+  await back.sync();
+  assert.deepEqual([back.info().game, back.info().running, back.view(0)?.phase], [2, true, 'choose']);
+  phones[1].start(1);
+  await phones[1].sync();
+  assert.deepEqual([phones[1].info().game, phones[1].view(1).phase], [2, 'choose']);
+}
+
+test('a round the rules do not ask for ends that game only: the next start makes game 2', async () => {
+  const { phones, phone, errors, roomId, ids } = await table2(2);
+  deal(stars(9));
+  assert.equal((await raw(roomId, ids, 0, { start: { seats: ids, rules: 1 } })).status, 200); // before any phone opens round 0
+  assert.equal((await narrow(roomId, ids)).status, 200);
+  await recovers(phones, phone, errors);
+});
+
+test('a game of other rules in a live room: not running here, the next start makes game 2', async () => {
+  const { phones, phone, errors, roomId, ids } = await table2(2);
+  assert.equal((await raw(roomId, ids, 0, { start: { seats: ids, rules: 2 } })).status, 200);
+  await recovers(phones, phone, errors);
+});
+
+test('a move value holding markup reaches no page', async () => {
+  const { phones, errors, roomId, ids } = await table2(2);
+  const s = screenOn(phones[0], 2);
+  deal(stars(8));
+  await s.tap('풍선에 탈게요!');
+  await settle(phones);
+  await s.tap('더 갈게요!');
+  assert.equal((await raw(roomId, ids, 1, { move: { n: 0, value: '<b>x' } })).status, 200);
+  await settle(phones);
+  const marked = s.cls('balloon-game')[0].all(n => `${n.textContent}${n.innerHTML}${Object.values(n.attrs)}`.includes('<b>x'));
+  assert.equal(marked.length, 0);
+  assert.ok(!JSON.stringify({ ...phones[1].view(1), mine: null }).includes('<b>x'));
+  assert.deepEqual(errors, []);
+  s.dispose();
+});

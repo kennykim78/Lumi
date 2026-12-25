@@ -74,3 +74,7 @@ ALTER TABLE members ADD COLUMN IF NOT EXISTS picked TINYINT(1) NOT NULL DEFAULT 
 -- 저장한 사람 1년 보관: 마지막 저장·수정 시각. 칸·색인 추가만 · 기존 행 NULL(삭제 판정은 created_at 으로).
 ALTER TABLE saved_people ADD COLUMN IF NOT EXISTS updated_at DATETIME DEFAULT NULL;
 ALTER TABLE saved_people ADD INDEX IF NOT EXISTS idx_saved_age (updated_at, created_at);
+
+-- 2026-12-25: 폰 여러 대 게임(api/play.php). 칸 추가만 · 기존 행 NULL. 방이 만료되면 행째 지워진다.
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS play MEDIUMTEXT NULL;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS play_key CHAR(64) NULL;
