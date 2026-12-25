@@ -140,7 +140,7 @@ function makeId() {
 /**
  * api/save.php URL. apiBase(배포 seam) 경유 — 미설정 시 이 모듈 기준 상대 해석
  * (→ /api/save.php, docroot=repo 루트 전제, 회귀 0).
- * @param {string} action create|list|delete|invite|upgrade
+ * @param {string} action create|list|delete|invite|upgrade|clear
  * @returns {URL}
  */
 function endpoint(action) {
@@ -177,6 +177,28 @@ function bestEffortSync(body) {
       .then(() => {}, () => {});
   } catch {
     /* 동기 예외도 무음 */
+  }
+}
+
+/**
+ * best-effort 서버 clear: 지운 생일을 서버에서도 비운다. 옛 id(`serverIds`)의 행까지 보낸다.
+ * 실패는 무음 — 다음 pullMergeBirths 가 서버에 남은 옛 생일을 보고 다시 보낸다.
+ * @param {SavedPerson} person
+ */
+function syncClear(person) {
+  if (typeof fetch !== 'function') return;
+  const ownerId = getAnonId();
+  for (const id of [person.id, ...(person.serverIds || [])]) {
+    try {
+      fetch(endpoint('clear'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({ ownerId, id, nickname: person.nickname, relation: person.relation }),
+        cache: 'no-cache',
+      }).then(() => {}, () => {});
+    } catch {
+      /* 동기 예외도 무음 */
+    }
   }
 }
 
@@ -408,10 +430,9 @@ export function updatePerson(id, patch = {}) {
   list[idx] = next;
   writeAll(list);
 
-  // 서버는 생일 없는 행을 받지 않는다(invalid_birth). 같은 id 로 upsert 한다.
-  if (birth) {
-    bestEffortSync({ ownerId: getAnonId(), id, nickname, birth, relation: next.relation });
-  }
+  // create 는 완전한 생일만 받는다(invalid_birth) — 같은 id 로 upsert. 완전한 생일을 비우거나 줄이면 clear.
+  if (hasFullBirth(birth)) bestEffortSync({ ownerId: getAnonId(), id, nickname, birth, relation: next.relation });
+  else if (hasFullBirth(oldBirth)) syncClear(next);
   return { person: { ...next } };
 }
 
@@ -604,6 +625,12 @@ export async function pullMergeBirths() {
   for (let i = 0; i < list.length; i++) {
     const local = list[i];
     if (!local || !local.id) continue;
+    // 지운 생일이 서버에 남아 있으면(오프라인 실패·늦게 닿은 create·옛 id 의 행) 한 번 더 비운다.
+    const dropped = local.droppedBirths || [];
+    if (!hasFullBirth(local.birth)
+      && [local.id, ...(local.serverIds || [])].some((id) => dropped.includes(serverById.get(id)?.birth))) {
+      syncClear(local);
+    }
     const server = serverById.get(local.id);
     if (!server) continue;
     // birth 해상도 상승만: 로컬 부분(L1/L2) → 서버 완전 생일. birth 외 필드는 로컬 보존.

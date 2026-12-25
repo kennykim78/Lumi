@@ -436,6 +436,22 @@ function saveHandle(action, inp, res) {
       if (!validPersonId(id)) return fail(400, 'invalid_id');
       return send(res, 200, { deleted: savedPeople.get(id)?.ownerId === ownerId && savedPeople.delete(id) });
     }
+    case 'clear': {
+      const id = get('id');
+      const nickname = cutName(get('nickname'));
+      const relation = get('relation') || 'friend';
+      if (!validOwner(ownerId)) return fail(400, 'invalid_owner');
+      if (!validPersonId(id)) return fail(400, 'invalid_id');
+      if (!RELATIONS.includes(relation)) return fail(400, 'invalid_relation');
+      const row = savedPeople.get(id);
+      if (!row || row.ownerId !== ownerId) return send(res, 200, { cleared: false });
+      /* The database compares names ignoring case and accents, and keeps one blank row per name. */
+      const twin = nickname !== null && [...savedPeople.values()].some((p) => p !== row && p.ownerId === ownerId
+        && p.birth === '' && p.nickname !== null && p.nickname.localeCompare(nickname, 'und', { sensitivity: 'base' }) === 0);
+      if (twin) savedPeople.delete(id);
+      else Object.assign(row, { birth: '', nickname, relation, token: null });
+      return send(res, 200, { cleared: true });
+    }
     case 'invite': {
       const personId = get('personId');
       if (!validOwner(ownerId)) return fail(400, 'invalid_owner');
