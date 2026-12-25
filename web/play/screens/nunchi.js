@@ -39,7 +39,7 @@ const STAR = `<path d="${STAR_PATH}" fill="var(--wood)" stroke="var(--wood-dark)
 const CLOUD = '<path d="M-34 22q-16 0-15-14 1-11 13-11 2-19 21-19 14 0 19 12 5-6 14-4 11 2 11 13 12 1 12 12 0 11-13 11Z" fill="var(--mascot-moon-ink)"/>'
   + '<g class="eye"><circle cx="-11" cy="4" r="2.5" fill="var(--surface)"/><circle cx="7" cy="4" r="2.5" fill="var(--surface)"/></g>'
   + '<path fill="none" stroke="var(--surface)" stroke-width="2.5" stroke-linecap="round" d="M-7 16q5-5 10 0"/>';
-const RAIN = '<path class="slide" fill="none"stroke="var(--illus-number-mark)" stroke-width="4" stroke-linecap="round" d="M-24 28l-5 12M0 30l-5 13M24 28l-5 12"/>';
+const RAIN = '<path class="slide" fill="none" stroke="var(--illus-number-mark)" stroke-width="4" stroke-linecap="round" d="M-24 28l-5 12M0 30l-5 13M24 28l-5 12"/>';
 
 /* Frames 92 and 93. */
 const introArt = svg(300, 190,
