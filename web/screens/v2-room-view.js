@@ -20,6 +20,7 @@ import { createRevealGate, OFFLINE_FAIL_THRESHOLD as REVEAL_OFFLINE_THRESHOLD } 
 import { toast } from '../ui/feedback/toast.js';
 import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
 import { ConnectionBanner } from '../ui/ConnectionBanner.js';
+import { Mascot } from '../ui/mascot.js';
 import { renderTo as renderQrTo } from '../qr.js';
 import { joinUrlFor } from '../urls.js';
 import { BirthPicker } from '../ui/BirthPicker.js';
@@ -94,6 +95,12 @@ export function roomGoneView(kind, homeHref, onRetry) {
   const key = KEY[kind] || KEY.gone;
   const root = roomRoot('v2-room--gone');
   root.setAttribute('data-room-state', kind);
+  // Only these two have the moon (mock 12/25 screens 3 and 4); "gone" and "can't open" were not drawn.
+  if (kind === 'full' || kind === 'createFailed') {
+    const face = Mascot({ kind: 'moon', size: 96 });
+    face.classList.add('mascot--center');
+    root.appendChild(face);
+  }
   root.appendChild(line('v2-room__gone-line', t(key)));
   if (onRetry) {
     const retry = document.createElement('button');
@@ -246,6 +253,8 @@ export function roomStepsView({ room, meId, today, onLeave, onPicker, curiousBac
     if (!pickFail) {
       if (!lost) return;
       pickFail = ConnectionBanner({ message: t('error.generic'), retryLabel: t('offline.retry'), onRetry: () => gate.resendPick() });
+      pickFail.el.classList.add('mascot-beside'); // mock 12/25 screen 5: this banner only, not the connection ones
+      pickFail.el.appendChild(Mascot({ kind: 'moon', size: 40 }));
       view.before(pickFail.el);
     }
     if (lost) pickFail.show(); else pickFail.hide();
@@ -483,8 +492,9 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
   const q = document.createElement('div');
   q.className = 'v2-room__join-q';
   const h1 = document.createElement('h1');
-  h1.className = 'v2-room__join-title';
+  h1.className = 'v2-room__join-title mascot-beside';
   h1.textContent = t('v2room.joinQ');
+  h1.appendChild(Mascot({ kind: 'cloud', size: 40 })); // mock 12/25 screen 6
   q.appendChild(h1);
   q.appendChild(line('v2-room__join-sub', t('v2room.joinSub')));
   root.appendChild(q);

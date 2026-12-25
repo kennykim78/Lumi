@@ -29,6 +29,7 @@
 import { t } from '../i18nClient.js';
 import { isStorageBlocked } from '../identity.js';
 import { mountBirthPicker } from '../ui/BirthPicker.js';
+import { Mascot } from '../ui/mascot.js';
 import { birthErrorLabels } from '../ui/birthField.js';
 import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
 import { foldOptional, textFieldValue } from '../ui/OptionalFold.js';
@@ -200,6 +201,12 @@ function hideDockBehindKeyboard(container) {
  */
 export function mountOnboarding(container, ctx, handlers = {}) {
   container.innerHTML = onboardingHtml(ctx);
+  // The later birth form (mock 12/25 screen 7).
+  const title = ctx?.copy ? container.querySelector('h1') : null;
+  if (title) {
+    title.classList.add('mascot-beside');
+    title.appendChild(Mascot({ kind: 'moon', size: 40 }));
+  }
 
   const birthEl = container.querySelector('[data-role="birth"]');
   const nameEl = container.querySelector('[data-role="name"]');

@@ -219,6 +219,7 @@ test('A3/A4 실제 DOM: 합류 입력·버튼 복구와 홈의 입력/대화상�
         const guestJoinView = build(viewBody, 'guestJoinView', {
           document, t: x => x, roomRoot: () => document.createElement('section'), roomChipEl: x => line('',x), line,
           BirthPicker: () => ({ el: document.createElement('div'), validate: () => 'ok' }),
+          Mascot: () => document.createElement('svg'),
           NAME_MAX: 20, ROOM_SENDS_HOUR: false,
           digitsToISO: d => `${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`,
         });
