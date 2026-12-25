@@ -11,6 +11,7 @@ import { openEnding } from './ending.js';
 import { buildEnding } from '../ending.js';
 import { choose, createGame, next, publicView, save, summary } from '../rules/balloon.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
+import { strictKeys } from '../../../tools/_strict-keys.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const json = name => JSON.parse(read(`../../../content/ko/_play/${name}.json`));
@@ -315,12 +316,13 @@ test('the balloon sheet is one of the game sheets, so another game turns it off'
     appendChild: link => links.push(link), insertBefore: (link, later) => links.splice(links.indexOf(later), 0, link),
     querySelectorAll: () => links,
   };
+  const sheetName = l => strictKeys(l.attrs, Object.keys(l.attrs), 'balloon.test sheet link')['data-play-style'];
   const doc = {
     head, createElement: () => ({ attrs: {}, setAttribute(n, v) { this.attrs[n] = v; }, getAttribute(n) { return this.attrs[n]; } }),
-    querySelector: q => links.find(l => q.includes(`"${l.attrs['data-play-style']}"`)) ?? null,
+    querySelector: q => links.find(l => q.includes(`"${sheetName(l)}"`)) ?? null,
   };
   loadAllSheets(doc);
-  const at = name => links.findIndex(l => l.attrs['data-play-style'] === name);
+  const at = name => links.findIndex(l => sheetName(l) === name);
   assert.ok(at('play-balloon.css') > at('play.css'), 'the game sheet comes after the base sheets');
   useSheet('play-bomb.css', doc);
   assert.equal(links[at('play-balloon.css')].media, 'not all');

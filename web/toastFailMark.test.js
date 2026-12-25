@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 
 function fakeNode(tag) {
   return {
@@ -33,7 +34,7 @@ test('failure toast shows the "!" mark instead of the check', () => {
   const icon = shownIcon('x', { failed: true });
   assert.equal(icon.textContent, '!');
   assert.match(icon.className, /\bfeedback-toast__icon--fail\b/);
-  assert.equal(icon.attrs['aria-hidden'], 'true');
+  assert.equal(strictKeys(icon.attrs, Object.keys(icon.attrs), 'toastFailMark icon attributes')['aria-hidden'], 'true');
 });
 
 test('success toast keeps the check', () => {
