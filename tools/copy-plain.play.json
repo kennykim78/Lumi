@@ -4,6 +4,10 @@
    "ui/label": "label",
    "ui/sentence": "sentence"
   },
+  "content/ko/_play/balloon.json": {
+   "ui/label": "label",
+   "ui/sentence": "sentence"
+  },
   "content/ko/_play/bomb.close.json": {
    "close/text": "sentence"
   },
@@ -235,6 +239,16 @@
   { "file": "content/ko/_play/together.json", "bucket": "bet", "field": "text", "rule": "metaphor", "count": 2 }
  ],
  "falseHits": [
+  { "file": "content/ko/_play/balloon.json", "key": "/ui/label/sum.who", "rule": "metaphor", "text": "{name} 님 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
+  { "file": "content/ko/_play/balloon.json", "key": "/ui/label/sum.long", "rule": "metaphor", "text": "끝까지 같이 간 사이", "why": "사이 is the plain word for how two people relate; approved mockup headline" },
+  { "file": "content/ko/_play/balloon.json", "key": "/ui/sentence/pair.head", "rule": "metaphor", "text": "끝까지 같이 간 사이예요", "why": "사이 is the plain word for how two people relate; approved mockup headline" },
+  { "file": "content/ko/_play/balloon.json", "key": "/ui/sentence/sum.title", "rule": "metaphor", "text": "한눈에 보는 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
+  { "file": "content/ko/_play/balloon.json", "key": "/ui/sentence/sum.title", "rule": "ending", "text": "한눈에 보는 결과", "why": "a page title, not running text; approved mockup headline" },
+  { "file": "content/ko/_play/balloon.json", "key": "/ui/sentence/start.sub", "rule": "ending", "text": "욕심내면 펑! 터져요.", "why": "one finished sentence; the check cuts it at the exclamation mark; approved mockup wording" },
+  { "file": "content/ko/_play/balloon.json", "key": "/ui/sentence/off.sub", "rule": "ending", "text": "모은 별 {n}개에 남은 별 {left}개까지!", "why": "a short headline, not running text; approved mockup wording" },
+  { "file": "content/ko/_play/balloon.json", "key": "/ui/sentence/pop.head", "rule": "ending", "text": "펑! 까마귀가 또 왔어요!", "why": "one sound word before a finished sentence; approved mockup headline" },
+  { "file": "content/ko/_play/balloon.json", "key": "/ui/sentence/pair.title", "rule": "ending", "text": "{name} 님의 궁합", "why": "a page title, not running text" },
+  { "file": "content/ko/_play/balloon.json", "key": "/ui/sentence/sum.long.pair", "rule": "ending", "text": "{a} 님과 {b} 님", "why": "two names in a result row, not running text" },
   { "file": "content/ko/_play/guess-my-mind.json", "key": "/ui/label/sum.title", "rule": "metaphor", "text": "한눈에 보는 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
   { "file": "content/ko/_play/guess-my-mind.json", "key": "/ui/label/sum.who", "rule": "metaphor", "text": "{name} 님 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
   { "file": "content/ko/_play/together-screens.json", "key": "/buckets/label/items/28/text", "rule": "metaphor", "text": "한눈에 보는 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
