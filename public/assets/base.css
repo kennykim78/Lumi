@@ -4596,6 +4596,18 @@ body.has-tabbar .install-banner {
   border-bottom: 2px solid var(--color-bg);
   transform: rotate(-45deg);
 }
+/* A failed action shows the lilac "!" instead of the check (Kenny 12/25). */
+.feedback-toast__icon--fail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--situation-bored);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.feedback-toast__icon--fail::after { content: none; }
 .feedback-toast__action {
   flex: none;
   border: none;

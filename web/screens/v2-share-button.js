@@ -84,7 +84,7 @@ export function v2ShareButton(kind, sentence, date) {
       else if (result === 'downloaded') deps.toast(t('feedback.imageDownloaded'));
     } catch {
       // Never show the thrown text; say it failed and to try again (the button stays). A user cancel is not an error.
-      deps.toast(t('share.failed'));
+      deps.toast(t('share.failed'), { failed: true });
     } finally {
       btn.disabled = false;
       btn.removeAttribute('aria-busy');

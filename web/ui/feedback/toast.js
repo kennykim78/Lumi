@@ -30,9 +30,10 @@ function pump() {
   item.className = 'feedback-toast';
   item.setAttribute('role', 'status');
 
-  // 컴프 9a 세이지 체크 원(장식 · 의미는 인접 문구가 전달 → aria-hidden · 색 단독 금지 준수).
+  // 컴프 9a 세이지 체크 원 · 실패면 연보라 「!」(Kenny 12/25) (장식 · 의미는 인접 문구가 전달 → aria-hidden · 색 단독 금지 준수).
   const icon = document.createElement('span');
   icon.className = 'feedback-toast__icon';
+  if (opts.failed) { icon.className += ' feedback-toast__icon--fail'; icon.textContent = '!'; }
   icon.setAttribute('aria-hidden', 'true');
   item.appendChild(icon);
 
@@ -78,7 +79,7 @@ function pump() {
 
 /**
  * @param {string} message t() 로 해소된 문구
- * @param {{duration?:number, action?:{label:string,onAct:()=>void}}} [opts]
+ * @param {{duration?:number, failed?:boolean, action?:{label:string,onAct:()=>void}}} [opts]
  */
 export function toast(message, opts = {}) {
   queue.push({ message: String(message == null ? '' : message), opts: opts || {} });

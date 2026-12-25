@@ -96,7 +96,7 @@ export function createEventCard(t, agg, ctx = {}) {
     if (result === 'failed') {   // not stored: say so and let the player press again
       save.disabled = false;
       saveHelp.hidden = false;
-      toast(t('error.saveFailed'));
+      toast(t('error.saveFailed'), { failed: true });
       return;
     }
     settle(result === 'full' ? 'full' : 'kept');
