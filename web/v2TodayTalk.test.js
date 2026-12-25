@@ -75,6 +75,11 @@ test('all four tools open by button or gesture, restore without replay and use c
     if(locale==='ko') target.click();
     else { target._listeners.pointerdown[0]({button:0,pointerId:1}); target._listeners.pointerup[0]({pointerId:1}); }
     assert.deepEqual(read().tool,{id:sample.instrument,opened:true});
+    if(sample.instrument==='dice'){
+      ctx.mock.timers.tick(1000);
+      assert.ok(attr(talk(root),'data-tool-reaction','dice'));
+      assert.equal(one(talk(root),'v2-talk__tool-next').hidden,false,'the button comes with the reply, as in the mock');
+    }
     ctx.mock.timers.tick(3000);
     const reaction=attr(talk(root),'data-tool-reaction',sample.instrument).textContent;
     const pack=JSON.parse(readFileSync(new URL(`../content/${locale}/_v2/step.json`,import.meta.url),'utf8'));

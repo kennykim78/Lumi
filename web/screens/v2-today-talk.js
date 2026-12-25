@@ -985,7 +985,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
           const replies = toolReply(reaction).map(text => bubble(text, active));
           replies[0].setAttribute('data-tool-reaction', tool.id); replies[0].setAttribute('role', 'status');
           // Keep the continuation after the reply when an asynchronous animation finishes.
-          if (mounted) { active.removeChild(mounted.toNext); active.appendChild(mounted.toNext); }
+          // Approved mocks 12/22 and 12/24 sound page: the button comes with the reply.
+          if (mounted) { active.removeChild(mounted.toNext); active.appendChild(mounted.toNext); mounted.toNext.hidden = false; }
           // The pressed tool button is hidden now: keep keyboard users on the next step.
           if (mounted && document.activeElement === document.body) mounted.toNext.focus({ preventScroll: true });
         };
