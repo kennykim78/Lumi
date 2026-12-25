@@ -319,8 +319,13 @@ try {
     const p = await newPageWithErrors(c, errors);
     await p.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
     await p.waitForSelector('[data-act="createRoom"]', { timeout: 10000 });
+    // Four room lines have no Vietnamese yet (Vietnam is paused, Kenny 12/22). Only these exact lines may show in Korean;
+    // a line leaves this list by itself once vi.json has it.
+    const [koParty, viParty] = await Promise.all(['ko', 'vi'].map(async (l) => JSON.parse(await readFile(join(ROOT, 'i18n', `${l}.json`), 'utf8')).party));
+    const untranslated = ['roomTitle', 'inviteTitle', 'seatWaiting', 'sendInvite'].filter((k) => !viParty[k]).map((k) => koParty[k]);
     const noHangul = async (where) => {
-      const hit = (await p.locator('#app').innerText()).match(/[\uAC00-\uD7A3].{0,40}/);
+      const lines = (await p.locator('#app').innerText()).split('\n').filter((l) => !untranslated.includes(l.trim()));
+      const hit = lines.join('\n').match(/[\uAC00-\uD7A3].{0,40}/);
       if (hit) fail(`vi ${where} shows Korean text: "${hit[0]}"`);
     };
     await noHangul('home');
@@ -405,7 +410,14 @@ try {
     await passCoupleEntry(p);
     // KR friend face is the chat: skip to its result and check the nameless sentences there.
     await p.locator('#app [data-friend-action="seeNow"]').click({ timeout: 10000 });
-    await clean('couple result', i18n.v2friendtalk.match);
+    // The rest of the reading is folded (Kenny's result order, 12/23): open it, then check every sentence.
+    const talkPack = async (name) => JSON.parse(await readFile(join(ROOT, 'content/ko/_talk', `${name}-talk.json`), 'utf8'));
+    const friendResult = async (where) => {
+      await p.locator('#app .v2-friend-talk__fold > summary').click({ timeout: 15000 })
+        .catch(() => fail(`kr nameless ${where} has no folded rest of the reading`));
+      await clean(where, i18n.v2friendtalk.match);
+    };
+    await friendResult('couple result');
     // 주입 상대 결과 -> 뒤로 = 관계 고르기, 한 번 더 = 문.
     const back = () => p.locator('#app [data-act="back"]:visible').first().click({ timeout: 10000 });
     await back();
@@ -416,9 +428,9 @@ try {
       .catch(async () => fail(`kr relation picker -> back does not leave to the door: ${await p.evaluate(() => location.hash)}`));
     // Friend chat history is kept for the day: going in again, or reloading, reopens that chat. Back = picker, back = door.
     await p.evaluate(() => { location.hash = '#/couple?s=bond&p=p1'; });
-    await clean('couple result again', i18n.v2friendtalk.match);
+    await friendResult('couple result again');
     await p.reload({ waitUntil: 'networkidle' });
-    await clean('couple result after reload', i18n.v2friendtalk.match);
+    await friendResult('couple result after reload');
     await back();
     await p.locator('#app [data-entry="couple"] .entry-couple__choice').first().waitFor({ state: 'visible', timeout: 15000 })
       .catch(async () => fail(`kr injected couple after reload -> back does not show the card entry: ${await p.evaluate(() => location.hash)}`));
@@ -443,7 +455,8 @@ try {
       .catch(() => fail('kr date lens does not fill the saved partner birth date on the v2 couple screen'));
     // date 진입 결과에서 새로고침해도 카드 고르기가 뜨고, 뒤로 한 번이면 문이다.
     await passCoupleEntry(p);
-    await clean('date lens result', '두 사람의 궁합');
+    // The date lens and the co-worker drawer open chats (v2LoverTalk, v2CollabTalk). Their results are in web/v2*Talk.test.js.
+    await clean('date lens chat', (await talkPack('lover')).asked);
     await p.reload({ waitUntil: 'networkidle' });
     await p.locator('#app [data-entry="couple"] .entry-couple__choice').first().waitFor({ state: 'visible', timeout: 15000 })
       .catch(async () => fail(`kr date lens after reload does not show the card entry: ${await p.evaluate(() => location.hash)}`));
@@ -451,11 +464,10 @@ try {
     await p.waitForFunction(() => location.hash === '#/v2', null, { timeout: 15000 })
       .catch(async () => fail(`kr date lens after reload -> back does not reach the door: ${await p.evaluate(() => location.hash)}`));
     await p.evaluate(() => { location.hash = '#/today?s=work'; });
-    // The presentation drawer opens a chat (v2PresentTalk); the colleague score line is on the other drawers.
     await p.getByText('함께 일하거나 회의해요').click({ timeout: 10000 });
     await clean('work drawer', '조심할 점');
     await p.getByText('자세히 보기').filter({ visible: true }).first().click({ timeout: 10000 });
-    await clean('work result', '동료와 일하기 좋은 정도');
+    await clean('work chat', (await talkPack('collab'))['question.dist']);
     await p.evaluate(() => { location.hash = '#/people'; });
     await clean('saved people', i18n.people.anonymous);
     for (const id of ['p1', 'p2']) {
