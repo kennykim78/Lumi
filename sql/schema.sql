@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS rooms (
   country     VARCHAR(2)    NOT NULL DEFAULT 'KR',
   locale      VARCHAR(5)    NOT NULL DEFAULT 'ko',
   close_friends TINYINT(1)  NOT NULL DEFAULT 0,        -- 친한친구 모드(매운맛/villain 게이트). 기본 off·프라이버시. 서버는 플래그만 동기화(정책 게이트는 클라).
+  opened_at   DATETIME      DEFAULT NULL,       -- set once when the room is opened (same column as migrate-opened_at.sql)
   created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   expires_at  DATETIME      NOT NULL,           -- TTL: 만료 시 방·멤버 삭제
   day         CHAR(10) NULL,                    -- 0364: 방의 날(YYYY-MM-DD) · NULL = v1 방 · kind='pair' ∧ day = v2 방
