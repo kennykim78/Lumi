@@ -1,6 +1,6 @@
 <?php
 /**
- * LUMI — 사람 저장 백엔드 (B6-3). ?action=create|list|delete|invite|upgrade
+ * LUMI — 사람 저장 백엔드 (B6-3). ?action=create|clear|list|delete|invite|upgrade
  * ★ 프라이버시(PDPL·불변 #5): 로컬(localStorage)이 진실원 — 서버는 익명 owner 스코프
  *   백업 seam 일 뿐. best-effort(실패해도 클라 UX 무중단). 타인 조회 API 없음.
  *
@@ -32,6 +32,9 @@ switch ($action) {
     case 'create':
         save_create();
         break;
+    case 'clear':
+        save_clear();
+        break;
     case 'list':
         save_list();
         break;
@@ -45,7 +48,7 @@ switch ($action) {
         save_upgrade();
         break;
     default:
-        json_out(['error' => 'unknown_action', 'message' => 'action 은 create|list|delete|invite|upgrade'], 400);
+        json_out(['error' => 'unknown_action', 'message' => 'action 은 create|clear|list|delete|invite|upgrade'], 400);
 }
 
 /** 입력 읽기: JSON body 우선, 없으면 폼/쿼리(room.php 패턴 재사용). */
@@ -205,6 +208,49 @@ function save_create(): void
     )->fetch();
 
     json_out(['id' => $row ? $row['id'] : $id]);
+}
+
+/**
+ * clear: {ownerId, id, nickname?, relation?} → 사용자가 지운 생일을 서버에서도 빈 값으로.
+ * ★ 갱신·삭제만 — 행을 만들지 않는다(이름만 저장한 사람은 서버에 두지 않는 규칙 유지).
+ * ★ owner 스코프 강제(IDOR): 두 문장 모두 owner_id 동반.
+ * 두 단계인 이유: uniq_owner_person 이 같은 이름의 빈 생일 둘째 행을 거부한다(서버 비교는
+ *   대소문자 무시). 그때 UPDATE IGNORE 는 행을 그대로 두므로, 옛 날짜가 남은 그 행을 지운다.
+ */
+function save_clear(): void
+{
+    $ownerId  = input('ownerId');
+    $id       = input('id');
+    $nickname = norm_nickname(input('nickname'));
+    $relation = input('relation');
+
+    if (!valid_owner($ownerId)) {
+        json_out(['error' => 'invalid_owner'], 400);
+    }
+    if (!valid_person_id($id)) {
+        json_out(['error' => 'invalid_id'], 400);
+    }
+    if ($relation === null || $relation === '') {
+        $relation = 'friend';
+    }
+    if (!in_array($relation, RELATION_WHITELIST, true)) {
+        json_out(['error' => 'invalid_relation'], 400);
+    }
+
+    rate_limit('save_clear', 60, 3600);
+
+    $done = q(
+        "UPDATE IGNORE saved_people
+            SET birth = '', nickname = ?, relation = ?, upgrade_token = NULL, updated_at = NOW()
+          WHERE id = ? AND owner_id = ?",
+        [$nickname, $relation, $id, $ownerId]
+    )->rowCount();
+    $gone = q(
+        "DELETE FROM saved_people WHERE id = ? AND owner_id = ? AND birth <> ''",
+        [$id, $ownerId]
+    )->rowCount();
+
+    json_out(['cleared' => $done + $gone > 0]);
 }
 
 /**

@@ -27,6 +27,17 @@ function at(text, needle) {
   return i;
 }
 
+test('T2 save_clear only updates or deletes the owner\'s own row, it never inserts', () => {
+  const fn = body('api/save.php', 'save_clear');
+  at(src('api/save.php'), "case 'clear':");
+  at(fn, 'UPDATE IGNORE saved_people');
+  at(fn, 'DELETE FROM saved_people');
+  assert.equal((fn.match(/owner_id = \?/g) || []).length, 2, 'both statements must be scoped to the owner');
+  assert.ok(!/INSERT/i.test(fn), 'clear can create a row');
+  assert.ok(at(fn, "rate_limit('save_clear'") < at(fn, 'UPDATE IGNORE'));
+  at(src('api/ratelimit.php'), "'save_clear'");
+});
+
 test('T3 saved people are removed 1 year after the last save or edit, on create and list', () => {
   const clean = body('cron/cleanup.php', 'cleanup_old_saved_people');
   at(clean, 'DELETE FROM saved_people');

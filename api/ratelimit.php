@@ -34,6 +34,7 @@ const RATELIMIT_DEFAULTS = [
     'save_invite'   => ['limit' => 20,  'window' => 3600],
     'save_upgrade'  => ['limit' => 20,  'window' => 3600],
     'save_delete'   => ['limit' => 60,  'window' => 3600],
+    'save_clear'    => ['limit' => 60,  'window' => 3600],
     'save_list'     => ['limit' => 120, 'window' => 3600], // 읽기지만 폴링 남용 방지 — 관대.
     // share.php(6i 공유 코드) — 생성은 보수적(스팸 레코드 방지), 조회는 넉넉(랜딩 진입).
     'share_create'  => ['limit' => 20,  'window' => 3600],
