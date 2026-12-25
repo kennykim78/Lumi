@@ -116,7 +116,8 @@ import { mountClassTalk } from './screens/v2-class-talk.js';
 import { mountProjectTalk } from './screens/v2-project-talk.js';
 import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';
 import { mountCollabTalk } from './screens/v2-collab-talk.js';
-import { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';
+import { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack, loadWordingsPack } from './v2Pack.js';
+import { WORDING_GROUPS, rowsOf, withDayWordings } from './dayWordings.js';
 import { mountTodayEntry } from './screens/today-entry.js';
 /* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */
 import { mountReportArchive } from './screens/report-archive.js';
@@ -3202,10 +3203,13 @@ function renderToday() {
     try { sessionStorage.setItem('lumi:resume:work-talk', JSON.stringify({ name, tags })); } catch { /* no restore */ }
     // The school results (exam included) also need their shared words and the today screen's chart titles.
     const school = name === 'v2ExamTalk' || Object.values(SCHOOL_TALKS).includes(name);
-    const [pack, frame, fortunePack, shared, chartPack] = await Promise.all([
+    const [loadedPack, frame, fortunePack, shared, chartPack, wordings] = await Promise.all([
       WORK_TALKS[name].load(), loadFrameTalkPack(), loadFortunePack(language),
       school ? loadSchoolResultPack() : undefined, school ? loadTalkPack(language) : undefined,
+      WORDING_GROUPS[name] ? loadWordingsPack() : undefined,
     ]);
+    // The day picks one of the wordings of a sentence; without the list the chat reads its base sentences.
+    const pack = withDayWordings(loadedPack, date, rowsOf(wordings, WORDING_GROUPS[name] || []));
     if (revision !== talkRevision || !rv.isRevealed()) return;
     const user = getSoloUser(birth, { language, country: getCountry(), today: date });
     const hour = getSelfBirthHour();

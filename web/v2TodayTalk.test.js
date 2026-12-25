@@ -20,8 +20,11 @@ import { deckOrder } from '../engine/tarot2/spread.js';
 import { judgeToday } from '../engine/judge.js';
 import { generateDaily } from '../engine/fortune.js';
 import { loadFortunePack } from './contentClient.js';
+import { WORDING_GROUPS, rowsOf, withDayWordings } from './dayWordings.js';
 
 const person = {birth:'1990-05-17',hour:10}, when = '2026-01-02', self = stampOf(person,person.cal);
+// The day's wording of a sentence is picked from the wordings file (Kenny 12/25 item 3).
+const dayWords = (words,date=when) => withDayWordings(words,date,rowsOf(JSON.parse(readFileSync(new URL('../content/ko/_talk/wordings.json',import.meta.url),'utf8')),WORDING_GROUPS.today));
 const has = (node,cls) => node.className?.split(' ').includes(cls);
 const one = (root,cls) => root.find(node=>has(node,cls));
 const attr = (root,key,value) => root.find(node=>node.getAttribute(key)===value);
@@ -206,7 +209,7 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   // The answer and the moon follow today.favor, not the score, and the score sentence is gone.
   const favor=trace.today.favor.band, mood={good:'good',smooth:'good',neutral:'mid',caution:'caution',hard:'caution'}[favor];
   const answer=attr(talk(root),'data-block','answer');
-  const words=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8'));
+  const words=dayWords(JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8')));
   assert.ok(['','.w2','.w3'].some(w=>answer.textContent.includes(words[`answer.work.${mood}${w}`])),'answer by saju verdict');
   assert.ok(answer.children[0].innerHTML.includes('--mascot-moon-body'),'moon beside the answer');
   assert.doesNotMatch(one(talk(root),'v2-talk__result').textContent,/전체 점수/);
@@ -389,8 +392,9 @@ test('the same answer reads differently on three days in a row, and the same on 
   const echo=async date=>{ const root=await mount(date); attr(talk(root),'data-topic','work').click(); return one(talk(root),'v2-talk__history').textContent; };
   const said=async(locale,date)=>{ await env({locale}); return echo(date); };
   const file=locale=>JSON.parse(readFileSync(new URL(`../content/${locale}/_talk/today-talk.json`,import.meta.url),'utf8'));
-  const ko=file('ko'), wordings=['echo.work','echo.work.w2','echo.work.w3'].map(key=>ko[key]), seen=[];
+  const ko=file('ko'), seen=[];
   for(const date of ['2026-01-02','2026-01-03','2026-01-04']){
+    const day=dayWords(ko,date), wordings=[...new Set(['echo.work','echo.work.w2','echo.work.w3'].map(key=>day[key]))];
     const text=await said('ko',date), shown=wordings.filter(sentence=>text.includes(sentence));
     assert.equal(shown.length,1,date); seen.push(shown[0]);
     assert.equal(await said('ko',date),text,date);
@@ -429,7 +433,7 @@ test('one thing to try is the first of the third card; a kept one is still asked
   button1.click();
   assert.equal(button1.getAttribute('aria-pressed'),'true'); assert.equal(scene().talk.todo,0);
   assert.deepEqual([readTalkTodo().index,readTalkTodo().card],[0,third.card.id]);
-  const kept=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8'));
+  const kept=dayWords(JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8')));
   assert.ok(['','.w2','.w3'].some(w=>attr(talk(root),'data-block','todo').textContent.includes(kept[`todo.kept${w}`])));
   root=await mount(); assert.equal(attr(talk(root),'data-todo','0').getAttribute('aria-pressed'),'true');
   // A to-do kept before this screen changed is still asked about.

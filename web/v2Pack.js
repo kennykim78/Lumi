@@ -188,6 +188,11 @@ export function loadKeepPack() {
   return cached('ko/keep', new URL('../content/ko/_talk/keep.json', import.meta.url));
 }
 
+/** Wordings of one sentence in the order of days (web/dayWordings.js). Korean only; null when it does not arrive. */
+export function loadWordingsPack() {
+  return cached('ko/wordings', new URL('../content/ko/_talk/wordings.json', import.meta.url));
+}
+
 /** 같은 키는 한 번만 읽는다 · 못 실으면 null. */
 function cached(key, url) {
   if (_cache.has(key)) return _cache.get(key);
