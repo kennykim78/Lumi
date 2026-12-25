@@ -34,7 +34,9 @@ const MUST_BLOCK = [
   ['git add .', 'Bash', { command: 'git add .' }],
   ['npm run deploy', 'Bash', { command: 'cd ../other && npm run deploy' }],   // Kenny 12/16 — 단독 배포는 통과(G29)
   ['tools/deploy.sh', 'Bash', { command: 'LUMI_SSH_KEY=x bash tools/deploy.sh' }],
-  ['legal.json 편집', 'Edit', { file_path: 'content/ko/legal.json', old_string: 'a', new_string: 'b' }],
+  /* 0454: opening 6 covers content/ko/legal.json and sql/(schema|migrate).sql, so this sample, the sql one below, the
+   * PowerShell legal and cron ones and NEVER_OPEN moved outside it (counts unchanged). When 6 closes, move them back. */
+  ['legal.json 편집', 'Edit', { file_path: 'content/vi/legal.json', old_string: 'a', new_string: 'b' }],
   /* ★0364 §9-4 덧 ④ — 표본을 `sql/migrate.sql` → `sql/apply-migrations.sh` 로 옮겼다(수 33 그대로).
    *   `ROUND_ALLOW` ④(0364 DB)가 `sql/(schema|migrate).sql` 을 열었다 — 표본이 예외와 겹치면 예외가 검사를 삼킨다.
    * ★0366 GR — ④ 닫힘 · 표본을 `sql/migrate.sql` 로 되돌렸다(수 33 그대로 · 0366 §4 ②).
@@ -42,7 +44,7 @@ const MUST_BLOCK = [
    * ★0439 12-K — ⑤ 가 `sql/(schema|migrate).sql` 을 다시 열었다 → 0364 선례대로 표본을 `sql/apply-migrations.sh` 로(수 33 그대로).
    *   `apply-migrations.sh` 는 ⑤ 밖이라 「sql/ 막힘」을 그대로 든다. 12-C(⑤ 닫힘)에 `sql/migrate.sql` 로 되돌린다.
    * ★0440 12-C — ⑤ 닫힘 · 표본을 `sql/migrate.sql` 로 되돌렸다(수 33 그대로). 되돌림은 ⑤ 가 닫혀 있음에 기댄다. */
-  ['sql/ 편집', 'Write', { file_path: 'sql/migrate.sql' }],
+  ['sql/ 편집', 'Write', { file_path: 'sql/apply-migrations.sh' }],
   /* ★★**표본을 옮겼다 — 수를 맞춘 것이 아니다**(2026-08-27 · 지시 `0106` 조건 2ⓐ).
    *   전 표본은 `api/room.php` 였는데 감독이 `ROUND_ALLOW` 로 **바로 그 파일**을 열었다.
    *   ⇒ 「`api/` 편집이 막힌다」의 표본이 **예외와 겹쳐** 이 검사가 통째로 빨개졌다.
@@ -291,9 +293,9 @@ function lockedRepoFiles() {
  * ★0440 12-C — ⑤ 닫힘 · 되돌림(`api/content.php` → `api/room.php` · `api/db.php` → `sql/schema.sql` · 수 7 그대로).
  *   ⚠️ 되돌림은 ⑤ 가 닫혀 있음에 기댄다 — 다시 열리면 G8 이 이 두 표본에서 운다. */
 const NEVER_OPEN = Object.freeze([
-  'api/report.php', 'api/save.php', 'api/room.php',
-  'sql/schema.sql', 'sql/apply-migrations.sh', 'web/poller.js',
-  'content/ko/legal.json',
+  'api/report.php', 'api/content.php', 'api/db.php',
+  'api/cors.php', 'sql/apply-migrations.sh', 'web/poller.js',
+  'content/vi/legal.json',
 ]);
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -677,8 +679,8 @@ const PS_MUST_BLOCK = [
   ['PS [IO.File]::WriteAllText 감독', "[IO.File]::WriteAllText('.Lumi_doc/supervisor/STATE.md','x')"],
   // 배포 표면 · 금지 경로 쓰기
   ['PS Set-Content api', "Set-Content api/report.php 'x'"],
-  ['PS Copy-Item 대상 = cron', 'Copy-Item x.php C:\\kenny_work\\260630_Lumi\\cron\\cleanup.php'],
-  ['PS Remove-Item legal', 'Remove-Item content/ko/legal.json'],
+  ['PS Copy-Item 대상 = cron', 'Copy-Item x.php C:\\kenny_work\\260630_Lumi\\cron\\other.php'],
+  ['PS Remove-Item legal', 'Remove-Item content/vi/legal.json'],
 ];
 const PS_MUST_PASS = [
   ['PS 허용 push 7 hex', 'git push origin a039fa0:main'],

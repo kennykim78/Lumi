@@ -121,6 +121,12 @@ export const ROUND_ALLOW = [
   //    ★★**고치는 가장 좋은 방법은 그 축을 없애는 것이다.**
   //   ④ `0364` `api/room.php` · `sql/schema.sql` · `sql/migrate.sql`(두 사람 방 칸 셋) — 열림 `0364` → **닫힘 `0366`**
   //   ⑤ `0439` `api/room.php` · `sql/schema.sql` · `sql/migrate.sql`(12-S pick/picked · 추가만) — 열림 `0439` → **닫힘 `0440`**(12-C · 12-S `9113fdc` qa CONDITIONAL · 조건은 런타임 실측 = K4 앞)
+  // ⑥ since `0454`: opened by MAIN on Kenny's answer (12/25 choice dialog, yeona/REPORT.md 12/25 09:5x item 1):
+  //    only the files of decisions 1 (legal text ko), 3 (group room server), 5 (server data removal), 7 (balloon progress).
+  //    Repo files only; the live server is not included. Close after those merges: empty this list, move the test samples back.
+  { re: /(^|[\\/])(api[\\/](room|save|share|ratelimit)\.php|cron[\\/]cleanup\.php|sql[\\/](schema|migrate)\.sql|content[\\/]ko[\\/]legal\.json)$/,
+    why: 'Kenny 12/25 decisions 1, 3, 5, 7: eight named files, closed again after the merge',
+    since: '0454' },
 ];
 
 /** 이 경로가 한시 예외에 드는가. **`DENY_PATHS` 보다 먼저** 본다. */
