@@ -21,5 +21,9 @@
  *   'G-XXXXXXXXXX'      = index.html/join.html 이 gtag 를 동적 적재하고 이 ID로 config.
  *   GA4 측정 ID 는 공개값(모든 페이지 네트워크에 노출) — 비밀 아님. apiBase 와 동일 seam.
  *   프로덕션 값은 vercel.json buildCommand 가 주입(env LUMI_GA_ID 로 오버라이드 가능).
+ *
+ * languages:
+ *   없음(로컬·시험) = 지원 언어 전부(ko·vi). ['ko'] = 한국어만(저장된 선택·휴대폰 언어 무시).
+ *   프로덕션 값은 vercel.json buildCommand 가 쓴다. 베트남어를 다시 열 때 거기에 'vi' 를 더한다.
  */
 window.LUMI_CONFIG = { apiBase: '', gaId: '' };

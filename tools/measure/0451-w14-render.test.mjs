@@ -27,7 +27,7 @@ test('W14 360px: 오늘 시각 안내·설정 본문 크기·묶음 설명 접�
    assert.ok(bodyFont>0);
    const shot=async name=>{assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,name+' 가로 넘침');await page.screenshot({path:DIR+'/'+name+'-360.png',fullPage:true});};
    if(!blocked){
-    for(const row of ['birth','name','hour','gender','language']){
+    for(const row of ['birth','name','hour','gender']){
      await page.locator(`[data-row="${row}"]`).click();const slot=page.locator(`[data-slot="${row}"]`);await slot.waitFor({state:'visible'});
      const font=await slot.locator('p.t-body-relaxed').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize));assert.equal(font,bodyFont,row+' 설명 본문 크기');
      await shot('settings-'+row);

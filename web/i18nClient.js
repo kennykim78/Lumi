@@ -24,10 +24,19 @@ const LOCALE_COUNTRY = { ko: 'KR', vi: 'VN' };
 export const LOCALE_TAG = Object.freeze({ ko: 'ko-KR', vi: 'vi-VN' });
 
 /**
- * 사용자가 설정에서 고른 언어를 저장하는 localStorage 키(T3 언어 전환).
- * 저장돼 있으면 navigator.language 자동감지보다 우선(사용자 명시 선택 존중).
+ * 저장된 언어 선호의 localStorage 키. 설정의 언어 행은 없어졌다(한국어 먼저 출시).
  */
 const LANG_KEY = 'lumi:lang';
+
+/**
+ * 이 배포가 내보내는 언어 = window.LUMI_CONFIG.languages(vercel.json buildCommand 가 config.js 에 쓴다).
+ * 없으면 지원 언어 전부(로컬·시험). 베트남어를 다시 열 때는 그 목록에 'vi' 를 더한다.
+ * 같은 규칙의 짝 = web/bootGuard.js.
+ */
+function releaseLocales() {
+  const list = typeof window === 'undefined' ? undefined : window.LUMI_CONFIG?.languages;
+  return Array.isArray(list) ? SUPPORTED_LOCALES.filter((l) => list.includes(l)) : SUPPORTED_LOCALES;
+}
 
 /** localStorage 안전 접근(사생활 모드/차단 시 null · throw 0). */
 function safeStorage() {
@@ -45,7 +54,7 @@ function readSavedLanguage() {
   if (!store) return null;
   try {
     const v = store.getItem(LANG_KEY);
-    return SUPPORTED_LOCALES.includes(v) ? v : null;
+    return releaseLocales().includes(v) ? v : null;
   } catch {
     return null;
   }
@@ -63,7 +72,7 @@ export function detectLanguage() {
       (navigator.language || (navigator.languages && navigator.languages[0]))) ||
     FALLBACK_LOCALE;
   const base = String(raw).toLowerCase().split('-')[0];
-  return SUPPORTED_LOCALES.includes(base) ? base : FALLBACK_LOCALE;
+  return releaseLocales().includes(base) ? base : FALLBACK_LOCALE;
 }
 
 /** language 와 별개로 추적되는 분석/규제용 country(ISO-2). */
@@ -77,8 +86,8 @@ export function getLanguage() {
 
 /**
  * 설정 언어 전환(T3). 지원 로케일이면 localStorage(lumi:lang)에 저장한다.
- * 실제 사전 재적재는 호출부가 화면을 재부팅(location.reload)해 initI18n 이
- * 저장된 선호를 다시 읽도록 한다 — 여기서는 선호 저장만(throw 0).
+ * 지금은 부르는 화면이 없다(한국어 먼저 출시) — 베트남 출시 때 쓰려고 남긴다.
+ * 사전 재적재는 호출부가 화면을 재부팅(location.reload)해서 한다(throw 0).
  * @param {string} lang 'ko' | 'vi'
  * @returns {boolean} 저장됐으면 true
  */
@@ -106,7 +115,7 @@ async function loadDict(locale) {
 
 /**
  * 사전 적재. language 미지정 시: 저장된 선호(lumi:lang) → navigator 감지 순.
- * 저장된 선호가 navigator.language 보다 우선(사용자 명시 선택 존중 · T3).
+ * 저장된 선호가 navigator.language 보다 우선. 둘 다 releaseLocales() 안의 언어만 받는다.
  * 폴백 사전(ko)은 항상 적재 → vi 키 누락 시 ko 로 메움.
  */
 export async function initI18n(language) {

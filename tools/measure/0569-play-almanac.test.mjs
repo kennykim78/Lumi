@@ -2,12 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { playAlmanacLayer, playAlmanacHash, beforePlayAlmanac } from './0569-play-almanac.mjs';
+import { beforeReleaseKorean } from './0570-release-korean.mjs';
 
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 
 test('0569 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, { before, after, reverse }] of Object.entries(playAlmanacLayer.rows)) {
-    const source = read(file), old = beforePlayAlmanac(file, source);
+    const source = beforeReleaseKorean(file, read(file)), old = beforePlayAlmanac(file, source); // 0570 (newer) first
     assert.equal(playAlmanacHash(source), after, file);
     assert.equal(playAlmanacHash(old), before, file);
     assert.equal(beforePlayAlmanac(file, old), old, file);

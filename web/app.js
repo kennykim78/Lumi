@@ -9,7 +9,7 @@
  */
 import { backTo } from './backTo.js';
 import { firstChar } from './firstChar.js';
-import { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';
+import { initI18n, isI18nReady, t, getLanguage, getCountry, LOCALE_TAG } from './i18nClient.js';
 import {
   isAgeConfirmed,
   confirmAge,
@@ -8030,20 +8030,12 @@ function personMeetupsSection(person) {
 }
 
 /* R3 개정3 묶음2 step3 — settings.js(컴프 4e) 바인드 모듈이 4그룹 마크업 전부를 소유.
- * 모듈은 슬롯(data-slot="<rowKey>")만 비워 두고, 실 인터랙션(생일/이름/성별/생시/언어
+ * 모듈은 슬롯(data-slot="<rowKey>")만 비워 두고, 실 인터랙션(생일/이름/성별/생시
  * 인라인 편집기 · 삭제 2단계 확인)은 이 라우터가 기존 로직 그대로 그 슬롯에 주입한다.
  * ★ 저장 후 갱신은 부분 갱신(settingsRowRefresh)만 — mountSettings 전체 재마운트를 부르면
  *   편집기 슬롯(입력 중인 폼)까지 통째로 사라진다(입력값 유실 회귀 방지). */
-// Set before the reload that applies a new language, so focus returns to that row.
-const FOCUS_LANGUAGE_KEY = 'lumi:focus-language';
 function renderSettings() {
   const wrap = el('section', 'stack--loose stack');
-  try {
-    if (sessionStorage.getItem(FOCUS_LANGUAGE_KEY)) {
-      sessionStorage.removeItem(FOCUS_LANGUAGE_KEY);
-      setTimeout(() => wrap.querySelector('[data-row="language"]')?.focus({ preventScroll: true }), 0);
-    }
-  } catch { /* focus is best-effort */ }
   const moduleEl = el('div', 'settings-edit');
   wrap.appendChild(moduleEl);
 
@@ -8053,7 +8045,6 @@ function renderSettings() {
       name: settingsRowValue('name'),
       hour: settingsRowValue('hour'),
       gender: settingsRowValue('gender'),
-      language: settingsRowValue('language'),
     },
     spicyOptedOut: isSpicyOptedOut(),
     ...(flag('v2Sound') === true ? { soundOn: isSoundOn() } : {}),
@@ -8105,9 +8096,6 @@ function settingsRowValue(rowKey) {
     if (g === 'F') return { valueText: t('settings.genderFemale') };
     if (g === 'M') return { valueText: t('settings.genderMale') };
     return { valueText: t('settings.notSet'), unset: true };
-  }
-  if (rowKey === 'language') {
-    return { valueText: t(getLanguage() === 'vi' ? 'settings.langVi' : 'settings.langKo') };
   }
   return { valueText: '' };
 }
@@ -8348,38 +8336,6 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
     });
     box.append(inner, note);
     return box;
-  }
-
-  if (rowKey === 'language') {
-    const field = el('label', 'field');
-    field.appendChild(el('span', 'field__label', t('settings.language')));
-    const select = el('select', 'input');
-    const current = getLanguage();
-    for (const lang of [
-      { value: 'ko', labelKey: 'settings.langKo' },
-      { value: 'vi', labelKey: 'settings.langVi' },
-    ]) {
-      const opt = el('option', undefined, t(lang.labelKey));
-      opt.value = lang.value;
-      if (lang.value === current) opt.selected = true;
-      select.appendChild(opt);
-    }
-    select.addEventListener('change', () => {
-      if (select.value === getLanguage()) return;
-      if (!setLanguage(select.value)) {
-        select.value = getLanguage();
-        toast(t('error.saveFailed'), { failed: true });
-        return;
-      }
-      if (typeof location !== 'undefined' && typeof location.reload === 'function') {
-        location.hash = '#/settings';
-        try { sessionStorage.setItem(FOCUS_LANGUAGE_KEY, '1'); } catch { /* focus is best-effort */ }
-        location.reload();
-      }
-    });
-    field.appendChild(select);
-    field.appendChild(el('p', 't-body-relaxed t-muted', t('settings.languageImmediate')));
-    return field;
   }
 
 }

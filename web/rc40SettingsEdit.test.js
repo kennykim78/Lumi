@@ -206,39 +206,20 @@ test('SE2 생일/생시 공통 원복, 성별 null 미선택→몰라요→null 
   } finally {await browser.close();}
 });
 
-test('SE3 언어 안내 ko/vi · 버튼 0 · 선택 즉시 저장/reload · 360/390',async()=>{
+test('SE3 설정에 언어 행·편집 자리 없음 · ko/vi · 360/390',async()=>{
   assert.equal(dict.ko.settings.languageImmediate,'화면에 사용할 언어를 골라요. 고르면 바로 적용되고 화면을 다시 불러와요.'); // 0451③ 설명체
   assert.equal(beforeViFill('i18n/vi.json',dict.vi).settings.languageImmediate,'[VI-TODO] 화면에 사용할 언어를 골라요. 고르면 바로 적용되고 화면을 다시 불러와요.'); // 0488을 되돌려 0451③ 원본 잠금 유지
   const browser=await launch();
-  const rounds=[];
-  try { for(const width of [360,390]) for(let n=0;n<3;n++) {
-    const {context,page,errors}=await open(browser,width,'ko');
-    const observed=[];
+  try { for(const width of [360,390]) for(const lang of ['ko','vi']) {
+    const {context,page,errors}=await open(browser,width,lang);
     try {
-      for(const lang of ['ko','vi']) {
-        await row(page,'language').click();
-        const s=slot(page,'language');
-        assert.equal(await s.locator('button').count(),0);
-        // 저장소 관례: vi 원어민 검수 전 표시는 다른 설정 문구처럼 팩 값 그대로 그린다.
-        assert.ok((await s.textContent()).includes(dict[lang].settings.languageImmediate));
-        const m=await metrics(page,'language');observed.push(m);assert.deepEqual(m.small,[]);assert.equal(m.overflow,false);assert.deepEqual(m.clipped,[]);
-        await capture(page,`language-${lang}-${width}`);
-        if(lang==='ko') {
-          await Promise.all([page.waitForEvent('load',{timeout:45000}),s.locator('select').selectOption('vi')]);
-          await row(page,'language').waitFor();
-          assert.equal(await page.evaluate(()=>localStorage.getItem('lumi:lang')),'vi');
-          assert.equal(await page.evaluate(()=>location.hash),'#/settings');
-          assert.equal(await page.evaluate(async()=> (await import('/web/i18nClient.js')).getLanguage()),'vi');
-        }
-      }
+      await row(page,'gender').waitFor();
+      assert.equal(await row(page,'language').count(),0);
+      assert.equal(await slot(page,'language').count(),0);
+      assert.ok(!(await page.locator('.settings-edit').textContent()).includes(dict[lang].settings.language));
+      await capture(page,`no-language-${lang}-${width}`);
       assert.deepEqual(errors,[]);
-      rounds.push({width,observed});
     } finally {await context.close();}
   }
-  for(const width of [360,390]) {
-    const r=rounds.filter(r=>r.width===width);
-    assert.equal(r.length,3);assert.deepEqual(r[0],r[1]);assert.deepEqual(r[1],r[2]);
-  }
-  if(OUT)await writeFile(`${OUT}/languages.json`,JSON.stringify(rounds,null,2)+'\n');
   } finally {await browser.close();}
 });

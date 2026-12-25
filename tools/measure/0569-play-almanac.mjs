@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeReleaseKorean } from './0570-release-korean.mjs';
 
 export const playAlmanacHash = source => createHash('sha256').update(source).digest('hex');
 export const playAlmanacLayer = JSON.parse(readFileSync(new URL('./fixtures/0569-play-almanac.json', import.meta.url), 'utf8'));
@@ -32,6 +33,7 @@ function reverseTree(value, now, old) {
 }
 
 export function beforePlayAlmanac(file, source) {
+  source = beforeReleaseKorean(file, source); // 0570 (newer layer) is reversed first.
   const row = playAlmanacLayer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {

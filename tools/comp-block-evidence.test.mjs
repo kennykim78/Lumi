@@ -41,7 +41,7 @@ const DAYS = [[APP, 'weekdayLabels.push('], [PDETAIL, 'spark.weekdayLabels']];
 const TABBAR = [[APP, "labelKey: 'nav.people'"], [APP, "nav.setAttribute('aria-label', t('nav.label'))"]];
 const GREETING = [[APP, "t('home.greeting', { name, day })"], [HOME, 'esc(c.greeting)']];
 
-/** 구현 확인 48 — [번호, 아트보드, 앵커, 근거]. */
+/** 구현 확인 47 — [번호, 아트보드, 앵커, 근거]. */
 const IMPLEMENTED = [
   [1, '6h', '이번 주 행동', WEEK],
   [2, '6h', '복사', COPY],
@@ -55,7 +55,6 @@ const IMPLEMENTED = [
   [12, '4c', '전체', pair("label: t('people.filterAll')", PLIST, 'esc(f.label)')],
   [14, '5c', '수', [['web/screens/history-detail.js', 'esc(m.initial)']]],
   [15, '4e', '몰라요', [[APP, "t('saju.hourUnknown')"], [SETTINGS, "drillRow('hour', 'settings.rowHour', rows.hour)"]]],
-  [16, '4e', '한국어', pair("'settings.langVi' : 'settings.langKo'", SETTINGS, 'rows.')],
   [18, '6f', '그 사람의 하루를 살짝 들여다봐요', pair("sub: t('curious.headerSub')", CURIOUS, 'esc(h.sub)')],
   [19, '6f', '이 조회는 나만 봐요. 상대에겐 아무 알림도 가지 않아요', pair("privacyNote: t('curious.privacyNote')", CURIOUS, 'esc(c.privacyNote)')],
   [20, '6f', '오늘 이 사람', pair("title: t('curious.tempTitle')", CURIOUS, 'esc(temp.title)')],
@@ -96,10 +95,11 @@ const IMPLEMENTED = [
 /** 이름 첫 글자·중복 소유라서 선언을 뺀 자리 — 그 (아트보드, 앵커)에 bind 선언이 다시 생기면 FAIL. */
 const UNDECLARED = new Set([14, 42, 44, 45, 51]);
 
-/** 의도적 제외 4 — [번호, 이름, 코드 근거, 결정 문서 근거]. */
+/** 의도적 제외 5 — [번호, 이름, 코드 근거, 결정 문서 근거]. */
 const EXCLUDED = [
   [10, '7b 전체 필터(빈 목록)', [[PLIST, 'const showControls = !!c.hasAnyPeople']], [['web/screens/people-empty.js.raw', '저장 0명일 때 검색/필터 행 숨김']]],
   [11, '7b 회사 필터(빈 목록)', [[PLIST, 'const showControls = !!c.hasAnyPeople']], [['web/screens/people-empty.js.raw', '저장 0명일 때 검색/필터 행 숨김']]],
+  [16, '4e 언어', [[SETTINGS, 'toneRow(c.talkTone) +']], [['tools/comp-block-manifest.mjs', '설정에 언어 변경은 필요없다']]],
   [13, '4c 회사 → 동료', [[APP, "label: t('people.filterAll')"]], [['.Lumi_doc/lumi-comp-extraction-incidents.md', '누락이 아니라 어휘 불일치']]],
   [47, '4b 성별', [], [
     ['.Lumi_doc/supervisor/0164-order-count-what-is-picked-and-thrown-away.md', '온보딩·설정·친목 칩에서 **성별 입력을 없앤다**'],
@@ -111,14 +111,14 @@ const readEvidence = (p) => (p.endsWith('.raw') ? readFileSync(join(ROOT, p.slic
 const missing = (proofs) => proofs.filter(([f, needle]) => !readEvidence(f).includes(needle)).map(([f, n]) => `${f} ← ${n}`);
 const declared = (art, anchor) => BLOCKS.filter((b) => b.anchor === anchor && appliesTo(b, art));
 
-test('감사 근거 — 구현 48 · 제외 4 · 번호 중복 0', () => {
-  assert.equal(IMPLEMENTED.length, 48);
-  assert.equal(EXCLUDED.length, 4);
+test('감사 근거 — 구현 47 · 제외 5 · 번호 중복 0', () => {
+  assert.equal(IMPLEMENTED.length, 47);
+  assert.equal(EXCLUDED.length, 5);
   const nums = [...IMPLEMENTED, ...EXCLUDED].map((r) => r[0]);
   assert.equal(new Set(nums).size, 52);
 });
 
-test('구현 48 — 전달·출력 자리가 주석 뺀 코드에 있다', () => {
+test('구현 47 — 전달·출력 자리가 주석 뺀 코드에 있다', () => {
   const bad = IMPLEMENTED.flatMap(([n, , , proofs]) => {
     assert.ok(proofs.length >= 1, `${n} 근거 0`);
     return missing(proofs).map((m) => `${n}: ${m}`);
@@ -126,7 +126,7 @@ test('구현 48 — 전달·출력 자리가 주석 뺀 코드에 있다', () =>
   assert.deepEqual(bad, []);
 });
 
-test('구현 48 — 선언 연결(뺀 자리 5 는 bind 선언 0)', () => {
+test('구현 47 — 선언 연결(뺀 자리 5 는 bind 선언 0)', () => {
   const bad = [];
   for (const [n, art, anchor] of IMPLEMENTED) {
     const d = declared(art, anchor);
@@ -141,7 +141,7 @@ test('구현 48 — 선언 연결(뺀 자리 5 는 bind 선언 0)', () => {
   assert.deepEqual(declared('6f', '오늘은').map((b) => b.src), [undefined]);
 });
 
-test('제외 4 — 코드 조건과 결정 기록이 있다', () => {
+test('제외 5 — 코드 조건과 결정 기록이 있다', () => {
   const bad = EXCLUDED.flatMap(([n, , code, docs]) => missing([...code, ...docs]).map((m) => `${n}: ${m}`));
   assert.deepEqual(bad, []);
   assert.ok(!read('web/screens/onboarding.js').includes("t('onboarding.gender"), '47: 온보딩에 성별 칸이 돌아왔다');

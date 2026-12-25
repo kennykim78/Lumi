@@ -31,7 +31,7 @@ test('W12 360px: P2-1 입력·렌즈·주의 0/1/여럿·역할 3종·기록·�
   }
   // W14 가 고친 칸은 W14 확정 문구를 기대한다(묶음 설명은 접힘 한 문장 + 펼친 본문으로 나뉨).
   const ko={...approved['i18n/ko.json'],...JSON.parse(read('docs/copy-w14-1201-approved.json'))['i18n/ko.json']};
-  for(const [row,key]of [['birth','settings.selfBirthHint'],['name','settings.selfNameHint'],['hour','saju.hourPrompt'],['gender','settings.genderHelp'],['language','settings.languageImmediate']]){
+  for(const [row,key]of [['birth','settings.selfBirthHint'],['name','settings.selfNameHint'],['hour','saju.hourPrompt'],['gender','settings.genderHelp']]){
    await page.locator(`[data-row="${row}"]`).click();const slot=page.locator(`[data-slot="${row}"]`);await slot.waitFor({state:'visible'});
    await observe('settings-'+row,`[data-slot="${row}"] p`,[ko[key]]);
    if(row==='gender'){

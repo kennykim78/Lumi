@@ -102,7 +102,7 @@ const ACTIONS = {
   },
   settingsRows: async (page) => {
     const keys = await page.locator('[data-act="row"]').evaluateAll(rows => rows.map(r => r.dataset.row));
-    assert.deepEqual(keys, ['birth', 'name', 'hour', 'gender', 'language', 'delete'], '설정 전 행을 실제로 걷는다');
+    assert.deepEqual(keys, ['birth', 'name', 'hour', 'gender', 'delete'], '설정 전 행을 실제로 걷는다');
     for (const key of keys) {
       if (key === 'delete') { await walkSettingsDelete(page); continue; }
       await page.evaluate((k) => { const r = document.querySelector(`[data-row="${k}"]`); if (r && r.getAttribute('aria-expanded') !== 'true') r.click(); }, key);
@@ -329,7 +329,7 @@ test('I4 ★사람 검색 칸 글꼴 = body 글꼴(0356 W2 — 전엔 UA 기본 
  *   I4 는 사람 검색 칸 하나만 봤다 — 이 시험은 위 시나리오 묶음(join.html 포함)의 글자 들어가는 칸 **전부**를 센다.
  *   절대수(EXPECT_FIELDS)는 칸 수가 바뀌면 일부러 빨개진다 — 걸음이 덜 밟힌 것과 새 칸이 생긴 것을 같이 알린다.
  *   ★안 보는 것: 체크박스(settings-switch)는 글자가 없어 집합 밖(영향 없음) · 크기·줄높이는 I1~I3 · 계산 글꼴 문자열 비교이지 실제 그려진 글리프 아님. */
-const EXPECT_FIELDS = 45;
+const EXPECT_FIELDS = 44; // 설정 언어 select 를 없앴다(-1)
 test('I5 ★입력 칸 글꼴 — 글자 칸 전부 body 글꼴(Arial 0) · 라우트 묶음 절대수', { skip: SKIP }, async (t) => {
   const R = await walk();
   const rows = R.flatMap((r) => r.fields.map((f) => ({ id: r.id, ...f, body: r.bodyFamily })));

@@ -243,8 +243,9 @@ export const BLOCKS = [
   { art: '4e', anchor: '태어난 시', owner: 'bind' },  // bind · 2026-08-06 컴프 동기화로 `태어난 시간`→`태어난 시`(어휘 통일)
   { art: '4e', anchor: '몰라요', owner: 'bind' },  // bind app
   { art: '4e', anchor: '앱', owner: 'bind' },  // bind app join
-  { art: '4e', anchor: '언어', owner: 'bind' },  // bind app
-  { art: '4e', anchor: '한국어', owner: 'bind' },  // bind app
+  // 4e 언어 행(언어 · 한국어)은 제품에서 뺐다 — Kenny 2026-12-26 「설정에 언어 변경은 필요없다」(한국어 먼저 출시).
+  { art: '4e', anchor: '언어', owner: 'pending' },
+  { art: '4e', anchor: '한국어', owner: 'pending' },
   { art: '4e', anchor: '매운맛 카드 끄기', owner: 'pending' },  // 2026-11-15 DS-2b1 ⑤: 제품이 「매운맛 카드 보기」 로 먼저 고쳤다(감독 수락 0432 §4 · 반입본 RC36-Z 4e) · v1 정본 컴프는 아직 옛 문구 → ANCHOR_COPY_PENDING 등재(comp-block-coverage.mjs) · 정본 재임포트가 새 문구를 들이면 owner 를 bind 로 되돌리고 앵커를 옮긴다
   { art: '4e', anchor: '데이터', owner: 'bind' },  // bind app join
   { art: '4e', anchor: '내보내기', owner: 'bind' },  // bind

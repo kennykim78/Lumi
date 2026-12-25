@@ -1,0 +1,72 @@
+{
+  "rows": {
+    "web/app.js": {
+      "before": "0e3b798fd453641118af8db7279f619710a4ba20abb44192dbe81b148fe48001",
+      "after": "6334b97c6e8e0210115a8cf144624cc680f96d3301a16b9d0e9d8063ab0df234",
+      "reverse": [
+        [
+          " */\nimport { backTo } from './backTo.js';\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, LOCALE_TAG } from './i18nClient.js';\nimport {\n  isAgeConfirmed,\n  confirmAge,\n",
+          " */\nimport { backTo } from './backTo.js';\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';\nimport {\n  isAgeConfirmed,\n  confirmAge,\n"
+        ],
+        [
+          "}\n\n/* R3 개정3 묶음2 step3 — settings.js(컴프 4e) 바인드 모듈이 4그룹 마크업 전부를 소유.\n * 모듈은 슬롯(data-slot=\"<rowKey>\")만 비워 두고, 실 인터랙션(생일/이름/성별/생시\n * 인라인 편집기 · 삭제 2단계 확인)은 이 라우터가 기존 로직 그대로 그 슬롯에 주입한다.\n * ★ 저장 후 갱신은 부분 갱신(settingsRowRefresh)만 — mountSettings 전체 재마운트를 부르면\n *   편집기 슬롯(입력 중인 폼)까지 통째로 사라진다(입력값 유실 회귀 방지). */\nfunction renderSettings() {\n  const wrap = el('section', 'stack--loose stack');\n  const moduleEl = el('div', 'settings-edit');\n  wrap.appendChild(moduleEl);\n\n",
+          "}\n\n/* R3 개정3 묶음2 step3 — settings.js(컴프 4e) 바인드 모듈이 4그룹 마크업 전부를 소유.\n * 모듈은 슬롯(data-slot=\"<rowKey>\")만 비워 두고, 실 인터랙션(생일/이름/성별/생시/언어\n * 인라인 편집기 · 삭제 2단계 확인)은 이 라우터가 기존 로직 그대로 그 슬롯에 주입한다.\n * ★ 저장 후 갱신은 부분 갱신(settingsRowRefresh)만 — mountSettings 전체 재마운트를 부르면\n *   편집기 슬롯(입력 중인 폼)까지 통째로 사라진다(입력값 유실 회귀 방지). */\n// Set before the reload that applies a new language, so focus returns to that row.\nconst FOCUS_LANGUAGE_KEY = 'lumi:focus-language';\nfunction renderSettings() {\n  const wrap = el('section', 'stack--loose stack');\n  try {\n    if (sessionStorage.getItem(FOCUS_LANGUAGE_KEY)) {\n      sessionStorage.removeItem(FOCUS_LANGUAGE_KEY);\n      setTimeout(() => wrap.querySelector('[data-row=\"language\"]')?.focus({ preventScroll: true }), 0);\n    }\n  } catch { /* focus is best-effort */ }\n  const moduleEl = el('div', 'settings-edit');\n  wrap.appendChild(moduleEl);\n\n"
+        ],
+        [
+          "      name: settingsRowValue('name'),\n      hour: settingsRowValue('hour'),\n      gender: settingsRowValue('gender'),\n    },\n    spicyOptedOut: isSpicyOptedOut(),\n    ...(flag('v2Sound') === true ? { soundOn: isSoundOn() } : {}),\n",
+          "      name: settingsRowValue('name'),\n      hour: settingsRowValue('hour'),\n      gender: settingsRowValue('gender'),\n      language: settingsRowValue('language'),\n    },\n    spicyOptedOut: isSpicyOptedOut(),\n    ...(flag('v2Sound') === true ? { soundOn: isSoundOn() } : {}),\n"
+        ],
+        [
+          "    if (g === 'M') return { valueText: t('settings.genderMale') };\n    return { valueText: t('settings.notSet'), unset: true };\n  }\n  return { valueText: '' };\n}\n\n",
+          "    if (g === 'M') return { valueText: t('settings.genderMale') };\n    return { valueText: t('settings.notSet'), unset: true };\n  }\n  if (rowKey === 'language') {\n    return { valueText: t(getLanguage() === 'vi' ? 'settings.langVi' : 'settings.langKo') };\n  }\n  return { valueText: '' };\n}\n\n"
+        ],
+        [
+          "    return box;\n  }\n\n}\n\n/* RC40: 기기 전체 삭제 행에서 바로 확인. 삭제 본문·확정 뒤 실행 순서는 기존 그대로. */\n",
+          "    return box;\n  }\n\n  if (rowKey === 'language') {\n    const field = el('label', 'field');\n    field.appendChild(el('span', 'field__label', t('settings.language')));\n    const select = el('select', 'input');\n    const current = getLanguage();\n    for (const lang of [\n      { value: 'ko', labelKey: 'settings.langKo' },\n      { value: 'vi', labelKey: 'settings.langVi' },\n    ]) {\n      const opt = el('option', undefined, t(lang.labelKey));\n      opt.value = lang.value;\n      if (lang.value === current) opt.selected = true;\n      select.appendChild(opt);\n    }\n    select.addEventListener('change', () => {\n      if (select.value === getLanguage()) return;\n      if (!setLanguage(select.value)) {\n        select.value = getLanguage();\n        toast(t('error.saveFailed'), { failed: true });\n        return;\n      }\n      if (typeof location !== 'undefined' && typeof location.reload === 'function') {\n        location.hash = '#/settings';\n        try { sessionStorage.setItem(FOCUS_LANGUAGE_KEY, '1'); } catch { /* focus is best-effort */ }\n        location.reload();\n      }\n    });\n    field.appendChild(select);\n    field.appendChild(el('p', 't-body-relaxed t-muted', t('settings.languageImmediate')));\n    return field;\n  }\n\n}\n\n/* RC40: 기기 전체 삭제 행에서 바로 확인. 삭제 본문·확정 뒤 실행 순서는 기존 그대로. */\n"
+        ]
+      ]
+    },
+    "web/screens/settings.js": {
+      "before": "d12dcc00987c1fde453c38f1eedb81c111eed4d4608139ca4c95bf137b65af41",
+      "after": "b073de3965ef4625bff5ffdd9eb033dbe3c176af907b28fde3d974e54678b7d4",
+      "reverse": [
+        [
+          "// 전 행에 일괄 적용 — 이 화면은 today/friend/dating 결과 3화면과 달리 전용 CSS가 선재).\n// 엔진/시드/freeze 무접촉 — 이 화면은 엔진을 참조하지 않는다(전부 로컬 프로필/설정 데이터).\n//\n// 실 인터랙션(생일/이름/성별/시간 인라인 편집기 · 삭제 2단계 확인)은 이 모듈이 만들지 않는다\n// — 슬롯(data-slot=\"<rowKey>\")만 마크업에 존재시켜 두고, 여닫기·buildEditor 주입은 상위 라우터\n// (app.js, step4)가 한다. 이 모듈은 \"탭했다\"는 이벤트만 handlers.onRowTap(rowKey)로 전달한다.\n//\n",
+          "// 전 행에 일괄 적용 — 이 화면은 today/friend/dating 결과 3화면과 달리 전용 CSS가 선재).\n// 엔진/시드/freeze 무접촉 — 이 화면은 엔진을 참조하지 않는다(전부 로컬 프로필/설정 데이터).\n//\n// 실 인터랙션(생일/이름/성별/시간/언어 인라인 편집기 · 삭제 2단계 확인)은 이 모듈이 만들지 않는다\n// — 슬롯(data-slot=\"<rowKey>\")만 마크업에 존재시켜 두고, 여닫기·buildEditor 주입은 상위 라우터\n// (app.js, step4)가 한다. 이 모듈은 \"탭했다\"는 이벤트만 handlers.onRowTap(rowKey)로 전달한다.\n//\n"
+        ],
+        [
+          "//   rows.name.unset          boolean\n//   rows.hour.valueText      string  태어난 시간 라벨(또는 \"몰라요\" 표시 텍스트)\n//   rows.hour.unset          boolean\n//   soundOn                  boolean|undefined 소리와 진동 (켬이 기본) · undefined 면 행 없음(플래그 v2Sound 꺼짐)\n//   spicyOptedOut            boolean 저장된 거부 여부(`lumi:spicyOptOut`) — 스위치는 반전 표시(켬 = 보임 = !spicyOptedOut · DS-2b1 ⑤)\n//   version                  string  settings.version {version} 치환값(ENGINE_VERSION)\n",
+          "//   rows.name.unset          boolean\n//   rows.hour.valueText      string  태어난 시간 라벨(또는 \"몰라요\" 표시 텍스트)\n//   rows.hour.unset          boolean\n//   rows.language.valueText  string  \"한국어\" | \"Tiếng Việt\" (never unset)\n//   soundOn                  boolean|undefined 소리와 진동 (켬이 기본) · undefined 면 행 없음(플래그 v2Sound 꺼짐)\n//   spicyOptedOut            boolean 저장된 거부 여부(`lumi:spicyOptOut`) — 스위치는 반전 표시(켬 = 보임 = !spicyOptedOut · DS-2b1 ⑤)\n//   version                  string  settings.version {version} 치환값(ENGINE_VERSION)\n"
+        ],
+        [
+          "//\n// mountSettings(container, ctx, handlers): innerHTML=settingsHtml → 핸들러 배선.\n//   handlers = { onRowTap, onToggleSpicy, onExport }\n//     onRowTap(rowKey)      6개 슬롯 행 탭 통지: 'birth'|'name'|'hour'|'gender'|'delete'\n//     ★ 'gender' 행 = 「나」 성별(선택) — 0164 가 지웠다가 0394(판 RC30-T 21d)가 되살렸다(쓰는 곳 = 리포트 대운).\n//     onReportEntry(ev)     21a 「내 리포트 ›」 탭 통지(실 <a href> · 생일 없음 갈래는 호출자가 기본 이동을 막고 생일 슬롯을 연다)\n//                           (슬롯 여닫기·에디터 빌드는 호출자 책임 — 이 모듈은 탭 통지만 한다)\n",
+          "//\n// mountSettings(container, ctx, handlers): innerHTML=settingsHtml → 핸들러 배선.\n//   handlers = { onRowTap, onToggleSpicy, onExport }\n//     onRowTap(rowKey)      6개 슬롯 행 탭 통지: 'birth'|'name'|'hour'|'gender'|'language'|'delete'\n//     ★ 'gender' 행 = 「나」 성별(선택) — 0164 가 지웠다가 0394(판 RC30-T 21d)가 되살렸다(쓰는 곳 = 리포트 대운).\n//     onReportEntry(ev)     21a 「내 리포트 ›」 탭 통지(실 <a href> · 생일 없음 갈래는 호출자가 기본 이동을 막고 생일 슬롯을 연다)\n//                           (슬롯 여닫기·에디터 빌드는 호출자 책임 — 이 모듈은 탭 통지만 한다)\n"
+        ],
+        [
+          "\n  const appGroup = group(\n    'settings.groupApp',\n    toneRow(c.talkTone) +\n      `<label class=\"settings-row settings-row--toggle\">` +\n      `<span class=\"settings-row__text\">` +\n      /* ★DS-2b1 ⑤(0432 §3-2 · 정본 = 반입본 RC36-Z 4e) — 라벨 「매운맛 카드 보기」(켬 = 보임) · 저장값 `lumi:spicyOptOut`('1' = 거부)은 **그대로** — 표시만 반전:\n",
+          "\n  const appGroup = group(\n    'settings.groupApp',\n    drillRow('language', 'settings.language', rows.language) +\n      toneRow(c.talkTone) +\n      `<label class=\"settings-row settings-row--toggle\">` +\n      `<span class=\"settings-row__text\">` +\n      /* ★DS-2b1 ⑤(0432 §3-2 · 정본 = 반입본 RC36-Z 4e) — 라벨 「매운맛 카드 보기」(켬 = 보임) · 저장값 `lumi:spicyOptOut`('1' = 거부)은 **그대로** — 표시만 반전:\n"
+        ]
+      ]
+    },
+    "public/index.html": {
+      "before": "987388f885e3c38001ca45f78a67b6cb424fffd7c2f82ffe99f66b380b49953b",
+      "after": "3c6a11384e564263faaab8adb7a8c8939161d40fdb2302cd5f3d639ee62c8ceb",
+      "reverse": [
+        [
+          " * 시간 초과는 회복 가능, 모듈/CSS/boot 오류는 재로드까지 끝 상태. 전역 promise 거부는 보지 않는다.\n */\nfunction installBootGuard(w, d, T) {\n  var shown = '', hard = false, done = false, t1, t2;\n  /* 언어는 그릴 때 고른다 — config.js(배포 언어 목록)는 이 조각 뒤에 실린다. */\n  function pick() {\n    var on = w.LUMI_CONFIG && w.LUMI_CONFIG.languages, saved = null;\n    function ok(l) { return Object.prototype.hasOwnProperty.call(T, l) && (!Array.isArray(on) || on.indexOf(l) >= 0); }\n    try { saved = w.localStorage.getItem('lumi:lang'); } catch (e) { /* 저장소 차단 = navigator */ }\n    if (ok(saved)) return saved;\n    return String(w.navigator.language || '').toLowerCase().split('-')[0] === 'vi' && ok('vi') ? 'vi' : 'ko';\n  }\n  function node(tag, cls, text) { var n = d.createElement(tag); n.className = cls; n.textContent = text; return n; }\n  function paint() {\n    var box = d.getElementById('boot-guard');\n    if (!box || !shown || done) return;\n    var failed = shown === 'fail', lang = pick();\n    var btn = node('button', 'bg-retry', T[lang].retry);\n    btn.type = 'button';\n    btn.addEventListener('click', function () { w.location.reload(); });\n",
+          " * 시간 초과는 회복 가능, 모듈/CSS/boot 오류는 재로드까지 끝 상태. 전역 promise 거부는 보지 않는다.\n */\nfunction installBootGuard(w, d, T) {\n  var lang = null, shown = '', hard = false, done = false, t1, t2;\n  try { lang = w.localStorage.getItem('lumi:lang'); } catch (e) { /* 저장소 차단 = navigator */ }\n  if (!Object.prototype.hasOwnProperty.call(T, lang)) lang = String(w.navigator.language || '').toLowerCase().split('-')[0] === 'vi' ? 'vi' : 'ko';\n  function node(tag, cls, text) { var n = d.createElement(tag); n.className = cls; n.textContent = text; return n; }\n  function paint() {\n    var box = d.getElementById('boot-guard');\n    if (!box || !shown || done) return;\n    var failed = shown === 'fail';\n    var btn = node('button', 'bg-retry', T[lang].retry);\n    btn.type = 'button';\n    btn.addEventListener('click', function () { w.location.reload(); });\n"
+        ]
+      ]
+    },
+    "tools/comp-block-manifest.mjs": {
+      "before": "d1efce86b0cc2f6347cc9dcb464a9a21adeb603a53a13025c8cbd268da0fa6eb",
+      "after": "6f77605d73c5037df677118de6160d823959853392ea9c2487730f37e98292de",
+      "reverse": [
+        [
+          "  { art: '4e', anchor: '태어난 시', owner: 'bind' },  // bind · 2026-08-06 컴프 동기화로 `태어난 시간`→`태어난 시`(어휘 통일)\n  { art: '4e', anchor: '몰라요', owner: 'bind' },  // bind app\n  { art: '4e', anchor: '앱', owner: 'bind' },  // bind app join\n  // 4e 언어 행(언어 · 한국어)은 제품에서 뺐다 — Kenny 2026-12-26 「설정에 언어 변경은 필요없다」(한국어 먼저 출시).\n  { art: '4e', anchor: '언어', owner: 'pending' },\n  { art: '4e', anchor: '한국어', owner: 'pending' },\n  { art: '4e', anchor: '매운맛 카드 끄기', owner: 'pending' },  // 2026-11-15 DS-2b1 ⑤: 제품이 「매운맛 카드 보기」 로 먼저 고쳤다(감독 수락 0432 §4 · 반입본 RC36-Z 4e) · v1 정본 컴프는 아직 옛 문구 → ANCHOR_COPY_PENDING 등재(comp-block-coverage.mjs) · 정본 재임포트가 새 문구를 들이면 owner 를 bind 로 되돌리고 앵커를 옮긴다\n  { art: '4e', anchor: '데이터', owner: 'bind' },  // bind app join\n  { art: '4e', anchor: '내보내기', owner: 'bind' },  // bind\n",
+          "  { art: '4e', anchor: '태어난 시', owner: 'bind' },  // bind · 2026-08-06 컴프 동기화로 `태어난 시간`→`태어난 시`(어휘 통일)\n  { art: '4e', anchor: '몰라요', owner: 'bind' },  // bind app\n  { art: '4e', anchor: '앱', owner: 'bind' },  // bind app join\n  { art: '4e', anchor: '언어', owner: 'bind' },  // bind app\n  { art: '4e', anchor: '한국어', owner: 'bind' },  // bind app\n  { art: '4e', anchor: '매운맛 카드 끄기', owner: 'pending' },  // 2026-11-15 DS-2b1 ⑤: 제품이 「매운맛 카드 보기」 로 먼저 고쳤다(감독 수락 0432 §4 · 반입본 RC36-Z 4e) · v1 정본 컴프는 아직 옛 문구 → ANCHOR_COPY_PENDING 등재(comp-block-coverage.mjs) · 정본 재임포트가 새 문구를 들이면 owner 를 bind 로 되돌리고 앵커를 옮긴다\n  { art: '4e', anchor: '데이터', owner: 'bind' },  // bind app join\n  { art: '4e', anchor: '내보내기', owner: 'bind' },  // bind\n"
+        ]
+      ]
+    }
+  }
+}

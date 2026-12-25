@@ -53,7 +53,9 @@ function serve() {
 }
 
 const SEED_BIRTH = '1985-03-02';
-const OTHER_ROWS = ['name', 'hour', 'language', 'delete'];
+const OTHER_ROWS = ['name', 'hour', 'delete'];
+/* 부모 고정본에는 있고 지금 제품에서는 없앤 행(설정 언어 행 · 한국어 먼저 출시). */
+const REMOVED_ROWS = ['language'];
 /* T4 [입력, 기대 문구] — 시계 고정 2026-08-05(harness-clock). 값이 보이게 들어 있으면 birth.invalid(0334 B7 qa). */
 const REJECTS = [
   /* C199(판정 0400 §6) — 옛 판은 넷 다 birth.invalid(「(미래 날짜는 넣을 수 없어요)」 꼬리)였다 = 오늘 · 만 10세 미만엔 거짓.
@@ -300,7 +302,7 @@ test('T5 ★다른 행 outerHTML = 부모 고정본 + RC40 편집·삭제 차이
   if (process.env.B7_DUMP) {
     writeFileSync(process.env.B7_DUMP, `${JSON.stringify({ others: r.others, otherRows: r.otherRows }, null, 1)}\n`);
   }
-  assert.deepEqual(Object.keys(PARENT_EXPECT.others), OTHER_ROWS, '고정본 행 목록');
+  assert.deepEqual(Object.keys(PARENT_EXPECT.others).filter((k) => !REMOVED_ROWS.includes(k)), OTHER_ROWS, '고정본 행 목록');
   /* ★2026-11-23(RC38-UX 글자 표 · saju.hourUnknown 「모름」 → 「몰라요」) — 고정본은 부모 커밋 바이트 그대로 두고 **의도된 글자 차이를 목록으로** 적용한다
    *   (고정본을 고치면 「부모 그대로」가 사라진다). 차이 1 개 · 적용 자리는 정확히 1 곳이어야 한다(0 곳 = 조용한 무작동). */
   const COPY_DELTA = [
@@ -317,7 +319,6 @@ test('T5 ★다른 행 outerHTML = 부모 고정본 + RC40 편집·삭제 차이
     ['name', '<p class="t-caption t-muted">화면에 표시되는 이름이에요 · 이 기기에만 저장돼요</p><input', `<label class="field"><span class="field__label">${KO.settings.rowName}</span><input`],
     ['name', `placeholder="${KO.me}">`, `placeholder="${KO.me}"></label><p class="t-body-relaxed t-muted">${KO.settings.selfNameHint}</p>`],
     ['hour', oldSave, actions],
-    ['language', '</select></label>', `</select><p class="t-body-relaxed t-muted">${KO.settings.languageImmediate}</p></label>`],
     ['delete', `<div data-slot="delete" class="settings-editor" data-built="1"><div class="stack--tight stack"><button class="btn btn--primary btn--block tap" type="button">${KO.settings.deleteData}</button></div></div>`, '<div data-slot="delete" class="settings-editor" hidden=""></div>'],
   ];
   const expectOf = (k) => COPY_DELTA.filter(([dk]) => dk === k).reduce((s, [, from, to]) => {
@@ -327,18 +328,18 @@ test('T5 ★다른 행 outerHTML = 부모 고정본 + RC40 편집·삭제 차이
     assert.equal(s.split(from).length - 1, 1, `${k} RC40 구조 차이 자리 1/1`);
     return s.replace(from, to);
   }, PARENT_EXPECT.others[k]));
-  assert.equal(EDIT_DELTA.length, 6);
+  assert.equal(EDIT_DELTA.length, 5);
   assert.equal(EDIT_DELTA.filter(([k]) => k === 'delete').length, 1);
-  t.diagnostic('RC40 편집 차이 5 + 삭제 슬롯 → 빈 숨김 차이 1; 각 고정본에 정확히 1회 적용');
+  t.diagnostic('RC40 편집 차이 4 + 삭제 슬롯 → 빈 숨김 차이 1; 각 고정본에 정확히 1회 적용');
   t.diagnostic(`T5 의도된 글자 차이 ${COPY_DELTA.length}(${COPY_DELTA.map(([k]) => k)})`);
   for (const k of OTHER_ROWS) {
     assert.ok(r.others[k].length > 0, `${k} 편집기가 안 섰다`);
     assert.ok(!r.others[k].includes('birth-picker'), `${k} 편집기에 피커가 샜다`);
     assert.equal(r.others[k], expectOf(k), `${k} 편집기 outerHTML 이 부모 커밋(+ 의도된 글자 차이)과 다르다`);
   }
-  /* ★기준선 갱신(판정 0397 §2-3 · T-B) — 행 버튼 비교는 **「옛 4행 그대로 + 의도된 차이 1 행(성별)」** 로 센다.
+  /* ★기준선 갱신(판정 0397 §2-3 · T-B) — 행 버튼 비교는 **「옛 3행 그대로 + 의도된 차이 1 행(성별)」** 로 센다.
    *  성별 행을 비교에서 빼면 「통과」가 아무것도 안 보장한다 → 예외 목록을 적고 개수를 단언한다(예외 1).
-   *  뮤턴트: 성별 라벨 한 글자 바꿈(MU-T5) · 옛 4행 중 하나 바꿈 = 빨강. */
+   *  뮤턴트: 성별 라벨 한 글자 바꿈(MU-T5) · 옛 3행 중 하나 바꿈 = 빨강. */
   const rowKey = (h) => (/data-row="([^"]+)"/.exec(h) || [])[1];
   /* RC38 시 행 글자 1곳 + RC40 DELETE 행 접힘 1곳. 부모는 삭제 슬롯을 열어 true였고 지금은 확인 중에도 false다. */
   const ROW_DELTA = [
@@ -346,7 +347,9 @@ test('T5 ★다른 행 outerHTML = 부모 고정본 + RC40 편집·삭제 차이
     ['delete', 'aria-expanded="true"', 'aria-expanded="false"'],
   ];
   assert.equal(ROW_DELTA.length, 2);
-  const parentRows = PARENT_EXPECT.otherRows.split('\n').map((h) => ROW_DELTA.filter(([k]) => k === rowKey(h)).reduce((s, [, from, to]) => {
+  const fixtureRows = PARENT_EXPECT.otherRows.split('\n');
+  assert.equal(fixtureRows.filter((h) => REMOVED_ROWS.includes(rowKey(h))).length, REMOVED_ROWS.length, '없앤 행이 고정본에 각 1 개');
+  const parentRows = fixtureRows.filter((h) => !REMOVED_ROWS.includes(rowKey(h))).map((h) => ROW_DELTA.filter(([k]) => k === rowKey(h)).reduce((s, [, from, to]) => {
     assert.equal(s.split(from).length - 1, 1, `${rowKey(h)} 행 고정본에 글자 차이 자리가 정확히 1 곳이 아니다`);
     return s.replace(from, to);
   }, h));
@@ -357,10 +360,10 @@ test('T5 ★다른 행 outerHTML = 부모 고정본 + RC40 편집·삭제 차이
   const added = nowRows.filter((h) => !parentRows.includes(h));
   const removed = parentRows.filter((h) => !nowRows.includes(h));
   t.diagnostic(`T5 옛 행 ${parentRows.length} · 지금 행 ${nowRows.length} · 추가 ${added.length}(${added.map(rowKey)}) · 사라짐 ${removed.length} · 예외 ${INTENDED_ADDED.length}`);
-  assert.deepEqual(removed, [], '옛 4행이 바뀌었거나 사라졌다');
+  assert.deepEqual(removed, [], '옛 3행이 바뀌었거나 사라졌다');
   assert.deepEqual(added.map(rowKey), INTENDED_ADDED, '의도된 차이(성별 1 행) 말고 다른 행이 달라졌다');
-  assert.deepEqual(nowRows.filter((h) => parentRows.includes(h)), parentRows, '옛 4행 차례가 바뀌었다');
-  assert.equal(nowRows.length, parentRows.length + INTENDED_ADDED.length, '행 수 = 옛 4 + 의도 1');
+  assert.deepEqual(nowRows.filter((h) => parentRows.includes(h)), parentRows, '옛 3행 차례가 바뀌었다');
+  assert.equal(nowRows.length, parentRows.length + INTENDED_ADDED.length, '행 수 = 옛 3 + 의도 1');
   const g = added[0];
   assert.ok(/class="settings-row__label t-body">성별 <span class="t-faint">\(선택\)<\/span><\/span>/.test(g), `성별 행 라벨 글자가 사양과 다르다 ${g}`);
   /* RC40 :75 — null은 settings.notSet, 이번 편집의 몰라요 칩 선택만 별도로 표시한다. */

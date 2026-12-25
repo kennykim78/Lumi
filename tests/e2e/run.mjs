@@ -230,19 +230,16 @@ try {
     if (!(await page.locator('#app').innerText()).trim()) fail(`kr ${route} rendered nothing`);
     await fitsAt(page, `kr ${route}`);
   }
-  // Language switch from settings (ko → vi → ko): each switch reloads, and no text of the other language stays.
+  // Settings in vi, then ko: there is no language row, and vi shows no Korean text. The saved value picks the language.
   await page.evaluate(() => { location.hash = '#/settings'; });
   for (const lang of ['vi', 'ko']) {
-    await page.locator('[data-row="language"]').click({ timeout: 10000 });
-    await Promise.all([page.waitForEvent('load'), page.locator('select.input').selectOption(lang)]);
-    await page.waitForSelector('[data-row="language"]', { timeout: 10000 });
-    const text = await page.locator('#app').innerText();
-    const expected = JSON.parse(await readFile(join(ROOT, 'i18n', `${lang}.json`), 'utf8')).settings.language;
-    if (!text.includes(expected)) fail(`settings after switching to ${lang} has no "${expected}"`);
+    await page.evaluate((l) => localStorage.setItem('lumi:lang', l), lang);
+    await page.reload();
+    await page.waitForSelector('[data-row="gender"]', { timeout: 10000 });
+    if (await page.locator('[data-row="language"]').count()) fail(`settings (${lang}) still has a language row`);
     if (lang === 'vi') {
-      // The language names themselves are written in their own language.
-      const hit = text.replaceAll('한국어', '').match(/[\uAC00-\uD7A3].{0,40}/);
-      if (hit) fail(`settings after switching to vi still shows Korean text: "${hit[0]}"`);
+      const hit = (await page.locator('#app').innerText()).match(/[\uAC00-\uD7A3].{0,40}/);
+      if (hit) fail(`settings in vi still shows Korean text: "${hit[0]}"`);
     }
   }
 

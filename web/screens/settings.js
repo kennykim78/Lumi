@@ -10,7 +10,7 @@
 // 전 행에 일괄 적용 — 이 화면은 today/friend/dating 결과 3화면과 달리 전용 CSS가 선재).
 // 엔진/시드/freeze 무접촉 — 이 화면은 엔진을 참조하지 않는다(전부 로컬 프로필/설정 데이터).
 //
-// 실 인터랙션(생일/이름/성별/시간/언어 인라인 편집기 · 삭제 2단계 확인)은 이 모듈이 만들지 않는다
+// 실 인터랙션(생일/이름/성별/시간 인라인 편집기 · 삭제 2단계 확인)은 이 모듈이 만들지 않는다
 // — 슬롯(data-slot="<rowKey>")만 마크업에 존재시켜 두고, 여닫기·buildEditor 주입은 상위 라우터
 // (app.js, step4)가 한다. 이 모듈은 "탭했다"는 이벤트만 handlers.onRowTap(rowKey)로 전달한다.
 //
@@ -29,7 +29,6 @@
 //   rows.name.unset          boolean
 //   rows.hour.valueText      string  태어난 시간 라벨(또는 "몰라요" 표시 텍스트)
 //   rows.hour.unset          boolean
-//   rows.language.valueText  string  "한국어" | "Tiếng Việt" (never unset)
 //   soundOn                  boolean|undefined 소리와 진동 (켬이 기본) · undefined 면 행 없음(플래그 v2Sound 꺼짐)
 //   spicyOptedOut            boolean 저장된 거부 여부(`lumi:spicyOptOut`) — 스위치는 반전 표시(켬 = 보임 = !spicyOptedOut · DS-2b1 ⑤)
 //   version                  string  settings.version {version} 치환값(ENGINE_VERSION)
@@ -37,7 +36,7 @@
 //
 // mountSettings(container, ctx, handlers): innerHTML=settingsHtml → 핸들러 배선.
 //   handlers = { onRowTap, onToggleSpicy, onExport }
-//     onRowTap(rowKey)      6개 슬롯 행 탭 통지: 'birth'|'name'|'hour'|'gender'|'language'|'delete'
+//     onRowTap(rowKey)      6개 슬롯 행 탭 통지: 'birth'|'name'|'hour'|'gender'|'delete'
 //     ★ 'gender' 행 = 「나」 성별(선택) — 0164 가 지웠다가 0394(판 RC30-T 21d)가 되살렸다(쓰는 곳 = 리포트 대운).
 //     onReportEntry(ev)     21a 「내 리포트 ›」 탭 통지(실 <a href> · 생일 없음 갈래는 호출자가 기본 이동을 막고 생일 슬롯을 연다)
 //                           (슬롯 여닫기·에디터 빌드는 호출자 책임 — 이 모듈은 탭 통지만 한다)
@@ -155,8 +154,7 @@ export function settingsHtml(ctx) {
 
   const appGroup = group(
     'settings.groupApp',
-    drillRow('language', 'settings.language', rows.language) +
-      toneRow(c.talkTone) +
+    toneRow(c.talkTone) +
       `<label class="settings-row settings-row--toggle">` +
       `<span class="settings-row__text">` +
       /* ★DS-2b1 ⑤(0432 §3-2 · 정본 = 반입본 RC36-Z 4e) — 라벨 「매운맛 카드 보기」(켬 = 보임) · 저장값 `lumi:spicyOptOut`('1' = 거부)은 **그대로** — 표시만 반전:

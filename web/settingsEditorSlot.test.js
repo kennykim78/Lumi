@@ -5,7 +5,7 @@
  *   E2 슬롯 위 테두리 = 1px · 색 = --color-border (판의 hairline).
  *   E3 슬롯 안 트랙 판(.birth-picker__track) = --color-surface-alt (흰 슬롯 위에서 톤차로 보이게 — 슬롯이 surface-alt 면 트랙이 묻힌다).
  *   E4 슬롯 안쪽 패딩 12/18/18(위/좌우/아래) 불변.
- * ⚠️안 보는 것: 픽셀 · (다크·360·vi·언어/삭제 슬롯·윤달 3 열은 아래 F1~F5, 0362 S) · vi 글자 · 행 값 글자(별도 시험) · 시계 고정 2026-08-05.
+ * ⚠️안 보는 것: 픽셀 · (다크·360·vi·삭제 슬롯·윤달 3 열은 아래 F1~F5, 0362 S) · vi 글자 · 행 값 글자(별도 시험) · 시계 고정 2026-08-05.
  * ⚠️무겁다(브라우저). playwright 없으면 건너뛴다.
  */
 import test from 'node:test';
@@ -128,7 +128,7 @@ test('E4 slot padding 12/18/18 unchanged', { skip: SKIP }, async () => {
 });
 
 /* ───────────────────────── 0362 S — 잠금 넓힘 ─────────────────────────
- *   F1 360 폭 · F2 다크(prefers-color-scheme) · F3 언어(vi) · F4 언어 슬롯/삭제 바로 확인 · F5 윤달 3 열 트랙.
+ *   F1 360 폭 · F2 다크(prefers-color-scheme) · F3 언어(vi) · F4 삭제 바로 확인 · F5 윤달 3 열 트랙.
  *   RC40 DELETE: 삭제 자리의 빈 숨김/행 탭 후 비표시/확인창/취소를 각 변형에서 잠근다. 남은 슬롯의 모양 단언은 그대로.
  *   ⚠️여전히 안 보는 것: 픽셀 · 삭제 확인 다이얼로그 본문 · 윤달 3 열의 글자 · 시계 고정 2026-08-05 밖. */
 const VARIANTS = {
@@ -136,7 +136,7 @@ const VARIANTS = {
   dark: { width: 390, scheme: 'dark', lang: 'ko' },
   vi: { width: 390, scheme: 'light', lang: 'vi' },
 };
-const SLOT_KEYS = ['birth', 'name', 'hour', 'language'];
+const SLOT_KEYS = ['birth', 'name', 'hour'];
 const variantCache = {};
 function walkVariant(name) {
   variantCache[name] ||= (async () => {
@@ -243,29 +243,24 @@ function assertSlotLook(r, label, expectTrack = true) {
   }
 }
 
-test('F1 360 폭: 남은 슬롯 4종 바탕/테두리/패딩/넘침 없음 · 삭제 빈 숨김/바로 확인', { skip: SKIP }, async () => {
+test('F1 360 폭: 남은 슬롯 3종 바탕/테두리/패딩/넘침 없음 · 삭제 빈 숨김/바로 확인', { skip: SKIP }, async () => {
   assertSlotLook(await walkVariant('narrow'), '360');
 });
 
-test('F2 다크 설정 기기(2026-12-14 늘 밝게): 슬롯 4종 바탕 = 밝은 surface 그대로 · 삭제 빈 숨김/바로 확인', { skip: SKIP }, async () => {
+test('F2 다크 설정 기기(2026-12-14 늘 밝게): 슬롯 3종 바탕 = 밝은 surface 그대로 · 삭제 빈 숨김/바로 확인', { skip: SKIP }, async () => {
   const d = await walkVariant('dark');
   assertSlotLook(d, 'dark');
   const l = await walkVariant('narrow');
   assert.equal(d.slots.birth.surface, l.slots.birth.surface, '다크 설정에서 surface 가 어두워졌다');
 });
 
-test('F3 언어 vi: 슬롯 4종 같은 바탕·패딩/넘침 없음 · 삭제 빈 숨김/바로 확인', { skip: SKIP }, async () => {
+test('F3 언어 vi: 슬롯 3종 같은 바탕·패딩/넘침 없음 · 삭제 빈 숨김/바로 확인', { skip: SKIP }, async () => {
   assertSlotLook(await walkVariant("vi"), "vi", false);
 });
 
-test('F4 언어 슬롯은 생일과 같은 바탕·위 선 · 삭제는 빈 숨김/행 한 번으로 확인창', { skip: SKIP }, async () => {
+test('F4 삭제는 빈 숨김/행 한 번으로 확인창', { skip: SKIP }, async () => {
   const r = await walkVariant('narrow');
   assert.equal(r.deleteSlot, '<div data-slot="delete" class="settings-editor" hidden=""></div>');
-  for (const k of ['language']) {
-    assert.equal(r.slots[k].bg, r.slots.birth.bg, k);
-    assert.equal(r.slots[k].btc, r.slots.birth.btc, k);
-    assert.equal(r.slots[k].trackBg, null, `${k} 슬롯엔 트랙 판이 없다`);
-  }
 });
 
 test('F5 윤달 3 열 트랙: 360 · 다크 3 열·합이 트랙 안·surface-alt 판 · vi 는 양력·음력 칸 자체가 없다', { skip: SKIP }, async () => {
