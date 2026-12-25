@@ -99,7 +99,7 @@ test('the end line does not call a card collected when the device did not store 
   const realFetch = globalThis.fetch;
   globalThis.document = { createElement: el };
   globalThis.fetch = async () => ({ ok: false, status: 404 });
-  const roles = () => keepResultNodes('2026-12-25', me).map(n => n.attrs['data-role']);
+  const roles = () => keepResultNodes('2026-12-25', me).map(n => strictKeys(n.attrs, Object.keys(n.attrs), 'keepStore DOM attributes')['data-role']);
   try {
     setPicksOnce('today', '2026-12-25', { spread: 'today-3', cards }, null, me);
     assert.deepEqual(roles(), ['keep-line', 'keep-open']);
