@@ -13,7 +13,7 @@
  *
  * 계약 출처: web/roomClient.js·web/reportClient.js 주석 + api/room.php·api/report.php.
  */
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomInt, createHash } from 'node:crypto';
 
 const ROOM_TTL_MS = 6 * 60 * 60 * 1000; // 6시간(실서버 ROOM_TTL_SECONDS 감각)
 const PAIR_MAX = 2;
@@ -491,6 +491,111 @@ function shareHandle(action, req, inp, res) {
   return send(res, 200, { code });
 }
 
+/* ─────────────────────────  play.php  ───────────────────────── */
+/* A group game on several phones: a sealed log of rounds and random numbers per room, no game rules.
+ * There is no server file for it yet. LUMI_MOCK_NO_PLAY=1 answers like a server without it. */
+const PLAY_BODY_MAX = 2048, PLAY_ROUNDS_MAX = 400, PLAY_POLL_MS = 2000;
+const PLAY_KEY_RE = /^[0-9a-f]{32}$/;
+/** Tests move the clock and may fix the numbers. */
+export const _play = { now: () => Date.now(), draw: () => randomInt(1e9) };
+const fourDraws = () => Array.from({ length: 4 }, () => _play.draw());
+const isInt = (v, low, high) => Number.isInteger(v) && v >= low && v <= high;
+
+function playClose(round) {
+  round.closed = true;
+  round.draws = fourDraws();
+  delete round.until;
+}
+
+/** Returns [status, error] when the request is refused. */
+function playAct(room, memberId, inp) {
+  const play = room.play;
+  const last = play?.rounds.at(-1);
+  if (last && !last.closed && _play.now() >= last.until) playClose(last);
+
+  if (inp.start !== undefined) {
+    const { seats, rules } = inp.start || {};
+    const members = new Set(room.members.map((m) => m.id));
+    if (!Array.isArray(seats) || !isInt(seats.length, 2, 8) || new Set(seats).size !== seats.length
+      || !seats.every((id) => members.has(id)) || !isInt(rules, 1, 1000)) return [400, 'invalid_start'];
+    if (inp.game === (play?.game ?? 0) + 1) {
+      room.play = { game: inp.game, rules, seats: [...seats], draws: fourDraws(), rounds: [] };
+      return null;
+    }
+  }
+  /* A phone that is behind sent its moves for another game. */
+  if (!play || inp.game !== play.game) return null;
+  const seat = play.seats.indexOf(memberId);
+
+  if (inp.open !== undefined) {
+    const { n, wait, need, secs } = inp.open || {};
+    if (seat < 0) return [403, 'no_seat'];
+    if (!isInt(n, 0, PLAY_ROUNDS_MAX - 1) || !Array.isArray(wait) || !wait.length || new Set(wait).size !== wait.length
+      || !wait.every((x) => isInt(x, 0, play.seats.length - 1)) || !isInt(need, 1, wait.length) || !isInt(secs, 1, 60)) {
+      return [400, 'invalid_open'];
+    }
+    const had = play.rounds[n];
+    if (had) {
+      if (had.need !== need || String(had.wait) !== String(wait)) return [409, 'round_differs'];
+    } else {
+      if (n !== play.rounds.length || play.rounds.at(-1)?.closed === false) return [409, 'round_differs'];
+      play.rounds.push({ n, wait: [...wait], need, moves: [], closed: false, until: _play.now() + secs * 1000 });
+    }
+  }
+
+  if (inp.move !== undefined) {
+    const { n, value } = inp.move || {};
+    if (seat < 0) return [403, 'no_seat'];
+    if (!isInt(n, 0, PLAY_ROUNDS_MAX - 1) || typeof value !== 'string' || !isInt(value.length, 1, 8)) return [400, 'invalid_move'];
+    const round = play.rounds[n];
+    if (!round || round.closed) return [409, 'round_closed'];
+    if (!round.wait.includes(seat)) return [409, 'not_waiting'];
+    if (!round.moves.some(([who]) => who === seat)) round.moves.push([seat, value]);
+    if (round.moves.length >= round.need) playClose(round);
+  }
+  return null;
+}
+
+/** What this phone may see: closed rounds, the number of the open one and its own move in it. */
+function playView(room, memberId, inp) {
+  const play = room.play;
+  if (!play) return { game: 0, rules: null, seats: [], draws: [], rounds: [], open: null, mine: null, nextPollMs: PLAY_POLL_MS };
+  const since = inp.game === play.game && isInt(inp.since, 0, PLAY_ROUNDS_MAX) ? inp.since : 0;
+  const last = play.rounds.at(-1);
+  const current = last && !last.closed ? last : null;
+  const seat = play.seats.indexOf(memberId);
+  return {
+    game: play.game, rules: play.rules, seats: play.seats, draws: play.draws,
+    rounds: play.rounds.filter((r) => r.closed && r.n >= since),
+    open: current ? current.n : null,
+    mine: current?.moves.find(([who]) => who === seat)?.[1] ?? null,
+    nextPollMs: PLAY_POLL_MS,
+  };
+}
+
+function playHandle(req, inp, res) {
+  if (req.method !== 'POST') return send(res, 405, { error: 'method_not_allowed' });
+  if (inp.__bytes > PLAY_BODY_MAX) return send(res, 413, { error: 'too_big' });
+  const body = inp.__json;
+  const { roomId, memberId, key } = body;
+  if (typeof roomId !== 'string' || typeof memberId !== 'string' || !PLAY_KEY_RE.test(String(key))) {
+    return send(res, 400, { error: 'invalid_input' });
+  }
+  const room = rooms.get(roomId);
+  if (!room) return send(res, 404, { error: 'room_not_found' });
+  if (room.expiresAt < Date.now()) return send(res, 410, { error: 'room_expired' });
+  if (!room.members.some((m) => m.id === memberId)) return send(res, 403, { error: 'forbidden' });
+  /* get shows every memberId, so the first request of a member claims it with a secret. */
+  const hash = createHash('sha256').update(key).digest('hex');
+  room.playKeys ??= new Map();
+  if (!room.playKeys.has(memberId)) room.playKeys.set(memberId, hash);
+  else if (room.playKeys.get(memberId) !== hash) return send(res, 403, { error: 'forbidden' });
+
+  const refused = playAct(room, memberId, body);
+  if (refused) return send(res, refused[0], { error: refused[1] });
+  return send(res, 200, playView(room, memberId, body));
+}
+
 /**
  * /api/*.php 요청을 목 핸들러로 라우팅. 매치 없으면 false 반환(호출부가 정적/404 처리).
  * @returns {Promise<boolean>} 처리했으면 true.
@@ -514,6 +619,11 @@ export async function handleMockApi(req, res, url) {
       if (action === 'resolve') return void roomResolve(inp, res), true;
       if (action === 'pick' && pickOn()) return void roomPick(inp, res), true;
       send(res, 400, { error: 'unknown_action', message: 'action 은 create|join|get|update' });
+      return true;
+    }
+    if (file === 'play.php') {
+      if (process.env.LUMI_MOCK_NO_PLAY === '1') send(res, 404, { error: 'not_found' });
+      else playHandle(req, inp, res);
       return true;
     }
     if (file === 'report.php') {
