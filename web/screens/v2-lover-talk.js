@@ -43,10 +43,12 @@ const STYLES = `${ART_ROCK}${CHART_STYLES}.talk-lover { display:flex; flex-direc
 .talk-lover .v2-art-card { overflow:clip; }
 .talk-lover__slot img:not(.v2-art-card-image), .talk-lover__pair img:not(.v2-art-card-image) { display:block; width:100%; height:100%; object-fit:cover; border-radius:8px; }
 .talk-lover__pair img { max-width:132px; height:auto; margin:0 auto; }
-@keyframes talk-flip { from { transform:perspective(700px) rotateY(-90deg); } }
-@keyframes talk-deal { from { opacity:0; transform:translateY(-16px); } }
-  .talk-lover__slot[data-open="true"] img { animation:talk-flip 420ms ease-out both; }
-  .talk-lover__slot[data-placed="true"] .v2-step__back { animation:talk-deal 320ms ease-out both; }
+@keyframes talk-flip-face { from { transform:perspective(800px) rotateY(-180deg); } to { transform:perspective(800px) rotateY(0deg); } }
+@keyframes talk-flip-back { from { transform:perspective(800px) rotateY(0deg); } to { transform:perspective(800px) rotateY(180deg); } }
+@keyframes talk-deal { from { opacity:0; transform:translateY(-40px) rotate(-8deg); } }
+  .talk-lover__slot[data-turn] > * { grid-area:1/1; backface-visibility:hidden; animation:talk-flip-face 700ms cubic-bezier(.3,.7,.3,1) both; }
+  .talk-lover__slot[data-turn] > .talk-lover__under { animation-name:talk-flip-back; }
+  .talk-lover__deck .v2-step__back { animation:talk-deal 320ms var(--d,0ms) ease-out both; }
 .talk-lover-res { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px color-mix(in srgb, var(--color-text) 6%, transparent); }
 .talk-lover-res__chosen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; justify-items:center; text-align:center; font-size:13px; line-height:1.4; }
 .talk .talk-lover-res__chosen p { line-height:1.4; }
@@ -166,6 +168,9 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
   function mountCards(parent, onPick) {
     chosen = [];
     const stage = styled(text('', 'talk-lover', 'div'));
+    // Without a browser (no matchMedia) everything happens at once, as in talkFrame.
+    const still = () => typeof globalThis.matchMedia !== 'function';
+    const later = (ms, run) => { if (still()) run(); else setTimeout(() => { if (stage.isConnected !== false) run(); }, ms); };
     const tip = text(copy('tool.pickMe')); tip.setAttribute('aria-live', 'polite');
     // Order of the approved mock: the two seats, the hint, the deck, skip.
     const fan = text('', 'talk-lover__deck', 'div'); fan.setAttribute('role', 'group'); fan.setAttribute('aria-label', copy('tool.deck'));
@@ -181,7 +186,7 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     });
     const cards = deck.map((n, i) => {
       const card = button('', () => take(n), `card-${i}`, 'talk-lover__card tool-lift');
-      card.setAttribute('style', `--tool-delay:-${(i * 1.3 % 3.6).toFixed(1)}s`);
+      card.setAttribute('style', `--tool-delay:-${(i * 1.3 % 3.6).toFixed(1)}s;--d:${i * 70}ms`);
       card.setAttribute('aria-label', copy('tool.choose', { num: i + 1 }));
       const back = cardBack(); back.setAttribute('aria-hidden', 'true'); card.appendChild(back);
       fan.appendChild(card);
@@ -196,17 +201,43 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     function take(n) {
       if (chosen.length > 1 || chosen.includes(n)) return;
       const i = chosen.push(n) - 1;
-      const card = cards[deck.indexOf(n)]; card.disabled = true; card.style.visibility = 'hidden';
+      const card = cards[deck.indexOf(n)]; card.disabled = true;
+      const from = card.getBoundingClientRect?.();
+      card.style.visibility = 'hidden';
       const { slot } = slots[i];
       slot.textContent = ''; slot.removeAttribute('data-empty'); slot.setAttribute('data-placed', 'true');
       const back = cardBack(); back.setAttribute('aria-hidden', 'true'); slot.appendChild(back);
+      fly(back, from);
       tip.textContent = copy(i ? 'tool.flipMe' : 'tool.pickYou');
-      if (i) turnStep();
+      if (i) { skip.remove(); cards.forEach(other => { other.disabled = true; }); later(480, fold); }
       else cards[(deck.indexOf(n) + 1) % cards.length].focus?.({ preventScroll: true }); // the hidden card would drop focus
     }
 
+    // The chosen card travels from its place in the deck to its seat (approved mock 12/22).
+    function fly(back, from) {
+      const to = back.getBoundingClientRect?.();
+      if (still() || !back.animate || !from?.width || !to?.width) return;
+      const start = `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width})`;
+      back.animate([{ transform: start, transformOrigin: '0 0', zIndex: 3 }, { transform: 'none', transformOrigin: '0 0', zIndex: 3 }],
+        { duration: 460, easing: 'cubic-bezier(.3,.8,.3,1)' });
+    }
+
+    // Then the rest of the deck sinks away and the two seats grow.
+    function fold() {
+      if (still() || !fan.animate) { turnStep(); return; }
+      fan.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(20px)' }], { duration: 240, fill: 'forwards' });
+      later(240, turnStep);
+    }
+
+    // Both faces share the seat and turn together; the words wait for the face.
+    function turnOver(slot, n) {
+      const under = cardBack('talk-lover__under'); under.setAttribute('aria-hidden', 'true');
+      slot.textContent = ''; slot.setAttribute('data-open', 'true'); slot.setAttribute('data-turn', 'true');
+      slot.append(image(n), under);
+    }
+
     function turnStep() {
-      fan.remove(); skip.remove(); seats.setAttribute('data-pick', 'false');
+      fan.remove(); seats.setAttribute('data-pick', 'false');
       const flips = slots.map(({ slot, caption }, i) => {
         const flip = button('', () => open(), `flip-${i ? 'you' : 'me'}`, 'talk-lover__card tool-lift');
         flip.setAttribute('style', `--tool-delay:-${i * 1.3}s`);
@@ -216,12 +247,14 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
         flip.disabled = i === 1;
         function open() {
           unlockSound(); effect(SOUND_HZ.card);
-          if (i) { onPick(chosen.join('-')); return; }
-          const n = chosen[0];
-          slot.textContent = ''; slot.setAttribute('data-open', 'true'); slot.appendChild(image(n));
-          caption.textContent = copy(`card.${n}.pic`);
-          tip.textContent = copy('tool.flipYou');
-          flips[1].disabled = false; flips[1].focus?.({ preventScroll: true });
+          const n = chosen[i];
+          turnOver(slot, n);
+          later(560, () => {
+            caption.textContent = copy(`card.${n}.pic`);
+            if (i) { onPick(chosen.join('-')); return; }
+            tip.textContent = copy('tool.flipYou');
+            flips[1].disabled = false; flips[1].focus?.({ preventScroll: true });
+          });
         }
         return flip;
       });
