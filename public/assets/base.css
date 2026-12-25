@@ -1618,7 +1618,8 @@ body:has([data-birth-later]) .tabbar {
 .board-star__title { font-size: 18px; font-weight: 700; }
 .board-star__say, .board-star__note { font-size: 15px; }
 .board-star__sky { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1 / 1; margin: 0 auto; }
-.board-star__sky--crowded { aspect-ratio: 5 / 8; min-height: 480px; }
+/* 480px at normal text, taller with large text so names on several lines do not cover each other (1em = the 14px of the names). */
+.board-star__sky--crowded { font-size: 14px; aspect-ratio: 5 / 8; min-height: calc(480px + (1em - 14px) * 38); }
 .board-star__lines, .board-star__lines > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .board-star__star { position: absolute; width: 64px; min-height: 64px; padding: 0; transform: translate(-50%, -26px); border: 0; background: none; color: var(--color-text); font: inherit; font-size: 14px; line-height: 1.3; text-align: center; cursor: pointer; }
 .board-star__art { display: block; }
