@@ -587,7 +587,18 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   };
   // The browser may bring this page back from memory (Back): the poll stopped at pagehide must start again.
   const onPageShow = (e) => { if (e.persisted && !(boardOpen && latestRoom.openedAt) && moduleEl.isConnected) startGuestPoll(); };
+  // The balloon on a phone each: it has its own poll, which goes on while a board is up.
+  let balloon = null, gone = false;
+  if (meId && flag('v2Play') === true && flag('v2PlayInvite') === true && getLanguage() === 'ko') {
+    import('./play/guest.js').then(({ watchBalloon }) => {
+      if (gone) return;
+      balloon = watchBalloon({ slot: wrap, memberId: meId, room: () => latestRoom, reload: () => getRoom(roomId) });
+    });
+  }
+
   const teardown = () => {
+    gone = true;
+    balloon?.stop();
     stopGuestPoll();
     if (typeof window === 'undefined') return;
     window.removeEventListener('hashchange', onHashChange);
@@ -661,6 +672,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
        *     지금과 **바이트 동일**하게 게스트가 직접 연다. **깨지지 않는다.**
        *   · **있으면** 다음 폴링 한 주기 안에 `openBoard()` 가 스스로 돈다.
        *   ★상수(12초)가 아니라 **폴링 주기**가 판정한다 — 기다림을 늘려서 초록을 만들지 않는다. */
+      if (balloon?.inGame()) return; // the board waits until the game is left
       if (!boardOpen && !leftBoard && !packFailed && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {
         goToBoard(); // ★0154: 같은 자동 추종 · 경로만 해시를 지난다(뒤로 가기가 살아 있게)
       }

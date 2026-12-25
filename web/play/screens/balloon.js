@@ -1,6 +1,7 @@
 /* Balloon, frames 132, 133 and 135-144 of the approved mockup (134, the waiting room, is built elsewhere).
  * Everybody plays on an own phone. This module never holds the state: a `table` does, and tells each phone only
- * what rules/balloon.js publicView() allows. No server table exists yet, so the lobby does not offer this game.
+ * what rules/balloon.js publicView() allows.
+ * The lobby offers this game only when the server answers for it (table.js).
  * All words come from content/ko/_play/balloon.json and parts.json. */
 import { useSheet } from '../shell.js';
 import { BALLOONS } from '../rules/balloon.js';
@@ -336,5 +337,6 @@ export function openBalloon({ shell, pack, parts, players, me, table, ending = {
     showStart();
     return true;
   }
-  return { showStart, reopen };
+  /* join: straight to the running page, for a phone that did not start the game itself. */
+  return { showStart, reopen, join };
 }

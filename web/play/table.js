@@ -23,16 +23,32 @@ async function send(body) {
 }
 
 /**
+ * This phone's secret for one room. It is written only after play.php has answered (keep), goes only in the
+ * request body, and 'delete my data' removes it with the other lumi: keys.
+ */
+export function deviceKey(roomId) {
+  const name = `lumi:playKey:${roomId}`;
+  let key = null;
+  try { key = localStorage.getItem(name); } catch { /* storage blocked: a key for this visit */ }
+  if (!/^[0-9a-f]{32}$/.test(key ?? '')) {
+    key = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+  return { key, keep() { try { localStorage.setItem(name, key); } catch { /* as above */ } } };
+}
+
+/**
  * @param {object} options
  * @param {string} options.roomId
  * @param {string} options.memberId
  * @param {string} options.key 32 hex characters, the same on this phone for this room
  * @param {() => string[]} options.seats member ids in seat order, asked when this phone starts a game
- * @param {(error: Error) => void} [options.onError]
+ * @param {(error: Error & { status?: number }) => void} [options.onError]
+ * @param {() => void} [options.onAnswer] after each answer the server gave this phone
  * @param {(body: object) => Promise<{ status: number, body: object }>} [options.post]
  * @param {typeof startPolling} [options.poll]
  */
-export function openTable({ roomId, memberId, key, seats, onError = () => {}, post = send, poll = startPolling }) {
+export function openTable({ roomId, memberId, key, seats, onError = () => {}, onAnswer = () => {}, post = send,
+  poll = startPolling }) {
   const heard = new Set();
   let live = null;     // the newest game the server told: { game, seats, draws, rounds }
   let now = null;      // replay(live)
@@ -93,8 +109,9 @@ export function openTable({ roomId, memberId, key, seats, onError = () => {}, po
     } else if (status !== 200) {
       if (FINAL.includes(status)) handle?.stop();
       if (status < 500) wanting = false;
-      throw new Error(`play: ${status}`);
+      throw Object.assign(new Error(`play: ${status}`), { status });
     } else {
+      onAnswer();
       take(reply);
     }
     if (stamp() !== before) emit();
@@ -137,6 +154,8 @@ export function openTable({ roomId, memberId, key, seats, onError = () => {}, po
   handle = poll(sync);
 
   return {
+    /** The newest game the server told of: its number (0: none), seat order and this phone's seat in it. */
+    info: () => ({ game: live?.game ?? 0, seats: live?.seats ?? [], seat: seat(), running: running() }),
     view(me) {
       const state = shown();
       if (!state) return null;
@@ -147,6 +166,8 @@ export function openTable({ roomId, memberId, key, seats, onError = () => {}, po
       return view;
     },
     summary: () => summary(shown()),
+    /* For a phone that was not on the older game: drops the finished one it would otherwise keep showing. */
+    fresh() { kept = null; },
     start() {
       kept = null;
       wanting = !running();

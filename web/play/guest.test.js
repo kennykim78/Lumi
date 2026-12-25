@@ -126,8 +126,8 @@ test('the guest goes in by itself, both play to the results, Back stays out, a n
   }
   assert.ok(await done(host.page) && await done(guest.page), 'both phones reach the results');
 
-  await tap(guest.page, '.play-root .back');
-  await tap(guest.page, '.play-root .back');
+  // Frame 144 leads back through 143, 142 and 132 to the room.
+  for (let i = 0; i < 6 && await inGame(guest.page); i++) await tap(guest.page, '.play-root .back');
   await room(guest.page).waitFor({ state: 'visible' });
   await polls(guest.page);
   assert.equal(await inGame(guest.page), 0, 'the finished game does not take the guest back');
@@ -147,8 +147,8 @@ test('the guest goes in by itself, both play to the results, Back stays out, a n
 
   // 'Delete my data' in settings removes it.
   await guest.page.goto(`${s.base}/public/index.html#/settings`);
-  await guest.page.click('[data-act="deleteData"]');
-  await guest.page.click('[data-act="confirm"]');
+  await guest.page.click('[data-row="delete"]');
+  await guest.page.click('.feedback-dialog__confirm');
   await guest.page.waitForFunction(() => !Object.keys(localStorage).some(k => k.startsWith('lumi:playKey:')));
 });
 
