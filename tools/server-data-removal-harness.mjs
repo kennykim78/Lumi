@@ -2,9 +2,11 @@
 /**
  * Server data removal (plan 1-3): manual check against real PHP and a throwaway MariaDB. Not part of npm test.
  *
- * Starts its own mysqld (temp data folder, port 3307) and `php -S` (working tree, and OLD_REF for the
- * old-PHP-on-new-table check). A temp config is injected with auto_prepend_file, so api/config.local.php is
- * never read. It stops if a port is already taken and ends only the processes it started.
+ * Node runs on Windows; mariadbd, its client and PHP run inside WSL as the normal user (no sudo, no
+ * service). Starts its own mariadbd (fresh data folder under WSL /tmp, port 3307) and `php -S` (working
+ * tree, and OLD_REF for the old-PHP-on-new-table check). A temp config is injected with auto_prepend_file,
+ * so api/config.local.php is never read. It stops if a port is already taken and ends only the processes it
+ * started, by the process id each one wrote into the data folder.
  *
  * Exit code 0 only when there is no FAIL and no INVALID. INVALID = a database read came back without its
  * end mark, so nothing can be concluded (mysql.exe can return empty output).
@@ -13,7 +15,7 @@
  * the client, a 1-year boundary that crosses 29 February differently on the live clock.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { createConnection } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, dirname, normalize, basename } from 'node:path';
@@ -22,12 +24,16 @@ import { THROWAWAY, assertThrowawayTarget } from './server-data-removal-guard.mj
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const OLD_REF = process.env.LUMI_HARNESS_OLD || '6dbeb1c4';
-const XAMPP = process.env.LUMI_XAMPP || 'C:/xampp';
-const bin = (name) => join(XAMPP, 'mysql', 'bin', name);
-const MYSQLD = bin('mysqld.exe');
-const MYSQL = bin('mysql.exe');
-const INSTALL_DB = bin('mysql_install_db.exe');
-const PHP = join(XAMPP, 'php', 'php.exe');
+const DISTRO = process.env.LUMI_WSL_DISTRO || 'Ubuntu';
+const MYSQLD = '/usr/sbin/mariadbd';
+const MYSQL = '/usr/bin/mariadb';
+const INSTALL_DB = '/usr/bin/mariadb-install-db';
+const PHP = '/usr/bin/php';
+/** Arguments for wsl.exe that run one Linux program without a shell in between. */
+const inWsl = (args) => ['-d', DISTRO, '--exec', ...args];
+const wsl = (args, opts = {}) => spawnSync('wsl.exe', inWsl(args), { encoding: 'utf8', ...opts });
+/** A Windows drive path as WSL sees it. */
+const wslPath = (p) => p.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (m, d) => '/mnt/' + d.toLowerCase());
 const DB_HOST = THROWAWAY.host;
 const DB_PORT = THROWAWAY.port;
 const NEW_PORT = 8801;
@@ -37,7 +43,9 @@ const TMP_PREFIX = THROWAWAY.tmpPrefix;
 const END = '__END__';
 
 const children = [];
-let tmp = null;
+let tmp = null; // Windows temp folder: config, prepend file, old PHP tree.
+let dbDir = null; // WSL temp folder: data folder, socket, process id files.
+const pidFiles = [];
 const counts = { PASS: 0, FAIL: 0, INVALID: 0 };
 let badReads = [];
 
@@ -49,8 +57,6 @@ function check(name, ok, detail = '') {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const fwd = (p) => p.replace(/\\/g, '/');
-
 function portTaken(port) {
   return new Promise((resolve) => {
     const s = createConnection({ host: '127.0.0.1', port });
@@ -60,9 +66,9 @@ function portTaken(port) {
 }
 
 function mysql(sql, db = DB) {
-  const args = ['-h', DB_HOST, '-P', String(DB_PORT), '-u', 'root', '--batch', '--skip-column-names'];
+  const args = [MYSQL, '--no-defaults', '--protocol=tcp', '-h', DB_HOST, '-P', String(DB_PORT), '-u', 'root', '--batch', '--skip-column-names', '--default-character-set=utf8mb4'];
   if (db) args.push(db);
-  const r = spawnSync(MYSQL, args, { input: sql, encoding: 'utf8' });
+  const r = wsl(args, { input: sql });
   return { code: r.status, out: (r.stdout || '').replace(/\r/g, '').trim(), err: (r.stderr || '').trim() };
 }
 
@@ -89,11 +95,17 @@ function gitShow(rel, ref) {
   return r.stdout;
 }
 
-function start(cmd, args, opts = {}) {
-  const c = spawn(cmd, args, { ...opts, stdio: 'ignore', windowsHide: true });
+/** Starts a WSL program that first writes its own process id to `name`.pid in the data folder. */
+function start(name, args) {
+  const pidFile = dbDir + '/' + name + '.pid';
+  pidFiles.push(pidFile);
+  const c = spawn('wsl.exe', inWsl(['sh', '-c', 'echo $$ > "$0"; exec "$@"', pidFile, ...args]), { stdio: 'ignore', windowsHide: true });
   children.push(c);
   return c;
 }
+
+/** Listening inside WSL, which the Windows side cannot be relied on to see. */
+const wslPortTaken = (port) => wsl(['ss', '-ltnH', 'sport = :' + port]).stdout.trim() !== '';
 
 async function waitFor(fn, what) {
   for (let i = 0; i < 60; i += 1) {
@@ -143,18 +155,22 @@ const newSchema = (db) => read("SELECT CONCAT((SELECT COUNT(*) FROM information_
 async function setup() {
   assertThrowawayTarget({ host: DB_HOST, port: DB_PORT, db: DB });
   console.log('TARGET host=' + DB_HOST + ' port=' + DB_PORT + ' db=' + DB);
-  for (const p of [MYSQLD, MYSQL, INSTALL_DB, PHP]) if (!existsSync(p)) throw new Error('missing: ' + p);
-  for (const port of [DB_PORT, NEW_PORT, OLD_PORT]) if (await portTaken(port)) throw new Error('port ' + port + ' is already in use');
+  for (const p of [MYSQLD, MYSQL, INSTALL_DB, PHP]) if (wsl(['test', '-x', p]).status !== 0) throw new Error('missing in WSL: ' + p);
+  for (const port of [DB_PORT, NEW_PORT, OLD_PORT]) if (wslPortTaken(port) || await portTaken(port)) throw new Error('port ' + port + ' is already in use');
 
   tmp = mkdtempSync(join(tmpdir(), TMP_PREFIX));
-  const datadir = join(tmp, 'mdb');
-  const inst = spawnSync(INSTALL_DB, ['--datadir=' + datadir, '--port=' + DB_PORT, '--silent'], { encoding: 'utf8' });
-  if (inst.status !== 0) throw new Error('mysql_install_db failed: ' + inst.stderr);
-  start(MYSQLD, ['--defaults-file=' + join(datadir, 'my.ini'), '--port=' + DB_PORT, '--bind-address=127.0.0.1']);
-  await waitFor(() => mysql('SELECT 1;', null).code === 0, 'mysqld');
+  const made = wsl(['mktemp', '-d', '/tmp/' + TMP_PREFIX + 'XXXXXX']);
+  if (made.status !== 0) throw new Error('mktemp failed: ' + made.stderr);
+  dbDir = made.stdout.trim();
+  const datadir = dbDir + '/mdb';
+  const inst = wsl([INSTALL_DB, '--no-defaults', '--datadir=' + datadir, '--auth-root-authentication-method=normal', '--skip-test-db']);
+  if (inst.status !== 0) throw new Error('mariadb-install-db failed: ' + inst.stderr);
+  start('mariadbd', [MYSQLD, '--no-defaults', '--datadir=' + datadir, '--port=' + DB_PORT, '--bind-address=127.0.0.1',
+    '--socket=' + dbDir + '/mariadb.sock', '--log-error=' + dbDir + '/mariadb.log']);
+  await waitFor(() => mysql('SELECT 1;', null).code === 0, 'mariadbd');
   // The server that answers must be the one started above, before anything is written to it.
   const [seenPort, seenDir] = read('SELECT @@port, @@datadir', null).split('\t');
-  assertThrowawayTarget({ host: DB_HOST, port: Number(seenPort), db: DB, tmpRoot: tmp, datadir: seenDir || '' });
+  assertThrowawayTarget({ host: DB_HOST, port: Number(seenPort), db: DB, tmpRoot: dbDir, datadir: seenDir || '' });
   console.log('SERVER port=' + seenPort + ' datadir=' + seenDir);
   write('CREATE DATABASE ' + DB + ' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;', null);
 
@@ -164,7 +180,7 @@ async function setup() {
   writeFileSync(cfg, "<?php\nreturn ['host' => '127.0.0.1', 'port' => " + DB_PORT + ", 'dbname' => '" + DB
     + "', 'user' => 'root', 'pass' => '', 'charset' => 'utf8mb4', 'app_env' => 'dev', 'ratelimit' => [" + limits + "]];\n");
   const prepend = join(tmp, 'prepend.php');
-  writeFileSync(prepend, "<?php\nfunction lumi_config_path(): string { return '" + fwd(cfg) + "'; }\n");
+  writeFileSync(prepend, "<?php\nfunction lumi_config_path(): string { return '" + wslPath(cfg) + "'; }\n");
 
   const oldTree = join(tmp, 'old');
   const files = spawnSync('git', ['ls-tree', '-r', '--name-only', OLD_REF, 'api', 'cron'], { cwd: ROOT, encoding: 'utf8' })
@@ -175,8 +191,8 @@ async function setup() {
   }
 
   for (const [port, root] of [[NEW_PORT, ROOT], [OLD_PORT, oldTree]]) {
-    start(PHP, ['-d', 'auto_prepend_file=' + fwd(prepend), '-d', 'display_errors=0', '-S', '127.0.0.1:' + port, '-t', root], { cwd: root });
-    await waitFor(() => portTaken(port), 'php ' + port);
+    start('php' + port, [PHP, '-d', 'auto_prepend_file=' + wslPath(prepend), '-d', 'display_errors=0', '-S', '127.0.0.1:' + port, '-t', wslPath(root)]);
+    await waitFor(() => wslPortTaken(port) && portTaken(port), 'php ' + port);
   }
   return prepend;
 }
@@ -298,13 +314,23 @@ async function checkAge(prepend) {
   check('age: clear moves the date', ageOf(22) === '0', ageOf(22));
 
   insertPerson({ n: 23, updated: 366 });
-  const cron = spawnSync(PHP, ['-d', 'auto_prepend_file=' + fwd(prepend), join(ROOT, 'cron', 'cleanup.php')], { encoding: 'utf8' });
+  const cron = wsl([PHP, '-d', 'auto_prepend_file=' + wslPath(prepend), wslPath(join(ROOT, 'cron', 'cleanup.php'))]);
   check('age: cron/cleanup.php removes old rows too', cron.status === 0 && !exists(23), (cron.stdout || '') + (cron.stderr || ''));
 }
 
 async function stop() {
-  for (const c of children.reverse()) if (c.exitCode === null && c.signalCode === null) c.kill();
-  await sleep(1500);
+  // Kill inside WSL by process id, and only a process whose command line names one of this run's folders.
+  const mine = (pid) => {
+    const line = wsl(['cat', '/proc/' + pid + '/cmdline']).stdout || '';
+    return line.includes(basename(dbDir)) || line.includes(basename(tmp));
+  };
+  const pids = pidFiles.map((f) => (wsl(['cat', f]).stdout || '').trim()).filter((p) => /^[0-9]+$/.test(p));
+  for (const pid of pids.reverse()) if (mine(pid)) wsl(['kill', pid]);
+  for (let i = 0; i < 40 && pids.some(mine); i += 1) await sleep(500);
+  const left = pids.filter(mine);
+  for (const c of children) if (c.exitCode === null && c.signalCode === null) c.kill();
+  console.log('STOPPED pids=' + pids.join(',') + (left.length ? ' still running=' + left.join(',') : ''));
+  if (dbDir && !left.length && dbDir.startsWith('/tmp/' + TMP_PREFIX)) wsl(['rm', '-r', '--', dbDir]);
   if (tmp && basename(tmp).startsWith(TMP_PREFIX)) {
     try { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); } catch (e) { console.log('temp folder left: ' + tmp + ' ' + e.message); }
   }
