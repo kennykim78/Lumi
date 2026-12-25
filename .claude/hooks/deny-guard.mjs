@@ -130,6 +130,7 @@ export const ROUND_ALLOW = [
   { re: /(^|[\\/])content[\\/]ko[\\/]legal\.json$/,
     why: 'Kenny 12/25 decision 1: legal text ko, open until both dates are set on push day',
     since: '0454' },
+  // 12/25 items 10 and 11 (acbe1eb8, 10c3650a): the two files Kenny let MAIN open for them are CLOSED again.
 ];
 
 /** 이 경로가 한시 예외에 드는가. **`DENY_PATHS` 보다 먼저** 본다. */
