@@ -45,7 +45,8 @@ test('collab, decide and focus results keep their text after a reload', { skip: 
   const browser = await chromium.launch();
   try {
     for (const key of ['collab', 'decide', 'focus']) {
-      const context = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' });
+      // The clock times below are Korean: in UTC (CI) both fall on 12-23 and the next day never comes.
+      const context = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', timezoneId: 'Asia/Seoul' });
       await context.addInitScript((seed) => {
         for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
       }, SEED);
