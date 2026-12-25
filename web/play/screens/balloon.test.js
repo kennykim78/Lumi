@@ -5,14 +5,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mountShell } from '../shell.js';
+import { loadAllSheets, mountShell, useSheet } from '../shell.js';
 import { openBalloon } from './balloon.js';
+import { openEnding } from './ending.js';
+import { buildEnding } from '../ending.js';
 import { choose, createGame, next, publicView, save, summary } from '../rules/balloon.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const json = name => JSON.parse(read(`../../../content/ko/_play/${name}.json`));
-const pack = json('balloon'), parts = json('parts');
+const pack = json('balloon'), parts = json('parts'), endingPack = json('ending');
+const ko = name => JSON.parse(read(`../../../content/ko/${name}.json`));
+const gamePacks = {
+  board: { chemistry: ko('chemistry'), relationship: ko('relationship') },
+  fortune: { fragments: ko('fortune'), actions: ko('actions'), lucky: ko('lucky'), chemistry: ko('chemistry') },
+};
 
 class Node {
   constructor(tag) { this.tagName = tag; this.children = []; this.attrs = {}; this.listeners = {}; this.className = ''; this.textContent = ''; this.innerHTML = ''; this.disabled = false; this.parentNode = null; }
@@ -204,11 +211,12 @@ test('the last one on board may go on instead of getting off', () => {
 /* Three balloons; seat 0 rides longest on the last one. */
 function finished(options) {
   const s = start({ count: 2, ...options, steps: [stars(4), stars(4), stars(10)] });
+  const others = NAMES.map((_, i) => i).slice(1, options?.count ?? 2);
   for (let k = 0; k < 2; k += 1) {
-    s.tap('내릴게요'); s.table.others(0, [1]);
+    s.tap('내릴게요'); s.table.others(0, others);
     s.tap('다시 띄울게요!');
   }
-  s.tap('더 갈게요!'); s.table.others(0, [1]);
+  s.tap('더 갈게요!'); s.table.others(0, others);
   s.tap('우리는 더 가요!');
   s.tap('이제 내릴게요!');
   s.tap('이제 내릴게요!');
@@ -247,6 +255,49 @@ test('the pair card and the gathered page use the shared ending when there is on
   assert.deepEqual(calls, [0, '1']);
 });
 
+/** The shared ending, plugged in the way open.js does it for every game. */
+function withShared(count) {
+  const BIRTHS = ['1995-03-14', '1996-07-02', '1994-11-23', '1993-01-30'];
+  const playing = NAMES.slice(0, count).map((name, i) => ({ id: `p${i + 1}`, name, birth: BIRTHS[i] }));
+  const data = buildEnding({ room: { id: 'room-balloon' }, players: playing, date: '2026-12-25', packs: gamePacks });
+  let shared = null;
+  const ending = {
+    cards: seat => shared.count(seat),
+    pairTitle: seat => `${NAMES[seat]} 님의 궁합`,
+    onNext: (seat, done, back) => shared.showCards(seat, { done, back }),
+    paint: (...args) => shared.paint(...args),
+  };
+  const s = finished({ ending, count });
+  shared = openEnding({ shell: s.shell, doc: s.doc, pack: endingPack, parts, ending: data, auto: false, again: { run() {} } });
+  s.tap('이제 궁합을 볼게요!');
+  return s;
+}
+const cardsToSum = s => {
+  for (let k = 0; k < 9 && !s.cls('sum').length; k += 1) {
+    s.tap(s.button('결과를 한눈에 볼게요!') ? '결과를 한눈에 볼게요!' : '다음 장을 볼게요');
+  }
+};
+
+for (const count of [2, 4]) {
+  test(`frames 143-144 with the real shared ending, ${count} players`, () => {
+    const s = withShared(count);
+    const total = s.cls('dots')[0].children.length;
+    assert.ok(total > 1);
+    s.tap('다음 장을 볼게요');
+    assert.equal(s.cls('dots')[0].children.length, total);
+    s.cls('back')[0].click();
+    assert.equal(s.heading(), '끝까지 같이 간 사이예요');
+    s.tap('다음 장을 볼게요');
+    cardsToSum(s);
+    assert.equal(s.cls('box').length, 4);
+    assert.equal(s.cls('privy').length, count >= 4 ? 1 : 0);
+    assert.equal(s.cls('luck').length, 1);
+    assert.ok(s.text(s.shell.root).includes('사주로 보는 우리 사이'));
+    assert.ok(s.text(s.shell.root).includes('오늘 운세'));
+    assert.ok(s.button('풍선을 다시 띄울게요!'));
+  });
+}
+
 test('Back goes to the start page, which offers the running game again; updates do not pull back', () => {
   const s = start({ steps: [stars(9)] });
   s.cls('back')[0].click();
@@ -257,6 +308,24 @@ test('Back goes to the start page, which offers the running game again; updates 
   assert.equal(s.heading(), '별 9개를 만났어요!');
   s.shell.dispose();
   assert.equal(s.table.heard.size, 0);
+});
+
+test('the balloon sheet is one of the game sheets, so another game turns it off', () => {
+  const links = [], head = {
+    appendChild: link => links.push(link), insertBefore: (link, later) => links.splice(links.indexOf(later), 0, link),
+    querySelectorAll: () => links,
+  };
+  const doc = {
+    head, createElement: () => ({ attrs: {}, setAttribute(n, v) { this.attrs[n] = v; }, getAttribute(n) { return this.attrs[n]; } }),
+    querySelector: q => links.find(l => q.includes(`"${l.attrs['data-play-style']}"`)) ?? null,
+  };
+  loadAllSheets(doc);
+  const at = name => links.findIndex(l => l.attrs['data-play-style'] === name);
+  assert.ok(at('play-balloon.css') > at('play.css'), 'the game sheet comes after the base sheets');
+  useSheet('play-bomb.css', doc);
+  assert.equal(links[at('play-balloon.css')].media, 'not all');
+  useSheet('play-balloon.css', doc);
+  assert.equal(links[at('play-balloon.css')].media, '');
 });
 
 test('the words pass the copy rules; no words in the modules; styles use tokens only', () => {
