@@ -538,3 +538,12 @@ test('friend result: dice colours, message gap and zodiac circles follow the moc
   assert.match(rule('.v2-friend-talk .v2-relationship-result__person .v2-relationship-result__zodiac'), /box-shadow:none;/);
   assert.match(rule('.v2-friend-talk .v2-relationship-result__person > .t-label'), /font-weight:400;/);
 });
+
+test('friend chat bubbles pop in order as in the 12/21 mock', () => {
+  const css = readFileSync(new URL('../public/assets/v2-today.css', import.meta.url), 'utf8');
+  const say = [...css.matchAll(/data-friend-motion="say"\] [^{]*\{ animation: v2-ft-pop ([^;]+?) ease-out both; \}/g)].map(found => found[1].split(' '));
+  assert.equal(say.length, 3);
+  const delays = say.map(parts => parseInt(parts[1] ?? '0', 10));
+  assert.ok(delays[0] < delays[1] && delays[1] < delays[2]);
+  assert.match(css, /@keyframes v2-ft-pop \{ 0%[^\n]*scale: \.92;/);
+});
