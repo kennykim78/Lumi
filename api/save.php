@@ -322,7 +322,7 @@ function save_delete(): void
  * ★ 엔트로피: random_bytes(16) = 128bit → hex 32자(추측 불가·단발성).
  * ★ PDPL/데이터 최소화: 응답은 {token} 만 — birth·nickname·relation·제3자 PII 미포함.
  *   토큰은 응답 바디로만 반환하고 서버 로그에 남기지 않는다(error_log 미호출).
- * 행 없음(미소유/부재) → 404(존재 여부 누출 최소, 거부와 동일 취급).
+ * 행 없음 → 이름·생일 없는 빈 행을 만들어 토큰을 담는다. 남의 id → 404(아무 것도 안 쓴다).
  * 재발급: 같은 person 에 다시 invite → 토큰 회전(이전 토큰 무효). 항상 새 random 이라
  *   UPDATE affected rows ≥ 1(행 존재 시) → rowCount 로 존재 판정.
  */
@@ -351,8 +351,16 @@ function save_invite(): void
     );
 
     if ($stmt->rowCount() < 1) {
-        // 미소유/부재 — 토큰은 저장되지 않았다(행 없음). 존재 여부 누출 최소.
-        json_out(['error' => 'not_found'], 404);
+        // A person without a full birth date was never sent here, so there is no row yet.
+        // Make a blank one (no name, no birth; same blank birth as save_clear) to hold the token.
+        // IGNORE: when the id belongs to another owner nothing is written, and the answer stays 404.
+        $stmt = q(
+            "INSERT IGNORE INTO saved_people (id, owner_id, birth, upgrade_token) VALUES (?, ?, '', ?)",
+            [$personId, $ownerId, $token]
+        );
+        if ($stmt->rowCount() < 1) {
+            json_out(['error' => 'not_found'], 404);
+        }
     }
 
     json_out(['token' => $token]);

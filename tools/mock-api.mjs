@@ -456,8 +456,12 @@ function saveHandle(action, inp, res) {
       const personId = get('personId');
       if (!validOwner(ownerId)) return fail(400, 'invalid_owner');
       if (!validPersonId(personId)) return fail(400, 'invalid_id');
-      const row = savedPeople.get(personId);
-      if (!row || row.ownerId !== ownerId) return fail(404, 'not_found');
+      let row = savedPeople.get(personId);
+      if (row && row.ownerId !== ownerId) return fail(404, 'not_found');
+      if (!row) {
+        row = { id: personId, ownerId, birth: '', nickname: null, relation: 'friend', token: null };
+        savedPeople.set(personId, row);
+      }
       row.token = randomUUID().replace(/-/g, '');
       return send(res, 200, { token: row.token });
     }

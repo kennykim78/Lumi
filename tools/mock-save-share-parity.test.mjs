@@ -109,6 +109,19 @@ test('invite token completes a birth date once; saving the person again cancels 
   assert.equal((await save('list', { ownerId: me })).body.people[0].birth, '1992-03-04');
 });
 
+test('a person who was never sent to the server can still be invited', async () => {
+  const me = 'anon_owner-0007';
+  const id = pid.replace('9f', 'e7');
+  const token = (await save('invite', { ownerId: me, personId: id })).body.token;
+  assert.match(token, /^[a-f0-9]{32}$/);
+  const people = async () => (await save('list', { ownerId: me })).body.people;
+  assert.deepEqual(await people(), [{ id, nickname: null, birth: '', relation: 'friend' }]);
+  assert.equal((await save('invite', { ownerId: 'anon_stranger2', personId: id })).status, 404);
+  assert.deepEqual((await save('upgrade', { personId: id, token, birth: '1992-03-04' })).body, { ok: true });
+  assert.equal((await people())[0].birth, '1992-03-04');
+  assert.deepEqual((await save('delete', { ownerId: me, id })).body, { deleted: true });
+});
+
 test('share stores only the four display fields and serves them back', async () => {
   const made = await call('share.php', 'create', { nameA: ' A‮ ', nameB: '', score: 80, tier: 't7-1', birth: '1991-02-03' });
   assert.match(made.body.code, /^[0-9a-hjkmnp-tv-z]{8}$/);
