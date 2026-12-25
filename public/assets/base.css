@@ -1570,8 +1570,9 @@ body:has([data-birth-later]) .tabbar {
   border-radius: var(--radius-lg);
   padding: var(--space-lg);
 }
-.board-queue__gate-row { display: flex; gap: var(--space-sm); }
-.board-queue__gate-btn { flex: 1 1 0; }
+.board-queue__gate-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+/* Large text: the buttons stack instead of cutting a word (the card list around them sets overflow-wrap: anywhere). */
+.board-queue__gate-btn { flex: 1 1 7em; overflow-wrap: break-word; }
 .board-queue__gate-btn[aria-pressed="true"] { border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }
 .board-queue__remaining { margin: 0; text-align: center; }
 /* Face-down cards (approved P5 page, part 2). */
