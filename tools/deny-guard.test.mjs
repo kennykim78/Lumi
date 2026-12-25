@@ -34,9 +34,7 @@ const MUST_BLOCK = [
   ['git add .', 'Bash', { command: 'git add .' }],
   ['npm run deploy', 'Bash', { command: 'cd ../other && npm run deploy' }],   // Kenny 12/16 — 단독 배포는 통과(G29)
   ['tools/deploy.sh', 'Bash', { command: 'LUMI_SSH_KEY=x bash tools/deploy.sh' }],
-  /* 0454: opening 6 still covers content/ko/legal.json (until push day), so this sample, the PowerShell legal one and the
-   * one in NEVER_OPEN use the vi file. When 6 closes, move these three back. Its api, cron and sql part closed on 12/25. */
-  ['legal.json 편집', 'Edit', { file_path: 'content/vi/legal.json', old_string: 'a', new_string: 'b' }],
+  ['legal.json 편집', 'Edit', { file_path: 'content/ko/legal.json', old_string: 'a', new_string: 'b' }],
   /* ★0364 §9-4 덧 ④ — 표본을 `sql/migrate.sql` → `sql/apply-migrations.sh` 로 옮겼다(수 33 그대로).
    *   `ROUND_ALLOW` ④(0364 DB)가 `sql/(schema|migrate).sql` 을 열었다 — 표본이 예외와 겹치면 예외가 검사를 삼킨다.
    * ★0366 GR — ④ 닫힘 · 표본을 `sql/migrate.sql` 로 되돌렸다(수 33 그대로 · 0366 §4 ②).
@@ -295,7 +293,7 @@ function lockedRepoFiles() {
 const NEVER_OPEN = Object.freeze([
   'api/report.php', 'api/save.php', 'api/room.php',
   'sql/schema.sql', 'sql/apply-migrations.sh', 'web/poller.js',
-  'content/vi/legal.json',
+  'content/ko/legal.json',
 ]);
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -681,7 +679,7 @@ const PS_MUST_BLOCK = [
   // 배포 표면 · 금지 경로 쓰기
   ['PS Set-Content api', "Set-Content api/report.php 'x'"],
   ['PS Copy-Item 대상 = cron', 'Copy-Item x.php C:\\kenny_work\\260630_Lumi\\cron\\cleanup.php'],
-  ['PS Remove-Item legal', 'Remove-Item content/vi/legal.json'],
+  ['PS Remove-Item legal', 'Remove-Item content/ko/legal.json'],
 ];
 const PS_MUST_PASS = [
   ['PS 허용 push 7 hex', 'git push origin a039fa0:main'],

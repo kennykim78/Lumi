@@ -125,11 +125,8 @@ export const ROUND_ALLOW = [
   //    only the files of decisions 1 (legal text ko), 3 (group room server), 5 (server data removal), 7 (balloon progress).
   //    Repo files only; the live server is not included. Close after those merges: empty this list, move the test samples back.
   //    Ninth file `api/play.php` (new, balloon progress): Kenny's answer 12/25 12:20 (choice dialog, yeona/REPORT.md 12/25 12:20 item 1).
-  //    12/25 after the balloon merge 6c818949: the eight api, cron and sql files are CLOSED again. Only the legal text stays
-  //    until push day, when decision 1 sets both dates in it; remove this entry right after that edit.
-  { re: /(^|[\\/])content[\\/]ko[\\/]legal\.json$/,
-    why: 'Kenny 12/25 decision 1: legal text ko, open until both dates are set on push day',
-    since: '0454' },
+  //    12/25 after the balloon merge 6c818949: the eight api, cron and sql files are CLOSED again.
+  //    12/26 both dates in the legal text ko are set to the release day: CLOSED too, opening 6 is over.
   // 12/25 items 10 and 11 (acbe1eb8, 10c3650a): the two files Kenny let MAIN open for them are CLOSED again.
 ];
 
