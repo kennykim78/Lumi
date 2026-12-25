@@ -58,6 +58,15 @@ test('nickname: absent is null, an empty or numeric one is kept as text', async 
   assert.equal((await call('get', { roomId: room.roomId })).body.members.length, 3);
 });
 
+test('near-equal names are different people, the same name twice is one', async () => {
+  const room = await make();
+  const join1 = async (nickname) => (await call('join', { roomId: room.roomId, birth: '1993-03-03', nickname })).body.memberId;
+  const ids = [];
+  for (const n of ['Ha', 'ha', 'Hà', 'Ha ']) ids.push(await join1(n));
+  assert.equal(new Set(ids).size, 4);
+  assert.equal(await join1('Ha'), ids[0]);
+});
+
 test('an expired room is swept by any create or get, so a later join says not found', async () => {
   for (const sweep of [() => make(), () => call('get', { roomId: 'nothing' })]) {
     const room = await make();
