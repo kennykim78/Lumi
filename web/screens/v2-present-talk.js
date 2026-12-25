@@ -53,18 +53,21 @@ const STYLES = `${ART_ROCK}
   .talk-res .talk-slip__art { gap:7px; }
   .talk-res .talk-slip__rock { flex-basis:78px; width:78px; height:97px; }
 }
-@keyframes talk-jar { 15% { transform:translateX(-14px) rotate(-8deg); } 35% { transform:translateX(13px) rotate(8deg); } 55% { transform:translateX(-9px) rotate(-6deg); } 75% { transform:translateX(7px) rotate(4deg); } }
-@keyframes talk-rise { from { opacity:0; transform:translateY(90px); } }
+@keyframes talk-jar { 15% { transform:translateX(-16px) rotate(-8deg); } 35% { transform:translateX(15px) rotate(8deg); } 55% { transform:translateX(-11px) rotate(-6deg); } 75% { transform:translateX(9px) rotate(4deg); } }
+@keyframes talk-rise { from { opacity:0; transform:translateY(110px); } 60% { opacity:1; } }
 @keyframes talk-unfold { from { transform:perspective(700px) rotateX(-92deg); } }
 /* Idle tool motion, Kenny 12-24 09:47 (order 09:49 item 2): the jar stops rocking while it shakes; the
    risen sticks lift 3px after they are up, each from its own moment. */
 @keyframes talk-slip-lift { 0%,100% { translate:0 0; } 50% { translate:0 -3px; } }
   .talk-slip__jar[data-shaking="true"] { animation:talk-jar 520ms ease-in-out; }
   .talk-slip__jar[data-shaking="true"] .art-rock { animation:none; }
-  .talk-slip__stick { animation:talk-rise 520ms ease-out both, talk-slip-lift 3.6s ease-in-out 520ms infinite; }
-  .talk-slip__stick:nth-child(2) { animation-delay:0s, 1.72s; }
-  .talk-slip__stick:nth-child(3) { animation-delay:0s, 2.92s; }
-  .talk[data-talk-motion="in"] .talk-slip__paper p:last-child { animation:talk-unfold 620ms 300ms ease-out both; }
+  .talk-slip__stick { animation:talk-rise 520ms cubic-bezier(.2,.9,.3,1.15) both, talk-slip-lift 3.6s ease-in-out 520ms infinite; }
+  .talk-slip__stick:nth-child(2) { animation-delay:110ms, 1.72s; }
+  .talk-slip__stick:nth-child(3) { animation-delay:220ms, 2.92s; }
+  .talk[data-talk-motion="in"] .talk-slip__drawn { animation:talk-stickin 380ms ease-out both; }
+  .talk[data-talk-motion="in"] .talk-slip__paper p:last-child { animation:talk-unfold 620ms 380ms cubic-bezier(.3,.8,.3,1) both; }
+  .talk[data-talk-motion="in"] .talk__act > .talk-slip__stage ~ [data-talk-action="meaning"] { animation:talk-in 240ms 1050ms ease-out both; }
+@keyframes talk-stickin { from { opacity:0; transform:translateY(40px); } }
 `;
 
 
@@ -116,14 +119,15 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
     stage.append(jar, dots, tip, skip);
     parent.appendChild(stage);
 
-    let count = 0, startX = null, swiped = false;
+    let count = 0, startX = null, swiped = false, up = false;
     function shake() {
       if (count >= 3) return;
       count += 1; drawing.mix(count); marks[count - 1].setAttribute('data-on', 'true');
       jar.setAttribute('data-shaking', 'false'); void jar.offsetWidth; jar.setAttribute('data-shaking', 'true');
       buzz(30);
       tip.textContent = copy(`tool.shake.${count}`);
-      if (count === 3) rise();
+      // As the mock: the third shake is seen to its end before the sticks come up (at once without a browser).
+      if (count === 3) { if (typeof jar.animate === 'function') setTimeout(rise, 500); else rise(); }
     }
     jar.addEventListener('pointerdown', event => { startX = event.clientX; swiped = false; jar.setPointerCapture?.(event.pointerId); });
     jar.addEventListener('pointermove', event => {
@@ -137,17 +141,30 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
     jar.addEventListener('animationend', event => { if (event.target === jar) jar.setAttribute('data-shaking', 'false'); });
 
     function rise() {
+      if (up) return;   // the skip button during the third shake already brought them up
+      up = true;
       for (const node of [jar, dots, skip]) node.remove();
       tip.textContent = copy('tool.pick');
       const risen = text('', 'talk-slip__risen', 'div');
       for (const n of daySticks(person.birth, when)) {
-        const stick = button('', () => onPick(n), `slip-${n}`, 'talk-slip__stick');
+        const stick = button('', () => draw(stick, n), `slip-${n}`, 'talk-slip__stick');
         stick.append(text(copy('tool.stick', { num: n }), '', 'span'), text(copy('tool.draw'), '', 'span'));
         risen.appendChild(stick);
       }
       stage.appendChild(risen);
       risen.querySelector('button')?.focus({ preventScroll: true });
       risen.scrollIntoView?.({ block: 'nearest' });
+    }
+
+    // The mock's draw: the other sticks sink away, the chosen one comes up, then the slip opens.
+    function draw(chosen, n) {
+      if (typeof chosen.animate !== 'function') { onPick(n); return; }
+      for (const stick of stage.querySelectorAll('button')) {
+        stick.disabled = true;
+        if (stick !== chosen) stick.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(90px)' }], { duration: 300, fill: 'forwards' });
+      }
+      chosen.animate([{ transform: 'none' }, { transform: 'translateY(-26px)' }, { transform: 'translateY(-18px)' }], { duration: 360, fill: 'forwards' });
+      setTimeout(() => onPick(n), 400);
     }
   }
 
