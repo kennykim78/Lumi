@@ -179,7 +179,45 @@ test('a server without the play file: one question, no key, no balloon card', { 
   assert.deepEqual([...s.host.errors, ...guest.errors], []);
 });
 
-test('flags off: play.php is never asked', { skip, timeout: 90000 }, async t => {
+test('a busy answer (429) does not take the balloon off the host list for good', { skip, timeout: 90000 }, async t => {
+  const s = await hostRoom(t), { page } = s.host;
+  await s.join('서연', '1995-03-15');
+  let busy = true;
+  await page.route('**/api/play.php', route => (busy
+    ? route.fulfill({ status: 429, contentType: 'application/json', body: '{"error":"rate_limited"}' })
+    : route.continue()));
+  await openList(s.host);
+  await page.waitForTimeout(2000);
+  assert.equal(await balloonCard(page).count(), 0);
+  busy = false;
+  await tap(page, '.play-root .back');
+  await openList(s.host);
+  await balloonCard(page).waitFor();
+});
+
+test('a file that does not load leaves the guest in a working room, without an error', { skip, timeout: 120000 }, async t => {
+  const s = await hostRoom(t);
+  const memberId = await s.join('서연', '1995-03-15');
+  const broken = [];
+  for (const file of ['guest.js', 'open.js']) {
+    const guest = await s.guest(memberId);
+    await guest.page.route(`**/play/${file}`, route => route.abort());
+    await guest.page.reload();
+    await room(guest.page).waitFor();
+    broken.push(guest);
+  }
+  await startBalloon(s.host);
+  await running(s.host.page).waitFor();
+  await polls(broken[1].page);
+  await s.join('민호', '1990-08-21');
+  for (const guest of broken) {
+    await guest.page.locator('[data-role="member"]', { hasText: '민호' }).waitFor();
+    assert.equal(await inGame(guest.page), 0);
+    assert.deepEqual(guest.errors, []);
+  }
+});
+
+test('flags off: play.php is never asked',{ skip, timeout: 90000 }, async t => {
   for (const flags of [{ v2Play: false }, { v2Play: true, v2PlayInvite: false }]) {
     const s = await hostRoom(t, { flags });
     const guest = await s.guest(await s.join('서연', '1995-03-15'));

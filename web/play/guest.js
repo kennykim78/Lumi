@@ -2,6 +2,8 @@
  * join.js imports this only when v2Play and v2PlayInvite are on and the language is ko. */
 import { openTable, deviceKey } from './table.js';
 
+const RETRY_MS = 5000;
+
 /**
  * @param {object} options
  * @param {HTMLElement} options.slot the room screen; the game is added over it
@@ -23,7 +25,12 @@ export function watchBalloon({ slot, memberId, room, reload }) {
       // No play file, or this phone may not play: asking again cannot help.
       onError: ({ status }) => { if (status >= 400 && status < 500 && status !== 429) mine.stop(); },
     });
-    mine.subscribe(check);
+    mine.subscribe(enter);
+  }
+
+  /* A file or the room that does not load leaves the room screen as it is; tried again a little later. */
+  function enter() {
+    check().catch(() => { if (!stopped) setTimeout(enter, RETRY_MS); });
   }
 
   async function check() {

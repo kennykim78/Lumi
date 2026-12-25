@@ -593,7 +593,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     import('./play/guest.js').then(({ watchBalloon }) => {
       if (gone) return;
       balloon = watchBalloon({ slot: wrap, memberId: meId, room: () => latestRoom, reload: () => getRoom(roomId) });
-    });
+    }).catch(() => {}); // the room works without it; a reload asks for the file again
   }
 
   const teardown = () => {

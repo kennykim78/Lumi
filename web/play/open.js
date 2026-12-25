@@ -449,7 +449,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
         addGames();
         lobby.refresh();
       } catch (error) {
-        if (error.status >= 400 && error.status < 500) noPlay = true;
+        if (error.status >= 400 && error.status < 500 && error.status !== 429) noPlay = true;
       }
     }
   }
