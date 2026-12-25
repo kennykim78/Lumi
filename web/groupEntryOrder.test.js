@@ -263,6 +263,8 @@ test('group parts css: names wrap, panel side padding 12, queue title line heigh
   assert.match(css, /^\.board-opened \.board-card \{ width: auto; \}/m);
   const v2 = readFileSync(new URL('../public/assets/v2-today.css', import.meta.url), 'utf8');
   assert.match(v2, /:is\(\.board-roles, \.board-opened\) > \.board-card \{ display: grid;/);
-  // 9 to 12 people is not drawn: that layout keeps what it had.
-  assert.match(rule('.board-star__sky--crowded .board-star__name'), /white-space: nowrap/);
+  // 9 to 12 people: long names wrap too, on the same star width as eight.
+  assert.doesNotMatch(rule('.board-star__sky--crowded .board-star__name'), /nowrap|ellipsis|overflow: hidden/);
+  assert.doesNotMatch(css, /\.board-star__sky--crowded \.board-star__star \{/);
+  assert.match(rule('.board-star__sky--crowded'), /aspect-ratio: 5 \/ 8; min-height: 480px;/);
 });
