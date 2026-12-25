@@ -2508,9 +2508,31 @@
         ]
       ]
     },
+    "web/presentTalk.test.js": {
+      "before": "66110ce7ff685a9c0ca0f200425c687e6ff301f057d838bcea7cf0c3cf201181",
+      "after": "fec2f29fcbf85f22eccb208c667fb1b6ed06009b5c6334cefcc6bdcc72851f51",
+      "reverse": [
+        [
+          "  ];\n  // 12/24 P3: the sentence sent to a friend and one line of what is not sent, as drawn.\n  const keepDrawn = 'Drawn in approved-mocks 2026-12-24-p3-keep-share.html; ';\n  const keepLine = keepDrawn + '12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)';\n  const keepShown = keepDrawn + 'APPROVED_DESIGNS P3 (all recommendations)';\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n",
+          "  ];\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n"
+        ],
+        [
+          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.week.say.help', 'length', 'Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)'],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n",
+          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n"
+        ],
+        [
+          "    ['collab-talk.json', '/chart.star.air', 'metaphor', air],\n    ['friend-result.json', '/star.air', 'metaphor', air],\n",
+          "    ['collab-talk.json', '/chart.star.air', 'metaphor', air],\n    ['coworker-talk.json', '/result.big', 'metaphor', 'Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock'],\n    ['friend-result.json', '/star.air', 'metaphor', air],\n"
+        ],
+        [
+          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    ['keep.json', '/send.message', 'ending', keepLine],\n    ['keep.json', '/send.notCard', 'metaphor', keepShown],\n    // 12/25: the Korean privacy text and contact details, put in as Kenny approved them.\n    ...['dot', 'length']\n      .map(rule => ['content/ko/legal.json', '/privacy/sections/0/body', rule, 'Kenny 12/25 decision 1: privacy text approved as written']),\n    ['content/ko/legal.json', '/privacy/sections/3/body', 'length', 'Kenny 12/25 decision 1 and the 1-year sentence: privacy text approved as written'],\n    ...['/privacy/sections/7/body', '/terms/sections/5/body'].flatMap(key => ['ending', 'length']\n      .map(rule => ['content/ko/legal.json', key, rule, 'Kenny 12/25 decision 1: contact details approved as written'])),\n    // 12/24 P1 day tools, approved as written (17:55).\n",
+          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    // 12/24 P1 day tools, approved as written (17:55).\n"
+        ]
+      ]
+    },
     "web/savedPeople.js": {
       "before": "054273b889d12df508d4a09c4e107d429b3b67119a4bda89eaef54eae054912b",
-      "after": "851e5ecea325b75fee6f827af4cc67f2070dfbea0dc7db47b73bc8d851b1b5d2",
+      "after": "187d02bbeea7bdf7a68c67ce1168356a9a369e396a296f24d846001377a8f198",
       "reverse": [
         [
           "/**\n * localStorage 객체. 쓰기 탐침을 하지 않는다 — 저장 공간이 가득 차도 저장한 사람은 읽혀야 한다\n * (숨으면 「내 데이터 삭제」가 서버 삭제를 못 보낸다). 읽기·쓰기 예외는 호출부가 잡는다.\n * @returns {Storage|null}\n",
@@ -2533,16 +2555,12 @@
           " * (→ /api/save.php, docroot=repo 루트 전제, 회귀 0).\n * @param {string} action create|list|delete|invite|upgrade\n * @returns {URL}\n"
         ],
         [
-          "\n/*\n * api/save.php 의 create 는 **다른 id**(같은 주인·이름·생일의 옛 행)를 돌려줄 수 있다 — 지우기에 실패한\n * 사람을 다시 저장한 경우다. 그 id 를 `serverIds`(로컬 전용)에 적어 두고 삭제 때 함께 지운다.\n */\n\n/** 서버 delete 가 받는 id 형식(api/save.php valid_person_id). */\nconst SERVER_ID = /^(p_[0-9a-fA-F-]{36}|[a-f0-9]{8,32})$/;\n\n/** 이 화면에서 지운 id — create 응답이 삭제보다 늦게 올 수 있다. */\nconst _deletedIds = new Set();\n\n/**\n * best-effort 서버 create(fire-and-forget). 답의 id 만 챙긴다. 실패는 무음 — 로컬이 진실원이라\n * 절대 throw/reject 를 호출부로 전파하지 않는다(불변: 로컬 성공 유지).\n */\nfunction bestEffortSync(body) {\n  if (typeof fetch !== 'function') return;\n  try {\n    fetch(endpoint('create'), {\n      method: 'POST',\n",
+          "\n/*\n * api/save.php 의 create 는 **다른 id**(같은 주인·이름·생일의 옛 행)를 돌려줄 수 있다 — 지우기에 실패한\n * 사람을 다시 저장한 경우다. 그 id 를 `serverIds`(로컬 전용)에 적어 두고 삭제 때 함께 지운다.\n */\n\n/** 서버 delete 가 받는 id 형식(api/save.php valid_person_id). */\nconst SERVER_ID = /^(p_[0-9a-fA-F-]{36}|[a-f0-9]{8,32})$/;\n\n/** 이 화면에서 지운 id — create 응답이 삭제보다 늦게 올 수 있다. */\nconst _deletedIds = new Set();\n\n/*\n * One person's create and clear requests go one after another: a clear that overtakes a slow create\n * would leave the cleared birth date on the server. Delete does not wait (`_deletedIds` covers it).\n * A request still unanswered after POST_ACTION_TIMEOUT_MS stops holding the next one; if it then\n * lands late, or the page closes while a clear is waiting, pullMergeBirths clears again.\n */\nconst _queues = new Map();\n\n/** Runs `send` now, or after this person's earlier request. `send` must not throw or reject. */\nfunction inOrder(personId, send) {\n  const before = _queues.get(personId);\n  const run = before ? before.then(send) : send();\n  const tail = run.then(() => {\n    if (_queues.get(personId) === tail) _queues.delete(personId);\n  });\n  _queues.set(personId, tail);\n}\n\n/** POST whose answer goes to `onAnswer`. Resolves when answered, failed or waited long enough; never rejects. */\nfunction sendInTurn(action, body, onAnswer) {\n  let answer;\n  try {\n    answer = fetch(endpoint(action), {\n      method: 'POST',\n",
           "\n/**\n * best-effort 서버 동기(fire-and-forget). 성공/실패 모두 무음 — 로컬이 진실원이라\n * 절대 throw/reject 를 호출부로 전파하지 않는다(불변: 로컬 성공 유지).\n * @param {string} action create|delete\n * @param {object} body\n */\nfunction bestEffortSync(action, body) {\n  if (typeof fetch !== 'function') return;\n  try {\n    const p = fetch(endpoint(action), {\n      method: 'POST',\n"
         ],
         [
-          "      cache: 'no-cache',\n    })\n      .then(async (res) => noteServerId(body, (await res.json())?.id))\n      .then(() => {}, () => {});\n  } catch {\n",
-          "      cache: 'no-cache',\n    });\n    // 반환 Promise 를 삼킨다(unhandledRejection 방지).\n    if (p && typeof p.then === 'function') p.then(() => {}, () => {});\n  } catch {\n"
-        ],
-        [
-          "\n/**\n * best-effort 서버 clear: 지운 생일을 서버에서도 비운다. 옛 id(`serverIds`)의 행까지 보낸다.\n * 실패는 무음 — 다음 pullMergeBirths 가 서버에 남은 옛 생일을 보고 다시 보낸다.\n * @param {SavedPerson} person\n */\nfunction syncClear(person) {\n  if (typeof fetch !== 'function') return;\n  const ownerId = getAnonId();\n  for (const id of [person.id, ...(person.serverIds || [])]) {\n    try {\n      fetch(endpoint('clear'), {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json; charset=utf-8' },\n        body: JSON.stringify({ ownerId, id, nickname: person.nickname, relation: person.relation }),\n        cache: 'no-cache',\n      }).then(() => {}, () => {});\n    } catch {\n      /* 동기 예외도 무음 */\n    }\n  }\n}\n\n/**\n * 늦게 온 답은 `serverIds` 만 더한다(다른 필드·지운 사람은 되살리지 않는다).\n * 이미 지운 사람이면 그 서버 행을 지운다 — 삭제가 create 보다 먼저 닿았을 수 있다.\n * 기기에 남은 다른 사람이 그 id 를 갖고 있으면 그 사람을 지울 때 함께 지워진다.\n */\nfunction noteServerId({ ownerId, id }, serverId) {\n  if (typeof serverId !== 'string' || !SERVER_ID.test(serverId)) return;\n  const list = readAll().slice();\n  if (_deletedIds.has(id)) {\n    const held = list.some((p) => p.id === serverId || (p.serverIds || []).includes(serverId));\n    if (!held) syncDelete({ ownerId, id: serverId });\n    return;\n  }\n  if (serverId === id) return;\n  const idx = list.findIndex((p) => p.id === id);\n  if (idx < 0 || (list[idx].serverIds || []).includes(serverId)) return;\n  list[idx] = { ...list[idx], serverIds: [...(list[idx].serverIds || []), serverId] };\n  writeAll(list);\n}\n\n/**\n",
-          "\n/**\n"
+          "      cache: 'no-cache',\n    }).then(onAnswer).then(() => {}, () => {});\n  } catch {\n    return Promise.resolve(); /* 동기 예외도 무음 */\n  }\n  let timer;\n  const waited = new Promise((done) => {\n    timer = setTimeout(done, POST_ACTION_TIMEOUT_MS);\n    timer?.unref?.();\n  });\n  return Promise.race([answer, waited]).then(() => clearTimeout(timer));\n}\n\n/**\n * best-effort 서버 create(fire-and-forget). 답의 id 만 챙긴다. 실패는 무음 — 로컬이 진실원이라\n * 절대 throw/reject 를 호출부로 전파하지 않는다(불변: 로컬 성공 유지).\n */\nfunction bestEffortSync(body) {\n  if (typeof fetch !== 'function') return;\n  inOrder(body.id, () => (_deletedIds.has(body.id)\n    ? Promise.resolve()\n    : sendInTurn('create', body, async (res) => noteServerId(body, (await res.json())?.id))));\n}\n\n/**\n * best-effort 서버 clear: 지운 생일을 서버에서도 비운다. 옛 id(`serverIds`)의 행까지 보낸다.\n * 실패는 무음 — 다음 pullMergeBirths 가 서버에 남은 옛 생일을 보고 다시 보낸다.\n * @param {SavedPerson} person\n */\nfunction syncClear(person) {\n  if (typeof fetch !== 'function') return;\n  const ownerId = getAnonId();\n  const { nickname, relation } = person;\n  inOrder(person.id, () => {\n    // Read the ids at send time: the create waited for may have named an older row.\n    const later = readAll().find((p) => p.id === person.id)?.serverIds || [];\n    const ids = new Set([person.id, ...(person.serverIds || []), ...later]);\n    return Promise.all([...ids].map((id) => sendInTurn('clear', { ownerId, id, nickname, relation }, () => {})));\n  });\n}\n\n/**\n * 늦게 온 답은 `serverIds` 만 더한다(다른 필드·지운 사람은 되살리지 않는다).\n * 이미 지운 사람이면 그 서버 행을 지운다 — 삭제가 create 보다 먼저 닿았을 수 있다.\n * 기기에 남은 다른 사람이 그 id 를 갖고 있으면 그 사람을 지울 때 함께 지워진다.\n */\nfunction noteServerId({ ownerId, id }, serverId) {\n  if (typeof serverId !== 'string' || !SERVER_ID.test(serverId)) return;\n  const list = readAll().slice();\n  if (_deletedIds.has(id)) {\n    const held = list.some((p) => p.id === serverId || (p.serverIds || []).includes(serverId));\n    if (!held) syncDelete({ ownerId, id: serverId });\n    return;\n  }\n  if (serverId === id) return;\n  const idx = list.findIndex((p) => p.id === id);\n  if (idx < 0 || (list[idx].serverIds || []).includes(serverId)) return;\n  list[idx] = { ...list[idx], serverIds: [...(list[idx].serverIds || []), serverId] };\n  writeAll(list);\n}\n",
+          "      cache: 'no-cache',\n    });\n    // 반환 Promise 를 삼킨다(unhandledRejection 방지).\n    if (p && typeof p.then === 'function') p.then(() => {}, () => {});\n  } catch {\n    /* 동기 예외도 무음 */\n  }\n}\n"
         ],
         [
           "  // best-effort 서버 백업(owner=anonId). 실패해도 로컬 성공 불변.\n  bestEffortSync({\n    ownerId: getAnonId(),\n",
@@ -2563,28 +2581,6 @@
         [
           "    if (!local || !local.id) continue;\n    // 지운 생일이 서버에 남아 있으면(오프라인 실패·늦게 닿은 create·옛 id 의 행) 한 번 더 비운다.\n    const dropped = local.droppedBirths || [];\n    if (!hasFullBirth(local.birth)\n      && [local.id, ...(local.serverIds || [])].some((id) => dropped.includes(serverById.get(id)?.birth))) {\n      syncClear(local);\n    }\n    const server = serverById.get(local.id);\n",
           "    if (!local || !local.id) continue;\n    const server = serverById.get(local.id);\n"
-        ]
-      ]
-    },
-    "web/presentTalk.test.js": {
-      "before": "66110ce7ff685a9c0ca0f200425c687e6ff301f057d838bcea7cf0c3cf201181",
-      "after": "fec2f29fcbf85f22eccb208c667fb1b6ed06009b5c6334cefcc6bdcc72851f51",
-      "reverse": [
-        [
-          "  ];\n  // 12/24 P3: the sentence sent to a friend and one line of what is not sent, as drawn.\n  const keepDrawn = 'Drawn in approved-mocks 2026-12-24-p3-keep-share.html; ';\n  const keepLine = keepDrawn + '12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)';\n  const keepShown = keepDrawn + 'APPROVED_DESIGNS P3 (all recommendations)';\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n",
-          "  ];\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n"
-        ],
-        [
-          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.week.say.help', 'length', 'Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)'],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n",
-          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n"
-        ],
-        [
-          "    ['collab-talk.json', '/chart.star.air', 'metaphor', air],\n    ['friend-result.json', '/star.air', 'metaphor', air],\n",
-          "    ['collab-talk.json', '/chart.star.air', 'metaphor', air],\n    ['coworker-talk.json', '/result.big', 'metaphor', 'Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock'],\n    ['friend-result.json', '/star.air', 'metaphor', air],\n"
-        ],
-        [
-          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    ['keep.json', '/send.message', 'ending', keepLine],\n    ['keep.json', '/send.notCard', 'metaphor', keepShown],\n    // 12/25: the Korean privacy text and contact details, put in as Kenny approved them.\n    ...['dot', 'length']\n      .map(rule => ['content/ko/legal.json', '/privacy/sections/0/body', rule, 'Kenny 12/25 decision 1: privacy text approved as written']),\n    ['content/ko/legal.json', '/privacy/sections/3/body', 'length', 'Kenny 12/25 decision 1 and the 1-year sentence: privacy text approved as written'],\n    ...['/privacy/sections/7/body', '/terms/sections/5/body'].flatMap(key => ['ending', 'length']\n      .map(rule => ['content/ko/legal.json', key, rule, 'Kenny 12/25 decision 1: contact details approved as written'])),\n    // 12/24 P1 day tools, approved as written (17:55).\n",
-          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    // 12/24 P1 day tools, approved as written (17:55).\n"
         ]
       ]
     }
