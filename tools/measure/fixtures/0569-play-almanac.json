@@ -202,26 +202,6 @@
         ]
       ]
     },
-    "public/assets/tokens.css": {
-      "before": "6b94ec2cf236c8d7cde02f91800187291064bd382c78bbe94ef8eaed16de97dd",
-      "after": "ad67db93ed40d5352e024b935f873f77d976dbc350478a7280a81c176119311b",
-      "reverse": [
-        [
-          "  --situation-work:  #E5E8F1; /* 💼 회사 — 슬레이트 블루그레이(집중) */\n  --party-ink: #8A5A34; /* 모임 방 머리의 인원 수(mock-group 167·168) · 값은 play-tokens.css 와 같다. */\n  --wood: #E9C99A;      /* 모임 방 불꽃 속(mock-group 168). 놀이 시트 없이도 필요하다 · 값은 play-tokens.css 와 같다. */\n\n",
-          "  --situation-work:  #E5E8F1; /* 💼 회사 — 슬레이트 블루그레이(집중) */\n\n"
-        ]
-      ]
-    },
-    "tools/comp-mirror-diff.test.mjs": {
-      "before": "6c4c827b73693b0ed8b2167d71b2c42558f87821edbe5bac0dd4d89f31cc7b1c",
-      "after": "1f3a866163132223b7f976832ca18cff135e95afa45073760a9ec08157abf9e6",
-      "reverse": [
-        [
-          "      'stroke:#E3A878', 'fill:#EBB585', 'fill:#8A5A34', 'fill:none', 'stroke:#8A5A34'],\n    onlyMirror: ['background:linear-gradient(180deg,#F9E8D6 0,transparent 200px),#FBFAF7', 'fill:#E39A6A', 'fill:#E9C99A'], // --wood is in tokens.css now, so it resolves (mock-group 168)\n  });\n",
-          "      'stroke:#E3A878', 'fill:#EBB585', 'fill:#8A5A34', 'fill:none', 'stroke:#8A5A34'],\n    onlyMirror: ['background:linear-gradient(180deg,#F9E8D6 0,transparent 200px),#FBFAF7', 'fill:#E39A6A', 'fill:var(--wood)'],\n  });\n"
-        ]
-      ]
-    },
     "web/rc39B4.test.js": {
       "before": "989a79e814ebc63f8808d59f2ddfca8227a1c6fefea3ee6b78b6333ec4256d74",
       "after": "8d637ddb99ee80d84ff67e7e7340823a0e030dd04fb62f29b3d2bef8b583f7ae",
@@ -1502,58 +1482,6 @@
         ]
       ]
     },
-    "public/assets/play.css": {
-      "before": "2ea0d9f6c746340b3b07cda7ebaf45a212a3a02f83de47a4b6fa5cd4f279576a",
-      "after": "bd05b93bed517ebb9713ebcf64bf4f2e52c83c44f7ad577eda4e75c7b17f396e",
-      "reverse": [
-        [
-          ".play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }\n/* 200% zoom: two cards a row would break the Korean names mid-phrase. */\n@media (max-width: 240px) { .play-root .games { grid-template-columns: minmax(0, 1fr); } }\n.play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }\n",
-          ".play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }\n.play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }\n"
-        ],
-        [
-          ".play-root .who .name b { text-align: center; }\n.play-root .who .name small:empty { display: none; } /* not picked: no gap for a number that is not there */\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n",
-          ".play-root .who .name b { text-align: center; }\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n"
-        ],
-        [
-          " * m-hide = eyes shut while something is secret, m-peek = shut, then a quick look around, m-hop = glad. */\n/* The app-wide eye rule of base.css must not add a second blink to eyes the mockup already blinks or moves. */\n.play-root :is(.eye, .look) circle[fill$=\"-ink)\"] { animation: none; }\n.play-root :is(.m-hide, .hold, .game:disabled) .eye { animation: play-shut 7s linear infinite; }\n.play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root .m-hop .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root .duo .won svg { transform-origin: 50% 100%; animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n",
-          " * m-hide = eyes shut while something is secret, m-peek = shut, then a quick look around, m-hop = glad. */\n.play-root :is(.m-hide, .hold, .game:disabled) .eye { animation: play-shut 7s linear infinite; }\n.play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root :is(.m-hop, .votes, .tally > span:has(em), .bars > div:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root :is(.names, .whos) [aria-pressed=\"true\"] .mv { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button[aria-pressed=\"true\"] svg, .play-root .duo .won svg { transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n"
-        ],
-        [
-          ".play-root .sum { display: flex; flex-direction: column; gap: 14px; }\n.play-root .sum .mv { animation-duration: 6s; }\n.play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; max-width: 84px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n",
-          ".play-root .sum { display: flex; flex-direction: column; gap: 14px; }\n.play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n"
-        ]
-      ]
-    },
-    "web/play/screens/ending.js": {
-      "before": "228dcf5823717be5ab108cd5f014ef1d1c97b243b5313bddf373cdde6d7c5413",
-      "after": "b74f6336a84e1b7716d5d6033a4180a8aa36f1d2d39bba6a4cfd19dc0aac4faa",
-      "reverse": [
-        [
-          "\n  /* The card on screen last, so that Back from the pair's overview returns to it. */\n  let shown = null;\n\n  /* Frames 12-15 and 18: one picture and one sentence per card. */\n  function showDeck(deck) {\n    shown = deck;\n    const { cards, at, title, seat, first, before = 0, done } = deck;\n",
-          "\n  /* Frames 12-15 and 18: one picture and one sentence per card. */\n  function showDeck(deck) {\n    const { cards, at, title, seat, first, before = 0, done } = deck;\n"
-        ],
-        [
-          "  /* ---- gathered page ---- */\n  // Frame s29: each face on the page sways 0.73 later than the one before (from 2.49, over 5 s).\n  let turn = 0;\n  const staggered = (name, width) => face(name, { width, delay: ((2.49 + turn++ * 0.73) % 5).toFixed(2) });\n\n  const row = (seats, small, strong, note) => {\n    const pic = el('span', seats.length > 1 ? 'pic pic--two' : 'pic');\n    for (const i of seats) add(pic, drawn('span', '', staggered(faceName(i), seats.length > 1 ? 32 : 48)));\n    const words = add(el('span'), el('small', '', small), el('strong', '', strong));\n",
-          "  /* ---- gathered page ---- */\n  const row = (seats, small, strong, note) => {\n    const pic = el('span', seats.length > 1 ? 'pic pic--two' : 'pic');\n    for (const i of seats) add(pic, drawn('span', '', face(faceName(i), { width: seats.length > 1 ? 32 : 48 })));\n    const words = add(el('span'), el('small', '', small), el('strong', '', strong));\n"
-        ],
-        [
-          "    const pic = drawn('span', 'pic', '<svg viewBox=\"0 0 48 48\" width=\"50\" height=\"50\" aria-hidden=\"true\">'\n      + `<g transform=\"translate(0 10) scale(.52)\">${staggered('heart', 54)}</g>`\n      + `<g transform=\"translate(20 10) scale(.52)\">${staggered('cloud', 54)}</g></svg>`);\n    return add(el('li'), pic, add(el('span'), el('small', '', t('group.all')), el('strong', '', t('role.mvp'))));\n",
-          "    const pic = drawn('span', 'pic', '<svg viewBox=\"0 0 48 48\" width=\"50\" height=\"50\" aria-hidden=\"true\">'\n      + `<g transform=\"translate(0 10) scale(.52)\">${face('heart', { width: 54 })}</g>`\n      + `<g transform=\"translate(20 10) scale(.52)\">${face('cloud', { width: 54 })}</g></svg>`);\n    return add(el('li'), pic, add(el('span'), el('small', '', t('group.all')), el('strong', '', t('role.mvp'))));\n"
-        ],
-        [
-          "  function showSum(seat) {\n    const back = !pair ? showPick : () => (shown ? showDeck(shown) : start());\n    shell.show({\n",
-          "  function showSum(seat) {\n    const back = pair ? () => start() : showPick;\n    shell.show({\n"
-        ],
-        [
-          "      paint(body, foot) {\n        turn = 0;\n        const sum = el('div', 'sum');\n",
-          "      paint(body, foot) {\n        const sum = el('div', 'sum');\n"
-        ],
-        [
-          "          const node = button('', '', () => { if (i !== seat) showSum(i); });\n          node.innerHTML = staggered(faceName(i), 36);\n          node.setAttribute('aria-pressed', String(i === seat));\n",
-          "          const node = button('', '', () => { if (i !== seat) showSum(i); });\n          node.innerHTML = face(faceName(i), { width: 36 });\n          node.setAttribute('aria-pressed', String(i === seat));\n"
-        ]
-      ]
-    },
     "web/play/screens/ending.test.js": {
       "before": "bf1ac49304917205212ddab62e1ddcf66848be6ae11f620fc2587f9be69011b0",
       "after": "43f26446407d53a7868c9aa96597c094e809383670d8b50a2110c9f1b53daa54",
@@ -1693,20 +1621,6 @@
         [
           "    );\n    const fine = fineLine(t(isStorageBlocked() ? 'error.storageBlocked' : 'ageOne.saved'));\n    const link = node('a', '', t('ageOne.privacy'));\n",
           "    );\n    const fine = fineLine(t('ageOne.saved'));\n    const link = node('a', '', t('ageOne.privacy'));\n"
-        ]
-      ]
-    },
-    "web/screens/onboarding.js": {
-      "before": "ae32d1a28310bd2e05d37c934d20da7d4ab068b7289db63e3b8b5c96832983d8",
-      "after": "c2cd4da12612a5ba6fc45adf791c28fb5993d4d550e59c56b605105c61020219",
-      "reverse": [
-        [
-          "import { t } from '../i18nClient.js';\nimport { isStorageBlocked } from '../identity.js';\nimport { mountBirthPicker } from '../ui/BirthPicker.js';\n",
-          "import { t } from '../i18nClient.js';\nimport { mountBirthPicker } from '../ui/BirthPicker.js';\n"
-        ],
-        [
-          "          <div class=\"onb-dock\" data-role=\"dock\">\n            <div style=\"font-size:13px;line-height:normal;color:var(--color-text-faint);text-align:center;\">${t(isStorageBlocked() ? 'error.storageBlocked' : 'onboarding.trust')}</div>\n            <button data-act=\"start\" type=\"button\" style=\"width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;\">${c.copy ? esc(c.copy.cta) : t('onboarding.cta')}</button>\n",
-          "          <div class=\"onb-dock\" data-role=\"dock\">\n            <div style=\"font-size:13px;line-height:normal;color:var(--color-text-faint);text-align:center;\">${t('onboarding.trust')}</div>\n            <button data-act=\"start\" type=\"button\" style=\"width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;\">${c.copy ? esc(c.copy.cta) : t('onboarding.cta')}</button>\n"
         ]
       ]
     },
@@ -1900,60 +1814,6 @@
         ]
       ]
     },
-    "web/join.js": {
-      "before": "3a484ad2e343f9317afe2c31f8f4d82eb8e7ea6b061f05c7b59c9fc530cb6e5b",
-      "after": "c2a4151768c1ba6707cdc796586bea40e67c83afef317a72b9b5d46deb968cfc",
-      "reverse": [
-        [
-          "import { joinUrlFor, appUrlFor } from './urls.js';\nimport { backTo } from './backTo.js';\nimport { upgradePersonBirth } from './savedPeople.js';\n",
-          "import { joinUrlFor, appUrlFor } from './urls.js';\nimport { upgradePersonBirth } from './savedPeople.js';\n"
-        ],
-        [
-          "      });\n    } catch { return void toast(t('share.failed'), { failed: true }); }\n    if (result === 'shared' || result === 'downloaded') {\n",
-          "      });\n    } catch { return void toast(t('share.failed')); }\n    if (result === 'shared' || result === 'downloaded') {\n"
-        ],
-        [
-          "    trackCardShareTap('all', 'web');\n    try { downloadCard(canvas, 'lumi-card.png'); } catch { return void toast(t('share.failed'), { failed: true }); }\n    trackShareComplete('all', 'web');\n",
-          "    trackCardShareTap('all', 'web');\n    try { downloadCard(canvas, 'lumi-card.png'); } catch { return void toast(t('share.failed')); }\n    trackShareComplete('all', 'web');\n"
-        ],
-        [
-          "    });\n  } catch { return void toast(t('share.failed'), { failed: true }); }\n  if (result === 'shared' || result === 'downloaded') {\n",
-          "    });\n  } catch { return void toast(t('share.failed')); }\n  if (result === 'shared' || result === 'downloaded') {\n"
-        ],
-        [
-          "  root.replaceChildren(wait);\n  globalThis.scrollTo?.(0, 0); // the form was scrolled to its button: the joined screen starts at its head\n\n",
-          "  root.replaceChildren(wait);\n\n"
-        ],
-        [
-          "      },\n      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { backTo(appUrlFor('#/')); } } // history can hold only the forward #board entry, so never a bare history.back()\n    );\n",
-          "      },\n      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { location.href = appUrlFor('#/'); } } // history can hold only the forward #board entry\n    );\n"
-        ],
-        [
-          "  const onPageShow = (e) => { if (e.persisted && !(boardOpen && latestRoom.openedAt) && moduleEl.isConnected) startGuestPoll(); };\n  // The balloon on a phone each: it has its own poll, which goes on while a board is up.\n  let balloon = null, gone = false;\n  if (meId && flag('v2Play') === true && flag('v2PlayInvite') === true && getLanguage() === 'ko') {\n    import('./play/guest.js').then(({ watchBalloon }) => {\n      if (gone) return;\n      balloon = watchBalloon({ slot: wrap, memberId: meId, room: () => latestRoom, reload: () => getRoom(roomId) });\n    }).catch(() => {}); // the room works without it; a reload asks for the file again\n  }\n\n  const teardown = () => {\n    gone = true;\n    balloon?.stop();\n    stopGuestPoll();\n",
-          "  const onPageShow = (e) => { if (e.persisted && !(boardOpen && latestRoom.openedAt) && moduleEl.isConnected) startGuestPoll(); };\n  const teardown = () => {\n    stopGuestPoll();\n"
-        ],
-        [
-          "       *   ★상수(12초)가 아니라 **폴링 주기**가 판정한다 — 기다림을 늘려서 초록을 만들지 않는다. */\n      if (balloon?.inGame()) return; // the board waits until the game is left\n      if (!boardOpen && !leftBoard && !packFailed && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {\n",
-          "       *   ★상수(12초)가 아니라 **폴링 주기**가 판정한다 — 기다림을 늘려서 초록을 만들지 않는다. */\n      if (!boardOpen && !leftBoard && !packFailed && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {\n"
-        ],
-        [
-          "          empty: t('board.empty'),\n          // The approved group mock (12/22) has a back button on every screen. The '#' keeps the document when there is\n          // no waiting entry to step back to (hashchange then shows the waiting room).\n          onBack: () => { backTo(`${location.pathname}${location.search}#`); },\n          locale: getLanguage(), // ★0172 — 호스트와 대칭(빈 자리 인원 판의 조사 해소)\n",
-          "          empty: t('board.empty'),\n          locale: getLanguage(), // ★0172 — 호스트와 대칭(빈 자리 인원 판의 조사 해소)\n"
-        ],
-        [
-          "\n/* A busy or failing server gets one quiet second try before the fallback: without the room read, a\n * two-person room is shown the old form and the guest is never asked for the birth hour and calendar. */\nconst READ_RETRY_WAIT_MS = 1000;\nconst PASSING_ERRORS = ['rate_limited', 'db_error', 'internal_error', 'db_connect_failed', 'config_missing', 'config_invalid', 'network'];\nasync function readTwice(read) {\n  try {\n    const res = await read();\n    if (!(isError(res) && PASSING_ERRORS.includes(res.error))) return res;\n  } catch { /* cut connection: one more try */ }\n  await new Promise((resolve) => setTimeout(resolve, READ_RETRY_WAIT_MS));\n  return read();\n}\n\n/**\n",
-          "\n/**\n"
-        ],
-        [
-          "  try {\n    const found = await readTwice(() => api.resolveCode(code));\n    if (found && !isError(found) && typeof found.roomId === 'string' && found.roomId) {\n      const room = await readTwice(() => api.getRoom(found.roomId));\n      if (room && !isError(room) && isV2Room(room)) return { route: 'v2', roomId: found.roomId, room };\n",
-          "  try {\n    const found = await api.resolveCode(code);\n    if (found && !isError(found) && typeof found.roomId === 'string' && found.roomId) {\n      const room = await api.getRoom(found.roomId);\n      if (room && !isError(room) && isV2Room(room)) return { route: 'v2', roomId: found.roomId, room };\n"
-        ],
-        [
-          "  renderProbing(root);\n  const room = await readTwice(() => getRoom(roomId)).catch(() => null);\n  _roomProbed = true;\n",
-          "  renderProbing(root);\n  const room = await getRoom(roomId).catch(() => null);\n  _roomProbed = true;\n"
-        ]
-      ]
-    },
     "web/play/open.js": {
       "before": "5d94e159445c80e2cd21ab04537607bf1e1f64783fa7c4c94456bdad873afe18",
       "after": "4594d9d610071e2e4faf03d2d9c185528acf782474193bb607efcdc5aff734b6",
@@ -2017,24 +1877,6 @@
         [
           "    };\n    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite, onCloseOff: () => closeOff(),\n      onReturn: () => { running = false; if (ended) finish(); else { follow(); askAgain(); } } });\n    follow = () => {\n      if (current.disposed || !lobby.listed()) return;\n      const now = seated(), seat = new Map(now.map((person, i) => [person.id, i]));\n      if (now.length < MIN_PLAYERS || (now.length === people.length && people.every((person, i) => now[i].id === person.id))) return;\n      const at = people.map(person => seat.get(person.id) ?? -1);\n      people.splice(0, people.length, ...now);\n      list.splice(0, list.length, ...now.map(({ name }) => ({ name })));\n      lobby.reseat(at);\n    };\n    follow();\n    if (flags.v2PlayInvite) offerBalloon();\n    return arrive;\n\n    /* One question to play.php. Without an answer the list stays as it is. */\n    async function offerBalloon() {\n      const { hostId } = room();\n      if (noPlay || !hostId) return;\n      try {\n        const { openTable, deviceKey } = await import('./table.js');\n        const device = deviceKey(id);\n        const open = (seats, more) => openTable({ roomId: id, memberId: hostId, key: device.key, seats, onAnswer: device.keep,\n          onError: error => { if (error.status === 404) device.drop(); }, ...more });\n        const probe = open(() => [], { poll: () => ({ stop() {} }) });\n        await probe.sync();\n        const [pack, screen] = await Promise.all([loadPlayPack('balloon'), import('./screens/balloon.js')]);\n        if (!pack || current.disposed) return;\n        balloon = { pack, openBalloon: screen.openBalloon, server: probe.info(), table: seats => open(seats) };\n        addGames();\n        lobby.refresh();\n      } catch (error) {\n        if (error.status >= 400 && error.status < 500 && error.status !== 429) noPlay = true;\n      }\n    }\n  }\n",
           "    };\n    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite,\n      onReturn: () => { running = false; if (ended) finish(); else askAgain(); } });\n    return arrive;\n  }\n"
-        ]
-      ]
-    },
-    "web/screens/v2-room-view.js": {
-      "before": "ceb2e68ccf9ef07f3620dadcfba4e55291014ac9d54c411e44e7d2838af4e14a",
-      "after": "3516794e95c9b5ee0dfe716fc12e2f1975f6b3b5b2e788a8692102c0dbeaba15",
-      "reverse": [
-        [
-          "    say(t('signal.action.copied'));\n  } catch { say(t('signal.invite.copyFailed'), { failed: true }); }             // code and QR stay on screen\n}\n",
-          "    say(t('signal.action.copied'));\n  } catch { say(t('signal.invite.copyFailed')); }             // code and QR stay on screen\n}\n"
-        ],
-        [
-          "     꺼짐 = gate null → 아래 room 옵션에 reveal 도 onLeave 포장도 0(요청 본문 · 화면 바이트 동일). 파티 방은 이 함수에 안 온다. */\n  let view = null;\n  let pickFail = null;               // made only when every resend failed: the other person is still waiting\n  const onPickLost = (lost) => {\n    if (!pickFail) {\n      if (!lost) return;\n      pickFail = ConnectionBanner({ message: t('error.generic'), retryLabel: t('offline.retry'), onRetry: () => gate.resendPick() });\n      view.before(pickFail.el);\n    }\n    if (lost) pickFail.show(); else pickFail.hide();\n  };\n  const gate = flag('v2PairReveal') === true && room.kind === 'pair'\n    ? createRevealGate({ roomId: room.id, meId, room, enabled: true, pick: pickRoom, fetchRoom: getRoom, poll: startPolling, onGone, onNet, onPickLost })\n    : null;\n",
-          "     꺼짐 = gate null → 아래 room 옵션에 reveal 도 onLeave 포장도 0(요청 본문 · 화면 바이트 동일). 파티 방은 이 함수에 안 온다. */\n  const gate = flag('v2PairReveal') === true && room.kind === 'pair'\n    ? createRevealGate({ roomId: room.id, meId, room, enabled: true, pick: pickRoom, fetchRoom: getRoom, poll: startPolling, onGone, onNet })\n    : null;\n"
-        ],
-        [
-          "  const differs = dayDiffers(room.day, today);\n  view = renderV2CoupleSteps(inputs.me, room.day, {\n    partner: { ...inputs.them, name: themName },\n",
-          "  const differs = dayDiffers(room.day, today);\n  const view = renderV2CoupleSteps(inputs.me, room.day, {\n    partner: { ...inputs.them, name: themName },\n"
         ]
       ]
     },
@@ -2129,44 +1971,6 @@
         [
           "        \"heading\": \"6. 약관의 변경 및 문의\",\n        \"body\": \"본 약관은 필요 시 개정될 수 있으며, 변경 시 서비스 화면을 통해 안내합니다. 문의는 아래로 연락해 주세요. 개발자(운영자): gluo(글루오) / 김경민, 문의 이메일: kenny@wemeet.co.kr\"\n      }\n",
           "        \"heading\": \"6. 약관의 변경 및 문의\",\n        \"body\": \"본 약관은 필요 시 개정될 수 있으며, 변경 시 서비스 화면을 통해 안내합니다. 문의는 아래로 연락해 주세요. [LEGAL-REVIEW: 사업자 정보 및 연락처 확정 필요]\"\n      }\n"
-        ]
-      ]
-    },
-    "public/assets/base.css": {
-      "before": "8113ef8884d85099b44fa1a10cb7785f43c22d67e857198178c57b427aa37219",
-      "after": "1879dc7999d431cb188f7b97ec1ff22ab97a66fc58abdfed12e7b24f363903a3",
-      "reverse": [
-        [
-          "}\n/* A play screen is the whole page (no tab bar): the bottom gutter goes too, or a light band shows under dark screens. */\n.screen-bleed:has(> .play-root) { margin-bottom: calc(-1 * var(--space-2xl)); }\n\n",
-          "}\n\n"
-        ],
-        [
-          "}\n/* 200% zoom (under 240px wide): the whole date placeholder stays inside the field; the field's size is set inline.\n * The button panel scrolls with the page there: fixed, it covers most of the form (Kenny 12/25 item 4). */\n@media (max-width: 240px) {\n  .onb-dock {\n    position: static;\n  }\n  .onboarding-profile:has(.onb-dock),\n  .onboarding-profile:has(.onb-dock > a) {\n    padding-bottom: env(safe-area-inset-bottom);\n  }\n  html:has(.onboarding-profile .onb-dock) {\n    scroll-padding-bottom: 0;\n  }\n  .onb-birth > input {\n    font-size: var(--type-h2-size) !important;\n  }\n}\n/* Large text: the field shrinks its letters so a whole typed date shows (same step as the join form). */\n.onb-birth { container-type: inline-size; }\n@container (max-width: 11.5em) {\n  .onb-birth > input {\n    font-size: 22px !important; /* beats the inline size */\n  }\n}\n.onb-content {\n",
-          "}\n.onb-content {\n"
-        ],
-        [
-          ".board-queue__act[data-act=\"open\"] { flex-grow: 2; }\n/* Large text: a step never gets narrower than its word, so the other steps give way (the list around the board sets overflow-wrap: anywhere). */\n.board-queue__act { overflow-wrap: break-word; }\n.board-queue__act--done { color: var(--color-accent-warm); }\n",
-          ".board-queue__act[data-act=\"open\"] { flex-grow: 2; }\n.board-queue__act--done { color: var(--color-accent-warm); }\n"
-        ],
-        [
-          "}\n.board-queue__gate-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }\n/* Large text: the buttons stack instead of cutting a word (the card list around them sets overflow-wrap: anywhere). */\n.board-queue__gate-btn { flex: 1 1 7em; overflow-wrap: break-word; }\n.board-queue__gate-btn[aria-pressed=\"true\"] { border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }\n.board-queue__remaining { margin: 0; text-align: center; }\n/* Face-down cards (approved P5 page, part 2). */\n.board-queue__pick { display: flex; flex-direction: column; gap: 12px; }\n.board-queue__pick[hidden], .board-star[hidden] { display: none; }\n[data-picks] .board-queue__title { line-height: 1.4; }\n/* Opened face-down cards leave the role grid: same card width as there, one column. */\n.board-opened { margin-top: var(--space-md); gap: var(--space-md); }\n.board-opened .board-card { width: auto; }\n.board-opened .board-hero .board-card { width: 100%; }\n.board-opened:empty { display: none; }\n.board-queue__turn { margin: 0; font-size: 16px; font-weight: 700; }\n.board-queue__backs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }\n.board-queue__back { display: block; min-width: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }\n.board-queue__back img { display: block; width: 100%; height: auto; }\n.board-queue__back[data-opened] { visibility: hidden; }\n.board-queue__back:disabled { opacity: .45; cursor: default; }\n/* Star joining (approved P5 page, part 1). */\n.board-star { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg) var(--space-md); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }\n/* At 320 the app page is 6px narrower on each side than the drawn one: take the drawn width there. */\n@media (max-width: 340px) { .board-star { margin-inline: calc(-1 * 6px); } }\n.board-star__title, .board-star__say, .board-star__note { margin: 0; }\n.board-star__title { font-size: 18px; font-weight: 700; }\n.board-star__say, .board-star__note { font-size: 15px; }\n.board-star__sky { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1 / 1; margin: 0 auto; }\n.board-star__sky--crowded { aspect-ratio: 5 / 8; }\n.board-star__sky--crowded .board-star__star { width: 52px; }\n.board-star__lines, .board-star__lines > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }\n.board-star__star { position: absolute; width: 64px; min-height: 64px; padding: 0; transform: translate(-50%, -26px); border: 0; background: none; color: var(--color-text); font: inherit; font-size: 14px; line-height: 1.3; text-align: center; cursor: pointer; }\n.board-star__art { display: block; }\n.board-star__star svg { display: block; width: 44px; height: 46px; margin: 0 auto; overflow: visible; }\n.board-star__star .f { fill: var(--color-surface); stroke: var(--talk-obj-wood-deep); stroke-width: 2; stroke-dasharray: 3, 3; }\n.board-star__name { padding: 1px 6px; border-radius: 6px; background: var(--color-surface); overflow-wrap: anywhere; }\n/* 9 to 12 people is not on the approved page: that layout keeps one clipped line. */\n.board-star__sky--crowded .board-star__name { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }\n.board-star__star[aria-pressed=\"true\"] { font-weight: 700; cursor: default; }\n.board-star__star:focus-visible, .board-queue__back:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }\n/* R4-14b 플립 시작 */\n",
-          "}\n.board-queue__gate-row { display: flex; gap: var(--space-sm); }\n.board-queue__gate-btn { flex: 1 1 0; }\n.board-queue__gate-btn[aria-pressed=\"true\"] { border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }\n.board-queue__remaining { margin: 0; text-align: center; }\n/* R4-14b 플립 시작 */\n"
-        ],
-        [
-          ".feedback-toast--action { pointer-events: auto; }\n/* No line limit (Kenny 12/25 item 1): the whole sentence stays readable with large text. */\n.feedback-toast__msg {\n",
-          ".feedback-toast--action { pointer-events: auto; }\n/* RC39 16e-r1: 두 줄까지. */\n.feedback-toast__msg {\n"
-        ],
-        [
-          "  min-width: 0;\n  white-space: normal;\n",
-          "  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n  white-space: normal;\n"
-        ],
-        [
-          "}\n/* A failed action shows the lilac \"!\" instead of the check (Kenny 12/25). */\n.feedback-toast__icon--fail {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background-color: var(--situation-bored);\n  color: var(--color-text);\n  font-size: 14px;\n  font-weight: 700;\n  line-height: 1;\n}\n.feedback-toast__icon--fail::after { content: none; }\n.feedback-toast__action {\n",
-          "}\n.feedback-toast__action {\n"
-        ],
-        [
-          "\n/* 200% zoom on a small phone (180-200px): the date example fits, the friend-mode switch stays in its card. */\n@media (max-width: 220px) {\n  #app .join-form [data-role=\"birth\"]::placeholder { font-size: var(--type-body-size); }\n  #app .room-waiting [role=\"switch\"] { flex-wrap: wrap; justify-content: flex-end; padding-inline: var(--space-sm) !important; }\n}\n\n/* 그림의 작은 움직임(Kenny 12/22 · 본 = 모임 놀이 시안의 눈 깜박임·두리번·흔들림·폴짝·숨기).\n",
-          "\n/* 그림의 작은 움직임(Kenny 12/22 · 본 = 모임 놀이 시안의 눈 깜박임·두리번·흔들림·폴짝·숨기).\n"
         ]
       ]
     },
@@ -2713,6 +2517,284 @@
         [
           "    } catch {\n      if (root.hidden || root.isConnected === false) return;\n      clear(active); const message = line(t('v2talk.unavailable')); message.setAttribute('role', 'status'); active.appendChild(message);\n",
           "    } catch {\n      if (root.hidden) return;\n      clear(active); const message = line(t('v2talk.unavailable')); message.setAttribute('role', 'status'); active.appendChild(message);\n"
+        ]
+      ]
+    },
+    ".Lumi_doc/design.md": {
+      "before": "776a72e71341feed1fb068c620f92f28e0fc01ca420bb0c140faac990be794c4",
+      "after": "07cd1ed63b4a3535dfea7f7a85836e8e333bfd6d69158d4f434aab866f8413f0",
+      "reverse": [
+        [
+          "\n**행운의 색 동그라미(2026-12-25 확정 시안 `lucky-colours`):** 모임 결과의 동그라미는 색 이름에 맞춘다. 청록 `--ok` · 살구 `--mascot-sun-body` · 라벤더 `--illus-number-frame` · 연두 `--mascot-cloud-body` · 코랄 `--lucky-coral`(`#EE8A78`, 새 토큰) · 아이보리 `--v2-die-face`(1px `--border-strong` 테두리) · 머스타드 `--mascot-star` · 인디고 `--primary` · 로즈 `--mascot-heart-body` · 민트 `--share-mascot-partner-body`. 이 칸에 한해 마스코트·primary 토큰의 색 값을 색 이름 표시에 쓴다. 표에 없는 이름은 라벤더.\n\n### 2.16 보드 큐 컴포넌트 토큰 (낭독 · 플립 · Echo) ★ LB\n",
+          "\n### 2.16 보드 큐 컴포넌트 토큰 (낭독 · 플립 · Echo) ★ LB\n"
+        ]
+      ]
+    },
+    "public/assets/base.css": {
+      "before": "8113ef8884d85099b44fa1a10cb7785f43c22d67e857198178c57b427aa37219",
+      "after": "98aa994425bc78bfb318f264bc99103070b488a34381019f2f844d6413a7ac03",
+      "reverse": [
+        [
+          "}\n/* A play screen is the whole page (no tab bar): the bottom gutter goes too, or a light band shows under dark screens. */\n.screen-bleed:has(> .play-root) { margin-bottom: calc(-1 * var(--space-2xl)); }\n\n",
+          "}\n\n"
+        ],
+        [
+          "}\n/* 200% zoom (under 240px wide): the whole date placeholder stays inside the field; the field's size is set inline.\n * The button panel scrolls with the page there: fixed, it covers most of the form (Kenny 12/25 item 4). */\n@media (max-width: 240px) {\n  .onb-dock {\n    position: static;\n  }\n  .onboarding-profile:has(.onb-dock),\n  .onboarding-profile:has(.onb-dock > a) {\n    padding-bottom: env(safe-area-inset-bottom);\n  }\n  html:has(.onboarding-profile .onb-dock) {\n    scroll-padding-bottom: 0;\n  }\n  .onb-birth > input {\n    font-size: var(--type-h2-size) !important;\n  }\n}\n/* Large text: the field shrinks its letters so a whole typed date shows (same step as the join form). */\n.onb-birth { container-type: inline-size; }\n@container (max-width: 11.5em) {\n  .onb-birth > input {\n    font-size: 22px !important; /* beats the inline size */\n  }\n}\n.onb-content {\n",
+          "}\n.onb-content {\n"
+        ],
+        [
+          ".board-queue__act[data-act=\"open\"] { flex-grow: 2; }\n/* Large text: a step never gets narrower than its word, so the other steps give way (the list around the board sets overflow-wrap: anywhere). */\n.board-queue__act { overflow-wrap: break-word; }\n.board-queue__act--done { color: var(--color-accent-warm); }\n",
+          ".board-queue__act[data-act=\"open\"] { flex-grow: 2; }\n.board-queue__act--done { color: var(--color-accent-warm); }\n"
+        ],
+        [
+          "}\n.board-queue__gate-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }\n/* Large text: the buttons stack instead of cutting a word (the card list around them sets overflow-wrap: anywhere). */\n.board-queue__gate-btn { flex: 1 1 7em; overflow-wrap: break-word; }\n.board-queue__gate-btn[aria-pressed=\"true\"] { border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }\n.board-queue__remaining { margin: 0; text-align: center; }\n/* Face-down cards (approved P5 page, part 2). */\n.board-queue__pick { display: flex; flex-direction: column; gap: 12px; }\n.board-queue__pick[hidden], .board-star[hidden] { display: none; }\n[data-picks] .board-queue__title { line-height: 1.4; }\n/* Opened face-down cards leave the role grid: same card width as there, one column. */\n.board-opened { margin-top: var(--space-md); gap: var(--space-md); }\n.board-opened .board-card { width: auto; }\n.board-opened .board-hero .board-card { width: 100%; }\n.board-opened:empty { display: none; }\n.board-queue__turn { margin: 0; font-size: 16px; font-weight: 700; }\n.board-queue__backs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }\n.board-queue__back { display: block; min-width: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }\n.board-queue__back img { display: block; width: 100%; height: auto; }\n.board-queue__back[data-opened] { visibility: hidden; }\n.board-queue__back:disabled { opacity: .45; cursor: default; }\n/* Star joining (approved P5 page, part 1). */\n.board-star { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg) var(--space-md); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }\n/* At 320 the app page is 6px narrower on each side than the drawn one: take the drawn width there. */\n@media (max-width: 340px) { .board-star { margin-inline: calc(-1 * 6px); } }\n.board-star__title, .board-star__say, .board-star__note { margin: 0; }\n.board-star__title { font-size: 18px; font-weight: 700; }\n.board-star__say, .board-star__note { font-size: 15px; }\n.board-star__sky { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1 / 1; margin: 0 auto; }\n/* 480px at normal text, taller with large text so names on several lines do not cover each other (1em = the 14px of the names). */\n.board-star__sky--crowded { font-size: 14px; aspect-ratio: 5 / 8; min-height: calc(480px + (1em - 14px) * 38); }\n.board-star__lines, .board-star__lines > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }\n.board-star__star { position: absolute; width: 64px; min-height: 64px; padding: 0; transform: translate(-50%, -26px); border: 0; background: none; color: var(--color-text); font: inherit; font-size: 14px; line-height: 1.3; text-align: center; cursor: pointer; }\n.board-star__art { display: block; }\n.board-star__star svg { display: block; width: 44px; height: 46px; margin: 0 auto; overflow: visible; }\n.board-star__star .f { fill: var(--color-surface); stroke: var(--talk-obj-wood-deep); stroke-width: 2; stroke-dasharray: 3, 3; }\n.board-star__name { padding: 1px 6px; border-radius: 6px; background: var(--color-surface); overflow-wrap: anywhere; }\n.board-star__sky--crowded .board-star__name { vertical-align: top; }\n.board-star__star[aria-pressed=\"true\"] { font-weight: 700; cursor: default; }\n.board-star__star:focus-visible, .board-queue__back:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }\n/* R4-14b 플립 시작 */\n",
+          "}\n.board-queue__gate-row { display: flex; gap: var(--space-sm); }\n.board-queue__gate-btn { flex: 1 1 0; }\n.board-queue__gate-btn[aria-pressed=\"true\"] { border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }\n.board-queue__remaining { margin: 0; text-align: center; }\n/* R4-14b 플립 시작 */\n"
+        ],
+        [
+          "\n/* Mascots on the eight still screens (mock 2026-12-25-still-screens-mascot, Kenny 12/25). Motion = the shared art-* rules. */\n.mascot--start { align-self: flex-start; }\n.mascot--center { align-self: center; }\n/* A small face in the empty right end of a title or banner; the padding keeps wrapped words off it. */\n.mascot-beside { position: relative; padding-inline-end: 52px; }\n.mascot-beside > .mascot { position: absolute; right: 0; top: 0; bottom: 0; margin: auto 0; }\n.conn-banner.mascot-beside { padding-inline-end: 72px; }\n.conn-banner.mascot-beside > .mascot { right: var(--space-xl); }\n.people-header > .mascot { margin: -4px auto -4px 10px; }\n/* When title, face and buttons do not fit in one row, the buttons take the next one. */\n.people-header:has(> .mascot) { flex-wrap: wrap; }\n.people-header > .mascot ~ * { margin-inline-start: auto; }\n\n/* W4-1 표시명 = 상세 진입 버튼(링크형). 색 단독 아님 → 밑줄로도 탭 가능 표시. */\n",
+          "\n/* W4-1 표시명 = 상세 진입 버튼(링크형). 색 단독 아님 → 밑줄로도 탭 가능 표시. */\n"
+        ],
+        [
+          ".feedback-toast--action { pointer-events: auto; }\n/* No line limit (Kenny 12/25 item 1): the whole sentence stays readable with large text. */\n.feedback-toast__msg {\n",
+          ".feedback-toast--action { pointer-events: auto; }\n/* RC39 16e-r1: 두 줄까지. */\n.feedback-toast__msg {\n"
+        ],
+        [
+          "  min-width: 0;\n  white-space: normal;\n",
+          "  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n  white-space: normal;\n"
+        ],
+        [
+          "}\n/* A failed action shows the lilac \"!\" instead of the check (Kenny 12/25). */\n.feedback-toast__icon--fail {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background-color: var(--situation-bored);\n  color: var(--color-text);\n  font-size: 14px;\n  font-weight: 700;\n  line-height: 1;\n}\n.feedback-toast__icon--fail::after { content: none; }\n.feedback-toast__action {\n",
+          "}\n.feedback-toast__action {\n"
+        ],
+        [
+          "\n/* 200% zoom on a small phone (180-200px): the date example fits, the friend-mode switch stays in its card. */\n@media (max-width: 220px) {\n  #app .join-form [data-role=\"birth\"]::placeholder { font-size: var(--type-body-size); }\n  #app .room-waiting [role=\"switch\"] { flex-wrap: wrap; justify-content: flex-end; padding-inline: var(--space-sm) !important; }\n}\n\n/* 그림의 작은 움직임(Kenny 12/22 · 본 = 모임 놀이 시안의 눈 깜박임·두리번·흔들림·폴짝·숨기).\n",
+          "\n/* 그림의 작은 움직임(Kenny 12/22 · 본 = 모임 놀이 시안의 눈 깜박임·두리번·흔들림·폴짝·숨기).\n"
+        ]
+      ]
+    },
+    "public/assets/play.css": {
+      "before": "2ea0d9f6c746340b3b07cda7ebaf45a212a3a02f83de47a4b6fa5cd4f279576a",
+      "after": "33caf2b485899838a5f3df6bc330f61bd719668a50581b9d09c4831b711e084a",
+      "reverse": [
+        [
+          ".play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }\n/* 200% zoom: two cards a row would break the Korean names mid-phrase. */\n@media (max-width: 240px) { .play-root .games { grid-template-columns: minmax(0, 1fr); } }\n.play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }\n",
+          ".play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }\n.play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }\n"
+        ],
+        [
+          ".play-root .who .name b { text-align: center; }\n.play-root .who .name small:empty { display: none; } /* not picked: no gap for a number that is not there */\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n",
+          ".play-root .who .name b { text-align: center; }\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n"
+        ],
+        [
+          " * m-hide = eyes shut while something is secret, m-peek = shut, then a quick look around, m-hop = glad. */\n/* The app-wide eye rule of base.css must not add a second blink to eyes the mockup already blinks or moves. */\n.play-root :is(.eye, .look) circle[fill$=\"-ink)\"] { animation: none; }\n.play-root :is(.m-hide, .hold, .game:disabled) .eye { animation: play-shut 7s linear infinite; }\n.play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root .m-hop .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root .duo .won svg { transform-origin: 50% 100%; animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n",
+          " * m-hide = eyes shut while something is secret, m-peek = shut, then a quick look around, m-hop = glad. */\n.play-root :is(.m-hide, .hold, .game:disabled) .eye { animation: play-shut 7s linear infinite; }\n.play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root :is(.m-hop, .votes, .tally > span:has(em), .bars > div:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root :is(.names, .whos) [aria-pressed=\"true\"] .mv { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button[aria-pressed=\"true\"] svg, .play-root .duo .won svg { transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n"
+        ],
+        [
+          ".play-root .sum { display: flex; flex-direction: column; gap: 14px; }\n.play-root .sum .mv { animation-duration: 6s; }\n.play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; max-width: 84px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n",
+          ".play-root .sum { display: flex; flex-direction: column; gap: 14px; }\n.play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n"
+        ],
+        [
+          ".play-root .luck i { flex: none; width: 2.16em; height: 2.16em; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 2.16em; }\n/* The dot takes the colour of its name (2026-12-25-lucky-colours.html). A name not listed, such as a\n * Vietnamese one, keeps the lavender above. The names are those of content/ko/lucky.json. */\n.play-root .luck i[data-color=\"청록\"] { background: var(--ok); }\n.play-root .luck i[data-color=\"살구\"] { background: var(--mascot-sun-body); }\n.play-root .luck i[data-color=\"라벤더\"] { background: var(--illus-number-frame); }\n.play-root .luck i[data-color=\"연두\"] { background: var(--mascot-cloud-body); }\n.play-root .luck i[data-color=\"코랄\"] { background: var(--lucky-coral); }\n.play-root .luck i[data-color=\"아이보리\"] { background: var(--v2-die-face); border: 1px solid var(--border-strong); }\n.play-root .luck i[data-color=\"머스타드\"] { background: var(--mascot-star); }\n.play-root .luck i[data-color=\"인디고\"] { background: var(--primary); }\n.play-root .luck i[data-color=\"로즈\"] { background: var(--mascot-heart-body); }\n.play-root .luck i[data-color=\"민트\"] { background: var(--share-mascot-partner-body); }\n@media (max-width: 279px) { .play-root .luck { grid-template-columns: 1fr; } }\n",
+          ".play-root .luck i { flex: none; width: 2.16em; height: 2.16em; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 2.16em; }\n@media (max-width: 279px) { .play-root .luck { grid-template-columns: 1fr; } }\n"
+        ]
+      ]
+    },
+    "public/assets/tokens.css": {
+      "before": "6b94ec2cf236c8d7cde02f91800187291064bd382c78bbe94ef8eaed16de97dd",
+      "after": "1401d6e0110dd014fbe4b22c15be2b6e1dca5816a07fdfb9fe0170e8a827985c",
+      "reverse": [
+        [
+          "  --situation-work:  #E5E8F1; /* 💼 회사 — 슬레이트 블루그레이(집중) */\n  --party-ink: #8A5A34; /* 모임 방 머리의 인원 수(mock-group 167·168) · 값은 play-tokens.css 와 같다. */\n  --wood: #E9C99A;      /* 모임 방 불꽃 속(mock-group 168). 놀이 시트 없이도 필요하다 · 값은 play-tokens.css 와 같다. */\n\n",
+          "  --situation-work:  #E5E8F1; /* 💼 회사 — 슬레이트 블루그레이(집중) */\n\n"
+        ],
+        [
+          "  --illus-curry-steam:   #D8C4A8;\n  --lucky-coral:         #EE8A78; /* 행운의 색 이름 「코랄」 동그라미 전용(2026-12-25 확정 시안) */\n\n",
+          "  --illus-curry-steam:   #D8C4A8;\n\n"
+        ]
+      ]
+    },
+    "tools/comp-mirror-diff.mjs": {
+      "before": "66ade1497e407bfb7a82f922003110c6c573bbb4abe5c8d282bcc674e6bdfbb8",
+      "after": "1796966761b91fd8b436f3760f856338ab8088a4f2d33e82ecdf94b0cead2512",
+      "reverse": [
+        [
+          "\n/**\n * Differences between an old comp and the product that a later approved mock asked for, one exact line each.\n * 6b: product side = the peach top tint (dc56f9eb) and the flame's two fills (bd2c17eb), both approved mock-group\n * frames 167/168. Comp side = the plain background, the code label (13px, muted), then the summon box and its sun,\n * removed by REC_BUILD_1224 B4 (e6a3c241).\n */\nexport const BIND_APPROVED = {\n  'web/screens/room-waiting.js': {\n    onlyLive: ['background:#FBFAF7', 'font-size:13px', 'color:#6E6A63',\n      'background:#F9E8D6', 'padding:15px 18px', 'gap:12px', 'width:32px', 'height:32px', 'display:inline-block',\n      'stroke:#E3A878', 'fill:#EBB585', 'fill:#8A5A34', 'fill:none', 'stroke:#8A5A34'],\n    onlyMirror: ['background:linear-gradient(180deg,#F9E8D6 0,transparent 200px),#FBFAF7', 'fill:#E39A6A', 'fill:#E9C99A'], // --wood is in tokens.css, so it resolves\n  },\n};\n\n/** What is left of a compareBind result after BIND_APPROVED. `stale` = approved lines that no longer differ (remove them). */\nexport function unapprovedBind(bindPath, diff, approved = BIND_APPROVED) {\n  const ok = approved[bindPath] || { onlyLive: [], onlyMirror: [] };\n  const left = (side) => diff[side].filter((d) => !ok[side].includes(d));\n  const stale = ['onlyLive', 'onlyMirror'].flatMap((side) => ok[side].filter((d) => !diff[side].includes(d)));\n  return { onlyLive: left('onlyLive'), onlyMirror: left('onlyMirror'), stale };\n}\n\n/**\n",
+          "\n/**\n"
+        ]
+      ]
+    },
+    "tools/comp-mirror-diff.test.mjs": {
+      "before": "6c4c827b73693b0ed8b2167d71b2c42558f87821edbe5bac0dd4d89f31cc7b1c",
+      "after": "1510bb6561d75ce343290061907128381d5399afb31bcf5fe0d597df3387c087",
+      "reverse": [
+        [
+          "import { dirname, join, normalize } from 'node:path';\nimport { extractArtboard, mapRows, MARGIN_WARN, artboardIds, bindOwnedHtml, mirrorHtml, declarations, loadTokens, compareBind, BIND_APPROVED, unapprovedBind } from './comp-mirror-diff.mjs';\nimport { BLOCKS, appliesTo } from './comp-block-manifest.mjs';\n",
+          "import { dirname, join, normalize } from 'node:path';\nimport { extractArtboard, mapRows, MARGIN_WARN, artboardIds, bindOwnedHtml, mirrorHtml, declarations, loadTokens, compareBind } from './comp-mirror-diff.mjs';\nimport { BLOCKS, appliesTo } from './comp-block-manifest.mjs';\n"
+        ],
+        [
+          "  assert.deepEqual(declarations(scoped, tokens), declarations(html.slice(0, start) + html.slice(end, gone), tokens));\n  // Exact list (sources in BIND_APPROVED), so any other difference still fails, here and in the gate.\n  const diff = compareBind(path, 'web/screens/room-waiting.js', tokens, anchors);\n  assert.deepEqual(diff, BIND_APPROVED['web/screens/room-waiting.js']);\n  assert.deepEqual(unapprovedBind('web/screens/room-waiting.js', diff), { onlyLive: [], onlyMirror: [], stale: [] });\n  assert.deepEqual(unapprovedBind('web/screens/room-waiting.js', { onlyLive: [...diff.onlyLive.slice(1), 'gap:99px'], onlyMirror: diff.onlyMirror }),\n    { onlyLive: ['gap:99px'], onlyMirror: [], stale: ['background:#FBFAF7'] });\n  assert.deepEqual(unapprovedBind('web/screens/room-solo.js', { onlyLive: ['font-size:13px'], onlyMirror: [] }).onlyLive, ['font-size:13px']);\n  const old = anchors.map(({ supersededBy, src, ...a }) => a);\n",
+          "  assert.deepEqual(declarations(scoped, tokens), declarations(html.slice(0, start) + html.slice(end, gone), tokens));\n  // Exact list, so any other difference still fails. Product side: the peach top tint (dc56f9eb) and the flame's two fills\n  // (bd2c17eb), both mock 167/168. Old comp side: the plain background, the code label (13px, muted), then the removed summon box and its sun (e6a3c241).\n  assert.deepEqual(compareBind(path, 'web/screens/room-waiting.js', tokens, anchors), {\n    onlyLive: ['background:#FBFAF7', 'font-size:13px', 'color:#6E6A63',\n      'background:#F9E8D6', 'padding:15px 18px', 'gap:12px', 'width:32px', 'height:32px', 'display:inline-block',\n      'stroke:#E3A878', 'fill:#EBB585', 'fill:#8A5A34', 'fill:none', 'stroke:#8A5A34'],\n    onlyMirror: ['background:linear-gradient(180deg,#F9E8D6 0,transparent 200px),#FBFAF7', 'fill:#E39A6A', 'fill:var(--wood)'],\n  });\n  const old = anchors.map(({ supersededBy, src, ...a }) => a);\n"
+        ]
+      ]
+    },
+    "web/join.js": {
+      "before": "3a484ad2e343f9317afe2c31f8f4d82eb8e7ea6b061f05c7b59c9fc530cb6e5b",
+      "after": "173e2f2cfdd21819b6f6274f1d02d7f763df220088233dea0d88da2ad0add713",
+      "reverse": [
+        [
+          "import { ConnectionBanner } from './ui/ConnectionBanner.js';\nimport { Mascot } from './ui/mascot.js';\nimport { ShareCard } from './ui/ShareCard.js';\n",
+          "import { ConnectionBanner } from './ui/ConnectionBanner.js';\nimport { ShareCard } from './ui/ShareCard.js';\n"
+        ],
+        [
+          "import { joinUrlFor, appUrlFor } from './urls.js';\nimport { backTo } from './backTo.js';\nimport { upgradePersonBirth } from './savedPeople.js';\n",
+          "import { joinUrlFor, appUrlFor } from './urls.js';\nimport { upgradePersonBirth } from './savedPeople.js';\n"
+        ],
+        [
+          "      });\n    } catch { return void toast(t('share.failed'), { failed: true }); }\n    if (result === 'shared' || result === 'downloaded') {\n",
+          "      });\n    } catch { return void toast(t('share.failed')); }\n    if (result === 'shared' || result === 'downloaded') {\n"
+        ],
+        [
+          "    trackCardShareTap('all', 'web');\n    try { downloadCard(canvas, 'lumi-card.png'); } catch { return void toast(t('share.failed'), { failed: true }); }\n    trackShareComplete('all', 'web');\n",
+          "    trackCardShareTap('all', 'web');\n    try { downloadCard(canvas, 'lumi-card.png'); } catch { return void toast(t('share.failed')); }\n    trackShareComplete('all', 'web');\n"
+        ],
+        [
+          "    });\n  } catch { return void toast(t('share.failed'), { failed: true }); }\n  if (result === 'shared' || result === 'downloaded') {\n",
+          "    });\n  } catch { return void toast(t('share.failed')); }\n  if (result === 'shared' || result === 'downloaded') {\n"
+        ],
+        [
+          "  const wrap = el('section', 'stack--loose stack');\n  const face = Mascot({ kind: 'moon', size: 96 }); // mock 12/25 screen 2\n  face.classList.add('mascot--start');\n  wrap.appendChild(face);\n  wrap.appendChild(\n",
+          "  const wrap = el('section', 'stack--loose stack');\n  wrap.appendChild(\n"
+        ],
+        [
+          "  root.replaceChildren(wait);\n  globalThis.scrollTo?.(0, 0); // the form was scrolled to its button: the joined screen starts at its head\n\n",
+          "  root.replaceChildren(wait);\n\n"
+        ],
+        [
+          "      },\n      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { backTo(appUrlFor('#/')); } } // history can hold only the forward #board entry, so never a bare history.back()\n    );\n",
+          "      },\n      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { location.href = appUrlFor('#/'); } } // history can hold only the forward #board entry\n    );\n"
+        ],
+        [
+          "  const onPageShow = (e) => { if (e.persisted && !(boardOpen && latestRoom.openedAt) && moduleEl.isConnected) startGuestPoll(); };\n  // The balloon on a phone each: it has its own poll, which goes on while a board is up.\n  let balloon = null, gone = false;\n  if (meId && flag('v2Play') === true && flag('v2PlayInvite') === true && getLanguage() === 'ko') {\n    import('./play/guest.js').then(({ watchBalloon }) => {\n      if (gone) return;\n      balloon = watchBalloon({ slot: wrap, memberId: meId, room: () => latestRoom, reload: () => getRoom(roomId) });\n    }).catch(() => {}); // the room works without it; a reload asks for the file again\n  }\n\n  const teardown = () => {\n    gone = true;\n    balloon?.stop();\n    stopGuestPoll();\n",
+          "  const onPageShow = (e) => { if (e.persisted && !(boardOpen && latestRoom.openedAt) && moduleEl.isConnected) startGuestPoll(); };\n  const teardown = () => {\n    stopGuestPoll();\n"
+        ],
+        [
+          "       *   ★상수(12초)가 아니라 **폴링 주기**가 판정한다 — 기다림을 늘려서 초록을 만들지 않는다. */\n      if (balloon?.inGame()) return; // the board waits until the game is left\n      if (!boardOpen && !leftBoard && !packFailed && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {\n",
+          "       *   ★상수(12초)가 아니라 **폴링 주기**가 판정한다 — 기다림을 늘려서 초록을 만들지 않는다. */\n      if (!boardOpen && !leftBoard && !packFailed && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {\n"
+        ],
+        [
+          "          empty: t('board.empty'),\n          // The approved group mock (12/22) has a back button on every screen. The '#' keeps the document when there is\n          // no waiting entry to step back to (hashchange then shows the waiting room).\n          onBack: () => { backTo(`${location.pathname}${location.search}#`); },\n          locale: getLanguage(), // ★0172 — 호스트와 대칭(빈 자리 인원 판의 조사 해소)\n",
+          "          empty: t('board.empty'),\n          locale: getLanguage(), // ★0172 — 호스트와 대칭(빈 자리 인원 판의 조사 해소)\n"
+        ],
+        [
+          "\n/* A busy or failing server gets one quiet second try before the fallback: without the room read, a\n * two-person room is shown the old form and the guest is never asked for the birth hour and calendar. */\nconst READ_RETRY_WAIT_MS = 1000;\nconst PASSING_ERRORS = ['rate_limited', 'db_error', 'internal_error', 'db_connect_failed', 'config_missing', 'config_invalid', 'network'];\nasync function readTwice(read) {\n  try {\n    const res = await read();\n    if (!(isError(res) && PASSING_ERRORS.includes(res.error))) return res;\n  } catch { /* cut connection: one more try */ }\n  await new Promise((resolve) => setTimeout(resolve, READ_RETRY_WAIT_MS));\n  return read();\n}\n\n/**\n",
+          "\n/**\n"
+        ],
+        [
+          "  try {\n    const found = await readTwice(() => api.resolveCode(code));\n    if (found && !isError(found) && typeof found.roomId === 'string' && found.roomId) {\n      const room = await readTwice(() => api.getRoom(found.roomId));\n      if (room && !isError(room) && isV2Room(room)) return { route: 'v2', roomId: found.roomId, room };\n",
+          "  try {\n    const found = await api.resolveCode(code);\n    if (found && !isError(found) && typeof found.roomId === 'string' && found.roomId) {\n      const room = await api.getRoom(found.roomId);\n      if (room && !isError(room) && isV2Room(room)) return { route: 'v2', roomId: found.roomId, room };\n"
+        ],
+        [
+          "  renderProbing(root);\n  const room = await readTwice(() => getRoom(roomId)).catch(() => null);\n  _roomProbed = true;\n",
+          "  renderProbing(root);\n  const room = await getRoom(roomId).catch(() => null);\n  _roomProbed = true;\n"
+        ],
+        [
+          "        const view = v2Slot(root).appendChild(roomGoneView(full ? 'full' : 'gone', v2Home()));\n        const message = view.querySelector('.v2-room__gone-line');\n        message?.setAttribute('tabindex', '-1'); // the pressed button is gone: focus the message\n        return void message?.focus({ preventScroll: true });\n      }\n",
+          "        const view = v2Slot(root).appendChild(roomGoneView(full ? 'full' : 'gone', v2Home()));\n        view.firstElementChild?.setAttribute('tabindex', '-1'); // the pressed button is gone: focus the message\n        return void view.firstElementChild?.focus({ preventScroll: true });\n      }\n"
+        ]
+      ]
+    },
+    "web/play/screens/ending.js": {
+      "before": "228dcf5823717be5ab108cd5f014ef1d1c97b243b5313bddf373cdde6d7c5413",
+      "after": "8e1db519280ef369cec3bea5d76eb3d771a721f984b70b8dc7bd43972a655fb3",
+      "reverse": [
+        [
+          "\n  /* The card on screen last, so that Back from the pair's overview returns to it. */\n  let shown = null;\n\n  /* Frames 12-15 and 18: one picture and one sentence per card. */\n  function showDeck(deck) {\n    shown = deck;\n    const { cards, at, title, seat, first, before = 0, done } = deck;\n",
+          "\n  /* Frames 12-15 and 18: one picture and one sentence per card. */\n  function showDeck(deck) {\n    const { cards, at, title, seat, first, before = 0, done } = deck;\n"
+        ],
+        [
+          "  /* ---- gathered page ---- */\n  // Frame s29: each face on the page sways 0.73 later than the one before (from 2.49, over 5 s).\n  let turn = 0;\n  const staggered = (name, width) => face(name, { width, delay: ((2.49 + turn++ * 0.73) % 5).toFixed(2) });\n\n  const row = (seats, small, strong, note) => {\n    const pic = el('span', seats.length > 1 ? 'pic pic--two' : 'pic');\n    for (const i of seats) add(pic, drawn('span', '', staggered(faceName(i), seats.length > 1 ? 32 : 48)));\n    const words = add(el('span'), el('small', '', small), el('strong', '', strong));\n",
+          "  /* ---- gathered page ---- */\n  const row = (seats, small, strong, note) => {\n    const pic = el('span', seats.length > 1 ? 'pic pic--two' : 'pic');\n    for (const i of seats) add(pic, drawn('span', '', face(faceName(i), { width: seats.length > 1 ? 32 : 48 })));\n    const words = add(el('span'), el('small', '', small), el('strong', '', strong));\n"
+        ],
+        [
+          "    const pic = drawn('span', 'pic', '<svg viewBox=\"0 0 48 48\" width=\"50\" height=\"50\" aria-hidden=\"true\">'\n      + `<g transform=\"translate(0 10) scale(.52)\">${staggered('heart', 54)}</g>`\n      + `<g transform=\"translate(20 10) scale(.52)\">${staggered('cloud', 54)}</g></svg>`);\n    return add(el('li'), pic, add(el('span'), el('small', '', t('group.all')), el('strong', '', t('role.mvp'))));\n",
+          "    const pic = drawn('span', 'pic', '<svg viewBox=\"0 0 48 48\" width=\"50\" height=\"50\" aria-hidden=\"true\">'\n      + `<g transform=\"translate(0 10) scale(.52)\">${face('heart', { width: 54 })}</g>`\n      + `<g transform=\"translate(20 10) scale(.52)\">${face('cloud', { width: 54 })}</g></svg>`);\n    return add(el('li'), pic, add(el('span'), el('small', '', t('group.all')), el('strong', '', t('role.mvp'))));\n"
+        ],
+        [
+          "      const lucky = (mark, key, value) => add(el('span'), mark, add(el('span'), el('span', '', t(key)), el('b', '', String(value))));\n      const dot = el('i');\n      // play.css paints the dot by this name; a name it does not know keeps the lavender.\n      dot.setAttribute('data-color', color);\n      add(box, add(el('div', 'luck'), lucky(dot, 'lucky.color', color), lucky(el('i', '', String(number)), 'lucky.number', number)));\n    }\n",
+          "      const lucky = (mark, key, value) => add(el('span'), mark, add(el('span'), el('span', '', t(key)), el('b', '', String(value))));\n      add(box, add(el('div', 'luck'), lucky(el('i'), 'lucky.color', color), lucky(el('i', '', String(number)), 'lucky.number', number)));\n    }\n"
+        ],
+        [
+          "  function showSum(seat) {\n    const back = !pair ? showPick : () => (shown ? showDeck(shown) : start());\n    shell.show({\n",
+          "  function showSum(seat) {\n    const back = pair ? () => start() : showPick;\n    shell.show({\n"
+        ],
+        [
+          "      paint(body, foot) {\n        turn = 0;\n        const sum = el('div', 'sum');\n",
+          "      paint(body, foot) {\n        const sum = el('div', 'sum');\n"
+        ],
+        [
+          "          const node = button('', '', () => { if (i !== seat) showSum(i); });\n          node.innerHTML = staggered(faceName(i), 36);\n          node.setAttribute('aria-pressed', String(i === seat));\n",
+          "          const node = button('', '', () => { if (i !== seat) showSum(i); });\n          node.innerHTML = face(faceName(i), { width: 36 });\n          node.setAttribute('aria-pressed', String(i === seat));\n"
+        ]
+      ]
+    },
+    "web/screens/onboarding.js": {
+      "before": "ae32d1a28310bd2e05d37c934d20da7d4ab068b7289db63e3b8b5c96832983d8",
+      "after": "ba643536e4cfbb94c5b8d7bd410a9dce6cbb9560363240b0b1fcb7cb1000fd51",
+      "reverse": [
+        [
+          "import { t } from '../i18nClient.js';\nimport { isStorageBlocked } from '../identity.js';\nimport { mountBirthPicker } from '../ui/BirthPicker.js';\nimport { Mascot } from '../ui/mascot.js';\nimport { birthErrorLabels } from '../ui/birthField.js';\n",
+          "import { t } from '../i18nClient.js';\nimport { mountBirthPicker } from '../ui/BirthPicker.js';\nimport { birthErrorLabels } from '../ui/birthField.js';\n"
+        ],
+        [
+          "          <div class=\"onb-dock\" data-role=\"dock\">\n            <div style=\"font-size:13px;line-height:normal;color:var(--color-text-faint);text-align:center;\">${t(isStorageBlocked() ? 'error.storageBlocked' : 'onboarding.trust')}</div>\n            <button data-act=\"start\" type=\"button\" style=\"width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;\">${c.copy ? esc(c.copy.cta) : t('onboarding.cta')}</button>\n",
+          "          <div class=\"onb-dock\" data-role=\"dock\">\n            <div style=\"font-size:13px;line-height:normal;color:var(--color-text-faint);text-align:center;\">${t('onboarding.trust')}</div>\n            <button data-act=\"start\" type=\"button\" style=\"width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;\">${c.copy ? esc(c.copy.cta) : t('onboarding.cta')}</button>\n"
+        ],
+        [
+          "  container.innerHTML = onboardingHtml(ctx);\n  // The later birth form (mock 12/25 screen 7).\n  const title = ctx?.copy ? container.querySelector('h1') : null;\n  if (title) {\n    title.classList.add('mascot-beside');\n    title.appendChild(Mascot({ kind: 'moon', size: 40 }));\n  }\n\n",
+          "  container.innerHTML = onboardingHtml(ctx);\n\n"
+        ]
+      ]
+    },
+    "web/screens/people-list.js": {
+      "before": "a4eb4089dc901e3896295a85ae69864b46835437a0d9903d866d9127ac4267f9",
+      "after": "9de3a1b80b5a71060fe0bc53157297a028d2769d71cbd19b20bcb3a54db35cfd",
+      "reverse": [
+        [
+          "import { ensureV2Styles } from './v2-skeleton-bits.js';\nimport { Mascot } from '../ui/mascot.js';\n\n",
+          "import { ensureV2Styles } from './v2-skeleton-bits.js';\n\n"
+        ],
+        [
+          "  container.innerHTML = peopleListHtml(ctx);\n  // With at least one saved person (mock 12/25 screen 8). The empty list has its own picture.\n  if (ctx?.hasAnyPeople) container.querySelector('.people-header h1')?.after(Mascot({ kind: 'cloud', size: 40 }));\n\n",
+          "  container.innerHTML = peopleListHtml(ctx);\n\n"
+        ]
+      ]
+    },
+    "web/screens/v2-room-view.js": {
+      "before": "ceb2e68ccf9ef07f3620dadcfba4e55291014ac9d54c411e44e7d2838af4e14a",
+      "after": "a84bbac556b2487cfb41c59f9375bab206d71e66b49fd934fde11b218ef6eae3",
+      "reverse": [
+        [
+          "import { ConnectionBanner } from '../ui/ConnectionBanner.js';\nimport { Mascot } from '../ui/mascot.js';\nimport { renderTo as renderQrTo } from '../qr.js';\n",
+          "import { ConnectionBanner } from '../ui/ConnectionBanner.js';\nimport { renderTo as renderQrTo } from '../qr.js';\n"
+        ],
+        [
+          "  root.setAttribute('data-room-state', kind);\n  // Only these two have the moon (mock 12/25 screens 3 and 4); \"gone\" and \"can't open\" were not drawn.\n  if (kind === 'full' || kind === 'createFailed') {\n    const face = Mascot({ kind: 'moon', size: 96 });\n    face.classList.add('mascot--center');\n    root.appendChild(face);\n  }\n  root.appendChild(line('v2-room__gone-line', t(key)));\n",
+          "  root.setAttribute('data-room-state', kind);\n  root.appendChild(line('v2-room__gone-line', t(key)));\n"
+        ],
+        [
+          "    say(t('signal.action.copied'));\n  } catch { say(t('signal.invite.copyFailed'), { failed: true }); }             // code and QR stay on screen\n}\n",
+          "    say(t('signal.action.copied'));\n  } catch { say(t('signal.invite.copyFailed')); }             // code and QR stay on screen\n}\n"
+        ],
+        [
+          "     꺼짐 = gate null → 아래 room 옵션에 reveal 도 onLeave 포장도 0(요청 본문 · 화면 바이트 동일). 파티 방은 이 함수에 안 온다. */\n  let view = null;\n  let pickFail = null;               // made only when every resend failed: the other person is still waiting\n  const onPickLost = (lost) => {\n    if (!pickFail) {\n      if (!lost) return;\n      pickFail = ConnectionBanner({ message: t('error.generic'), retryLabel: t('offline.retry'), onRetry: () => gate.resendPick() });\n      pickFail.el.classList.add('mascot-beside'); // mock 12/25 screen 5: this banner only, not the connection ones\n      pickFail.el.appendChild(Mascot({ kind: 'moon', size: 40 }));\n      view.before(pickFail.el);\n    }\n    if (lost) pickFail.show(); else pickFail.hide();\n  };\n  const gate = flag('v2PairReveal') === true && room.kind === 'pair'\n    ? createRevealGate({ roomId: room.id, meId, room, enabled: true, pick: pickRoom, fetchRoom: getRoom, poll: startPolling, onGone, onNet, onPickLost })\n    : null;\n",
+          "     꺼짐 = gate null → 아래 room 옵션에 reveal 도 onLeave 포장도 0(요청 본문 · 화면 바이트 동일). 파티 방은 이 함수에 안 온다. */\n  const gate = flag('v2PairReveal') === true && room.kind === 'pair'\n    ? createRevealGate({ roomId: room.id, meId, room, enabled: true, pick: pickRoom, fetchRoom: getRoom, poll: startPolling, onGone, onNet })\n    : null;\n"
+        ],
+        [
+          "  const differs = dayDiffers(room.day, today);\n  view = renderV2CoupleSteps(inputs.me, room.day, {\n    partner: { ...inputs.them, name: themName },\n",
+          "  const differs = dayDiffers(room.day, today);\n  const view = renderV2CoupleSteps(inputs.me, room.day, {\n    partner: { ...inputs.them, name: themName },\n"
+        ],
+        [
+          "  const h1 = document.createElement('h1');\n  h1.className = 'v2-room__join-title mascot-beside';\n  h1.textContent = t('v2room.joinQ');\n  h1.appendChild(Mascot({ kind: 'cloud', size: 40 })); // mock 12/25 screen 6\n  q.appendChild(h1);\n",
+          "  const h1 = document.createElement('h1');\n  h1.className = 'v2-room__join-title';\n  h1.textContent = t('v2room.joinQ');\n  q.appendChild(h1);\n"
         ]
       ]
     }
