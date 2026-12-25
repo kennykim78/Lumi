@@ -17,9 +17,10 @@ export const INTRO_SEEN_KEY = 'lumi:introSeen';
 const TOTAL = 3;
 
 /** 저장소가 막힌 기기에서는 안 본 것으로 읽는다(그때도 건너뛰기로 바로 지나갈 수 있다). */
-export function introSeen(store = globalThis.localStorage) {
+export function introSeen(store) {
   try {
-    return store.getItem(INTRO_SEEN_KEY) === '1';
+    // Read the global inside the try: with storage blocked the getter itself throws.
+    return (store || globalThis.localStorage).getItem(INTRO_SEEN_KEY) === '1';
   } catch {
     return false;
   }

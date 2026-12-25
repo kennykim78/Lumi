@@ -109,6 +109,18 @@ test('full storage: a result does not say my info is saved when the birth date w
   }, noBirth);
 });
 
+test('blocked storage: a first visitor gets past the age question', { skip: SKIP, timeout: 90000 }, async () => {
+  await withPage(async (page, base) => {
+    await page.addInitScript(() => {
+      for (const n of ['localStorage', 'sessionStorage']) Object.defineProperty(window, n, { configurable: true, get() { throw new DOMException('blocked', 'SecurityError'); } });
+    });
+    await page.goto(`${base}/public/index.html`);
+    const yes = page.getByRole('button', { name: KO.ageOne.yes.replace('{age}', '15') });
+    await yes.click();
+    await yes.waitFor({ state: 'detached', timeout: 8000 });
+  }, {});
+});
+
 test('full storage: the notice for an added or retagged person stays on the screen it lands on', { skip: SKIP, timeout: 90000 }, async () => {
   await withPage(async (page, base) => {
     await page.goto(`${base}/public/index.html#/people`);
