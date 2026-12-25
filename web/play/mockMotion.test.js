@@ -30,7 +30,9 @@ const CASES = {
     ['.sum .mv', 'play-sway', '6s'], ['.votes .mv', 'play-sway', '4.8s'],
   ]],
   'play-mind': [`<div class="mind"><div class="votes">${mv}</div></div>`, [['.votes .mv', 'play-sway', '4.8s']]],
-  'play-ideal': [`<div class="ideal"><button class="ask-min">${mv}</button></div>`, [['.ask-min .mv', 'play-sway', '4.8s']]],
+  'play-ideal': [`<div class="ideal"><button class="ask-min">${mv}</button><div class="polaroid"></div></div>`, [
+    ['.ask-min .mv', 'play-sway', '4.8s'], ['.polaroid', 'play-rockabit', '4s'],
+  ]],
 };
 
 async function open(t, html, sheets) {
