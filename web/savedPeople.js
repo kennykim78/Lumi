@@ -411,7 +411,9 @@ export function updatePerson(id, patch = {}) {
   const relation = normalizeRelation(patch.relation);
 
   const changedKey = nickname !== oldName || birth !== oldBirth;
-  if (changedKey && list.some((p) => p && p.id !== id && (p.nickname || '') === nickname && (p.birth || '') === birth)) {
+  // 이름은 그대로 두고 생일만 비우는 것은 병합이 아니다 — 동명이인도 생일을 지울 수 있어야 한다(서버 삭제까지).
+  const clearingOnly = nickname === oldName && birth === '';
+  if (changedKey && !clearingOnly && list.some((p) => p && p.id !== id && (p.nickname || '') === nickname && (p.birth || '') === birth)) {
     return { error: 'duplicate' };
   }
 

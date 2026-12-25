@@ -162,6 +162,15 @@ test('pull-merge: a dropped date still on the server is cleared again, a new dat
   assert.deepEqual(sent('clear').map((c) => c.body.id).sort(), [b.id, older].sort());
 });
 
+test('same name: the second person can still clear the birth date, and nothing merges', () => {
+  const a = add('Sam', '1990-01-01');
+  const b = add('Sam', '1991-02-02');
+  assert.equal(updatePerson(a.id, { birth: '' }).person.birth, '');
+  assert.equal(updatePerson(b.id, { birth: '' }).person.birth, '');
+  assert.equal(listPeople().filter((p) => p.nickname === 'Sam').length, 2);
+  assert.deepEqual(sent('clear').map((c) => c.body.id), [a.id, b.id]);
+});
+
 /* T8: passes before the change. Kept as a lock for the 1-year removal. */
 test('pull-merge: a person missing from the server list stays on the device', async () => {
   add('A', '1990-01-01');
