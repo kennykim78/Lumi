@@ -7,7 +7,8 @@ import { WORDING_GROUPS, rowsOf, sentenceStarts, withDayWordings, wordingIndex }
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const table = read('../content/ko/_talk/wordings.json');
-const approved = read('./dayWordings.approved.json');
+const approved = read('../tools/measure/fixtures/dayWordings-approved.json');
+const leafRows = table.todayLeaf;
 const pack = file => read(`../content/ko/_talk/${file}`);
 
 const FILES = {
@@ -18,25 +19,22 @@ const FILES = {
 const COUNTS = { decide: 133, focus: 91, collab: 73, coworker: 69, class: 87, project: 140, schoolmate: 52, school: 20, today: 288 };
 const days = Array.from({ length: 14 }, (_, i) => new Date(Date.UTC(2026, 11, 26 + i)).toISOString().slice(0, 10));
 
-test('all 953 approved sentences are accounted for: placed byte for byte, or listed as left out', () => {
+test('all 953 approved sentences are placed, byte for byte', () => {
   assert.equal(approved.total, 953);
+  assert.equal(approved.source, '2026-12-25_repeat7-wordings.html');
+  assert.deepEqual(approved.leftOut, []);
   let total = 0;
   for (const [talk, expected] of Object.entries(COUNTS)) {
     const entry = approved.talks[talk];
-    const left = approved.leftOut.filter(slot => slot.talk === talk).reduce((sum, slot) => sum + slot.added.length, 0);
     assert.equal(entry.count, expected, `${talk} count on the page`);
-    assert.equal(entry.placed.length + left, expected, `${talk} placed + left out`);
+    assert.equal(entry.placed.length, expected, `${talk} placed`);
+    // A sentence stands as a wording of a row, or (today) inside a whole new leaf of a leaf row.
     const listed = new Set((table[talk] || []).flatMap(row => row.s.slice(row.e)));
-    for (const sentence of entry.placed) assert.ok(listed.has(sentence), `${talk}: missing "${sentence}"`);
-    total += entry.placed.length + left;
+    const leaves = talk === 'today' ? leafRows.flatMap(row => row.s.slice(row.e)) : [];
+    for (const sentence of entry.placed) assert.ok(listed.has(sentence) || leaves.some(leaf => sentenceStarts(leaf, sentence).length), `${talk}: missing "${sentence}"`);
+    total += entry.placed.length;
   }
   assert.equal(total, 953);
-  // 892 placed; the 61 sentences of 18 slots stay out because their existing wordings are whole leaves of another shape.
-  assert.equal(approved.leftOut.length, 18);
-  assert.equal(Object.values(approved.talks).reduce((sum, entry) => sum + entry.placed.length, 0), 892);
-  for (const slot of approved.leftOut) for (const sentence of slot.added) {
-    assert.ok(!Object.values(table).some(rows => Array.isArray(rows) && rows.some(row => row.s.includes(sentence))), sentence);
-  }
 });
 
 test('every row keeps the wordings of the app first, then the new ones, and each existing one stands in its pack', () => {
@@ -108,4 +106,35 @@ test('a sentence inside a longer sentence is not replaced, and the pack given is
 
 test('the work chats and the groups of the wordings file match', () => {
   for (const groups of Object.values(WORDING_GROUPS)) for (const group of groups) assert.ok(Array.isArray(table[group]), group);
+});
+
+test('whole-leaf rows: the leaves of the pack come first and unchanged, and the day picks one leaf for key, .w2 and .w3', () => {
+  const today = { ...pack('today-talk.json'), ...pack('today-extras.json') };
+  assert.equal(leafRows.length, 13);
+  const rows = rowsOf(table, WORDING_GROUPS.today);
+  for (const row of leafRows) {
+    assert.equal(row.e, 3);
+    assert.equal(new Set(row.s).size, row.s.length, row.key);
+    [row.key, `${row.key}.w2`, `${row.key}.w3`].forEach((key, i) => assert.equal(today[key], row.s[i], `${key}: leaf of the app`));
+    for (const leaf of row.s) for (const slot of ['{slot}', '{tool}']) {
+      if (row.s[0].includes(slot)) assert.ok(leaf.includes(slot), `${row.key}: ${slot} kept`);
+    }
+    const seen = days.map(day => {
+      const varied = withDayWordings(pack('today-talk.json'), day, rows);
+      const shown = [varied[row.key], varied[`${row.key}.w2`], varied[`${row.key}.w3`]];
+      assert.equal(new Set(shown).size, 1, `${row.key} ${day}: one leaf for all three keys`);
+      assert.equal(shown[0], row.s[wordingIndex(row, day)], `${row.key} ${day}`);
+      return row.s.indexOf(shown[0]);
+    });
+    const n = row.s.length, gap = Math.min(n, 7);
+    seen.forEach((index, d) => {
+      for (let back = 1; back < gap && d - back >= 0; back += 1) assert.notEqual(seen[d - back], index, `${row.key}: repeat after ${back} days`);
+      if (d) assert.equal(index, (seen[d - 1] + 1) % n, `${row.key}: not walking in order`);
+    });
+  }
+  // The sentence rows never touch the keys of a leaf row, so the two kinds of rows cannot meet.
+  const taken = new Set(leafRows.flatMap(row => [row.key, `${row.key}.w2`, `${row.key}.w3`]));
+  const sentenceOnly = rows.filter(row => !row.key);
+  const base = pack('today-talk.json');
+  for (const key of taken) for (const row of sentenceOnly) for (const sentence of row.s) assert.equal(sentenceStarts(base[key], sentence).length, 0, `${key}: ${sentence}`);
 });

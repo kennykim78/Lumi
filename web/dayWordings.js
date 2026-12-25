@@ -13,7 +13,7 @@ export const WORDING_GROUPS = Object.freeze({
   v2ProjectTalk: ['project', 'school'],
   v2SchoolmateTalk: ['schoolmate', 'school'],
   coworker: ['coworker'],
-  today: ['today'],
+  today: ['today', 'todayLeaf'],
 });
 
 /** Index of the wording of `row` on `when`; the list order is the order of days. */
@@ -42,8 +42,11 @@ const FAMILY = /^(.*?)(?:\.w(\d+))?$/;
  * @param {string} when YYYY-MM-DD
  * @param {Array<{e:number,s:string[]}>} rows
  */
-export function withDayWordings(pack, when, rows) {
-  if (!pack || !rows?.length) return pack;
+export function withDayWordings(pack, when, allRows) {
+  if (!pack || !allRows?.length) return pack;
+  const rows = allRows.filter(row => !row.key);
+  pack = withDayLeaves(pack, when, allRows.filter(row => row.key));
+  if (!rows.length) return pack;
   const entries = Object.entries(pack).filter(([, value]) => typeof value === 'string');
   const out = { ...pack };
   const whole = (row, base) => Array.from({ length: row.e }, (_, i) => i ? `${base}.w${i + 1}` : base)
@@ -68,6 +71,22 @@ export function withDayWordings(pack, when, rows) {
       cursor = spot.at + spot.length;
     }
     out[key] = result + text.slice(cursor);
+  }
+  return out;
+}
+
+/**
+ * Leaf rows `{key, e: 3, s}`: whole leaves. `s` holds the leaves of the pack first (key, .w2, .w3, unchanged), then
+ * the new ones. The day picks one leaf and all three keys of the family carry it, so the pack's own pick of
+ * key / .w2 / .w3 by day can neither show another leaf nor skip one. A family that no longer matches is left as it is.
+ */
+function withDayLeaves(pack, when, rows) {
+  if (!rows.length) return pack;
+  const out = { ...pack };
+  for (const row of rows) {
+    const keys = [row.key, `${row.key}.w2`, `${row.key}.w3`];
+    if (!keys.every((key, i) => pack[key] === row.s[i])) continue;
+    for (const key of keys) out[key] = row.s[wordingIndex(row, when)];
   }
   return out;
 }
