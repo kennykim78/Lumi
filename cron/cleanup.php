@@ -44,7 +44,7 @@ function cleanup_stale_reports(): int
  *   ★ 정책: 무기한 보관 금지 — 링크는 유한 수명. share.php get 은 lazy 만료 판정(만료 행은
  *     이미 not_found)이라 여기 삭제는 저장 최소화(PDPL) 목적. idx_share_expires 로 스캔.
  *   ★ 프로덕션 Cafe24 는 php CLI/crontab 이 없어 이 경로가 안 돌 수 있다 → 실삭제 1차 책임은
- *     share.php create 의 확률적 lazy DELETE. 이 함수는 백업 경로.
+ *     share.php create 가 매번 하는 lazy DELETE. 이 함수는 백업 경로.
  * @return int 삭제된 공유 수.
  */
 function cleanup_expired_shares(): int

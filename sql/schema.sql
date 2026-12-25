@@ -125,7 +125,7 @@ CREATE TABLE IF NOT EXISTS reports (
 -- 익명·무로그인: 소유자 컬럼 없음(수정/삭제 API 없음 — 발급 후 불변, TTL 로만 소멸).
 -- code: 짧은 랜덤 코드(base32 8자 = 32^8 ≈ 1.1e12, random_bytes+rejection sampling·순차 추측 불가)
 --   — UNIQUE = 충돌 방지 + 조회 인덱스. VARCHAR(12) 는 충돌 시 길이 확장(+2) 여유.
--- expires_at: 7일 TTL(무기한 보관 금지). get 은 lazy 만료 판정, share.php create 의 확률적
+-- expires_at: 7일 TTL(무기한 보관 금지). get 은 lazy 만료 판정, share.php create 가 매번 하는
 --   lazy DELETE + cron/cleanup.php 가 실삭제(프로덕션은 php CLI/crontab 부재 → lazy 가 1차).
 CREATE TABLE IF NOT EXISTS lumi_shares (
   id          VARCHAR(32)      NOT NULL,          -- 익명 내부 식별자(gen_id hex24)
