@@ -52,6 +52,8 @@ test('who plays: cards are 104px high, 128px once picked', { skip, timeout: 9000
   await page.waitForFunction(() => document.querySelectorAll('[data-role="member"]').length === 10);
   await page.click('[data-act="play"]');
   await page.locator('.play-root .game', { hasText: '내 안의 마피아' }).click();
+  // Own phones are on in Korea (Kenny 12/25): the game first asks how to use the phones.
+  await page.locator('.play-root button.tile', { hasText: '하나를 돌려 가며 쓸게요' }).click();
   const cards = page.locator('.play-root .names.who button.name');
   await cards.first().waitFor();
   const heights = () => cards.evaluateAll(nodes => nodes.map(node => node.offsetHeight));

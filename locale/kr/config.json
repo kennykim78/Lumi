@@ -43,6 +43,7 @@
     "v2Play": true,
     "v2PlayClose": true,
     "v2PlayRomance": true,
+    "v2PlayInvite": true,
     "v2TodayExtras": true,
     "v2SeasonTool": true,
     "v2Revisit": true,

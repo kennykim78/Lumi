@@ -144,7 +144,12 @@ async function lobbyOfThree(t, prepare) {
   await s.page.locator('.play-root .games').first().waitFor();
   return s;
 }
-const tap = (page, text) => page.locator('.play-root button', { hasText: text }).click();
+// Own phones are on in Korea (Kenny 12/25), so most games first ask how to use the phones. These games go round on one.
+const tap = async (page, text) => {
+  await page.locator('.play-root button', { hasText: text }).click();
+  const onePhone = page.locator('.play-root button.tile', { hasText: '하나를 돌려 가며 쓸게요' });
+  if (text !== '←' && await onePhone.count()) await onePhone.click();
+};
 async function sit(page, game) {
   await tap(page, game);
   for (const name of ['지우', '서연', '민호']) await page.locator('.play-root button.name', { hasText: name }).click();
@@ -201,7 +206,8 @@ async function sharedEnding(page, again) {
 
 test('flag on: the list has the built games', { skip }, async t => {
   const s = await lobbyOfThree(t);
-  // The last card is frame 134: it only says that everyone needs a phone, while invite is off.
+  // The balloon card comes once the server has answered for own phones.
+  await s.page.locator('.play-root .games button', { hasText: '풍선 어디까지' }).waitFor();
   assert.deepEqual(await s.page.locator('.play-root .games button b').allTextContents(), ['내마음 폭탄', '내 안의 마피아', '우리 모두 이상형', '눈치 한 장', '마음 눈금', '깜짝 상자', '풍선 어디까지', '내 마음 맞히기', '같이 할 일 정하기']);
   assert.deepEqual(s.errors, []);
 });

@@ -60,6 +60,9 @@ async function open(t) {
   const page = await context.newPage();
   paceTaps(page);
   page.setDefaultTimeout(10000);
+  // Own phones are on in Korea (Kenny 12/25), so most games first ask how to use the phones. These games go round on one.
+  const onePhone = page.locator('.play-root button.tile', { hasText: '하나를 돌려 가며 쓸게요' });
+  await page.addLocatorHandler(onePhone, () => onePhone.click());
   const errors = [];
   page.on('pageerror', error => errors.push(String(error)));
   await page.goto(`${base}/public/index.html#/party`);
