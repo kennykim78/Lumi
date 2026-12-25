@@ -1618,16 +1618,15 @@ body:has([data-birth-later]) .tabbar {
 .board-star__title { font-size: 18px; font-weight: 700; }
 .board-star__say, .board-star__note { font-size: 15px; }
 .board-star__sky { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1 / 1; margin: 0 auto; }
-.board-star__sky--crowded { aspect-ratio: 5 / 8; }
-.board-star__sky--crowded .board-star__star { width: 52px; }
+/* 480px at normal text, taller with large text so names on several lines do not cover each other (1em = the 14px of the names). */
+.board-star__sky--crowded { font-size: 14px; aspect-ratio: 5 / 8; min-height: calc(480px + (1em - 14px) * 38); }
 .board-star__lines, .board-star__lines > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .board-star__star { position: absolute; width: 64px; min-height: 64px; padding: 0; transform: translate(-50%, -26px); border: 0; background: none; color: var(--color-text); font: inherit; font-size: 14px; line-height: 1.3; text-align: center; cursor: pointer; }
 .board-star__art { display: block; }
 .board-star__star svg { display: block; width: 44px; height: 46px; margin: 0 auto; overflow: visible; }
 .board-star__star .f { fill: var(--color-surface); stroke: var(--talk-obj-wood-deep); stroke-width: 2; stroke-dasharray: 3, 3; }
 .board-star__name { padding: 1px 6px; border-radius: 6px; background: var(--color-surface); overflow-wrap: anywhere; }
-/* 9 to 12 people is not on the approved page: that layout keeps one clipped line. */
-.board-star__sky--crowded .board-star__name { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }
+.board-star__sky--crowded .board-star__name { vertical-align: top; }
 .board-star__star[aria-pressed="true"] { font-weight: 700; cursor: default; }
 .board-star__star:focus-visible, .board-queue__back:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 /* R4-14b 플립 시작 */

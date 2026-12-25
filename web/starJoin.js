@@ -30,13 +30,29 @@ const mk = (tag, cls, text) => {
 export function createStarJoin(t, people, memoryKey) {
   const total = people.length;
   // The approved circle holds eight stars at 360 px. Nine to twelve (the room limit) overlap on it,
-  // so larger groups use a taller oval with narrower stars.
+  // so larger groups use a taller oval.
   const crowded = total > 8;
   const [rx, ry, cy] = crowded ? [40, 41, 48] : [36, 36, 46];
   const at = people.map((p, i) => {
     const angle = i * 2 * Math.PI / total;
     return { x: +(50 + rx * Math.sin(angle)).toFixed(2), y: +(cy - ry * Math.cos(angle)).toFixed(2) };
   });
+  // Hand-set places for 9 to 12 people, percent of the sky: [distance from the middle, height],
+  // from the top star down the right side. The left side mirrors it.
+  const oval = {
+    9: [[0, 6], [24, 13], [38, 37], [35, 62], [17, 87]],
+    10: [[0, 6], [24, 12.5], [38, 35], [38, 58], [24, 80.5], [0, 87]],
+    11: [[0, 6], [23, 11], [36, 30], [39, 49], [34, 68], [16, 87]],
+    12: [[0, 6], [23, 10.6], [36, 28.6], [39, 46.5], [36, 64.4], [23, 82.4], [0, 87]],
+  }[total];
+  if (oval) {
+    at.forEach((p, i) => {
+      const left = i > total / 2;
+      const [dx, y] = oval[left ? total - i : i];
+      p.x = left ? 50 - dx : 50 + dx;
+      p.y = y;
+    });
+  }
   const lineBox = crowded ? ' preserveAspectRatio="none"' : '';
   const lineStroke = crowded ? 'stroke-width="3.5" vector-effect="non-scaling-stroke"' : 'stroke-width="1.2"';
   const known = new Set(people.map((p) => p.id));
