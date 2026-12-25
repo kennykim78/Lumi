@@ -202,9 +202,20 @@ async function checkSchema() {
   write(gitShow('sql/migrate.sql', OLD_REF));
   insertPerson({ n: 900, created: 10 });
   const migrate = readFileSync(join(ROOT, 'sql', 'migrate.sql'), 'utf8');
+  /** The old columns of every row, and the whole database (columns, indexes, rows) as text. */
+  const oldRows = () => read('SELECT id, owner_id, birth, nickname, relation, upgrade_token, created_at FROM saved_people ORDER BY id');
+  const state = () => [
+    "SELECT table_name, column_name, ordinal_position, column_type, is_nullable, column_default, extra FROM information_schema.columns WHERE table_schema='" + DB + "' ORDER BY 1, 3",
+    "SELECT table_name, index_name, seq_in_index, column_name, non_unique FROM information_schema.statistics WHERE table_schema='" + DB + "' ORDER BY 1, 2, 3",
+    'SELECT * FROM saved_people ORDER BY id',
+  ].map((sql) => read(sql)).join('\n');
+  const before = oldRows();
   const a = mysql(migrate);
+  const once = state();
   const b = mysql(migrate);
   check('schema: migrate.sql twice on the old table', a.code === 0 && b.code === 0, a.err + b.err);
+  check('schema: the second migrate.sql run changes nothing', once === state() && once.trim() !== '');
+  check('schema: old rows keep their data through migrate', before !== '' && oldRows() === before);
   check('schema: updated_at column and idx_saved_age after migrate', newSchema(DB) === '1:2', newSchema(DB));
 
   const fresh = DB + '_fresh';
