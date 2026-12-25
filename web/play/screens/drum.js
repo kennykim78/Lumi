@@ -1,5 +1,6 @@
 /* Drum roll, frame 48 of the approved mockup. It waits for the press; no timer.
  * This screen is never given the answer: the caller paints it from onOpen. */
+import { drumRoll } from '../../sound.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
 
@@ -45,6 +46,7 @@ export function showDrum({ shell, pack, title, line, openLabel, onOpen, onBack, 
         onOpen();
       });
       foot.appendChild(button);
+      drumRoll(screen);
     },
   });
 }
