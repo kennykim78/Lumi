@@ -259,7 +259,7 @@ export const POLICY_SCAN = Object.freeze({
 
 /** @type {{id:string, needle:string, claim:string, instrument:string|null, measurable:boolean, note?:string}[]} */
 export const PROMISE_INSTRUMENTS = [
-  { id: 'collect-minimal', needle: '최소한의 정보만', claim: '최소한의 정보만 수집한다',
+  { id: 'collect-minimal', needle: '정보를 최소한으로 수집합니다', claim: '최소한의 정보만 수집한다',
     instrument: null, measurable: false, note: '「최소한」의 기준이 문안에 없다 — 잴 대상이 없다' },
   { id: 'birth-use', needle: '운세·궁합·함께노는 궁합 계산에 사용', claim: '생년월일은 계산에 쓴다',
     instrument: 'engine/fortune.test.js', measurable: true },
@@ -331,7 +331,7 @@ export const PROMISE_INSTRUMENTS = [
     note: '`api/share.php:61` `SHARE_TTL_DAYS = 7` → `:273` `DATE_ADD(NOW(), INTERVAL ? DAY)` · 조회는 `:298` `expires_at > NOW()`' },
   { id: 'share-purge-lazy', needle: '함께 처리되므로 조금 늦어질 수 있습니다', claim: '공유 링크 파기는 접속이 있을 때 함께(늦을 수 있다)',
     instrument: 'api/share.php', measurable: true,
-    note: '`api/share.php:262-263` create 경로 1/20 확률 `DELETE … expires_at < NOW()` (+ `cron/cleanup.php:50` 백업 · 실서버 미가동).'
+    note: '`api/share.php:262-263` create 때마다 `DELETE … expires_at < NOW()` (+ `cron/cleanup.php:50` 백업 · 실서버 미가동).'
       + ' ⚠️**방아쇠는 「공유 생성」뿐**이다 — 방의 `cleanup_expired_rooms` 처럼 아무 접근이나 쓸어 가지 않는다.'
       + ' 만료 행은 `:298` 에서 즉시 안 보인다. 실서버 잔존량은 `true-for-now` `share-ttl-lazy`' },
   { id: 'share-no-birth', needle: '이 기록에는 생년월일이 담기지 않으며', claim: '공유 링크 기록에 생년월일 없음',
@@ -363,7 +363,7 @@ export const PROMISE_INSTRUMENTS = [
     instrument: null, measurable: false, note: '잴 자 없음(위 주석) — 네트워크 실렌더 시험이 생기면 올린다' },
   { id: 'delete-local', needle: "'내 데이터 삭제' 기능으로 이용자가 직접 삭제", claim: '기기 데이터는 직접 삭제할 수 있다',
     instrument: 'web/deleteData.test.js', measurable: true },
-  { id: 'delete-server-now', needle: '서버에서도 즉시 삭제됩니다', claim: '저장한 사람은 서버에서도 즉시 삭제',
+  { id: 'delete-server-now', needle: '저장한 사람 정보는 서버에도 지워 달라고 요청합니다', claim: '저장한 사람은 서버에도 삭제를 요청한다',
     instrument: 'web/deleteSync.test.js', measurable: true, note: '★`0128` 신설 — 전에는 「보냈다」였다' },
   { id: 'no-transfer', needle: '새 기기로 이전되지 않습니다', claim: '기기를 바꾸면 이전되지 않는다',
     instrument: 'web/policyClaims.test.js', measurable: true,
@@ -374,11 +374,11 @@ export const PROMISE_INSTRUMENTS = [
     note: '★`0132` 신설(`PC4`) — ⚠️**시드가 갈린다**까지다. 「사용자가 체감할 만큼 다르다」는 별개 축' },
   { id: 'no-sale', needle: '외부에 판매하거나 제공하지 않습니다', claim: '외부 판매·제공 0',
     instrument: 'web/noThirdParty.test.js', measurable: true },
-  { id: 'processors', needle: '아래 업체에 처리를 위탁합니다', claim: '위탁은 Google·Cafe24 뿐',
+  { id: 'processors', needle: '아래 업체에 처리를 위탁합니다', claim: '위탁은 Google·Cafe24·Vercel 뿐',
     instrument: 'web/noThirdParty.test.js', measurable: true },
   { id: 'right-access', needle: '열람하고 삭제할 수 있습니다', claim: '언제든 열람·삭제할 수 있다',
     instrument: 'web/deleteData.test.js', measurable: true },
-  { id: 'delete-both', needle: "서버에 저장된 '저장한 사람' 정보가 삭제됩니다", claim: '삭제는 기기와 서버 양쪽',
+  { id: 'delete-both', needle: "'저장한 사람' 정보는 서버에 지워 달라고 요청합니다", claim: '기기에서 지우고 서버에는 삭제를 요청한다',
     instrument: 'web/deleteSync.test.js', measurable: true },
   { id: 'room-purge-again', needle: '방 유효기간이 지나면 파기됩니다', claim: '방 데이터는 유효기간 후 파기(§5 재진술)',
     instrument: 'tools/expiry-clock.test.mjs', measurable: true },
@@ -387,10 +387,20 @@ export const PROMISE_INSTRUMENTS = [
   { id: 'age-16-vn', needle: '만 16세 이상', claim: '베트남은 만 16세 이상',
     instrument: 'web/ageGate.test.js', measurable: true,
     note: '★`0130` 신설(`AG-VN1`~`4`) — 그전에는 **이름만 붙어 있었다**(그 파일이 16 을 안 봤다)' },
+  // The approved privacy text of 12/25 (Kenny decision 1, commits 4f82f394 and e3c9b103).
+  { id: 'delete-retry', needle: '그 안내에서 다시 시도할 수 있습니다', claim: 'a failed server delete is shown and can be retried',
+    instrument: 'web/deleteSync.test.js', measurable: true },
+  { id: 'people-1-year', needle: '마지막으로 저장하거나 수정한 날부터 1년이 지나면', claim: 'saved people leave the server 1 year after the last save or edit',
+    instrument: 'tools/server-data-removal.test.mjs', measurable: true },
+  { id: 'ip-2-hours', needle: '이 기록은 두 시간이 지나면 지우는 대상이 되며', claim: 'request-limit rows (IP and count) are removed after 2 hours',
+    instrument: 'tools/server-data-removal.test.mjs', measurable: true },
+  { id: 'tab-record', needle: "탭을 닫거나 '내 데이터 삭제'를 누르면 지워집니다", claim: 'the tab record of a result goes with delete-my-data',
+    instrument: 'web/deleteData.test.js', measurable: true,
+    note: 'measures the delete button only; closing the tab is the browser\'s own sessionStorage rule' },
+  { id: 'play-key-hashed', needle: '서버에는 이 값을 알아볼 수 없게 바꾼 형태', claim: 'the server keeps the room play key only as a hash',
+    instrument: 'tools/play-php.test.mjs', measurable: true },
   { id: 'contact', needle: '문의는 아래로 연락해 주세요', claim: '문의 연락처를 준다',
-    instrument: null, measurable: false, note: '값이 아직 없다(LEGAL-REVIEW) — 잴 것이 없다' },
-  { id: 'legal-review-marker', needle: 'LEGAL-REVIEW', claim: '자리표시가 남아 있다(출시 차단)',
-    instrument: 'tools/release-gate.mjs', measurable: true },
+    instrument: null, measurable: false, note: 'contact details are in the text since 12/25; whether mail is answered cannot be measured here' },
 ];
 
 /**
@@ -419,7 +429,7 @@ export const PROMISE_PROBES = Object.freeze({
   // 공유 링크(`0332 §3 A1`) — 잣대가 코드 자체라 **값·모양**을 박는다(언급이 아니다).
   'share-fields': /INSERT INTO lumi_shares \(id, code, name_a, name_b, score, tier, expires_at\)/,
   'share-7d': /const SHARE_TTL_DAYS = 7;/,
-  'share-purge-lazy': /if \(random_int\(1, 20\) === 1\) \{\s*q\('DELETE FROM lumi_shares WHERE expires_at < NOW\(\)'\);/,
+  'share-purge-lazy': /rate_limit\('share_create', 20, 3600\);[\s\S]*?\n    q\('DELETE FROM lumi_shares WHERE expires_at < NOW\(\)'\);/,
   'share-no-birth': /INSERT INTO lumi_shares \(id, code, name_a, name_b, score, tier, expires_at\)/,
   'share-not-user-deleted': /switch \(\$action\) \{\s*case 'create':\s*share_create\(\);\s*break;\s*case 'get':\s*share_get\(\);\s*break;\s*default:/,
   'partner-device-only': /partnerHourOf/,
@@ -433,6 +443,11 @@ export const PROMISE_PROBES = Object.freeze({
   'room-picked-bit': /const PICK_COL_LINE = 'ALTER TABLE members ADD COLUMN IF NOT EXISTS picked TINYINT\(1\) NOT NULL DEFAULT 0';[\s\S]*SET picked = 1 리터럴 문장이 정확히 하나가 아니다/,
   'room-picked-no-card-no-time': /'picked_at 이 어딘가에 있다'[\s\S]*picked 를 바인딩으로 쓴다\(값을 요청이 정한다\)/,
   'delete-local': /clearAllLocal/,
+  'delete-retry': /retryDeleteSync\(sync\.failed\)/,
+  'people-1-year': /WHERE updated_at < NOW\(\) - INTERVAL 1 YEAR/,
+  'ip-2-hours': /2 HOUR/,
+  'tab-record': /sessionStorage/,
+  'play-key-hashed': /hash\\\('sha256', \\\$key\\\)/,
   'delete-server-now': /action=delete|ownerId/,
   'no-sale': /origin|출처|제3자/,
   'processors': /GA4|gtag|googletagmanager|analytics/i,
@@ -441,7 +456,6 @@ export const PROMISE_PROBES = Object.freeze({
   'room-purge-again': /expires_at/,
   'age-13': /\b15\b/,
   'age-16-vn': /\b16\b/,
-  'legal-review-marker': /LEGAL-REVIEW/,
 });
 
 /**
@@ -457,7 +471,9 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 30;
+export const PROMISE_SENTENCE_BASELINE = 40;
+// 30 to 40 (2026-12-25, Kenny decision 1 and the balloon sentence; counted by countPolicySentences): request limit, tab record,
+//   room play key, delete request and retry, the 1-year rule. Registered: delete-retry, people-1-year, ip-2-hours, tab-record, play-key-hashed.
 // ★28 → 30(K-035 · legal v9 · 2026-11-23 · 커밋 `82b166f` · 판정 `0446`) — §4 두 사람 방 「골랐다」 비트 두 문장이 **+2**(기계가 센 수). 등재 `room-picked-bit` · `room-picked-no-card-no-time`(잰다 · `tools/room-pair-cols.test.mjs`).
 // ★27 → 28(K-031 · 2026-11-03 · 커밋 `9180df3`) — §1 (8) 성별(선택) 한 문장이 **+1**(기계가 센 수). 등재 `gender-device-only`(잴 자 없음).
 // ★24 → 27(K-023-a ① · 2026-10-27 · 0366 §25) — 두 사람 방 세 문장이 **+3**(기계가 센 수): §1 (7) 둘(상대 입력은 방 계산에 · 카드 기록에 상대 생일) + §4 한 문장(카드는 서버로 안 보낸다). 합쳐진 덩어리 없음.

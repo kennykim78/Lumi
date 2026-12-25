@@ -9228,8 +9228,8 @@ function renderTerms() {
 
 /**
  * 이용약관 본문 비동기 채움(renderPrivacyBody 패턴): loadLegalPack → terms(intro/검토고지/섹션).
- * ★ B7 게이트: terms 는 법률 검토 전 초안 — 콘텐츠 팩의 reviewNotice(LEGAL-REVIEW)를 상단에
- *   노출해 부정확 단정을 방지한다. 팩 부재면 graceful 안내 1줄(하드코딩 0 · 라벨만 t()).
+ * A pack that still carries a reviewNotice (vi) shows it at the top; ko has none (Kenny 12/25 item 8).
+ *   팩 부재면 graceful 안내 1줄(하드코딩 0 · 라벨만 t()).
  * @param {HTMLElement} slot 채울 슬롯
  */
 async function renderTermsBody(slot) {

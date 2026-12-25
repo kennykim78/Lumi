@@ -31,8 +31,9 @@ test('W6 모든 셀 exact strict·위반 0, 기준선 감소 사슬, 위반 주�
  assert.equal(result.ok,true,JSON.stringify({errors:result.errors,regressions:result.regressions}));
  assert.equal(result.findings.filter(f=>f.strict).length,0);
  // 합계만 보면 통끼리 뒤바뀌어도 모른다: 통마다 따로 못 박는다.
- assert.equal(b.violations.length,2378);assert.equal(w12Reductions.filter(r=>r.after===0).length,2);assert.equal(w10Reductions.filter(r=>r.after===0).length,3);assert.equal(w8Reductions.filter(r=>r.after===0).length,4);assert.equal(w6Reductions.length,5);
- assert.equal(b.violations.length+7/*0537*/+w12Reductions.filter(r=>r.after===0).length+w10Reductions.filter(r=>r.after===0).length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2399);
+ // 2378 to 2375 (Kenny 12/25 item 8): the two ko review notices are gone, with their three rows.
+ assert.equal(b.violations.length,2375);assert.equal(w12Reductions.filter(r=>r.after===0).length,2);assert.equal(w10Reductions.filter(r=>r.after===0).length,3);assert.equal(w8Reductions.filter(r=>r.after===0).length,4);assert.equal(w6Reductions.length,5);
+ assert.equal(b.violations.length+3/*legal notices 12/25*/+7/*0537*/+w12Reductions.filter(r=>r.after===0).length+w10Reductions.filter(r=>r.after===0).length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2399);
  assert.ok(w6Reductions.every(r=>r.after===0));
  for(const r of w6Rows)assert.ok(b.strict.some(s=>s.file===r.file&&s.keyPrefix===r.pointer&&s.exact),r.key);
  docs.find(d=>d.file==='i18n/ko.json').value.flow.birthGateBody='운·카드 → 물결 '+ '가'.repeat(46);
