@@ -234,7 +234,7 @@ test('setPersonLocalFields — 존재하지 않는 id → null(무변경)', () =
   assert.equal(setPersonLocalFields('p_missing', { tags: ['calm'] }), null);
 });
 
-test('savePerson 재저장 시 로컬 전용 tags/birthHour 유지 · 서버 payload 엔 미포함', () => {
+test('savePerson 재저장 시 로컬 전용 tags/birthHour 유지 · 서버 payload 엔 미포함', async () => {
   const p = savePerson({ nickname: '보존', birth: '1993-03-03', relation: 'friend' });
   setPersonLocalFields(p.id, { tags: ['meticulous'], birthHour: 14 });
   globalThis.fetch = makeFetchStub(false);
@@ -245,6 +245,7 @@ test('savePerson 재저장 시 로컬 전용 tags/birthHour 유지 · 서버 pay
   assert.deepEqual(after.tags, ['meticulous'], '재저장 후에도 tags 로컬 유지');
   assert.equal(after.birthHour, 14, '재저장 후에도 birthHour 로컬 유지');
 
+  await new Promise((r) => setImmediate(r)); // the second create waits for the first one's answer
   // ★ create best-effort payload 에 tags·birthHour 가 절대 실리지 않는다(프라이버시).
   const createCall = globalThis.fetch.calls.find((c) => /action=create/.test(c.url));
   assert.ok(createCall, 'create 동기 발생');

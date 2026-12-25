@@ -476,6 +476,55 @@ async function caseLateCreate() {
   await p.context.close();
 }
 
+/** 40 people through the app's own code: save, then clear the date at once. Half the creates are slowed. */
+async function caseOwnCodeRace() {
+  const owner = 'anon_flows-own-race';
+  const p = await phone({ owner });
+  const page = await p.open('/public/index.html#/people');
+  let creates = 0;
+  await page.route('**/api/save.php?action=create', async (route) => {
+    creates += 1;
+    if (creates % 2) await sleep(300);
+    await route.fallback();
+  });
+  await page.evaluate(async () => {
+    const people = await import('/web/savedPeople.js');
+    for (let i = 0; i < 40; i += 1) {
+      const a = people.savePerson({ nickname: 'U' + i, birth: '1991-02-03', relation: 'friend' });
+      people.updatePerson(a.id, { birth: '' });
+    }
+  });
+  const all = await until(() => sent(p, 'create') >= 40 && sent(p, 'clear') >= 40, 60000);
+  await sleep(1000);
+  const held = rows(owner);
+  const dated = held.filter((r) => r.birth).length;
+  note('save then clear through web/savedPeople.js, 40 pairs: rows=' + held.length + ' dated=' + dated);
+  check('own code 40 pairs: all sent and no date is left', all && held.length === 40 && dated === 0, 'create=' + sent(p, 'create') + ' clear=' + sent(p, 'clear') + ' rows=' + held.length + ' dated=' + dated);
+  await p.context.close();
+}
+
+/** The page closes while the create is unanswered and the clear is still waiting behind it. */
+async function casePageClosed() {
+  const owner = 'anon_flows-closed';
+  const p = await phone({ owner });
+  const page = await p.open('/public/index.html#/people');
+  await page.route('**/api/save.php?action=create', (route) => route.fetch()); // stored, never answered
+  const id = await page.evaluate(async () => {
+    const people = await import('/web/savedPeople.js');
+    const a = people.savePerson({ nickname: 'Lee', birth: '1991-02-03', relation: 'friend' });
+    people.updatePerson(a.id, { birth: '' });
+    return a.id;
+  });
+  await until(() => !!row(owner, id));
+  await page.close();
+  await sleep(1000);
+  note('page closed between create and clear: ' + show(rows(owner)) + ' clear requests answered=' + sent(p, 'clear'));
+  check('page closed: the date is still on the server', row(owner, id)?.birth === '1991-02-03', show(rows(owner)));
+  await p.open('/public/index.html#/people');
+  check('page closed: opening the people screen again removes it', await until(() => row(owner, id)?.birth === ''), show(rows(owner)));
+  await p.context.close();
+}
+
 async function stop() {
   if (browser) await browser.close().catch(() => {});
   const mine = (pid) => {
@@ -498,7 +547,7 @@ async function stop() {
 let fatal = null;
 try {
   await setup();
-  for (const [name, run] of [['person', casePerson], ['offline', caseOfflineReload], ['delete all', caseDeleteAll], ['party', caseParty], ['pair', casePair], ['races', caseRaces], ['late create', caseLateCreate]]) {
+  for (const [name, run] of [['person', casePerson], ['offline', caseOfflineReload], ['delete all', caseDeleteAll], ['party', caseParty], ['pair', casePair], ['races', caseRaces], ['late create', caseLateCreate], ['own code race', caseOwnCodeRace], ['page closed', casePageClosed]]) {
     try {
       await run();
     } catch (e) {
