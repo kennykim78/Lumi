@@ -18,6 +18,7 @@ import { copyToClipboard } from '../ui/ActionMentCard.js';
 import { readKeepCards, readKeepWeek, recordTodayState, markKeepShown, keepOn, isKeptOnDevice } from '../keepStore.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { KEEP_CARDS_HASH, KEEP_SEND_HASH, KEEP_WEEK_HASH } from './v2-door.js';
+import { isStorageBlocked } from '../identity.js';
 
 export const V2_KEEP_FLAG = 'v2Keep';
 export const CARDS_HASH = KEEP_CARDS_HASH;
@@ -158,7 +159,7 @@ function drawGrid(chat, copy, tarot, when) {
   chat.appendChild(grid);
   if (turned.length) markKeepShown(turned);
   chat.appendChild(press(copy('cards.week'), 'btn btn--line', go(KEEP_WEEK_HASH)));
-  chat.appendChild(node('p', 'v2-talk__fine', copy('cards.fine')));
+  chat.appendChild(node('p', 'v2-talk__fine', isStorageBlocked() ? t('error.storageBlocked') : copy('cards.fine')));
 }
 
 function drawOne(chat, copy, tarot, id, card) {
@@ -424,7 +425,7 @@ function drawWeek(chat, copy, tarot, talk, when) {
   }
 
   if (seen.length) chat.appendChild(node('p', 'v2-talk__fine', copy('week.counted')));
-  chat.appendChild(node('p', 'v2-talk__fine', copy('week.device')));
+  chat.appendChild(node('p', 'v2-talk__fine', isStorageBlocked() ? t('error.storageBlocked') : copy('week.device')));
   chat.appendChild(press(copy('one.back'), 'btn btn--line', () => backTo(CARDS_HASH)));
   animateCharts(chat);
 }

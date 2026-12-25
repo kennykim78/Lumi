@@ -132,6 +132,25 @@ test('blocked storage: a first visitor gets past the age question', { skip: SKIP
   }, {});
 });
 
+test('blocked storage: the card collection and the week view do not say the record is kept', { skip: SKIP, timeout: 90000 }, async () => {
+  const keep = JSON.parse(readFileSync(join(ROOT, 'content/ko/_talk/keep.json'), 'utf8'));
+  await withPage(async (page, base) => {
+    await page.addInitScript(() => {
+      for (const n of ['localStorage', 'sessionStorage']) Object.defineProperty(window, n, { configurable: true, get() { throw new DOMException('blocked', 'SecurityError'); } });
+    });
+    await page.goto(`${base}/public/index.html`);
+    await page.getByRole('button', { name: KO.ageOne.yes.replace('{age}', '15') }).click();
+    await page.getByRole('button', { name: KO.intro?.skip ?? '건너뛰기' }).click();
+    await page.waitForTimeout(800);
+    for (const [hash, key, shown] of [['#/v2/cards', 'cards.fine', 'cards.week'], ['#/v2/week', 'week.device', 'one.back']]) {
+      await page.evaluate((h) => { location.hash = h; }, hash);
+      await page.getByRole('button', { name: keep[shown] }).waitFor();
+      assert.equal(await page.getByText(KO.error.storageBlocked).count(), 1, hash);
+      assert.equal(await page.getByText(keep[key]).count(), 0, hash);
+    }
+  }, {});
+});
+
 test('full storage: the notice for an added or retagged person stays on the screen it lands on', { skip: SKIP, timeout: 90000 }, async () => {
   await withPage(async (page, base) => {
     await page.goto(`${base}/public/index.html#/people`);
