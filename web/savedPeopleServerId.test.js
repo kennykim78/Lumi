@@ -4,7 +4,7 @@
  */
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { savePerson, deletePerson, updatePerson, listPeople, clearPeople, flushDeleteSync } from './savedPeople.js';
+import { savePerson, deletePerson, updatePerson, listPeople, clearPeople, flushDeleteSync, POST_ACTION_TIMEOUT_MS } from './savedPeople.js';
 
 function makeStorage() {
   const map = new Map();
@@ -157,6 +157,67 @@ test('a late answer does not delete a row that a person still on the device hold
   server.holdCreate = true;
   await server.release(); // the first create now merges into the second row
   assert.deepEqual([...server.rows.keys()], [second.id]);
+});
+
+/* One person's create and clear go one after another: a late create must not bring a cleared date back. */
+const dates = () => [...server.rows.values()].map((r) => r.birth);
+async function releaseAll() {
+  server.holdCreate = false;
+  await server.release();
+}
+
+test('date cleared while the create is still unanswered: no date stays on the server', async () => {
+  server.holdCreate = true;
+  const p = savePerson(WHO);
+  updatePerson(p.id, { birth: '' });
+  await settle();
+  await releaseAll();
+  assert.deepEqual(dates(), ['']);
+});
+
+test('the same when the create lands on an older row', async () => {
+  await leaveOldRow();
+  server.holdCreate = true;
+  const p = savePerson(WHO);
+  updatePerson(p.id, { birth: '' });
+  await settle();
+  await releaseAll();
+  assert.deepEqual(dates(), ['']);
+});
+
+test('a date entered again after the clear is the one that stays', async () => {
+  server.holdCreate = true;
+  const p = savePerson(WHO);
+  updatePerson(p.id, { birth: '' });
+  updatePerson(p.id, { birth: '1991-02-02' });
+  await releaseAll();
+  assert.deepEqual(dates(), ['1991-02-02']);
+});
+
+test('a create that is never answered does not hold the clear back for good', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const sent = [];
+  globalThis.fetch = (url, init) => {
+    sent.push(new URL(url).searchParams.get('action'));
+    return sent.length === 1 ? new Promise(() => {}) : server.fetch(url, init);
+  };
+  const p = savePerson(WHO);
+  updatePerson(p.id, { birth: '' });
+  await settle();
+  assert.deepEqual(sent, ['create']);
+  t.mock.timers.tick(POST_ACTION_TIMEOUT_MS);
+  await settle();
+  assert.deepEqual(sent, ['create', 'clear']);
+});
+
+test('a waiting create of a person deleted meanwhile is not sent', async () => {
+  server.holdCreate = true;
+  const p = savePerson(WHO);
+  updatePerson(p.id, { nickname: 'Junho' });
+  await remove(p.id);
+  await releaseAll();
+  assert.equal(server.creates.length, 1);
+  assert.equal(server.rows.size, 0);
 });
 
 /* Server data removal (plan 2b · T5). */

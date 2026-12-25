@@ -160,24 +160,54 @@ const SERVER_ID = /^(p_[0-9a-fA-F-]{36}|[a-f0-9]{8,32})$/;
 /** 이 화면에서 지운 id — create 응답이 삭제보다 늦게 올 수 있다. */
 const _deletedIds = new Set();
 
+/*
+ * One person's create and clear requests go one after another: a clear that overtakes a slow create
+ * would leave the cleared birth date on the server. Delete does not wait (`_deletedIds` covers it).
+ * A request still unanswered after POST_ACTION_TIMEOUT_MS stops holding the next one; if it then
+ * lands late, or the page closes while a clear is waiting, pullMergeBirths clears again.
+ */
+const _queues = new Map();
+
+/** Runs `send` now, or after this person's earlier request. `send` must not throw or reject. */
+function inOrder(personId, send) {
+  const before = _queues.get(personId);
+  const run = before ? before.then(send) : send();
+  const tail = run.then(() => {
+    if (_queues.get(personId) === tail) _queues.delete(personId);
+  });
+  _queues.set(personId, tail);
+}
+
+/** POST whose answer goes to `onAnswer`. Resolves when answered, failed or waited long enough; never rejects. */
+function sendInTurn(action, body, onAnswer) {
+  let answer;
+  try {
+    answer = fetch(endpoint(action), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify(body),
+      cache: 'no-cache',
+    }).then(onAnswer).then(() => {}, () => {});
+  } catch {
+    return Promise.resolve(); /* 동기 예외도 무음 */
+  }
+  let timer;
+  const waited = new Promise((done) => {
+    timer = setTimeout(done, POST_ACTION_TIMEOUT_MS);
+    timer?.unref?.();
+  });
+  return Promise.race([answer, waited]).then(() => clearTimeout(timer));
+}
+
 /**
  * best-effort 서버 create(fire-and-forget). 답의 id 만 챙긴다. 실패는 무음 — 로컬이 진실원이라
  * 절대 throw/reject 를 호출부로 전파하지 않는다(불변: 로컬 성공 유지).
  */
 function bestEffortSync(body) {
   if (typeof fetch !== 'function') return;
-  try {
-    fetch(endpoint('create'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify(body),
-      cache: 'no-cache',
-    })
-      .then(async (res) => noteServerId(body, (await res.json())?.id))
-      .then(() => {}, () => {});
-  } catch {
-    /* 동기 예외도 무음 */
-  }
+  inOrder(body.id, () => (_deletedIds.has(body.id)
+    ? Promise.resolve()
+    : sendInTurn('create', body, async (res) => noteServerId(body, (await res.json())?.id))));
 }
 
 /**
@@ -188,18 +218,13 @@ function bestEffortSync(body) {
 function syncClear(person) {
   if (typeof fetch !== 'function') return;
   const ownerId = getAnonId();
-  for (const id of [person.id, ...(person.serverIds || [])]) {
-    try {
-      fetch(endpoint('clear'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify({ ownerId, id, nickname: person.nickname, relation: person.relation }),
-        cache: 'no-cache',
-      }).then(() => {}, () => {});
-    } catch {
-      /* 동기 예외도 무음 */
-    }
-  }
+  const { nickname, relation } = person;
+  inOrder(person.id, () => {
+    // Read the ids at send time: the create waited for may have named an older row.
+    const later = readAll().find((p) => p.id === person.id)?.serverIds || [];
+    const ids = new Set([person.id, ...(person.serverIds || []), ...later]);
+    return Promise.all([...ids].map((id) => sendInTurn('clear', { ownerId, id, nickname, relation }, () => {})));
+  });
 }
 
 /**
