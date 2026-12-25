@@ -58,15 +58,6 @@ const OLD_GATE = /strtotime\s*\([^)]*expires_at[^)]*\)\s*[<>]\s*time\s*\(\s*\)/;
  *    그러나 클라가 제 시계와 맞대면 **어긋난 시각**을 본다. 실측 어긋남 **25,200초**.
  */
 export const CLOCK_DEBT = Object.freeze([
-  { file: 'api/room.php', what: 'createdAt(ms epoch) — 클라 approxMeetTime 이 쓸 값', count: 1,
-    ifWrong: '모임 시각이 어긋난 시각으로 뜬다. ★지금은 **소비처 0**(grep) 이라 안 보이는데, 배선되면'
-      + ' `days < 0` 이라 **조용히 null**(모임 시각이 아예 안 뜬다)' },
-  { file: 'api/room.php', what: 'ttl(남은 초) — 소비처 grep 0', count: 1,
-    ifWrong: '서버가 **13시간 남았다**고 답한다(실측 46,800초 · 약속은 6시간). 와이어에는 있고 읽는 쪽이 0' },
-  { file: 'api/room.php', what: 'openedAt(get) — 게스트 추종은 truthy 만 본다', count: 1,
-    ifWrong: '**지금은 무해**하다(값이 아니라 있고 없음만 본다). 시각으로 비교하는 날 게스트가 안 따라온다' },
-  { file: 'api/room.php', what: 'openedAt(update) — 위와 같은 값', count: 1,
-    ifWrong: '위와 같다' },
   { file: 'api/report.php', what: 'paidAt(ms epoch)', count: 1,
     ifWrong: '구매 시각이 어긋난다. ★과금은 **1차 오픈 범위 밖**이라 어긋남을 안 쟀다' },
 ]);
