@@ -14,6 +14,8 @@ const pad = value => String(value).padStart(2, '0');
 const isoOf = (year, month, day) => `${year}-${pad(month)}-${pad(day)}`;
 const dateOf = when => new Date(`${when}T00:00:00Z`);
 export const weekday = when => dateOf(when).getUTCDay();
+/** Two approved question sets take turns week by week, Monday to Sunday (1970-01-01 was a Thursday). */
+export const weekSet = when => (Math.floor((dateOf(when).getTime() / 86400000 + 3) / 7) % 2 === 0 ? 'week' : 'week2');
 export const localDate = now => isoOf(now.getFullYear(), now.getMonth() + 1, now.getDate());
 
 /** @returns {number|null} index of the solar term that starts on this date, counted from the first of the year */

@@ -1226,28 +1226,6 @@
         ]
       ]
     },
-    "web/presentTalk.test.js": {
-      "before": "66110ce7ff685a9c0ca0f200425c687e6ff301f057d838bcea7cf0c3cf201181",
-      "after": "49b4c8d87748d3b8bf8e05c79241df1cabcb6e09aab5b5b929bd231b490d897b",
-      "reverse": [
-        [
-          "  ];\n  // 12/24 P3: the sentence sent to a friend and one line of what is not sent, as drawn.\n  const keepDrawn = 'Drawn in approved-mocks 2026-12-24-p3-keep-share.html; ';\n  const keepLine = keepDrawn + '12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)';\n  const keepShown = keepDrawn + 'APPROVED_DESIGNS P3 (all recommendations)';\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n",
-          "  ];\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n"
-        ],
-        [
-          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.week.say.help', 'length', 'Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)'],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n",
-          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n"
-        ],
-        [
-          "    ['collab-talk.json', '/chart.star.air', 'metaphor', air],\n    ['friend-result.json', '/star.air', 'metaphor', air],\n",
-          "    ['collab-talk.json', '/chart.star.air', 'metaphor', air],\n    ['coworker-talk.json', '/result.big', 'metaphor', 'Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock'],\n    ['friend-result.json', '/star.air', 'metaphor', air],\n"
-        ],
-        [
-          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    ['keep.json', '/send.message', 'ending', keepLine],\n    ['keep.json', '/send.notCard', 'metaphor', keepShown],\n    // 12/24 P1 day tools, approved as written (17:55).\n",
-          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    // 12/24 P1 day tools, approved as written (17:55).\n"
-        ]
-      ]
-    },
     "web/screens/v2-room-reveal.js": {
       "before": "ab524b14578e3a03541170188cc3d4786a85eeac79a8476770ae1d8d1d409399",
       "after": "0c22f810f6f9df77e17b71f2587188da7bc5a6c34ba281b334e1cf55a8fe9f43",
@@ -2374,92 +2352,6 @@
         ]
       ]
     },
-    "tools/copy-plain.baseline.json": {
-      "before": "571574a56a2d6e29cb88ff3890a1956efddfdb7dfdb5482ff5d8740befb0beba",
-      "after": "8880d11227e37ba7f5a852d1a43f0a6750d9aecf14482d3cb9aac009639e785b",
-      "reverse": [
-        [
-          "    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say.help\", \"rule\": \"length\", \"text\": \"{good}일은 도움 되는 것이 가장 많고, {care}일은 신경 쓸 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n",
-          "    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n"
-        ],
-        [
-          "    {\"file\": \"content/ko/_talk/collab-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/friend-result.json\", \"key\": \"/star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n",
-          "    {\"file\": \"content/ko/_talk/collab-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/coworker-talk.json\", \"key\": \"/result.big\", \"rule\": \"metaphor\", \"text\": \"서로에게 필요한 기운을 두 사람이 가지고 있어요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/friend-result.json\", \"key\": \"/star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n"
-        ],
-        [
-          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.message\", \"rule\": \"ending\", \"text\": \"너도 오늘 카드 뽑아 봐\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; 12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.notCard\", \"rule\": \"metaphor\", \"text\": \"내 카드와 결과\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n",
-          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n"
-        ],
-        [
-          "      \"/josa/topic/1\": \"label\",\n      \"/josa/subject/0\": \"label\",\n      \"/josa/subject/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n",
-          "      \"/josa/topic/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n"
-        ],
-        [
-          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\",\n      \"/almanac/name\": \"label\",\n      \"/almanac/say\": \"sentence\",\n      \"/almanac/me\": \"sentence\",\n      \"/almanac/picked\": \"sentence\",\n      \"/almanac/act\": \"label\",\n      \"/almanac/help\": \"sentence\",\n      \"/almanac/oneMore\": \"sentence\",\n      \"/almanac/turnAct\": \"label\",\n      \"/almanac/yesterday\": \"label\",\n      \"/almanac/dayOnly\": \"label\",\n      \"/almanac/date\": \"label\",\n      \"/almanac/opened\": \"sentence\",\n      \"/almanac/goodTitle\": \"label\",\n      \"/almanac/avoidTitle\": \"label\",\n      \"/almanac/silent\": \"sentence\",\n      \"/almanac/keep\": \"label\",\n      \"/almanac/answerGood\": \"sentence\",\n      \"/almanac/answerAvoid\": \"sentence\",\n      \"/almanac/pageTitle\": \"label\",\n      \"/almanac/timeTitle\": \"label\",\n      \"/almanac/time\": \"label\",\n      \"/almanac/slots/morning\": \"label\",\n      \"/almanac/slots/afternoon\": \"label\",\n      \"/almanac/slots/evening\": \"label\",\n      \"/almanac/slots/night\": \"label\",\n      \"/almanac/dirs/east\": \"label\",\n      \"/almanac/dirs/west\": \"label\",\n      \"/almanac/dirs/south\": \"label\",\n      \"/almanac/dirs/north\": \"label\",\n      \"/almanac/dirs/center\": \"label\",\n      \"/almanac/tagGood\": \"label\",\n      \"/almanac/tagAvoid\": \"label\",\n      \"/almanac/todoGood\": \"label\",\n      \"/almanac/why\": \"sentence\",\n      \"/almanac/things/0/id\": \"label\",\n      \"/almanac/things/0/topic\": \"label\",\n      \"/almanac/things/0/name\": \"label\",\n      \"/almanac/things/0/act\": \"label\",\n      \"/almanac/things/0/does\": \"label\",\n      \"/almanac/things/0/start\": \"label\",\n      \"/almanac/things/0/ready\": \"label\",\n      \"/almanac/things/1/id\": \"label\",\n      \"/almanac/things/1/topic\": \"label\",\n      \"/almanac/things/1/name\": \"label\",\n      \"/almanac/things/1/act\": \"label\",\n      \"/almanac/things/1/does\": \"label\",\n      \"/almanac/things/1/start\": \"label\",\n      \"/almanac/things/1/ready\": \"label\",\n      \"/almanac/things/2/id\": \"label\",\n      \"/almanac/things/2/topic\": \"label\",\n      \"/almanac/things/2/name\": \"label\",\n      \"/almanac/things/2/act\": \"label\",\n      \"/almanac/things/2/does\": \"label\",\n      \"/almanac/things/2/start\": \"label\",\n      \"/almanac/things/2/ready\": \"label\",\n      \"/almanac/things/3/id\": \"label\",\n      \"/almanac/things/3/topic\": \"label\",\n      \"/almanac/things/3/name\": \"label\",\n      \"/almanac/things/3/act\": \"label\",\n      \"/almanac/things/3/does\": \"label\",\n      \"/almanac/things/3/start\": \"label\",\n      \"/almanac/things/3/ready\": \"label\",\n      \"/almanac/book/move\": \"label\",\n      \"/almanac/book/letter\": \"label\",\n      \"/almanac/book/purse\": \"label\",\n      \"/almanac/book/shoes\": \"label\"\n    },\n",
-          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\"\n    },\n"
-        ],
-        [
-          "      \"/bag.caution\": \"label\",\n      \"/why.saju.0\": \"sentence\",\n      \"/why.saju.1\": \"sentence\",\n      \"/why.elements.0\": \"sentence\",\n      \"/why.elements.1\": \"sentence\",\n      \"/why.numbers.0\": \"sentence\",\n      \"/why.numbers.1\": \"sentence\",\n      \"/why.monthYear.0\": \"sentence\",\n      \"/why.monthYear.1\": \"sentence\",\n      \"/why.star.0\": \"sentence\",\n      \"/why.star.1\": \"sentence\",\n      \"/chart.elements.title\": \"label\",\n      \"/chart.week.title\": \"label\",\n",
-          "      \"/bag.caution\": \"label\",\n      \"/why.star\": \"sentence\",\n      \"/chart.week.title\": \"label\",\n"
-        ],
-        [
-          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn.good.0\": \"sentence\",\n      \"/result.answer.turn.good.1\": \"sentence\",\n      \"/result.answer.turn.good.2\": \"sentence\",\n      \"/result.answer.turn.good.3\": \"sentence\",\n      \"/result.answer.turn.good.4\": \"sentence\",\n      \"/result.answer.turn.good.5\": \"sentence\",\n      \"/result.answer.turn.good.6\": \"sentence\",\n      \"/result.answer.turn.low.0\": \"sentence\",\n      \"/result.answer.turn.low.1\": \"sentence\",\n      \"/result.answer.turn.low.2\": \"sentence\",\n      \"/result.answer.turn.low.3\": \"sentence\",\n      \"/result.answer.turn.low.4\": \"sentence\",\n      \"/result.answer.turn.low.5\": \"sentence\",\n      \"/result.answer.turn.low.6\": \"sentence\",\n      \"/result.answer.sleepy.good.0\": \"sentence\",\n      \"/result.answer.sleepy.good.1\": \"sentence\",\n      \"/result.answer.sleepy.good.2\": \"sentence\",\n      \"/result.answer.sleepy.good.3\": \"sentence\",\n      \"/result.answer.sleepy.good.4\": \"sentence\",\n      \"/result.answer.sleepy.good.5\": \"sentence\",\n      \"/result.answer.sleepy.good.6\": \"sentence\",\n      \"/result.answer.sleepy.low.0\": \"sentence\",\n      \"/result.answer.sleepy.low.1\": \"sentence\",\n      \"/result.answer.sleepy.low.2\": \"sentence\",\n      \"/result.answer.sleepy.low.3\": \"sentence\",\n      \"/result.answer.sleepy.low.4\": \"sentence\",\n      \"/result.answer.sleepy.low.5\": \"sentence\",\n      \"/result.answer.sleepy.low.6\": \"sentence\",\n      \"/result.answer.hard.good.0\": \"sentence\",\n      \"/result.answer.hard.good.1\": \"sentence\",\n      \"/result.answer.hard.good.2\": \"sentence\",\n      \"/result.answer.hard.good.3\": \"sentence\",\n      \"/result.answer.hard.good.4\": \"sentence\",\n      \"/result.answer.hard.good.5\": \"sentence\",\n      \"/result.answer.hard.good.6\": \"sentence\",\n      \"/result.answer.hard.low.0\": \"sentence\",\n      \"/result.answer.hard.low.1\": \"sentence\",\n      \"/result.answer.hard.low.2\": \"sentence\",\n      \"/result.answer.hard.low.3\": \"sentence\",\n      \"/result.answer.hard.low.4\": \"sentence\",\n      \"/result.answer.hard.low.5\": \"sentence\",\n      \"/result.answer.hard.low.6\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n",
-          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn\": \"sentence\",\n      \"/result.answer.sleepy\": \"sentence\",\n      \"/result.answer.hard\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n"
-        ],
-        [
-          "      \"/result.art\": \"sentence\",\n      \"/result.answer.stage.before\": \"sentence\",\n      \"/result.answer.stage.late\": \"sentence\",\n      \"/result.answer.share\": \"sentence\",\n",
-          "      \"/result.art\": \"sentence\",\n      \"/result.answer.share\": \"sentence\",\n"
-        ],
-        [
-          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/pick/title\": \"label\",\n      \"/board/pick/hint\": \"sentence\",\n      \"/board/pick/turn\": \"sentence\",\n      \"/board/pick/turnAgain\": \"sentence\",\n      \"/board/pick/back\": \"label\",\n      \"/board/starJoin/title\": \"label\",\n      \"/board/starJoin/none\": \"sentence\",\n      \"/board/starJoin/some\": \"sentence\",\n      \"/board/starJoin/done\": \"sentence\",\n      \"/board/starJoin/note\": \"sentence\",\n      \"/board/starJoin/again\": \"label\",\n      \"/board/recital/label\": \"label\",\n",
-          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/recital/label\": \"label\",\n"
-        ],
-        [
-          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmKeep\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n",
-          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n"
-        ],
-        [
-          "      \"/ad/label\": \"label\",\n      \"/error/saveFailed\": \"sentence\",\n      \"/error/storageBlocked\": \"sentence\",\n      \"/error/generic\": \"sentence\",\n",
-          "      \"/ad/label\": \"label\",\n      \"/error/generic\": \"sentence\",\n"
-        ],
-        [
-          "      \"/v2talk/topicQuestion\": \"sentence\",\n      \"/v2talk/topicTap\": \"sentence\",\n      \"/v2talk/topic/people\": \"label\",\n",
-          "      \"/v2talk/topicQuestion\": \"sentence\",\n      \"/v2talk/topic/people\": \"label\",\n"
-        ],
-        [
-          "      \"/wheels.title\": \"label\",\n      \"/zodiac.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n",
-          "      \"/wheels.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n"
-        ],
-        [
-          "      \"/chart.saju.say\": \"sentence\",\n      \"/chart.saju.say.care\": \"sentence\",\n      \"/chart.saju.say.-1.0\": \"sentence\",\n",
-          "      \"/chart.saju.say\": \"sentence\",\n      \"/chart.saju.say.-1.0\": \"sentence\",\n"
-        ],
-        [
-          "      \"/chart.week.say\": \"sentence\",\n      \"/chart.week.say.help\": \"sentence\",\n      \"/chart.span.title\": \"label\",\n",
-          "      \"/chart.week.say\": \"sentence\",\n      \"/chart.span.title\": \"label\",\n"
-        ],
-        [
-          "      \"/chart.span.say\": \"sentence\",\n      \"/chart.span.say.care\": \"sentence\",\n      \"/chart.numbers.title\": \"label\",\n",
-          "      \"/chart.span.say\": \"sentence\",\n      \"/chart.numbers.title\": \"label\",\n"
-        ],
-        [
-          "      \"/tag.todo.later\": \"label\",\n      \"/tag.slip.1\": \"label\",\n      \"/tag.slip.2\": \"label\",\n      \"/tag.slip.3\": \"label\",\n      \"/tag.slip.4\": \"label\",\n      \"/tag.slip.5\": \"label\",\n      \"/tag.slip.6\": \"label\",\n      \"/tag.slip.7\": \"label\",\n      \"/tag.slip.8\": \"label\",\n      \"/tag.slip.9\": \"label\",\n      \"/tag.slip.10\": \"label\",\n      \"/tag.slip.11\": \"label\",\n      \"/tag.slip.12\": \"label\",\n      \"/tag.slip.13\": \"label\",\n      \"/tag.slip.14\": \"label\",\n      \"/tag.slip.15\": \"label\",\n      \"/tag.slip.16\": \"label\",\n      \"/tag.slip.17\": \"label\",\n      \"/tag.slip.18\": \"label\",\n      \"/tag.slip.19\": \"label\",\n      \"/tag.slip.20\": \"label\",\n      \"/tag.slip.21\": \"label\",\n      \"/asked\": \"sentence\",\n",
-          "      \"/tag.todo.later\": \"label\",\n      \"/asked\": \"sentence\",\n"
-        ],
-        [
-          "      \"/birthHelp\": \"sentence\",\n      \"/birthExample\": \"label\",\n      \"/calendarLabel\": \"label\",\n",
-          "      \"/birthHelp\": \"sentence\",\n      \"/calendarLabel\": \"label\",\n"
-        ],
-        [
-          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/tag.face.memo.0\": \"label\",\n      \"/tag.face.memo.1\": \"label\",\n      \"/tag.face.memo.2\": \"label\",\n      \"/tag.face.memo.3\": \"label\",\n      \"/tag.face.memo.4\": \"label\",\n      \"/tag.face.memo.5\": \"label\",\n      \"/tag.face.solve.0\": \"label\",\n      \"/tag.face.solve.1\": \"label\",\n      \"/tag.face.solve.2\": \"label\",\n      \"/tag.face.solve.3\": \"label\",\n      \"/tag.face.solve.4\": \"label\",\n      \"/tag.face.solve.5\": \"label\",\n      \"/tag.face.write.0\": \"label\",\n      \"/tag.face.write.1\": \"label\",\n      \"/tag.face.write.2\": \"label\",\n      \"/tag.face.write.3\": \"label\",\n      \"/tag.face.write.4\": \"label\",\n      \"/tag.face.write.5\": \"label\",\n      \"/prep.1.title\": \"label\",\n",
-          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/prep.1.title\": \"label\",\n"
-        ],
-        [
-          "    },\n    \"content/ko/_talk/keep.json\": {\n      \"/back\": \"label\",\n      \"/cards.title\": \"label\",\n      \"/cards.count\": \"sentence\",\n      \"/cards.newToday\": \"sentence\",\n      \"/cards.newName\": \"label\",\n      \"/cards.noneNew\": \"sentence\",\n      \"/cards.firstDay\": \"sentence\",\n      \"/cards.all\": \"sentence\",\n      \"/cards.empty\": \"sentence\",\n      \"/cards.pick\": \"label\",\n      \"/cards.hint\": \"sentence\",\n      \"/cards.times\": \"label\",\n      \"/cards.todayNew\": \"label\",\n      \"/cards.unmet\": \"label\",\n      \"/cards.week\": \"label\",\n      \"/cards.fine\": \"sentence\",\n      \"/one.first\": \"label\",\n      \"/one.total\": \"label\",\n      \"/one.picture\": \"label\",\n      \"/one.meaning\": \"label\",\n      \"/one.up\": \"label\",\n      \"/one.rev\": \"label\",\n      \"/one.back\": \"label\",\n      \"/date.monthDay\": \"label\",\n      \"/end.unsaved\": \"sentence\",\n      \"/end.added\": \"sentence\",\n      \"/end.had\": \"sentence\",\n      \"/end.open\": \"label\",\n      \"/send.title\": \"label\",\n      \"/send.say\": \"sentence\",\n      \"/send.letterHead\": \"label\",\n      \"/send.message\": \"sentence\",\n      \"/send.notHead\": \"label\",\n      \"/send.notTopic\": \"label\",\n      \"/send.notCard\": \"label\",\n      \"/send.notName\": \"label\",\n      \"/send.go\": \"label\",\n      \"/send.copy\": \"label\",\n      \"/arrive.first\": \"sentence\",\n      \"/arrive.again\": \"sentence\",\n      \"/week.some\": \"sentence\",\n      \"/week.every\": \"sentence\",\n      \"/week.firstDay\": \"sentence\",\n      \"/week.none\": \"sentence\",\n      \"/week.countWords\": \"label\",\n      \"/week.head\": \"label\",\n      \"/week.hint\": \"sentence\",\n      \"/week.weekdays\": \"label\",\n      \"/week.date\": \"label\",\n      \"/week.day\": \"label\",\n      \"/week.today\": \"label\",\n      \"/week.topics\": \"label\",\n      \"/week.cards\": \"label\",\n      \"/week.notPicked\": \"label\",\n      \"/week.unseen\": \"sentence\",\n      \"/week.byTopic\": \"label\",\n      \"/week.again\": \"label\",\n      \"/week.times\": \"label\",\n      \"/week.counted\": \"sentence\",\n      \"/week.device\": \"sentence\",\n      \"/privacy.line\": \"sentence\"\n    },\n    \"content/ko/_talk/work-days.json\": {\n",
-          "    },\n    \"content/ko/_talk/work-days.json\": {\n"
-        ]
-      ]
-    },
     "tools/copy-plain.play.json": {
       "before": "0c8647002128e5b8d5182adb39cedf25b3f98b6e07b667533c2c31080b4b03a1",
       "after": "6b056371630b2e7d2193ccfb600badf6e2d80eca4a237ff56e8f5f4439a4a284",
@@ -2522,9 +2414,103 @@
         ]
       ]
     },
+    "tools/copy-plain.baseline.json": {
+      "before": "571574a56a2d6e29cb88ff3890a1956efddfdb7dfdb5482ff5d8740befb0beba",
+      "after": "95db0a40b48dc1c9568dde2786ca63c59d1affa8da619d8ba15c6fa197c27b65",
+      "reverse": [
+        [
+          "  \"exceptions\": [\n    {\"file\": \"content/ko/legal.json\", \"key\": \"/privacy/sections/0/body\", \"rule\": \"dot\", \"text\": \"서비스는 이용자가 직접 입력한 정보와 서비스 이용 중에 자동으로 만들어지는 정보를 최소한으로 수집합니다. (1) 생년월일 — 운세·궁합·함께노는 궁합 계산에 사용됩니다. (2) 닉네임(선택) — 화면 표시용이며 입력하지 않아도 이용할 수 있습니다. (3) 저장된 사람의 정보 — 이용자가 저장을 선택한 경우 해당 사람의 닉네임과 생년월일, 이용자와의 관계(친구·연인 등)가 이용자 기기에 저장되며, 서비스 서버에도 익명 식별자 기준으로 백업될 수 있습니다(제3자 정보는 최소한으로 수집하며 기본적으로 비공개로 처리됩니다). (4) 방 참여 데이터 — 파티 방이나 두 사람 방을 만들거나 합류할 때 입력한 생년월일·닉네임, 그리고 두 사람 방에서 입력한 경우 태어난 시와 음력 생일(윤달 여부 포함), 두 사람 방에서는 카드를 골랐는지 여부. (5) 익명 기기 식별자 — 기기 브라우저 저장소(localStorage)에 저장되는 임의의 익명 식별값. (6) 익명 사용통계 — 서비스 개선을 위한 익명 집계 지표(예: 저장한 사람 수 구간 등). (7) 궁합·보드에서 입력한 상대의 부르는 이름과 태어난 시(선택) — 같은 상대를 다시 넣을 때 채워 주기 위해 이 기기에만 저장되며(상대의 생년월일로 찾습니다) 서버로 보내지 않습니다. 다만 이용자가 그 사람을 저장하면 저장한 닉네임은 (3)에 적은 대로 서버에 백업될 수 있습니다. 또 궁합 결과에서 공유 화면을 열면, 공유 링크를 만들기 위해 화면에 보이는 상대의 표시 이름이 서버로 전송되어 4번에 적은 기간 동안 보관됩니다. 태어난 시는 궁합과 그 상대의 오늘 보기 계산에만, 부르는 이름은 화면 표시에만 쓰이며, 두 값 모두 '내 데이터 삭제'로 함께 지워집니다. 두 사람 방에서 상대가 직접 입력한 정보는 그 방의 계산에 쓰입니다. 이 기기에는 그날 고른 카드를 다시 보여 주기 위한 기록만 남는데, 이 기록에 상대의 생년월일이 함께 담기며 '내 데이터 삭제'로 지워집니다. (8) 성별(선택) — 이 기기에만 저장되며 서버로 보내지 않습니다. (9) 접속 주소(IP 주소) — 짧은 시간에 지나치게 많은 요청이 들어오는 것을 막기 위해, 방 만들기와 합류, 사람 저장과 삭제, 공유 링크 만들기와 열기 같은 요청을 할 때 접속 주소와 요청 횟수가 서버에 잠시 기록됩니다. 이 기록은 두 시간이 지나면 지우는 대상이 되며, 파기는 서비스 접속이 있을 때 함께 처리되므로 조금 늦어질 수 있습니다. (10) 결과를 다시 보여 주기 위한 임시 기록 — 화면을 새로고침해도 보던 결과가 이어지도록, 입력한 상대의 생년월일과 이름(입력한 경우)이 이 기기 브라우저의 해당 탭에 잠시 저장될 수 있습니다. 이 임시 기록은 서버로 보내지 않으며, 탭을 닫거나 '내 데이터 삭제'를 누르면 지워집니다.\", \"source\": \"Kenny 12/25 decision 1: privacy text approved as written\"},\n    {\"file\": \"content/ko/legal.json\", \"key\": \"/privacy/sections/0/body\", \"rule\": \"length\", \"text\": \"서비스는 이용자가 직접 입력한 정보와 서비스 이용 중에 자동으로 만들어지는 정보를 최소한으로 수집합니다. (1) 생년월일 — 운세·궁합·함께노는 궁합 계산에 사용됩니다. (2) 닉네임(선택) — 화면 표시용이며 입력하지 않아도 이용할 수 있습니다. (3) 저장된 사람의 정보 — 이용자가 저장을 선택한 경우 해당 사람의 닉네임과 생년월일, 이용자와의 관계(친구·연인 등)가 이용자 기기에 저장되며, 서비스 서버에도 익명 식별자 기준으로 백업될 수 있습니다(제3자 정보는 최소한으로 수집하며 기본적으로 비공개로 처리됩니다). (4) 방 참여 데이터 — 파티 방이나 두 사람 방을 만들거나 합류할 때 입력한 생년월일·닉네임, 그리고 두 사람 방에서 입력한 경우 태어난 시와 음력 생일(윤달 여부 포함), 두 사람 방에서는 카드를 골랐는지 여부. (5) 익명 기기 식별자 — 기기 브라우저 저장소(localStorage)에 저장되는 임의의 익명 식별값. (6) 익명 사용통계 — 서비스 개선을 위한 익명 집계 지표(예: 저장한 사람 수 구간 등). (7) 궁합·보드에서 입력한 상대의 부르는 이름과 태어난 시(선택) — 같은 상대를 다시 넣을 때 채워 주기 위해 이 기기에만 저장되며(상대의 생년월일로 찾습니다) 서버로 보내지 않습니다. 다만 이용자가 그 사람을 저장하면 저장한 닉네임은 (3)에 적은 대로 서버에 백업될 수 있습니다. 또 궁합 결과에서 공유 화면을 열면, 공유 링크를 만들기 위해 화면에 보이는 상대의 표시 이름이 서버로 전송되어 4번에 적은 기간 동안 보관됩니다. 태어난 시는 궁합과 그 상대의 오늘 보기 계산에만, 부르는 이름은 화면 표시에만 쓰이며, 두 값 모두 '내 데이터 삭제'로 함께 지워집니다. 두 사람 방에서 상대가 직접 입력한 정보는 그 방의 계산에 쓰입니다. 이 기기에는 그날 고른 카드를 다시 보여 주기 위한 기록만 남는데, 이 기록에 상대의 생년월일이 함께 담기며 '내 데이터 삭제'로 지워집니다. (8) 성별(선택) — 이 기기에만 저장되며 서버로 보내지 않습니다. (9) 접속 주소(IP 주소) — 짧은 시간에 지나치게 많은 요청이 들어오는 것을 막기 위해, 방 만들기와 합류, 사람 저장과 삭제, 공유 링크 만들기와 열기 같은 요청을 할 때 접속 주소와 요청 횟수가 서버에 잠시 기록됩니다. 이 기록은 두 시간이 지나면 지우는 대상이 되며, 파기는 서비스 접속이 있을 때 함께 처리되므로 조금 늦어질 수 있습니다. (10) 결과를 다시 보여 주기 위한 임시 기록 — 화면을 새로고침해도 보던 결과가 이어지도록, 입력한 상대의 생년월일과 이름(입력한 경우)이 이 기기 브라우저의 해당 탭에 잠시 저장될 수 있습니다. 이 임시 기록은 서버로 보내지 않으며, 탭을 닫거나 '내 데이터 삭제'를 누르면 지워집니다.\", \"source\": \"Kenny 12/25 decision 1: privacy text approved as written\"},\n    {\"file\": \"content/ko/legal.json\", \"key\": \"/privacy/sections/3/body\", \"rule\": \"length\", \"text\": \"방 관련 데이터(닉네임·생년월일과, 두 사람 방에서 입력한 경우 태어난 시·음력 생일)는 방 유효기간(6시간)이 지나면 파기됩니다. 두 사람 방에서 고른 카드는 서버로 보내지 않고 그 기기에만 남습니다. 다만 두 사람이 카드를 같이 열 수 있도록, 카드를 골랐는지 여부(예/아니오)만 방 유효기간(6시간) 동안 서버에 남습니다. 어떤 카드를 골랐는지는 남지 않으며, 고른 시각도 따로 저장하지 않습니다. 파기는 서비스 접속이 있을 때 함께 처리되므로, 이용이 아주 적은 시간대에는 조금 늦어질 수 있습니다. 공유 링크를 만들면 링크에 보이는 두 사람의 표시 이름·점수·등급이 서버에 7일 동안 보관된 뒤 파기됩니다(파기는 서비스 접속이 있을 때 함께 처리되므로 조금 늦어질 수 있습니다). 이 기록에는 생년월일이 담기지 않으며, '내 데이터 삭제'로는 지워지지 않습니다. 이용자 기기에 저장된 데이터(생년월일·닉네임·저장한 사람·기록)는 설정 화면의 '내 데이터 삭제' 기능으로 이용자가 직접 삭제할 수 있으며, 저장한 사람 정보는 서버에도 지워 달라고 요청합니다. 인터넷 연결이 끊기는 등의 이유로 요청이 실패하면 화면에 안내가 나오며, 그 안내에서 다시 시도할 수 있습니다. 서버에 백업된 저장한 사람 정보는 마지막으로 저장하거나 수정한 날부터 1년이 지나면 서버에서 지워지며(파기는 서비스 접속이 있을 때 함께 처리되므로 조금 늦어질 수 있습니다), 이용자 기기에 저장된 정보는 그대로 남습니다. 기기를 변경하거나 브라우저 저장소를 초기화하면 저장한 사람·기록이 새 기기로 이전되지 않습니다(새 기기는 새로운 익명 식별자를 사용하므로 복원 경로가 없습니다). 또한 새 익명 식별자가 발급되므로, 같은 날 다시 열어도 궁합·오늘의 카드 결과가 이전과 달라질 수 있습니다.\", \"source\": \"Kenny 12/25 decision 1 and the 1-year sentence: privacy text approved as written\"},\n    {\"file\": \"content/ko/legal.json\", \"key\": \"/privacy/sections/7/body\", \"rule\": \"ending\", \"text\": \"개인정보 처리에 관한 문의는 아래로 연락해 주세요. 개발자(운영자): gluo(글루오) / 김경민, 개인정보 보호책임자: 김경민, 문의 이메일: kenny@wemeet.co.kr\", \"source\": \"Kenny 12/25 decision 1: contact details approved as written\"},\n    {\"file\": \"content/ko/legal.json\", \"key\": \"/privacy/sections/7/body\", \"rule\": \"length\", \"text\": \"개인정보 처리에 관한 문의는 아래로 연락해 주세요. 개발자(운영자): gluo(글루오) / 김경민, 개인정보 보호책임자: 김경민, 문의 이메일: kenny@wemeet.co.kr\", \"source\": \"Kenny 12/25 decision 1: contact details approved as written\"},\n    {\"file\": \"content/ko/legal.json\", \"key\": \"/terms/sections/5/body\", \"rule\": \"ending\", \"text\": \"본 약관은 필요 시 개정될 수 있으며, 변경 시 서비스 화면을 통해 안내합니다. 문의는 아래로 연락해 주세요. 개발자(운영자): gluo(글루오) / 김경민, 문의 이메일: kenny@wemeet.co.kr\", \"source\": \"Kenny 12/25 decision 1: contact details approved as written\"},\n    {\"file\": \"content/ko/legal.json\", \"key\": \"/terms/sections/5/body\", \"rule\": \"length\", \"text\": \"본 약관은 필요 시 개정될 수 있으며, 변경 시 서비스 화면을 통해 안내합니다. 문의는 아래로 연락해 주세요. 개발자(운영자): gluo(글루오) / 김경민, 문의 이메일: kenny@wemeet.co.kr\", \"source\": \"Kenny 12/25 decision 1: contact details approved as written\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/slip.4.use\", \"rule\": \"length\", \"text\": \"발표에서 가장 어려운 낱말 하나를 골라, 그 뒤에 실제 예를 한 문장 붙여 두세요.\", \"source\": \"Kenny 12/23 16:58 「기획 그대로 넣기」\"},\n",
+          "  \"exceptions\": [\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/slip.4.use\", \"rule\": \"length\", \"text\": \"발표에서 가장 어려운 낱말 하나를 골라, 그 뒤에 실제 예를 한 문장 붙여 두세요.\", \"source\": \"Kenny 12/23 16:58 「기획 그대로 넣기」\"},\n"
+        ],
+        [
+          "    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say.help\", \"rule\": \"length\", \"text\": \"{good}일은 도움 되는 것이 가장 많고, {care}일은 신경 쓸 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n",
+          "    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n"
+        ],
+        [
+          "    {\"file\": \"content/ko/_talk/collab-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/friend-result.json\", \"key\": \"/star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n",
+          "    {\"file\": \"content/ko/_talk/collab-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/coworker-talk.json\", \"key\": \"/result.big\", \"rule\": \"metaphor\", \"text\": \"서로에게 필요한 기운을 두 사람이 가지고 있어요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/friend-result.json\", \"key\": \"/star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n"
+        ],
+        [
+          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.message\", \"rule\": \"ending\", \"text\": \"너도 오늘 카드 뽑아 봐\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; 12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.notCard\", \"rule\": \"metaphor\", \"text\": \"내 카드와 결과\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n",
+          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n"
+        ],
+        [
+          "      \"/josa/topic/1\": \"label\",\n      \"/josa/subject/0\": \"label\",\n      \"/josa/subject/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n",
+          "      \"/josa/topic/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n"
+        ],
+        [
+          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\",\n      \"/almanac/name\": \"label\",\n      \"/almanac/say\": \"sentence\",\n      \"/almanac/me\": \"sentence\",\n      \"/almanac/picked\": \"sentence\",\n      \"/almanac/act\": \"label\",\n      \"/almanac/help\": \"sentence\",\n      \"/almanac/oneMore\": \"sentence\",\n      \"/almanac/turnAct\": \"label\",\n      \"/almanac/yesterday\": \"label\",\n      \"/almanac/dayOnly\": \"label\",\n      \"/almanac/date\": \"label\",\n      \"/almanac/opened\": \"sentence\",\n      \"/almanac/goodTitle\": \"label\",\n      \"/almanac/avoidTitle\": \"label\",\n      \"/almanac/silent\": \"sentence\",\n      \"/almanac/keep\": \"label\",\n      \"/almanac/answerGood\": \"sentence\",\n      \"/almanac/answerAvoid\": \"sentence\",\n      \"/almanac/pageTitle\": \"label\",\n      \"/almanac/timeTitle\": \"label\",\n      \"/almanac/time\": \"label\",\n      \"/almanac/slots/morning\": \"label\",\n      \"/almanac/slots/afternoon\": \"label\",\n      \"/almanac/slots/evening\": \"label\",\n      \"/almanac/slots/night\": \"label\",\n      \"/almanac/dirs/east\": \"label\",\n      \"/almanac/dirs/west\": \"label\",\n      \"/almanac/dirs/south\": \"label\",\n      \"/almanac/dirs/north\": \"label\",\n      \"/almanac/dirs/center\": \"label\",\n      \"/almanac/tagGood\": \"label\",\n      \"/almanac/tagAvoid\": \"label\",\n      \"/almanac/todoGood\": \"label\",\n      \"/almanac/why\": \"sentence\",\n      \"/almanac/things/0/id\": \"label\",\n      \"/almanac/things/0/topic\": \"label\",\n      \"/almanac/things/0/name\": \"label\",\n      \"/almanac/things/0/act\": \"label\",\n      \"/almanac/things/0/does\": \"label\",\n      \"/almanac/things/0/start\": \"label\",\n      \"/almanac/things/0/ready\": \"label\",\n      \"/almanac/things/1/id\": \"label\",\n      \"/almanac/things/1/topic\": \"label\",\n      \"/almanac/things/1/name\": \"label\",\n      \"/almanac/things/1/act\": \"label\",\n      \"/almanac/things/1/does\": \"label\",\n      \"/almanac/things/1/start\": \"label\",\n      \"/almanac/things/1/ready\": \"label\",\n      \"/almanac/things/2/id\": \"label\",\n      \"/almanac/things/2/topic\": \"label\",\n      \"/almanac/things/2/name\": \"label\",\n      \"/almanac/things/2/act\": \"label\",\n      \"/almanac/things/2/does\": \"label\",\n      \"/almanac/things/2/start\": \"label\",\n      \"/almanac/things/2/ready\": \"label\",\n      \"/almanac/things/3/id\": \"label\",\n      \"/almanac/things/3/topic\": \"label\",\n      \"/almanac/things/3/name\": \"label\",\n      \"/almanac/things/3/act\": \"label\",\n      \"/almanac/things/3/does\": \"label\",\n      \"/almanac/things/3/start\": \"label\",\n      \"/almanac/things/3/ready\": \"label\",\n      \"/almanac/book/move\": \"label\",\n      \"/almanac/book/letter\": \"label\",\n      \"/almanac/book/purse\": \"label\",\n      \"/almanac/book/shoes\": \"label\"\n    },\n",
+          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\"\n    },\n"
+        ],
+        [
+          "      \"/bag.caution\": \"label\",\n      \"/why.saju.0\": \"sentence\",\n      \"/why.saju.1\": \"sentence\",\n      \"/why.elements.0\": \"sentence\",\n      \"/why.elements.1\": \"sentence\",\n      \"/why.numbers.0\": \"sentence\",\n      \"/why.numbers.1\": \"sentence\",\n      \"/why.monthYear.0\": \"sentence\",\n      \"/why.monthYear.1\": \"sentence\",\n      \"/why.star.0\": \"sentence\",\n      \"/why.star.1\": \"sentence\",\n      \"/chart.elements.title\": \"label\",\n      \"/chart.week.title\": \"label\",\n",
+          "      \"/bag.caution\": \"label\",\n      \"/why.star\": \"sentence\",\n      \"/chart.week.title\": \"label\",\n"
+        ],
+        [
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn.good.0\": \"sentence\",\n      \"/result.answer.turn.good.1\": \"sentence\",\n      \"/result.answer.turn.good.2\": \"sentence\",\n      \"/result.answer.turn.good.3\": \"sentence\",\n      \"/result.answer.turn.good.4\": \"sentence\",\n      \"/result.answer.turn.good.5\": \"sentence\",\n      \"/result.answer.turn.good.6\": \"sentence\",\n      \"/result.answer.turn.low.0\": \"sentence\",\n      \"/result.answer.turn.low.1\": \"sentence\",\n      \"/result.answer.turn.low.2\": \"sentence\",\n      \"/result.answer.turn.low.3\": \"sentence\",\n      \"/result.answer.turn.low.4\": \"sentence\",\n      \"/result.answer.turn.low.5\": \"sentence\",\n      \"/result.answer.turn.low.6\": \"sentence\",\n      \"/result.answer.sleepy.good.0\": \"sentence\",\n      \"/result.answer.sleepy.good.1\": \"sentence\",\n      \"/result.answer.sleepy.good.2\": \"sentence\",\n      \"/result.answer.sleepy.good.3\": \"sentence\",\n      \"/result.answer.sleepy.good.4\": \"sentence\",\n      \"/result.answer.sleepy.good.5\": \"sentence\",\n      \"/result.answer.sleepy.good.6\": \"sentence\",\n      \"/result.answer.sleepy.low.0\": \"sentence\",\n      \"/result.answer.sleepy.low.1\": \"sentence\",\n      \"/result.answer.sleepy.low.2\": \"sentence\",\n      \"/result.answer.sleepy.low.3\": \"sentence\",\n      \"/result.answer.sleepy.low.4\": \"sentence\",\n      \"/result.answer.sleepy.low.5\": \"sentence\",\n      \"/result.answer.sleepy.low.6\": \"sentence\",\n      \"/result.answer.hard.good.0\": \"sentence\",\n      \"/result.answer.hard.good.1\": \"sentence\",\n      \"/result.answer.hard.good.2\": \"sentence\",\n      \"/result.answer.hard.good.3\": \"sentence\",\n      \"/result.answer.hard.good.4\": \"sentence\",\n      \"/result.answer.hard.good.5\": \"sentence\",\n      \"/result.answer.hard.good.6\": \"sentence\",\n      \"/result.answer.hard.low.0\": \"sentence\",\n      \"/result.answer.hard.low.1\": \"sentence\",\n      \"/result.answer.hard.low.2\": \"sentence\",\n      \"/result.answer.hard.low.3\": \"sentence\",\n      \"/result.answer.hard.low.4\": \"sentence\",\n      \"/result.answer.hard.low.5\": \"sentence\",\n      \"/result.answer.hard.low.6\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n",
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn\": \"sentence\",\n      \"/result.answer.sleepy\": \"sentence\",\n      \"/result.answer.hard\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n"
+        ],
+        [
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.stage.before\": \"sentence\",\n      \"/result.answer.stage.late\": \"sentence\",\n      \"/result.answer.share\": \"sentence\",\n",
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.share\": \"sentence\",\n"
+        ],
+        [
+          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/pick/title\": \"label\",\n      \"/board/pick/hint\": \"sentence\",\n      \"/board/pick/turn\": \"sentence\",\n      \"/board/pick/turnAgain\": \"sentence\",\n      \"/board/pick/back\": \"label\",\n      \"/board/starJoin/title\": \"label\",\n      \"/board/starJoin/none\": \"sentence\",\n      \"/board/starJoin/some\": \"sentence\",\n      \"/board/starJoin/done\": \"sentence\",\n      \"/board/starJoin/note\": \"sentence\",\n      \"/board/starJoin/again\": \"label\",\n      \"/board/recital/label\": \"label\",\n",
+          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/recital/label\": \"label\",\n"
+        ],
+        [
+          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmKeep\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n",
+          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n"
+        ],
+        [
+          "      \"/ad/label\": \"label\",\n      \"/error/saveFailed\": \"sentence\",\n      \"/error/storageBlocked\": \"sentence\",\n      \"/error/generic\": \"sentence\",\n",
+          "      \"/ad/label\": \"label\",\n      \"/error/generic\": \"sentence\",\n"
+        ],
+        [
+          "      \"/v2talk/topicQuestion\": \"sentence\",\n      \"/v2talk/topicTap\": \"sentence\",\n      \"/v2talk/topic/people\": \"label\",\n",
+          "      \"/v2talk/topicQuestion\": \"sentence\",\n      \"/v2talk/topic/people\": \"label\",\n"
+        ],
+        [
+          "      \"/week.6\": \"sentence\",\n      \"/week2.0\": \"sentence\",\n      \"/week2.1\": \"sentence\",\n      \"/week2.2\": \"sentence\",\n      \"/week2.3\": \"sentence\",\n      \"/week2.4\": \"sentence\",\n      \"/week2.5\": \"sentence\",\n      \"/week2.6\": \"sentence\",\n      \"/guess.ask\": \"sentence\",\n",
+          "      \"/week.6\": \"sentence\",\n      \"/guess.ask\": \"sentence\",\n"
+        ],
+        [
+          "      \"/wheels.title\": \"label\",\n      \"/zodiac.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n",
+          "      \"/wheels.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n"
+        ],
+        [
+          "      \"/chart.saju.say\": \"sentence\",\n      \"/chart.saju.say.care\": \"sentence\",\n      \"/chart.saju.say.-1.0\": \"sentence\",\n",
+          "      \"/chart.saju.say\": \"sentence\",\n      \"/chart.saju.say.-1.0\": \"sentence\",\n"
+        ],
+        [
+          "      \"/chart.week.say\": \"sentence\",\n      \"/chart.week.say.help\": \"sentence\",\n      \"/chart.span.title\": \"label\",\n",
+          "      \"/chart.week.say\": \"sentence\",\n      \"/chart.span.title\": \"label\",\n"
+        ],
+        [
+          "      \"/chart.span.say\": \"sentence\",\n      \"/chart.span.say.care\": \"sentence\",\n      \"/chart.numbers.title\": \"label\",\n",
+          "      \"/chart.span.say\": \"sentence\",\n      \"/chart.numbers.title\": \"label\",\n"
+        ],
+        [
+          "      \"/tag.todo.later\": \"label\",\n      \"/tag.slip.1\": \"label\",\n      \"/tag.slip.2\": \"label\",\n      \"/tag.slip.3\": \"label\",\n      \"/tag.slip.4\": \"label\",\n      \"/tag.slip.5\": \"label\",\n      \"/tag.slip.6\": \"label\",\n      \"/tag.slip.7\": \"label\",\n      \"/tag.slip.8\": \"label\",\n      \"/tag.slip.9\": \"label\",\n      \"/tag.slip.10\": \"label\",\n      \"/tag.slip.11\": \"label\",\n      \"/tag.slip.12\": \"label\",\n      \"/tag.slip.13\": \"label\",\n      \"/tag.slip.14\": \"label\",\n      \"/tag.slip.15\": \"label\",\n      \"/tag.slip.16\": \"label\",\n      \"/tag.slip.17\": \"label\",\n      \"/tag.slip.18\": \"label\",\n      \"/tag.slip.19\": \"label\",\n      \"/tag.slip.20\": \"label\",\n      \"/tag.slip.21\": \"label\",\n      \"/asked\": \"sentence\",\n",
+          "      \"/tag.todo.later\": \"label\",\n      \"/asked\": \"sentence\",\n"
+        ],
+        [
+          "      \"/birthHelp\": \"sentence\",\n      \"/birthExample\": \"label\",\n      \"/calendarLabel\": \"label\",\n",
+          "      \"/birthHelp\": \"sentence\",\n      \"/calendarLabel\": \"label\",\n"
+        ],
+        [
+          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/tag.face.memo.0\": \"label\",\n      \"/tag.face.memo.1\": \"label\",\n      \"/tag.face.memo.2\": \"label\",\n      \"/tag.face.memo.3\": \"label\",\n      \"/tag.face.memo.4\": \"label\",\n      \"/tag.face.memo.5\": \"label\",\n      \"/tag.face.solve.0\": \"label\",\n      \"/tag.face.solve.1\": \"label\",\n      \"/tag.face.solve.2\": \"label\",\n      \"/tag.face.solve.3\": \"label\",\n      \"/tag.face.solve.4\": \"label\",\n      \"/tag.face.solve.5\": \"label\",\n      \"/tag.face.write.0\": \"label\",\n      \"/tag.face.write.1\": \"label\",\n      \"/tag.face.write.2\": \"label\",\n      \"/tag.face.write.3\": \"label\",\n      \"/tag.face.write.4\": \"label\",\n      \"/tag.face.write.5\": \"label\",\n      \"/prep.1.title\": \"label\",\n",
+          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/prep.1.title\": \"label\",\n"
+        ],
+        [
+          "    },\n    \"content/ko/_talk/keep.json\": {\n      \"/back\": \"label\",\n      \"/cards.title\": \"label\",\n      \"/cards.count\": \"sentence\",\n      \"/cards.newToday\": \"sentence\",\n      \"/cards.newName\": \"label\",\n      \"/cards.noneNew\": \"sentence\",\n      \"/cards.firstDay\": \"sentence\",\n      \"/cards.all\": \"sentence\",\n      \"/cards.empty\": \"sentence\",\n      \"/cards.pick\": \"label\",\n      \"/cards.hint\": \"sentence\",\n      \"/cards.times\": \"label\",\n      \"/cards.todayNew\": \"label\",\n      \"/cards.unmet\": \"label\",\n      \"/cards.week\": \"label\",\n      \"/cards.fine\": \"sentence\",\n      \"/one.first\": \"label\",\n      \"/one.total\": \"label\",\n      \"/one.picture\": \"label\",\n      \"/one.meaning\": \"label\",\n      \"/one.up\": \"label\",\n      \"/one.rev\": \"label\",\n      \"/one.back\": \"label\",\n      \"/date.monthDay\": \"label\",\n      \"/end.unsaved\": \"sentence\",\n      \"/end.added\": \"sentence\",\n      \"/end.had\": \"sentence\",\n      \"/end.open\": \"label\",\n      \"/send.title\": \"label\",\n      \"/send.say\": \"sentence\",\n      \"/send.letterHead\": \"label\",\n      \"/send.message\": \"sentence\",\n      \"/send.notHead\": \"label\",\n      \"/send.notTopic\": \"label\",\n      \"/send.notCard\": \"label\",\n      \"/send.notName\": \"label\",\n      \"/send.go\": \"label\",\n      \"/send.copy\": \"label\",\n      \"/arrive.first\": \"sentence\",\n      \"/arrive.again\": \"sentence\",\n      \"/week.some\": \"sentence\",\n      \"/week.every\": \"sentence\",\n      \"/week.firstDay\": \"sentence\",\n      \"/week.none\": \"sentence\",\n      \"/week.countWords\": \"label\",\n      \"/week.head\": \"label\",\n      \"/week.hint\": \"sentence\",\n      \"/week.weekdays\": \"label\",\n      \"/week.date\": \"label\",\n      \"/week.day\": \"label\",\n      \"/week.today\": \"label\",\n      \"/week.topics\": \"label\",\n      \"/week.cards\": \"label\",\n      \"/week.notPicked\": \"label\",\n      \"/week.unseen\": \"sentence\",\n      \"/week.byTopic\": \"label\",\n      \"/week.again\": \"label\",\n      \"/week.times\": \"label\",\n      \"/week.counted\": \"sentence\",\n      \"/week.device\": \"sentence\",\n      \"/privacy.line\": \"sentence\"\n    },\n    \"content/ko/_talk/work-days.json\": {\n",
+          "    },\n    \"content/ko/_talk/work-days.json\": {\n"
+        ]
+      ]
+    },
     "web/savedPeople.js": {
       "before": "054273b889d12df508d4a09c4e107d429b3b67119a4bda89eaef54eae054912b",
-      "after": "84401fb7085bcaf158c344ebd460460aa49dc28428c5e62e6c94db6c834854fd",
+      "after": "851e5ecea325b75fee6f827af4cc67f2070dfbea0dc7db47b73bc8d851b1b5d2",
       "reverse": [
         [
           "/**\n * localStorage 객체. 쓰기 탐침을 하지 않는다 — 저장 공간이 가득 차도 저장한 사람은 읽혀야 한다\n * (숨으면 「내 데이터 삭제」가 서버 삭제를 못 보낸다). 읽기·쓰기 예외는 호출부가 잡는다.\n * @returns {Storage|null}\n",
@@ -2563,6 +2549,10 @@
           "  // best-effort 서버 백업(owner=anonId). 실패해도 로컬 성공 불변.\n  bestEffortSync('create', {\n    ownerId: getAnonId(),\n"
         ],
         [
+          "  const changedKey = nickname !== oldName || birth !== oldBirth;\n  // 이름은 그대로 두고 생일만 비우는 것은 병합이 아니다 — 동명이인도 생일을 지울 수 있어야 한다(서버 삭제까지).\n  const clearingOnly = nickname === oldName && birth === '';\n  if (changedKey && !clearingOnly && list.some((p) => p && p.id !== id && (p.nickname || '') === nickname && (p.birth || '') === birth)) {\n    return { error: 'duplicate' };\n",
+          "  const changedKey = nickname !== oldName || birth !== oldBirth;\n  if (changedKey && list.some((p) => p && p.id !== id && (p.nickname || '') === nickname && (p.birth || '') === birth)) {\n    return { error: 'duplicate' };\n"
+        ],
+        [
           "\n  // create 는 완전한 생일만 받는다(invalid_birth) — 같은 id 로 upsert. 완전한 생일을 비우거나 줄이면 clear.\n  if (hasFullBirth(birth)) bestEffortSync({ ownerId: getAnonId(), id, nickname, birth, relation: next.relation });\n  else if (hasFullBirth(oldBirth)) syncClear(next);\n  return { person: { ...next } };\n",
           "\n  // 서버는 생일 없는 행을 받지 않는다(invalid_birth). 같은 id 로 upsert 한다.\n  if (birth) {\n    bestEffortSync('create', { ownerId: getAnonId(), id, nickname, birth, relation: next.relation });\n  }\n  return { person: { ...next } };\n"
         ],
@@ -2573,6 +2563,28 @@
         [
           "    if (!local || !local.id) continue;\n    // 지운 생일이 서버에 남아 있으면(오프라인 실패·늦게 닿은 create·옛 id 의 행) 한 번 더 비운다.\n    const dropped = local.droppedBirths || [];\n    if (!hasFullBirth(local.birth)\n      && [local.id, ...(local.serverIds || [])].some((id) => dropped.includes(serverById.get(id)?.birth))) {\n      syncClear(local);\n    }\n    const server = serverById.get(local.id);\n",
           "    if (!local || !local.id) continue;\n    const server = serverById.get(local.id);\n"
+        ]
+      ]
+    },
+    "web/presentTalk.test.js": {
+      "before": "66110ce7ff685a9c0ca0f200425c687e6ff301f057d838bcea7cf0c3cf201181",
+      "after": "fec2f29fcbf85f22eccb208c667fb1b6ed06009b5c6334cefcc6bdcc72851f51",
+      "reverse": [
+        [
+          "  ];\n  // 12/24 P3: the sentence sent to a friend and one line of what is not sent, as drawn.\n  const keepDrawn = 'Drawn in approved-mocks 2026-12-24-p3-keep-share.html; ';\n  const keepLine = keepDrawn + '12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)';\n  const keepShown = keepDrawn + 'APPROVED_DESIGNS P3 (all recommendations)';\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n",
+          "  ];\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n"
+        ],
+        [
+          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.week.say.help', 'length', 'Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)'],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n",
+          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n"
+        ],
+        [
+          "    ['collab-talk.json', '/chart.star.air', 'metaphor', air],\n    ['friend-result.json', '/star.air', 'metaphor', air],\n",
+          "    ['collab-talk.json', '/chart.star.air', 'metaphor', air],\n    ['coworker-talk.json', '/result.big', 'metaphor', 'Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock'],\n    ['friend-result.json', '/star.air', 'metaphor', air],\n"
+        ],
+        [
+          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    ['keep.json', '/send.message', 'ending', keepLine],\n    ['keep.json', '/send.notCard', 'metaphor', keepShown],\n    // 12/25: the Korean privacy text and contact details, put in as Kenny approved them.\n    ...['dot', 'length']\n      .map(rule => ['content/ko/legal.json', '/privacy/sections/0/body', rule, 'Kenny 12/25 decision 1: privacy text approved as written']),\n    ['content/ko/legal.json', '/privacy/sections/3/body', 'length', 'Kenny 12/25 decision 1 and the 1-year sentence: privacy text approved as written'],\n    ...['/privacy/sections/7/body', '/terms/sections/5/body'].flatMap(key => ['ending', 'length']\n      .map(rule => ['content/ko/legal.json', key, rule, 'Kenny 12/25 decision 1: contact details approved as written'])),\n    // 12/24 P1 day tools, approved as written (17:55).\n",
+          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    // 12/24 P1 day tools, approved as written (17:55).\n"
         ]
       ]
     }

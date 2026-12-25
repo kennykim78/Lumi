@@ -1,6 +1,6 @@
 // Screen parts of the today talk additions (approved mock 2026-12-24 p2-today-extras).
 // The talk passes in its own bubble, line and button builders, so nothing here styles a new voice.
-import { noteVisit, notePick, specialDay, drawerThing, takeEveningAsk, weekday } from '../todayExtras.js';
+import { noteVisit, notePick, specialDay, drawerThing, takeEveningAsk, weekday, weekSet } from '../todayExtras.js';
 
 const ICON = '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--color-surface-alt)"/><path d="M9 6.6 h6 a1 1 0 0 1 1 1 v9.8 l-4 -2.6 l-4 2.6 v-9.8 a1 1 0 0 1 1 -1 z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 const ART = Object.freeze({
@@ -68,7 +68,7 @@ export function createExtras({ pack, person, when, self, todo, resultShown, ui: 
     say,
     evening,
     greeting: () => special && say(`day.${special.kind}`, special.kind === 'term' ? { term: say(`term.${special.term}`) } : {}),
-    firstQuestion: () => say(special ? `day.${special.kind}Q` : `week.${weekday(when)}`),
+    firstQuestion: () => say(special ? `day.${special.kind}Q` : `${weekSet(when)}.${weekday(when)}`),
     notePick: () => notePick(when, self),
 
     /** The two guesses above the first card. */
