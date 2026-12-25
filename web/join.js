@@ -252,7 +252,7 @@ function guestShareSection(displayBoard, roomId) {
         shareTitle: t('share.brand'),
         shareText: t('share.cta'),
       });
-    } catch { return void toast(t('share.failed')); }
+    } catch { return void toast(t('share.failed'), { failed: true }); }
     if (result === 'shared' || result === 'downloaded') {
       trackShareComplete('all', 'web');
       toast(t(result === 'shared' ? 'feedback.shared' : 'feedback.imageDownloaded'));
@@ -260,7 +260,7 @@ function guestShareSection(displayBoard, roomId) {
   };
   const onDownload = () => {
     trackCardShareTap('all', 'web');
-    try { downloadCard(canvas, 'lumi-card.png'); } catch { return void toast(t('share.failed')); }
+    try { downloadCard(canvas, 'lumi-card.png'); } catch { return void toast(t('share.failed'), { failed: true }); }
     trackShareComplete('all', 'web');
     toast(t('feedback.imageDownloaded'));
   };
@@ -305,7 +305,7 @@ async function shareGuestSeating(plan, nameOf, roomId) {
       shareTitle: t('share.brand'),
       shareText: t('seat.shareHeadline'),
     });
-  } catch { return void toast(t('share.failed')); }
+  } catch { return void toast(t('share.failed'), { failed: true }); }
   if (result === 'shared' || result === 'downloaded') {
     trackShareComplete('seating', 'web');
     toast(t(result === 'shared' ? 'feedback.shared' : 'feedback.imageDownloaded'));

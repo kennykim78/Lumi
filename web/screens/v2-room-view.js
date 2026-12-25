@@ -224,7 +224,7 @@ export async function shareInvite(url, say = toast) {
   try {
     await navigator.clipboard.writeText(url);                 // no clipboard throws too
     say(t('signal.action.copied'));
-  } catch { say(t('signal.invite.copyFailed')); }             // code and QR stay on screen
+  } catch { say(t('signal.invite.copyFailed'), { failed: true }); }             // code and QR stay on screen
 }
 
 /**

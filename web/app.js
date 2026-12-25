@@ -3425,7 +3425,7 @@ function saveRowFor(person, origin = 'result', situation = '', relationNow = 'fr
 /** 사람 목록이 저장소에 남지 않았으면 말하고 false. */
 function noteIfPeopleUnsaved() {
   if (!isPeopleUnsaved()) return true;
-  toast(t('error.saveFailed'));
+  toast(t('error.saveFailed'), { failed: true });
   return false;
 }
 
@@ -3713,7 +3713,8 @@ async function shareInviteLink(roomId, title) {
   } catch (e) {
     if (e && e.name === 'AbortError') return; // the person closed the sheet: copy nothing
   }
-  toast(t((await copyToClipboard(url)) ? 'signal.action.copied' : 'signal.invite.copyFailed'));
+  const copied = await copyToClipboard(url);
+  toast(t(copied ? 'signal.action.copied' : 'signal.invite.copyFailed'), { failed: !copied });
 }
 
 /* 밴드 → 색 토큰 var(표시 전용 · 인라인 hex 0). band-dot-swatch CSS 클래스와 동일 토큰. */
@@ -6629,7 +6630,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       onSummon: () => {
         const first = latestRoom.members?.find(m => m && m.id === latestRoom.hostId);
         if (!first || !first.birth) return;
-        shareSummonCard(peopleFromRaw([first])[0], roomId, 'wait').catch(() => toast(t('share.failed')));
+        shareSummonCard(peopleFromRaw([first])[0], roomId, 'wait').catch(() => toast(t('share.failed'), { failed: true }));
       },
       ...(playOn ? { onPlay: () => play?.then(p => p?.open([moduleHost], roomWaiting.playBtn)) } : {}),
     }
@@ -6870,7 +6871,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       nameOf: seatNameOf,
       // FP-V1 좌석맵 9:16 공유(host=app 표면). 표시명만 캡처(제3자 최소 · id/생일 유입 0).
       shareLabel: t('seat.share'),
-      onShareSeating: (plan) => shareSeatingCard(plan, seatNameOf, latestRoom.id, 'app').catch(() => toast(t('share.failed'))),
+      onShareSeating: (plan) => shareSeatingCard(plan, seatNameOf, latestRoom.id, 'app').catch(() => toast(t('share.failed'), { failed: true })),
     };
 
     const boardEl = BoardView(
@@ -6922,7 +6923,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       const reconveneBtn = el('button', 'btn btn--ghost btn--block tap', t('party.reconvene'));
       reconveneBtn.type = 'button';
       reconveneBtn.addEventListener('click', () =>
-        shareReconveneCard(peopleFromRaw([reconveneHost])[0], latestRoom.id).catch(() => toast(t('share.failed')))
+        shareReconveneCard(peopleFromRaw([reconveneHost])[0], latestRoom.id).catch(() => toast(t('share.failed'), { failed: true }))
       );
       children.push(reconveneBtn);
     }
@@ -7062,7 +7063,7 @@ function renderShare() {
    *   ⚠️★`toBlob` **하나만** 막았을 땐 `toDataURL` 폴백으로 **그냥 됐다** — 그걸 결함으로 적었으면
    *   **성공을 결함으로** 보고할 뻔했다. 둘 다 막고서야 진짜 실패가 드러났다.
    *   ⇒ 실패를 **삼키지 않고** 토스트로 말한다(`design.md §10` 계층 2). 성공 경로는 무접촉. */
-  const shareFailed = () => toast(t('share.failed'));
+  const shareFailed = () => toast(t('share.failed'), { failed: true });
   const onShare = async () => {
     let result = null;
     try {
@@ -8067,8 +8068,8 @@ function renderSettings() {
     },
     onTone: saveTalkTone,
     onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },
-    onToggleSpicy: (checked) => { if (!setSpicyOptOut(!checked)) toast(t('error.saveFailed')); },   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로
-    onToggleSound: (checked) => { if (!setSoundOn(checked)) toast(t('error.saveFailed')); },
+    onToggleSpicy: (checked) => { if (!setSpicyOptOut(!checked)) toast(t('error.saveFailed'), { failed: true }); },   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로
+    onToggleSound: (checked) => { if (!setSoundOn(checked)) toast(t('error.saveFailed'), { failed: true }); },
     onExport: () => {
       const note = moduleEl.querySelector('[data-note="export"]');
       const ok = exportLocalData();
@@ -8363,7 +8364,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
       if (select.value === getLanguage()) return;
       if (!setLanguage(select.value)) {
         select.value = getLanguage();
-        toast(t('error.saveFailed'));
+        toast(t('error.saveFailed'), { failed: true });
         return;
       }
       if (typeof location !== 'undefined' && typeof location.reload === 'function') {
@@ -8443,6 +8444,7 @@ async function restartAfterDataDeletion(cleared) {
   window.scrollTo(0, 0);
   if (cleared) toast(t('feedback.localDataDeleted'));
   else toast(t('error.generic'), {
+    failed: true,
     action: {
       label: t('common.retry'),
       onAct: () => restartAfterDataDeletion(clearAllLocal()),
@@ -8478,6 +8480,7 @@ async function reportDeleteSync() {
 /* A retry that fails again offers retry again. */
 function sayDeleteSyncFailed(notice) {
   toast(t(notice.messageKey), {
+    failed: true,
     action: {
       label: t(notice.actionKey),
       onAct: async () => {
@@ -8898,7 +8901,7 @@ function renderBirthLater() {
     const fromGate = window.history.state?.birthFromGate;
     const saved = () => {
       // A date kept only in memory is said so — after the route's own toast clearing.
-      if (isSelfBirthUnsaved()) window.addEventListener('hashchange', () => toast(t('error.saveFailed')), { once: true });
+      if (isSelfBirthUnsaved()) window.addEventListener('hashchange', () => toast(t('error.saveFailed'), { failed: true }), { once: true });
       if (fromGate || window.history.state?.birthFromToday) window.history.back(); else location.replace('#/today');
     };
     const form = (prefill) => renderOnboardingProfile(host, minAge, saved, {
