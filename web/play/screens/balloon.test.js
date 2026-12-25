@@ -170,6 +170,18 @@ test('frame 141: the last one on board takes all, and gets off', () => {
   assert.equal(s.heading(), '별 4개를 만났어요!');
 });
 
+/* Kenny 12/25 decision 7: the last one on board may also stay on (not drawn in frame 141). */
+test('the last one on board may go on instead of getting off', () => {
+  const s = start({ steps: [stars(8), stars(8), stars(4), stars(5)] });
+  s.tap('더 갈게요!');
+  s.table.others(0, [1, 2, 3]);
+  s.tap('우리는 더 가요!');
+  assert.equal(s.button('더 갈게요!').className, 'quiet');
+  s.tap('더 갈게요!');
+  assert.equal(s.heading(), '지우 님 혼자 남았어요!');
+  assert.equal(s.sub(), '별 4개를 혼자 다 가져요.');
+});
+
 /* Three balloons; seat 0 rides longest on the last one. */
 function finished(options) {
   const s = start({ count: 2, ...options, steps: [stars(4), stars(4), stars(10)] });

@@ -158,7 +158,8 @@ export function openBalloon({ shell, pack, parts, players, me, table, ending = {
         if (alone) {
           const [last] = riders;
           add(body, head(t('alone.head', { name: name(last) }), t('alone.sub', { n: event.n })), tally(view, riders, gain(view)));
-          if (aboard) add(foot, button(screen, 'btn', t('alone.off'), () => table.choose(me, 'off')));
+          if (aboard) add(foot, button(screen, 'btn', t('alone.off'), () => table.choose(me, 'off')),
+            button(screen, 'quiet', t('go'), () => table.choose(me, 'go')));
           return;
         }
         add(body, crow ? head(t('crow.head'), t('crow.sub')) : head(t('stars.head', { n: event.n })));
