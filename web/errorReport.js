@@ -74,7 +74,7 @@ export function reportError(info = {}) {
       line: Number.isFinite(Number(info.line)) ? Number(info.line) : 0,
       // ★라우트는 **이름만** — 해시 뒤 파라미터(`?p=`·`?room=`)는 뺀다.
       route: typeof location !== 'undefined'
-        ? String(location.hash || '').split('?')[0].replace(DIGITS, '') : '',
+        ? String(location.hash || '').split('?')[0].replace(/^(#\/(?:history|people))\/.*$/, '$1').replace(DIGITS, '') : '',
     });
   } catch { /* 계측 실패는 무음 — 앱을 깨지 않는다 */ }
   return true;
