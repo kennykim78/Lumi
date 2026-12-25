@@ -18,6 +18,7 @@ import { createConnection } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, dirname, normalize, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { THROWAWAY, assertThrowawayTarget } from './server-data-removal-guard.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const OLD_REF = process.env.LUMI_HARNESS_OLD || '6dbeb1c4';
@@ -27,11 +28,12 @@ const MYSQLD = bin('mysqld.exe');
 const MYSQL = bin('mysql.exe');
 const INSTALL_DB = bin('mysql_install_db.exe');
 const PHP = join(XAMPP, 'php', 'php.exe');
-const DB_PORT = 3307;
+const DB_HOST = THROWAWAY.host;
+const DB_PORT = THROWAWAY.port;
 const NEW_PORT = 8801;
 const OLD_PORT = 8802;
-const DB = 'lumi_hsrv';
-const TMP_PREFIX = 'lumi-srvdata-db-';
+const [DB] = THROWAWAY.dbs;
+const TMP_PREFIX = THROWAWAY.tmpPrefix;
 const END = '__END__';
 
 const children = [];
@@ -58,7 +60,7 @@ function portTaken(port) {
 }
 
 function mysql(sql, db = DB) {
-  const args = ['-h', '127.0.0.1', '-P', String(DB_PORT), '-u', 'root', '--batch', '--skip-column-names'];
+  const args = ['-h', DB_HOST, '-P', String(DB_PORT), '-u', 'root', '--batch', '--skip-column-names'];
   if (db) args.push(db);
   const r = spawnSync(MYSQL, args, { input: sql, encoding: 'utf8' });
   return { code: r.status, out: (r.stdout || '').replace(/\r/g, '').trim(), err: (r.stderr || '').trim() };
@@ -139,6 +141,8 @@ const newSchema = (db) => read("SELECT CONCAT((SELECT COUNT(*) FROM information_
   + db + "' AND table_name='saved_people' AND index_name='idx_saved_age'))", db);
 
 async function setup() {
+  assertThrowawayTarget({ host: DB_HOST, port: DB_PORT, db: DB });
+  console.log('TARGET host=' + DB_HOST + ' port=' + DB_PORT + ' db=' + DB);
   for (const p of [MYSQLD, MYSQL, INSTALL_DB, PHP]) if (!existsSync(p)) throw new Error('missing: ' + p);
   for (const port of [DB_PORT, NEW_PORT, OLD_PORT]) if (await portTaken(port)) throw new Error('port ' + port + ' is already in use');
 
@@ -148,6 +152,10 @@ async function setup() {
   if (inst.status !== 0) throw new Error('mysql_install_db failed: ' + inst.stderr);
   start(MYSQLD, ['--defaults-file=' + join(datadir, 'my.ini'), '--port=' + DB_PORT, '--bind-address=127.0.0.1']);
   await waitFor(() => mysql('SELECT 1;', null).code === 0, 'mysqld');
+  // The server that answers must be the one started above, before anything is written to it.
+  const [seenPort, seenDir] = read('SELECT @@port, @@datadir', null).split('\t');
+  assertThrowawayTarget({ host: DB_HOST, port: Number(seenPort), db: DB, tmpRoot: tmp, datadir: seenDir || '' });
+  console.log('SERVER port=' + seenPort + ' datadir=' + seenDir);
   write('CREATE DATABASE ' + DB + ' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;', null);
 
   const cfg = join(tmp, 'cfg.php');
