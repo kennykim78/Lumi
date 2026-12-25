@@ -27,6 +27,7 @@
 //   report.preview.itemPhases = "연애·친구·일로 본 우리"
 
 import { t } from '../i18nClient.js';
+import { isStorageBlocked } from '../identity.js';
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -85,7 +86,7 @@ export function reportPreviewHtml(ctx) {
           <div style="font-size:13px;color:var(--color-text-muted);line-height:1.6;text-align:center;">${t('report.preview.hint')}</div>
           <div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:var(--color-text-faint);"><span style="position:relative;width:13px;height:14px;display:inline-block;"><span style="position:absolute;left:1px;bottom:0;width:11px;height:8px;border-radius:2px;background:var(--report-meta-faint);"></span><span style="position:absolute;left:3px;top:0;width:7px;height:8px;border:1.5px solid var(--report-meta-faint);border-bottom:none;border-radius:5px 5px 0 0;"></span></span>${t('report.preview.lockedTeaser')}</div>
           <button data-act="pay" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('report.price', { price: esc(c.price) })}</button>
-          <div style="font-size:12px;color:var(--color-text-faint);text-align:center;line-height:1.5;">${t('report.deviceNoticeBinding')}</div>
+          <div style="font-size:12px;color:var(--color-text-faint);text-align:center;line-height:1.5;">${t(isStorageBlocked() ? 'error.storageBlocked' : 'report.deviceNoticeBinding')}</div>
         </div>
       </div>`;
 }

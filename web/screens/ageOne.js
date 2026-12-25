@@ -5,6 +5,7 @@
  * Look = the intro pages' classes (reference page PkAtgoYYUdsR5bhQSjwp1t, frozen 2026-12-23).
  */
 import { t } from '../i18nClient.js';
+import { isStorageBlocked } from '../identity.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 
 const BOX = 'display:flex;flex-direction:column;gap:10px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:18px 16px;';
@@ -64,7 +65,7 @@ export function mountAgeOne(root, ctx, handlers) {
       button('btn btn--primary btn--block tap', t('ageOne.yes', { age }), 'ageYes', handlers.onYes),
       button('btn btn--ghost btn--block tap', t('ageOne.no'), 'ageNo', refuse),
     );
-    const fine = fineLine(t('ageOne.saved'));
+    const fine = fineLine(t(isStorageBlocked() ? 'error.storageBlocked' : 'ageOne.saved'));
     const link = node('a', '', t('ageOne.privacy'));
     link.style.cssText = 'display:block;color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:48px;line-height:48px;';
     link.href = '#/legal/privacy';

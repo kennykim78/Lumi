@@ -108,7 +108,9 @@ test('the end line does not call a card collected when the device did not store 
     assert.deepEqual(roles(), ['keep-line', 'keep-open']);
     data.delete('lumi:keep:cards');
     clearKeep();
-    assert.deepEqual(roles(), ['keep-open']);
+    assert.deepEqual(roles(), ['keep-unsaved', 'keep-open']);
+    const pack = JSON.parse(readFileSync(new URL('../content/ko/_talk/keep.json', import.meta.url), 'utf8'));
+    assert.equal(pack['end.unsaved'], '이 기기에 저장하지 못했어요.');
   } finally {
     globalThis.localStorage.setItem = set;
     globalThis.fetch = realFetch;

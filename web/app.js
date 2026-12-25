@@ -123,7 +123,7 @@ import { mountReportArchive } from './screens/report-archive.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';
 import { memo, invalidate as invalidateEngineCache } from './engineCache.js';
-import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal, getSelfGender, setSelfGender, isSelfBirthUnsaved } from './identity.js';
+import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal, getSelfGender, setSelfGender, isSelfBirthUnsaved, isStorageBlocked } from './identity.js';
 import { maskSelf, unmaskSelf, nameAnswers, reportSentencePair, reportSentenceAnswers } from './reportNames.js';
 /* ★「나」 생일의 달력 갈래(판정 0360 O1) — 읽기 · 표시 · v2 입력을 이 모듈 하나로(호출부가 각자 조립하지 않는다). */
 import { readBirthEntry, lunarTableFor, lunarMonthView, calendarChoice, birthLabelOf, entryFromMeta, v2PersonOf, LUNAR_YEARS } from './lunarCalendar.js';
@@ -3425,7 +3425,7 @@ function saveRowFor(person, origin = 'result', situation = '', relationNow = 'fr
 /** 사람 목록이 저장소에 남지 않았으면 말하고 false. */
 function noteIfPeopleUnsaved() {
   if (!isPeopleUnsaved()) return true;
-  toast(t('error.generic'));
+  toast(t('error.saveFailed'));
   return false;
 }
 
@@ -7314,7 +7314,7 @@ function peopleAddForm(onDone, opts = {}) {
   const selectedTags = new Set(person?.tags || []);
   const tagsWrap = el('section', 'stack--tight stack');
   tagsWrap.appendChild(el('span', 'field__label', t('signal.tags.title')));
-  tagsWrap.appendChild(el('p', 't-caption t-muted', t('signal.tags.note')));
+  tagsWrap.appendChild(el('p', 't-caption t-muted', t(isStorageBlocked() ? 'error.storageBlocked' : 'signal.tags.note')));
   const chips = el('div', 'roster__list');
   for (const tag of PERSON_TAGS) {
     const chip = el('button', 'btn btn--ghost tap', t('signal.tag.' + tag));
@@ -7952,7 +7952,7 @@ function mountInviteLink(container, link) {
 function personTagsSection(person, onChange) {
   const section = el('section', 'stack--tight stack');
   section.appendChild(el('h2', 't-h2', t('signal.tags.title')));
-  section.appendChild(el('p', 't-caption t-faint', t('signal.tags.note')));
+  section.appendChild(el('p', 't-caption t-faint', t(isStorageBlocked() ? 'error.storageBlocked' : 'signal.tags.note')));
   const current = new Set(Array.isArray(person.tags) ? person.tags : []);
   const chips = el('div', 'roster__list');
   for (const tag of PERSON_TAGS) {
@@ -8067,8 +8067,8 @@ function renderSettings() {
     },
     onTone: saveTalkTone,
     onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },
-    onToggleSpicy: (checked) => { if (!setSpicyOptOut(!checked)) toast(t('error.generic')); },   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로
-    onToggleSound: (checked) => { if (!setSoundOn(checked)) toast(t('error.generic')); },
+    onToggleSpicy: (checked) => { if (!setSpicyOptOut(!checked)) toast(t('error.saveFailed')); },   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로
+    onToggleSound: (checked) => { if (!setSoundOn(checked)) toast(t('error.saveFailed')); },
     onExport: () => {
       const note = moduleEl.querySelector('[data-note="export"]');
       const ok = exportLocalData();
@@ -8239,7 +8239,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
       setSelfBirthCal(read.meta); // 음력이면 메타 · 양력이면 키를 지운다(로컬 · 서버 0)
       snapshot.birth = birth;
       snapshot.meta = read.meta;
-      note.hidden = false; note.textContent = t(isSelfBirthUnsaved() ? 'error.generic' : 'settings.selfBirthSaved');
+      note.hidden = false; note.textContent = t(isSelfBirthUnsaved() ? 'error.saveFailed' : 'settings.selfBirthSaved');
       refresh();
     });
     box.append(saveBtn, note);
@@ -8259,7 +8259,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
     const cur = snapshot.value;
     if (cur && cur !== 'skip') input.value = cur;
     field.appendChild(input);
-    box.append(field, el('p', 't-body-relaxed t-muted', t('settings.selfNameHint')));
+    box.append(field, el('p', 't-body-relaxed t-muted', t(isStorageBlocked() ? 'error.storageBlocked' : 'settings.selfNameHint')));
     const note = el('p', 'form-note');
     note.hidden = true;
     const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
@@ -8269,7 +8269,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
       const stored = setSelfName(v && v !== t('me') ? v : null);
       snapshot.value = v && v !== t('me') ? v : null;
       note.hidden = false;
-      note.textContent = stored ? t(v && v !== t('me') ? 'settings.selfNameSaved' : 'feedback.selfNameCleared', { name: t('me') }) : t('error.generic');
+      note.textContent = stored ? t(v && v !== t('me') ? 'settings.selfNameSaved' : 'feedback.selfNameCleared', { name: t('me') }) : t('error.saveFailed');
       refresh();
     });
     box.append(saveBtn, note);
@@ -8294,7 +8294,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
     saveBtn.addEventListener('click', () => {
       const stored = setSelfBirthHour(hourCtl.read());
       snapshot.value = hourCtl.read();
-      note.hidden = false; note.textContent = t(stored ? 'feedback.saved' : 'error.generic'); // not the birth-date message
+      note.hidden = false; note.textContent = t(stored ? 'feedback.saved' : 'error.saveFailed'); // not the birth-date message
       refresh();
     });
     box.append(saveBtn, note);
@@ -8336,7 +8336,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
       if (target && target.closest('[data-act="gender-save"]')) {
         const stored = setSelfGender(picked);
         if (stored) snapshot.value = picked;
-        note.textContent = t(stored ? 'feedback.saved' : 'error.generic');
+        note.textContent = t(stored ? 'feedback.saved' : 'error.saveFailed');
         note.hidden = false;
         refresh();
       }
@@ -8363,7 +8363,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
       if (select.value === getLanguage()) return;
       if (!setLanguage(select.value)) {
         select.value = getLanguage();
-        toast(t('error.generic'));
+        toast(t('error.saveFailed'));
         return;
       }
       if (typeof location !== 'undefined' && typeof location.reload === 'function') {
@@ -8898,7 +8898,7 @@ function renderBirthLater() {
     const fromGate = window.history.state?.birthFromGate;
     const saved = () => {
       // A date kept only in memory is said so — after the route's own toast clearing.
-      if (isSelfBirthUnsaved()) window.addEventListener('hashchange', () => toast(t('error.generic')), { once: true });
+      if (isSelfBirthUnsaved()) window.addEventListener('hashchange', () => toast(t('error.saveFailed')), { once: true });
       if (fromGate || window.history.state?.birthFromToday) window.history.back(); else location.replace('#/today');
     };
     const form = (prefill) => renderOnboardingProfile(host, minAge, saved, {

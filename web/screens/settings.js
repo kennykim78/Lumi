@@ -46,6 +46,7 @@
 //   이용약관/개인정보 행 = 실 <a href="#/legal/terms|privacy">(해시 라우팅 · 핸들러 불필요)
 
 import { t } from '../i18nClient.js';
+import { isStorageBlocked } from '../identity.js';
 /* ★입구 주소 · 성별 칩 표 — 문의 표에서 집는다(주소 글자 0 · 0394 EN). */
 import { REPORT_ENTRY_HASH, GENDER_CHIPS } from '../v2Entries.js';
 
@@ -286,7 +287,7 @@ export function genderEditorHtml(selected, unknownPicked = false) {
     );
   };
   return (
-    `<p class="t-caption t-muted">${t('onboarding.trust')}</p>` +
+    `<p class="t-caption t-muted">${t(isStorageBlocked() ? 'error.storageBlocked' : 'onboarding.trust')}</p>` +
     `<div role="radiogroup" aria-label="${esc(t('settings.rowGender'))}" style="display:flex;gap:8px;">${GENDER_CHIPS.map(chip).join('')}</div>` +
     /* 「저장하기」 = 다른 슬롯과 같은 btn--ghost(18b 슬롯 꼴). */
     `<button type="button" data-act="gender-save" class="btn btn--ghost tap">${t('common.save')}</button>`
