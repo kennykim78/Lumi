@@ -315,7 +315,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   };
   const mine = text => history.appendChild(line(text, 'v2-talk__me'));
   // The first round also says to tap a picture, as the mock does; a later round asks without it.
-  const topicQuestion = first => [first && extras ? extras.firstQuestion() : t('v2talk.topicQuestion'), first ? t('v2talk.topicTap') : ''].filter(Boolean).join(' ');
+  const topicQuestion = first => [first && extras ? extras.firstQuestion() : t('v2talk.topicQuestion'), first && !extras?.firstAsksPick() ? t('v2talk.topicTap') : ''].filter(Boolean).join(' ');
   function advance(step, patch = {}) {
     state = { ...state, ...patch, step }; persist(); paint(true, true);
     if (step === 'result') track(EVENTS.TODAY_TALK_FINISH);

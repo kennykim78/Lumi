@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
-import { initI18n } from './i18nClient.js';
+import { initI18n, t } from './i18nClient.js';
 import { _resetV2Cache } from './v2Pack.js';
 import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
 import { renderV2TodaySteps } from './screens/v2-today-steps.js';
@@ -85,6 +85,13 @@ test('the first question follows the weekday and reading again keeps the origina
   one(talk(root), 'v2-talk__again').click();
   const bubbles = said(root).split(words['week.5']).length - 1;
   assert.equal(bubbles, 1);
+});
+
+test('a first question that already says what to tap is not followed by the tap line', async () => {
+  await env();
+  const text = said(await mount('2027-01-19'));
+  assert.ok(text.includes(words['week2.2']), 'a second-set Tuesday');
+  assert.equal(text.includes(t('v2talk.topicTap')), false);
 });
 
 test('the approved first questions alternate week by week, Monday to Sunday', async () => {
