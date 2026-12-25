@@ -26,6 +26,7 @@
 .play-root .together .shk { transform-box: fill-box; transform-origin: center; animation: play-together-shake .3s linear infinite; }
 .play-root .together .votes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
 .play-root .together .votes b { font-size: 18px; font-weight: 600; color: var(--primary); }
+.play-root .together .votes .mv { animation-duration: 4.8s; }
 .play-root .together .faces { display: flex; gap: 4px; }
 
 /* Final (frame 161). */
@@ -64,6 +65,7 @@
 
 /* Gathered page (frame 166); the shared ending adds its boxes into .sum. */
 .play-root .together .sum { display: flex; flex-direction: column; gap: 14px; }
+.play-root .together .sum .mv { animation-duration: 6s; }
 .play-root .together .box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }
 .play-root .together .box > h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; line-height: 26px; font-weight: 600; }
 .play-root .together .bars { display: flex; flex-direction: column; gap: 8px; }

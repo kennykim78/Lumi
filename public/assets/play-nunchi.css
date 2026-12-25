@@ -34,8 +34,8 @@
 .play-root .plays { flex-wrap: wrap; }
 .play-root .burst { transform-box: fill-box; transform-origin: center; animation: play-nunchi-burst .7s ease-out infinite; }
 .play-root .shk { transform-box: fill-box; transform-origin: center; animation: play-nunchi-shake .3s linear infinite; }
-.play-root .cf { transform-box: fill-box; transform-origin: center; animation: play-nunchi-fall 2.4s ease-in-out var(--d, 0s) infinite; }
-.play-root .crownhop { transform-box: fill-box; transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }
+.play-root .cf { transform-box: fill-box; transform-origin: center; animation: play-nunchi-fall 2.8s ease-in-out var(--d, 0s) infinite; }
+.play-root .crownhop { transform-box: fill-box; transform-origin: 50% 100%; animation: play-nunchi-crown 2.4s ease-in-out infinite; }
 
 /* One-screen result (frames 104, 105). */
 .play-root .dots { display: flex; justify-content: center; gap: 7px; }
@@ -90,7 +90,9 @@
 
 @keyframes play-nunchi-shake { 0%, 100% { transform: none; } 25% { transform: translate(-3px, 1px) rotate(-4deg); } 75% { transform: translate(3px, -1px) rotate(4deg); } }
 @keyframes play-nunchi-burst { 0% { transform: scale(.9); } 35% { transform: scale(1.07); } 100% { transform: scale(.97); } }
-@keyframes play-nunchi-fall { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(8px) rotate(30deg); } }
+@keyframes play-nunchi-fall { 0%, 100% { transform: translateY(-4px) rotate(0); } 50% { transform: translateY(9px) rotate(50deg); } }
+@keyframes play-nunchi-crown { 0%, 50%, 100% { transform: none; } 22% { transform: translateY(-8px) rotate(-5deg); } 38% { transform: translateY(1px) rotate(2deg); } }
+@keyframes play-nunchi-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }
 @keyframes play-nunchi-grow { from { transform: scaleX(0); } }
 
 /* Every picture reacts to its moment: peek at the hand, closed eyes on a clash or the cloud, a hop on wins. */
@@ -100,7 +102,9 @@
 .play-root .nc-hand button:nth-child(2n) svg { animation-delay: 1s; }
 .play-root .nc-hand button:enabled[aria-pressed="true"] svg { animation: play-hop 1.9s ease-in-out infinite; }
 .play-root .nc-shut .eye { animation: play-nunchi-shut 2.8s ease-in-out infinite; }
-.play-root .nc-drop { animation: play-nunchi-fall 1.2s ease-in-out infinite; }
+.play-root .slide { animation: play-nunchi-slide 1.3s ease-in-out infinite; }
+.play-root .nc-how li:nth-child(2) svg { animation-delay: 1s; }
+.play-root .nc-how li:nth-child(3) svg { animation-delay: 2s; }
 .play-root .nc-joy .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }
 .play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }
 .play-root .plays svg { animation: play-nudge 6s ease-in-out infinite; }

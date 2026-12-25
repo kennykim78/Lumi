@@ -31,6 +31,7 @@
 .play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .play-root .mind .votes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
 .play-root .mind .votes b { font-size: 18px; font-weight: 600; color: var(--primary); }
+.play-root .mind .votes .mv { animation-duration: 4.8s; }
 .play-root .mind .faces { display: flex; gap: 4px; }
 .play-root .mind .cf { transform-box: fill-box; animation: play-mind-fall 2.8s ease-in-out var(--d, 0s) infinite; }
 .play-root .mind .tally { --n: 4; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; }
