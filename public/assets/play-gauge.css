@@ -14,7 +14,7 @@
 .play-root .ends b { min-width: 0; max-width: 100%; padding: 4px 14px; border-radius: 999px; background: var(--b-c); color: var(--b-i); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
 .play-root .ends b + b { margin-left: auto; background: var(--a-c); color: var(--a-i); text-align: right; }
 .play-root .art > svg[role="img"] { max-width: 100%; height: auto; }
-.play-root .slide { animation: play-gauge-slide 1.6s ease-in-out infinite; }
+.play-root .slide { animation: play-gauge-slide 1.3s ease-in-out infinite; }
 .play-root .move { display: flex; align-items: center; justify-content: center; gap: 16px; }
 .play-root .move button { width: 56px; height: 56px; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--surface); font-size: 22px; line-height: 1; }
 .play-root .move b { color: var(--muted); font-weight: 400; font-size: 14px; }
@@ -90,6 +90,8 @@
 .play-root .gg-peek .eye { animation: play-look 3s ease-in-out infinite; }
 .play-root .gg-shut .eye { animation: play-gauge-shut 2.8s ease-in-out infinite; }
 .play-root .gg-how svg, .play-root .gg-two svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .gg-how li:nth-child(2) svg { animation-delay: 1s; }
+.play-root .gg-how li:nth-child(3) svg { animation-delay: 2s; }
 .play-root .gg-two > :disabled svg { animation: none; }
 .play-root .gg-clue svg { animation: play-rockabit 2.6s ease-in-out infinite; }
 @keyframes play-gauge-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }

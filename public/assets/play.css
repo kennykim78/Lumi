@@ -178,6 +178,8 @@
  * place changes. A moment belongs to the screen or
  * to a choice the player can already see, never to a hidden answer.
  * m-hide = eyes shut while something is secret, m-peek = shut, then a quick look around, m-hop = glad. */
+/* The app-wide eye rule of base.css must not add a second blink to eyes the mockup already blinks or moves. */
+.play-root :is(.eye, .look) circle[fill$="-ink)"] { animation: none; }
 .play-root :is(.m-hide, .hold, .game:disabled) .eye { animation: play-shut 7s linear infinite; }
 .play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }
 .play-root .m-hop .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }

@@ -73,6 +73,7 @@
 .play-root .flow svg path { animation: play-mafia-slide 1.3s ease-in-out infinite; }
 
 /* The end (frames 56-58). */
+.play-root .sum .mv { animation-duration: 6s; }
 .play-root :is(.tl li, .box > h4) > .pic:first-child > svg { animation: play-nudge 6s ease-in-out infinite; }
 .play-root .cf { transform-box: fill-box; transform-origin: center; animation: play-mafia-cf 2.8s ease-in-out var(--d) infinite; }
 .play-root :is(.box > h4, .reveal, .line6, .tl) .pic { display: flex; }
