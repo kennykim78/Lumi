@@ -393,6 +393,8 @@ test('each pair die sounds and vibrates once when it stops, only with v2Sound on
   for (const sound of [true, false]) {
     const root = await pairMount(); _setFlagsForTest({ v2GroupPair: true, v2Sound: sound });
     const buzzes = [];
+    // Node 20 has no global navigator.
+    if (!globalThis.navigator) Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
     Object.defineProperty(globalThis.navigator, 'vibrate', { configurable: true, value: ms => buzzes.push(ms) });
     mockPairClock(context); toPair(root, context);
     action(root, 'pair-member-0').click(); action(root, 'pair-member-1').click(); action(root, 'pair-start').click();

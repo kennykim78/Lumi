@@ -408,6 +408,10 @@ export const PROMISE_INSTRUMENTS = [
     note: 'measures the delete button only; closing the tab is the browser\'s own sessionStorage rule' },
   { id: 'play-key-hashed', needle: '서버에는 이 값을 알아볼 수 없게 바꾼 형태', claim: 'the server keeps the room play key only as a hash',
     instrument: 'tools/play-php.test.mjs', measurable: true },
+  { id: 'invited-birth-saved', needle: '그 생년월일도 초대한 이용자의 저장한 사람 정보로 서비스 서버에 저장되고 초대한 이용자에게 보입니다',
+    claim: 'a birth date typed by an invited person is saved under the inviter and shown to the inviter',
+    instrument: 'tools/mock-save-share-parity.test.mjs', measurable: true,
+    note: 'measures the mock that follows api/save.php (invite, upgrade, list), not the live server' },
   { id: 'contact', needle: '문의는 아래로 연락해 주세요', claim: '문의 연락처를 준다',
     instrument: null, measurable: false, note: 'contact details are in the text since 12/25; whether mail is answered cannot be measured here' },
 ];
@@ -456,6 +460,7 @@ export const PROMISE_PROBES = Object.freeze({
   'people-1-year': /WHERE updated_at < NOW\(\) - INTERVAL 1 YEAR/,
   'ip-2-hours': /2 HOUR/,
   'tab-record': /sessionStorage/,
+  'invited-birth-saved': /save\('upgrade'[\s\S]*people\[0\]\.birth, '1992-03-04'/,
   'play-key-hashed': /hash\\\('sha256', \\\$key\\\)/,
   'delete-server-now': /action=delete|ownerId/,
   'no-sale': /origin|출처|제3자/,
@@ -480,7 +485,8 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 40;
+export const PROMISE_SENTENCE_BASELINE = 41;
+// 40 to 41 (2026-12-25, Kenny item 11): the birth date an invited person types. Registered: invited-birth-saved.
 // 30 to 40 (2026-12-25, Kenny decision 1 and the balloon sentence; counted by countPolicySentences): request limit, tab record,
 //   room play key, delete request and retry, the 1-year rule. Registered: delete-retry, people-1-year, ip-2-hours, tab-record, play-key-hashed.
 // ★28 → 30(K-035 · legal v9 · 2026-11-23 · 커밋 `82b166f` · 판정 `0446`) — §4 두 사람 방 「골랐다」 비트 두 문장이 **+2**(기계가 센 수). 등재 `room-picked-bit` · `room-picked-no-card-no-time`(잰다 · `tools/room-pair-cols.test.mjs`).

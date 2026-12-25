@@ -55,7 +55,9 @@ async function mount(p = person, progress = 3) {
   setPicksOnce('today', when, picks, null, self);
   setScene('today', when, { progress: { step: progress, card: 2 } }, null, self);
   const root = renderV2TodaySteps(p, when);
-  await flush();
+  // The screen loads its modules first; how many turns that takes depends on the Node version.
+  const ready = progress === 4 ? 'v2-step--4' : 'v2-step__to4';
+  for (let i = 0; i < 50 && !one(root, ready); i += 1) await flush();
   if (progress !== 4) one(root, 'v2-step__to4').click();
   const final = one(root, 'v2-step--4');
   assert.equal(final.hidden, false);

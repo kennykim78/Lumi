@@ -591,6 +591,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0568-focus-clock.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0569-play-almanac.mjs` | 12/24 merged lane A f0e88112 (group play mock fixes) and lane B 2e4f6b9d (old almanac, particle pairs), reversed before 0568 | fixtures/0569-play-almanac.json | exact registered blocks | no screen check |
 | `0569-play-almanac.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0570-release-korean.mjs` | 12/26 Korean-only release (settings language row, legal dates), reversed before 0569 | fixtures/0570-release-korean.json | exact registered blocks | no screen check |
+| `0570-release-korean.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0558-lane-results-1224.mjs` | 12/24 merge of the school, friend, lover, collaboration and coworker results, reversed before 0557 | fixtures/0558-lane-results-1224.json | exact registered blocks | no screen check |
 | `0558-lane-results-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0559-chart-motion.mjs` | 12/24 chart motion marks and hooks, reversed before 0558 | fixtures/0559-chart-motion.json | exact registered blocks | no screen check |
