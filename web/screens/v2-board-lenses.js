@@ -19,6 +19,7 @@ import { flag, v2ArtRun } from '../flags.js';
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
 import { t } from '../i18nClient.js';
+import { isStorageBlocked } from '../identity.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgePair } from '../../engine/judge.js';
 import { digitsToISO, isEligibleBirth, birthReason, birthErrorKey, birthInvalidDayInfo } from '../ui/birthField.js';
@@ -350,7 +351,7 @@ export function renderV2BoardLenses(person, when) {
   for (let k = 0; k < OTHERS_START; k += 1) addRow();
   add.addEventListener('click', () => { if (rows.length < OTHERS_MAX) addRow(); });
   form.appendChild(add);
-  form.appendChild(line('t-caption v2-board__name-help', t('v2steps.boardNameHelp')));
+  form.appendChild(line('t-caption v2-board__name-help', t(isStorageBlocked() ? 'error.storageBlocked' : 'v2steps.boardNameHelp')));
   /* ★★안 읽힌 줄을 말하는 자리 = **그 줄 생일 칸의 fieldError**(판정 0366 §16-2 1 · 1′ · design.md §10 계층 1) — 폼 끝 한 줄(v2-step__note)은 철회.
      줄마다 칸 바로 아래 · 글자 birth.fillAll(궁합 · 그 사람 보기와 같은 문장 · 새 글자 0) · 쌓임 0(같은 칸 = 같은 노드) ·
      그 줄 칸 input 이 그 줄 오류만 걷는다(addRow). ⛔무엇을 안 읽힘으로 보나(digitsToISO 빈 글자)는 앞 판 그대로 — 판정 손 0. */

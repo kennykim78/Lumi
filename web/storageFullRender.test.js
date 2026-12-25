@@ -74,7 +74,7 @@ test('full storage: saved people stay listed and a name change is not called sav
     await page.getByRole('button', { name: KO.common.save, exact: true }).click();
     const note = page.locator('.form-note:visible').first();
     await note.waitFor();
-    assert.equal(await note.textContent(), KO.error.generic);
+    assert.equal(await note.textContent(), KO.error.saveFailed);
   });
 });
 
@@ -86,8 +86,16 @@ test('full storage: a birth date from #/birth that was not stored is said so on 
     await page.getByRole('button', { name: KO.birthLater.cta }).click();
     await page.waitForURL(/#\/today/);
     await page.waitForTimeout(800);
-    assert.deepEqual(await page.locator('.feedback-toast__msg').allTextContents(), [KO.error.generic]);
+    assert.deepEqual(await page.locator('.feedback-toast__msg').allTextContents(), [KO.error.saveFailed]);
   }, noBirth);
+});
+
+test('full storage is not blocked storage: the device notice stays', { skip: SKIP, timeout: 90000 }, async () => {
+  await withPage(async (page, base) => {
+    await page.goto(`${base}/public/index.html`);
+    await page.getByText(KO.ageOne.saved).waitFor();
+    assert.equal(await page.getByText(KO.error.storageBlocked).count(), 0);
+  }, {});
 });
 
 test('full storage: a result does not say my info is saved when the birth date was not stored', { skip: SKIP, timeout: 90000 }, async () => {
@@ -116,6 +124,9 @@ test('blocked storage: a first visitor gets past the age question', { skip: SKIP
     });
     await page.goto(`${base}/public/index.html`);
     const yes = page.getByRole('button', { name: KO.ageOne.yes.replace('{age}', '15') });
+    await yes.waitFor();
+    assert.equal(await page.getByText(KO.error.storageBlocked).count(), 1);
+    assert.equal(await page.getByText(KO.ageOne.saved).count(), 0);
     await yes.click();
     await yes.waitFor({ state: 'detached', timeout: 8000 });
   }, {});
@@ -130,10 +141,10 @@ test('full storage: the notice for an added or retagged person stays on the scre
     await page.locator('.people-add-sheet button:visible', { hasText: '추가하기' }).last().click();
     await page.waitForURL(/#\/people\/.+/);
     await page.waitForTimeout(800);
-    assert.deepEqual(await page.locator('.feedback-toast__msg').allTextContents(), [KO.error.generic]);
+    assert.deepEqual(await page.locator('.feedback-toast__msg').allTextContents(), [KO.error.saveFailed]);
     await page.evaluate(() => { location.hash = '#/people/p_1'; });
     await page.locator('[data-tag]').first().click();
     await page.waitForTimeout(800);
-    assert.deepEqual(await page.locator('.feedback-toast__msg').allTextContents(), [KO.error.generic]);
+    assert.deepEqual(await page.locator('.feedback-toast__msg').allTextContents(), [KO.error.saveFailed]);
   });
 });

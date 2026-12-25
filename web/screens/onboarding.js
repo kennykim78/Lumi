@@ -27,6 +27,7 @@
 //   ⛔ 성별 칸은 **없앴다**(지시 `0164` §3) — 받아 놓고 아무 데도 안 쓰던 값이다.
 
 import { t } from '../i18nClient.js';
+import { isStorageBlocked } from '../identity.js';
 import { mountBirthPicker } from '../ui/BirthPicker.js';
 import { birthErrorLabels } from '../ui/birthField.js';
 import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
@@ -139,7 +140,7 @@ export function onboardingHtml(ctx) {
             </select>
           </div>
           <div class="onb-dock" data-role="dock">
-            <div style="font-size:13px;line-height:normal;color:var(--color-text-faint);text-align:center;">${t('onboarding.trust')}</div>
+            <div style="font-size:13px;line-height:normal;color:var(--color-text-faint);text-align:center;">${t(isStorageBlocked() ? 'error.storageBlocked' : 'onboarding.trust')}</div>
             <button data-act="start" type="button" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${c.copy ? esc(c.copy.cta) : t('onboarding.cta')}</button>
             ${c.copy ? `<button data-act="later" type="button" style="width:100%;min-height:48px;background:none;border:none;color:var(--color-text-muted);font-size:15px;cursor:pointer;">${esc(c.copy.later)}</button>` : ''}
           </div>

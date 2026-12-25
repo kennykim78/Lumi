@@ -8,6 +8,7 @@
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
 import { t } from '../i18nClient.js';
+import { isStorageBlocked } from '../identity.js';
 import { digitsToISO, formatBirthDigits } from '../ui/birthField.js';
 import { callNameOf } from '../callName.js';
 import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
@@ -123,7 +124,7 @@ export function targetForm(inputId, onGo, readBirth, helpKey) {
   form.refreshNameRefill = wireNameRefill(input, name, readBirth);   // ★셋째 인자 = 칸 글자 → 양력(없으면 앞 판 digitsToISO · 0364 §12-8) · 달력 고름이 바뀌면 호출부가 refreshNameRefill 을 부른다
   // ★저장된 부르는 이름 다시 채우기(0336 §2-2 ② · 궁합 · 상대 보기 둘 다)
   form.appendChild(line('t-caption v2-skeleton__name-help', t('v2steps.nameHelp')));
-  form.appendChild(line('t-caption v2-skeleton__storage-note', t('v2steps.storageNote')));
+  form.appendChild(line('t-caption v2-skeleton__storage-note', t(isStorageBlocked() ? 'error.storageBlocked' : 'v2steps.storageNote')));
 
   const go = document.createElement('button');
   go.type = 'button';

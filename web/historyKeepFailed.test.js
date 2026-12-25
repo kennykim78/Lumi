@@ -53,7 +53,7 @@ test('result card: a failed keep leaves the button and shows the failure notice'
     await save.click();
     assert.equal(await save.textContent(), 'board.event.save');
     assert.equal(await save.isDisabled(), false);
-    assert.equal(await page.getByText('error.generic').count(), 1);
+    assert.equal(await page.getByText('error.saveFailed').count(), 1);
   } finally {
     await browser.close();
     server.close();

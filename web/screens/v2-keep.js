@@ -213,14 +213,15 @@ export function keepResultNodes(when, self) {
   const cards = state.picks?.cards || [];
   const kept = readKeepCards();
   const added = cards.filter(id => kept[id]?.first === when).length;
-  // No "added"/"already there" line for a card the device did not store.
-  const line = cards.length && isKeptOnDevice(cards) ? node('p', 'v2-talk__fine') : null;
-  line?.setAttribute('data-role', 'keep-line');
+  // A card the device did not store gets no "added"/"already there" line, only the save failure.
+  const stored = cards.length && isKeptOnDevice(cards);
+  const line = cards.length ? node('p', 'v2-talk__fine') : null;
+  line?.setAttribute('data-role', stored ? 'keep-line' : 'keep-unsaved');
   const open = press('', 'btn btn--line', go(CARDS_HASH));
   open.setAttribute('data-role', 'keep-open');
   const parts = [line, open].filter(Boolean);
   open.ready = later(parts, copy => {
-    if (line) line.textContent = added ? copy('end.added', { count: added }) : copy('end.had');
+    if (line) line.textContent = !stored ? copy('end.unsaved') : added ? copy('end.added', { count: added }) : copy('end.had');
     open.textContent = copy('end.open');
   });
   return parts;

@@ -68,7 +68,22 @@ function safeStorage() {
   }
 }
 
-/** 저장 못 한 키 → 실패 때 저장소에 있던 값(undefined = 못 읽음). */
+/**
+ * True when the browser refuses storage altogether, so nothing typed will be kept.
+ * A full storage is not blocked: what is already saved still reads.
+ * @returns {boolean}
+ */
+export function isStorageBlocked() {
+  try {
+    if (typeof localStorage === 'undefined') return false;
+    localStorage.getItem('lumi:anonId'); // read only: a screen that shows this must write nothing
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+/** 저장 못 한 키 →실패 때 저장소에 있던 값(undefined = 못 읽음). */
 const _unsaved = new Map();
 
 /** `write` 로 저장한다. 성공하면 true. 실패하면 그 키는 메모리 값이 우선한다. */
