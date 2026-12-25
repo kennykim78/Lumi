@@ -164,7 +164,7 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
         if (stick !== chosen) stick.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(90px)' }], { duration: 300, fill: 'forwards' });
       }
       chosen.animate([{ transform: 'none' }, { transform: 'translateY(-26px)' }, { transform: 'translateY(-18px)' }], { duration: 360, fill: 'forwards' });
-      setTimeout(() => onPick(n), 400);
+      setTimeout(() => { if (stage.isConnected !== false) onPick(n); }, 400); // not after leaving the screen
     }
   }
 
