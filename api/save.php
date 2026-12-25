@@ -1,6 +1,6 @@
 <?php
 /**
- * LUMI — 사람 저장 백엔드 (B6-3). ?action=create|list|delete|invite|upgrade
+ * LUMI — 사람 저장 백엔드 (B6-3). ?action=create|clear|list|delete|invite|upgrade
  * ★ 프라이버시(PDPL·불변 #5): 로컬(localStorage)이 진실원 — 서버는 익명 owner 스코프
  *   백업 seam 일 뿐. best-effort(실패해도 클라 UX 무중단). 타인 조회 API 없음.
  *
@@ -21,6 +21,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/cors.php'; // 하이브리드 CORS(Vercel↔Cafe24) — db·출력 이전 최상단.
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/ratelimit.php'; // 공유 레이트리밋(room/report 와 동일 패턴) — 남용 완화.
+require_once __DIR__ . '/../cron/cleanup.php'; // 1년 지난 저장한 사람 삭제(create·list 때 lazy).
 
 // relation 화이트리스트 = analytics.js trackPersonSave / schema.sql ENUM 과 일치.
 const RELATION_WHITELIST = ['friend', 'partner', 'work', 'group'];
@@ -30,6 +31,9 @@ $action = $_GET['action'] ?? '';
 switch ($action) {
     case 'create':
         save_create();
+        break;
+    case 'clear':
+        save_clear();
         break;
     case 'list':
         save_list();
@@ -44,7 +48,7 @@ switch ($action) {
         save_upgrade();
         break;
     default:
-        json_out(['error' => 'unknown_action', 'message' => 'action 은 create|list|delete|invite|upgrade'], 400);
+        json_out(['error' => 'unknown_action', 'message' => 'action 은 create|clear|list|delete|invite|upgrade'], 400);
 }
 
 /** 입력 읽기: JSON body 우선, 없으면 폼/쿼리(room.php 패턴 재사용). */
@@ -173,6 +177,7 @@ function save_create(): void
     // ★ 레이트리밋: 입력 검증 후 · upsert(무거운 DB) 이전(room_create/join 과 동일 순서).
     //   IP 고정창(기본 60/시간). best-effort seam — 429 여도 클라 localStorage 폴백(관대).
     rate_limit('save_create', 60, 3600);
+    cleanup_old_saved_people();
 
     // 정본 멱등 = PK(id). 동일 id 재요청은 relation 갱신(및 owner 스코프 방어) — 1행 유지.
     // owner_id 는 UPDATE 시 자기 스코프로만 재확정(다른 owner 의 id 탈취 방어):
@@ -180,9 +185,10 @@ function save_create(): void
     //   → 타인 소유 id 를 우연/의도로 보내도 그 소유권은 바뀌지 않음(IDOR 방어).
     // 원자적: INSERT ... ON DUPLICATE KEY UPDATE(prepared, 보간 0).
     q(
-        'INSERT INTO saved_people (id, owner_id, birth, nickname, relation)
-         VALUES (?, ?, ?, ?, ?)
+        'INSERT INTO saved_people (id, owner_id, birth, nickname, relation, updated_at)
+         VALUES (?, ?, ?, ?, ?, NOW())
          ON DUPLICATE KEY UPDATE
+           updated_at = IF(owner_id = VALUES(owner_id), NOW(), updated_at),
            birth    = IF(owner_id = VALUES(owner_id), VALUES(birth),    birth),
            nickname = IF(owner_id = VALUES(owner_id), VALUES(nickname), nickname),
            relation = IF(owner_id = VALUES(owner_id), VALUES(relation), relation),
@@ -205,6 +211,49 @@ function save_create(): void
 }
 
 /**
+ * clear: {ownerId, id, nickname?, relation?} → 사용자가 지운 생일을 서버에서도 빈 값으로.
+ * ★ 갱신·삭제만 — 행을 만들지 않는다(이름만 저장한 사람은 서버에 두지 않는 규칙 유지).
+ * ★ owner 스코프 강제(IDOR): 두 문장 모두 owner_id 동반.
+ * 두 단계인 이유: uniq_owner_person 이 같은 이름의 빈 생일 둘째 행을 거부한다(서버 비교는
+ *   대소문자 무시). 그때 UPDATE IGNORE 는 행을 그대로 두므로, 옛 날짜가 남은 그 행을 지운다.
+ */
+function save_clear(): void
+{
+    $ownerId  = input('ownerId');
+    $id       = input('id');
+    $nickname = norm_nickname(input('nickname'));
+    $relation = input('relation');
+
+    if (!valid_owner($ownerId)) {
+        json_out(['error' => 'invalid_owner'], 400);
+    }
+    if (!valid_person_id($id)) {
+        json_out(['error' => 'invalid_id'], 400);
+    }
+    if ($relation === null || $relation === '') {
+        $relation = 'friend';
+    }
+    if (!in_array($relation, RELATION_WHITELIST, true)) {
+        json_out(['error' => 'invalid_relation'], 400);
+    }
+
+    rate_limit('save_clear', 60, 3600);
+
+    $done = q(
+        "UPDATE IGNORE saved_people
+            SET birth = '', nickname = ?, relation = ?, upgrade_token = NULL, updated_at = NOW()
+          WHERE id = ? AND owner_id = ?",
+        [$nickname, $relation, $id, $ownerId]
+    )->rowCount();
+    $gone = q(
+        "DELETE FROM saved_people WHERE id = ? AND owner_id = ? AND birth <> ''",
+        [$id, $ownerId]
+    )->rowCount();
+
+    json_out(['cleared' => $done + $gone > 0]);
+}
+
+/**
  * list: {ownerId} → 그 owner 의 사람들만(id·nickname·birth·relation).
  * ★ owner 스코프 강제 — 타인 owner 조회 불가(전체 스캔 금지, idx_owner 사용).
  * 응답 shape = RawMember 호환({id, nickname, birth}) + relation.
@@ -218,6 +267,7 @@ function save_list(): void
 
     // ★ 레이트리밋: 읽기지만 폴링 남용 방지(기본 120/시간, 관대). 검증 후 · 조회 이전.
     rate_limit('save_list', 120, 3600);
+    cleanup_old_saved_people(); // 조회 전에 지워 만료 행은 돌려주지 않는다.
 
     $rows = q(
         'SELECT id, nickname, birth, relation
@@ -346,7 +396,7 @@ function save_upgrade(): void
     // affected rows: birth 동일해도 upgrade_token→NULL 변경이 있어 매칭 시 항상 ≥ 1.
     $stmt = q(
         'UPDATE saved_people
-            SET birth = ?, upgrade_token = NULL
+            SET birth = ?, upgrade_token = NULL, updated_at = NOW()
           WHERE id = ? AND upgrade_token = ?',
         [$birth, $personId, $token]
     );

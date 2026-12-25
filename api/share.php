@@ -17,7 +17,7 @@
  *
  * ★ 익명·무로그인: 소유자 개념 없음(수정/삭제 API 없음 — 링크는 발급 후 불변, TTL 로만 소멸).
  * ★ TTL: SHARE_TTL_DAYS(7일 · 0122 에서 30 → 7) — 무기한 보관 금지. get 은 lazy 만료(만료 행 = not_found),
- *   create 경로의 확률적 lazy DELETE + cron/cleanup.php cleanup_expired_shares() 가 실제 삭제.
+ *   create 때마다 하는 lazy DELETE + cron/cleanup.php cleanup_expired_shares() 가 실제 삭제.
  *   (프로덕션 Cafe24 는 php CLI/crontab 부재 → cron 에만 의존하면 만료 행이 잔존한다.)
  * ★ 테이블은 lumi_shares (NOT shares) — 공유 MariaDB 의 edurun 테이블과 충돌 회피(lumi_ 접두 규칙).
  * ★ 전 SQL 은 db.php q() prepared(문자열 보간 0). 응답 JSON UTF-8 · no-store · nosniff.
@@ -257,11 +257,8 @@ function share_create(): void
 
     // ★ TTL 실삭제(M2): 프로덕션 Cafe24 는 php CLI/crontab 이 없어 cron/cleanup.php 가 돌지
     //   않는다 → cron 에만 의존하면 만료 행이 무기한 잔존(PDPL 데이터 최소화 위반).
-    //   rate_limit() 의 확률적 정리 패턴을 그대로 써서 create 경로에서 lazy 삭제한다
-    //   (idx_share_expires 인덱스 사용 · 매 요청 스캔 아님 → 공유호스팅 비용 ~0).
-    if (random_int(1, 20) === 1) {
-        q('DELETE FROM lumi_shares WHERE expires_at < NOW()');
-    }
+    //   새 공유를 만들 때마다 만료 행을 지운다(idx_share_expires 인덱스 사용).
+    q('DELETE FROM lumi_shares WHERE expires_at < NOW()');
 
     $id   = gen_id();          // 익명 내부 식별자(hex 24)
     $code = fresh_share_code();

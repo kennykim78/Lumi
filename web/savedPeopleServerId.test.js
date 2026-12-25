@@ -40,6 +40,12 @@ function makeServer() {
       if (!server.holdCreate) return create(b);
       return new Promise((resolve) => held.push(() => resolve(create(b))));
     }
+    if (/action=clear/.test(String(url))) {
+      const row = rows.get(b.id);
+      const mine = !!row && row.ownerId === b.ownerId;
+      if (mine) Object.assign(row, { birth: '', nickname: b.nickname, relation: b.relation });
+      return answer({ cleared: mine });
+    }
     if (server.failDelete) throw new TypeError('Failed to fetch');
     const gone = rows.get(b.id)?.ownerId === b.ownerId && rows.delete(b.id);
     return answer({ deleted: !!gone });
@@ -151,4 +157,14 @@ test('a late answer does not delete a row that a person still on the device hold
   server.holdCreate = true;
   await server.release(); // the first create now merges into the second row
   assert.deepEqual([...server.rows.keys()], [second.id]);
+});
+
+/* Server data removal (plan 2b · T5). */
+test('clearing the date reaches the older server row too', async () => {
+  const old = await leaveOldRow();
+  const again = await add();
+  assert.equal(server.rows.get(old.id).birth, WHO.birth);
+  updatePerson(again.id, { birth: '' });
+  await settle();
+  assert.deepEqual([...server.rows.values()].map((r) => r.birth), ['']);
 });

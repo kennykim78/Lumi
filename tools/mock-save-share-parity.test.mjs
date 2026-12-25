@@ -61,6 +61,36 @@ test('save keeps a person under the owner, returns it in list, deletes it once',
   assert.deepEqual((await save('delete', { ownerId: me, id: pid })).body, { deleted: false });
 });
 
+/* Server data removal (plan 2 · T7). */
+test('clear blanks the date under the owner only and never creates a row', async () => {
+  const me = 'anon_owner-0004';
+  const id = pid.replace('9f', '3c');
+  const list = async () => (await save('list', { ownerId: me })).body.people;
+  for (const [body, error] of [
+    [{ ownerId: 'short', id }, 'invalid_owner'],
+    [{ ownerId: me, id: 'nope' }, 'invalid_id'],
+    [{ ownerId: me, id, relation: 'family' }, 'invalid_relation'],
+  ]) assert.deepEqual(answer(await save('clear', body)), [400, error], error);
+
+  await save('create', { ownerId: me, id, birth: '1991-02-03', nickname: 'Jun' });
+  const token = (await save('invite', { ownerId: me, personId: id })).body.token;
+  assert.deepEqual((await save('clear', { ownerId: 'anon_stranger1', id })).body, { cleared: false });
+  assert.equal((await list())[0].birth, '1991-02-03', 'another owner cannot clear');
+
+  assert.deepEqual((await save('clear', { ownerId: me, id, nickname: 'Jun', relation: 'work' })).body, { cleared: true });
+  assert.deepEqual(await list(), [{ id, nickname: 'Jun', birth: '', relation: 'work' }]);
+  assert.equal((await save('upgrade', { personId: id, token, birth: '1992-03-04' })).status, 403, 'the invite link is closed');
+
+  /* Same name, different case: the server comparison ignores case, so no second blank row is kept. */
+  const other = pid.replace('9f', '4d');
+  await save('create', { ownerId: me, id: other, birth: '1980-01-01', nickname: 'jun' });
+  assert.deepEqual((await save('clear', { ownerId: me, id: other, nickname: 'jun' })).body, { cleared: true });
+  assert.deepEqual((await list()).map((p) => [p.id, p.birth]), [[id, '']]);
+
+  assert.deepEqual((await save('clear', { ownerId: me, id: pid.replace('9f', '5e'), nickname: 'ghost' })).body, { cleared: false });
+  assert.equal((await list()).length, 1);
+});
+
 test('invite token completes a birth date once; saving the person again cancels it', async () => {
   const me = 'anon_owner-0003';
   const id = pid.replace('9f', '2b');

@@ -114,3 +114,60 @@ test('saving an old result after a rename does not duplicate the person', () => 
   assert.equal(again.nickname, 'Binh');
   assert.equal(listPeople().filter((p) => p.birth === '1990-01-01').length, 1);
 });
+
+/* Server data removal (plan 2b · T4, T6, T8). */
+const sent = (action) => calls.filter((c) => c.action === action);
+
+test('clearing a full date sends one clear with only ownerId, id, nickname, relation', () => {
+  const nameOnly = add('영희', '');
+  updatePerson(nameOnly.id, { nickname: '영' });
+  assert.equal(calls.length, 0, 'a name edit without a date sends nothing');
+
+  const a = add('지훈', '1990-01-01', 'work');
+  updatePerson(a.id, { birth: '' });
+  assert.deepEqual(calls.map((c) => c.action), ['clear']);
+  assert.deepEqual(Object.keys(calls[0].body).sort(), ['id', 'nickname', 'ownerId', 'relation']);
+  assert.equal(calls[0].body.id, a.id);
+  assert.equal(calls[0].body.nickname, '지훈');
+  assert.equal(calls[0].body.relation, 'work');
+});
+
+test('a full date changed to a year only sends clear, not create', () => {
+  const a = add('A', '1990-01-01');
+  updatePerson(a.id, { birth: '1990' });
+  assert.deepEqual(calls.map((c) => c.action), ['clear']);
+  assert.equal('birth' in calls[0].body, false);
+});
+
+test('pull-merge: a dropped date still on the server is cleared again, a new date is merged and not cleared', async () => {
+  const a = add('A', '1990-01-01');
+  updatePerson(a.id, { birth: '' });
+  const b = add('B', '1991-01-01');
+  updatePerson(b.id, { birth: '' });
+  const older = 'a'.repeat(24);
+  const stored = JSON.parse(localStorage.getItem('lumi:people'));
+  stored.find((p) => p.id === b.id).serverIds = [older];
+  localStorage.setItem('lumi:people', JSON.stringify(stored));
+
+  calls = [];
+  serverPeople = [{ id: a.id, birth: '1993-05-05' }];
+  assert.equal(await pullMergeBirths(), 1);
+  assert.equal(getPerson(a.id).birth, '1993-05-05');
+  assert.equal(sent('clear').length, 0, 'a new date from an invite is not cleared');
+
+  calls = [];
+  serverPeople = [{ id: older, birth: '1991-01-01' }];
+  assert.equal(await pullMergeBirths(), 0);
+  assert.equal(getPerson(b.id).birth, '');
+  assert.deepEqual(sent('clear').map((c) => c.body.id).sort(), [b.id, older].sort());
+});
+
+/* T8: passes before the change. Kept as a lock for the 1-year removal. */
+test('pull-merge: a person missing from the server list stays on the device', async () => {
+  add('A', '1990-01-01');
+  add('B', '');
+  const before = JSON.stringify(listPeople());
+  serverPeople = [];
+  assert.equal(await pullMergeBirths(), 0);
+  assert.equal(JSON.stringify(listPeople()), before);
+});
