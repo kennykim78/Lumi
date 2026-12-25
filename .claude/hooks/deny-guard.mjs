@@ -124,8 +124,9 @@ export const ROUND_ALLOW = [
   // ⑥ since `0454`: opened by MAIN on Kenny's answer (12/25 choice dialog, yeona/REPORT.md 12/25 09:5x item 1):
   //    only the files of decisions 1 (legal text ko), 3 (group room server), 5 (server data removal), 7 (balloon progress).
   //    Repo files only; the live server is not included. Close after those merges: empty this list, move the test samples back.
-  { re: /(^|[\\/])(api[\\/](room|save|share|ratelimit)\.php|cron[\\/]cleanup\.php|sql[\\/](schema|migrate)\.sql|content[\\/]ko[\\/]legal\.json)$/,
-    why: 'Kenny 12/25 decisions 1, 3, 5, 7: eight named files, closed again after the merge',
+  //    Ninth file `api/play.php` (new, balloon progress): Kenny's answer 12/25 12:20 (choice dialog, yeona/REPORT.md 12/25 12:20 item 1).
+  { re: /(^|[\\/])(api[\\/](room|save|share|ratelimit|play)\.php|cron[\\/]cleanup\.php|sql[\\/](schema|migrate)\.sql|content[\\/]ko[\\/]legal\.json)$/,
+    why: 'Kenny 12/25 decisions 1, 3, 5, 7: nine named files, closed again after the merge',
     since: '0454' },
 ];
 

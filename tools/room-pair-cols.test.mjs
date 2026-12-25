@@ -56,11 +56,17 @@ test('PC1 migrate.sql — 세 칸이 ADD COLUMN IF NOT EXISTS 로 있다', () =>
   }
 });
 
-test('PC2 migrate.sql — 모든 ALTER 는 ADD COLUMN IF NOT EXISTS 뿐 · 파괴 키워드 0 (양성 대조 포함)', () => {
+/* 2026-12-25: a plain (non-unique) index may be added too, in its own statement and only by the names listed here
+ * (Kenny 12/25 decision 5, saved people kept one year). UNIQUE stays out: it can fail on existing rows. */
+const NEW_INDEXES = Object.freeze(['ALTER TABLE saved_people ADD INDEX IF NOT EXISTS idx_saved_age (updated_at, created_at)']);
+
+test('PC2 migrate.sql — 모든 ALTER 는 ADD COLUMN IF NOT EXISTS 또는 등재된 색인 추가뿐 · 파괴 키워드 0 (양성 대조 포함)', () => {
   const st = statements(read('sql/migrate.sql'));
   const alters = st.filter((s) => /^ALTER TABLE/i.test(s));
   assert.ok(alters.length >= NEW_COLS.length, 'ALTER 문장을 못 찾았다 — 자가 비었다');
+  for (const want of NEW_INDEXES) assert.equal(alters.filter((s) => s === want).length, 1, '등재된 색인 문장이 하나가 아니다: ' + want);
   for (const s of alters) {
+    if (NEW_INDEXES.includes(s)) continue;
     assert.match(s, /^ALTER TABLE \w+ ADD COLUMN IF NOT EXISTS \w+ /i, '추가만이 아닌 ALTER: ' + s.slice(0, 80));
     assert.equal((s.match(/\bADD\b/gi) || []).length, 1, '한 문장에 ADD 가 둘 이상(쉼표로 다른 절을 숨길 수 있다): ' + s.slice(0, 80));
   }

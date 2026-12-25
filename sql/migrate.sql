@@ -72,6 +72,5 @@ ALTER TABLE rooms ADD COLUMN IF NOT EXISTS day CHAR(10) NULL;
 ALTER TABLE members ADD COLUMN IF NOT EXISTS picked TINYINT(1) NOT NULL DEFAULT 0;
 
 -- 저장한 사람 1년 보관: 마지막 저장·수정 시각. 칸·색인 추가만 · 기존 행 NULL(삭제 판정은 created_at 으로).
-ALTER TABLE saved_people
-  ADD COLUMN IF NOT EXISTS updated_at DATETIME DEFAULT NULL,
-  ADD INDEX IF NOT EXISTS idx_saved_age (updated_at, created_at);
+ALTER TABLE saved_people ADD COLUMN IF NOT EXISTS updated_at DATETIME DEFAULT NULL;
+ALTER TABLE saved_people ADD INDEX IF NOT EXISTS idx_saved_age (updated_at, created_at);
