@@ -341,7 +341,7 @@ function room_join(): void
     //   만료 1분·2시간·6시간 지난 방에 **합류가 됐다**(8시간에야 막혔다).
     //   「이 방은 6시간 뒤 자동으로 사라져요」는 **화면 약속이자 방침 3-b 의 문장**이라 이건 **약속 위반**이다.
     //   ⇒ 비교를 **SQL 안에서** 한다. 이제 두 값이 **같은 시계**라 시간대 설정과 무관하다.
-    //   ★같은 뿌리의 다른 자리(`createdAt`·`ttl` 의 `strtotime`)는 **이 회차 범위 밖**이다 — 보고에 수로 올렸다.
+    //   ★같은 뿌리의 다른 자리(`createdAt`·`ttl`·`openedAt`)도 이제 DB 가 `UNIX_TIMESTAMP` 로 바꿔 준다.
     if ($code !== null && $code !== '') {
         $room = q('SELECT id, (expires_at < NOW()) AS is_expired FROM rooms WHERE code = ?', [$code])->fetch();
     } else {
@@ -391,9 +391,11 @@ function room_join(): void
         //   ★ 이 조회는 방 행 FOR UPDATE 락 안에 있어 동시 이중 join 이 직렬화된다
         //     (한쪽이 INSERT 를 커밋하기 전엔 다른 쪽이 이 SELECT 를 지나가지 못함 → 경합 0).
         //   ★ nickname 은 NULL-safe 비교(<=>): 무명(NULL) 게스트도 NULL 끼리 매칭돼 dedup.
+        //   ★ 이름은 바이트 그대로 비교한다(대소문자·악센트·끝 공백이 다르면 다른 사람 · 목 서버와 같음).
+        //     COLLATE utf8mb4_bin 은 끝 공백을 무시하므로 쓰지 않는다.
         //     birth 는 NOT NULL. room_id 스코프(인덱스) — 전체 스캔 아님.
         $existing = q(
-            'SELECT id FROM members WHERE room_id = ? AND birth = ? AND nickname <=> ? LIMIT 1',
+            'SELECT id FROM members WHERE room_id = ? AND birth = ? AND CAST(nickname AS BINARY) <=> CAST(? AS BINARY) LIMIT 1',
             [$room['id'], $birth, $nickname]
         )->fetch();
         if ($existing) {
@@ -456,13 +458,13 @@ function room_get(): void
      *     정상 서버에서는 **질의 1회 그대로**다(폴링 hot path 라 질의를 늘리지 않는다). */
     /* ★0364 — 새 칸 `day` 도 같은 꼴로 받는다. 후보를 차례로 친다(정상 서버 = 첫 후보 1회 · 질의 안 늘어남).
      *   칸 이름은 **고정 상수 목록**에서만 온다(입력 보간 0). */
-    $COLS = 'id, code, host_id, kind, country, locale, close_friends, created_at, expires_at';
+    $COLS = 'id, code, host_id, kind, country, locale, close_friends, UNIX_TIMESTAMP(created_at) AS created_unix, UNIX_TIMESTAMP(expires_at) AS expires_unix';
     $room = false;
     $hasOpenedAt = false;
     $hasDay = false;
     $found = false;
     foreach ([[true, true], [true, false], [false, true]] as [$wantOpened, $wantDay]) {
-        $extra = ($wantOpened ? ', opened_at' : '') . ($wantDay ? ', day' : '');
+        $extra = ($wantOpened ? ', UNIX_TIMESTAMP(opened_at) AS opened_unix' : '') . ($wantDay ? ', day' : '');
         try {
             $st = db()->prepare("SELECT $COLS$extra FROM rooms WHERE id = ?");
             $st->execute([$roomId]);
@@ -550,8 +552,9 @@ function room_get(): void
         return $e;
     }, $rows);
 
-    $createdAt = strtotime($room['created_at']) * 1000;        // ms epoch
-    $ttl = max(0, strtotime($room['expires_at']) - time());    // 남은 초
+    // DB 벽시계 → epoch 변환은 DB 가 한다(PHP 시간대와 달라도 어긋나지 않는다).
+    $createdAt = (int) $room['created_unix'] * 1000;           // ms epoch
+    $ttl = max(0, (int) $room['expires_unix'] - time());       // 남은 초
 
     // Room shape(§2): id·code·hostId·members·createdAt·ttl·country·locale.
     // + closeFriends(bool) append(회귀: 기존 8필드 불변). villain 게이트 동기화 — 정책은 클라.
@@ -571,8 +574,8 @@ function room_get(): void
         /* ★★`openedAt`(0104 §2ⓐ) — 호스트가 판을 연 시각(ms epoch) 또는 `null`.
          *   게스트 폴링이 이걸 보고 **스스로** 보드를 연다(`web/join.js`).
          *   ⚠️컬럼이 없는 서버에서는 `null` — 클라는 **지금까지와 똑같이** 동작한다(직접 연다). */
-        'openedAt'     => ($hasOpenedAt && !empty($room['opened_at']))
-            ? strtotime((string) $room['opened_at']) * 1000
+        'openedAt'     => ($hasOpenedAt && !empty($room['opened_unix']))
+            ? (int) $room['opened_unix'] * 1000
             : null,
         'nextPollMs'   => poll_ms(),
     ];
@@ -629,10 +632,10 @@ function room_update(): void
         }
     }
     try {
-        $st = db()->prepare('SELECT opened_at FROM rooms WHERE id = ?');
+        $st = db()->prepare('SELECT UNIX_TIMESTAMP(opened_at) FROM rooms WHERE id = ?');
         $st->execute([$roomId]);
         $v = $st->fetchColumn();
-        $openedAtMs = $v ? strtotime((string) $v) * 1000 : null;
+        $openedAtMs = $v ? (int) $v * 1000 : null;
     } catch (PDOException $e) {
         $openedAtMs = null; // 컬럼 없음 = 옛 서버 — 응답도 옛 모양(null)
     }
