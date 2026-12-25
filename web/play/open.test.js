@@ -655,7 +655,7 @@ test('flag on: a sheet that failed is asked for again, and every game sheet is t
   await page.waitForFunction(() => document.querySelector('link[data-play-style="play.css"]')?.sheet);
   assert.equal(asked['play.css'], 2);
   const sheets = await applied(page);
-  assert.equal(sheets.length, 10);
+  assert.equal(sheets.length, 11);
   // The retried base sheet still comes before the sheets that override it.
   assert.deepEqual(sheets.slice(0, 3), ['play-tokens.css', 'play.css', 'play-bomb.css']);
   // Downloaded is not applied: of the game sheets only the one on screen is switched on.

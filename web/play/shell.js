@@ -2,7 +2,7 @@
  * Memory only. All words come from the caller. */
 /* In cascade order: the two base sheets, then one per game. */
 const BASE_SHEETS = ['play-tokens.css', 'play.css'];
-const SHEETS = [...BASE_SHEETS, ...['bomb', 'nunchi', 'gauge', 'together', 'mind', 'mafia', 'ideal', 'box'].map(name => `play-${name}.css`)];
+const SHEETS = [...BASE_SHEETS, ...['bomb', 'nunchi', 'gauge', 'together', 'mind', 'mafia', 'ideal', 'box', 'balloon'].map(name => `play-${name}.css`)];
 const SVG = 'http://www.w3.org/2000/svg';
 const DOUBLE_TAP_MS = 350;
 const DOUBLE_TAP_PX = 24;
