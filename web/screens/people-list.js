@@ -43,6 +43,7 @@ import { t } from '../i18nClient.js';
 /* ★21b 보드 입구(판 RC30-T · 0394 EN ⓑ) — 주소는 문의 표 · 바탕 토큰은 v2 토큰 파일에 있어 그 파일을 싣는다. */
 import { BOARD_ENTRY_HASH } from '../v2Entries.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
+import { Mascot } from '../ui/mascot.js';
 
 /* ── HTML 이스케이프(이름/유저텍스트 XSS 가드) ── */
 function esc(v) {
@@ -210,6 +211,8 @@ export function mountPeopleList(container, ctx, handlers = {}) {
   /* ★보드 입구 바탕 토큰(--v2-board-soft)은 v2 토큰 파일에만 있다 — v1 사람 탭이 그 파일을 싣는다(두 번 불러도 한 번). */
   ensureV2Styles(document);
   container.innerHTML = peopleListHtml(ctx);
+  // With at least one saved person (mock 12/25 screen 8). The empty list has its own picture.
+  if (ctx?.hasAnyPeople) container.querySelector('.people-header h1')?.after(Mascot({ kind: 'cloud', size: 40 }));
 
   if (typeof handlers.onAdd === 'function') {
     // 7b 빈 상태에서는 헤더 라벨 + CTA 버튼 2곳 모두 data-act="add" (둘 다 같은 동작).

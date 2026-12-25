@@ -40,6 +40,7 @@ import { dayElement } from '../engine/element.js';
 import { computeBoard, BoardView, displayPeople } from './boardView.js';
 import { buildSnapshot, saveHistory, keepHistory, keepState } from './history.js';
 import { ConnectionBanner } from './ui/ConnectionBanner.js';
+import { Mascot } from './ui/mascot.js';
 import { ShareCard } from './ui/ShareCard.js';
 import { buildShareData, buildSeatingShareData, shareOrDownload, downloadCard } from './share.js';
 import { renderShareCard, renderSeatingCard } from './capture.js';
@@ -354,6 +355,9 @@ function isRoomGone(res) {
 function renderRoomGone(root, roomId, errorCode) {
   const expired = errorCode === 'room_expired' || errorCode === 'expired';
   const wrap = el('section', 'stack--loose stack');
+  const face = Mascot({ kind: 'moon', size: 96 }); // mock 12/25 screen 2
+  face.classList.add('mascot--start');
+  wrap.appendChild(face);
   wrap.appendChild(
     el('h1', 't-h1', t(expired ? 'join.error.expired' : 'join.error.notFound'))
   );
@@ -1370,8 +1374,9 @@ function renderV2Join(root, roomId, room, init = null) {
       const full = isError(res) && res.error === 'room_full';
       if (full || isRoomGone(res)) {
         const view = v2Slot(root).appendChild(roomGoneView(full ? 'full' : 'gone', v2Home()));
-        view.firstElementChild?.setAttribute('tabindex', '-1'); // the pressed button is gone: focus the message
-        return void view.firstElementChild?.focus({ preventScroll: true });
+        const message = view.querySelector('.v2-room__gone-line');
+        message?.setAttribute('tabindex', '-1'); // the pressed button is gone: focus the message
+        return void message?.focus({ preventScroll: true });
       }
       if (isError(res) || !res || !res.roomId) return void form.showNote(joinErrorMessage(res));
       trackRoomJoin('web');

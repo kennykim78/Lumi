@@ -116,15 +116,19 @@ function runRoomGone(errorCode) {
     return v;
   };
   // eslint-disable-next-line no-new-func
-  const factory = new Function('document', 't', 'renderForm', 'appUrlFor', 'resetPassState', 'history', 'location',
+  const factory = new Function('document', 't', 'renderForm', 'appUrlFor', 'resetPassState', 'history', 'location', 'Mascot',
     '"use strict";\n' + src + '\nreturn renderRoomGone;');
   const fn = factory(documentStub, lookup, () => {}, (h) => 'app' + h,
     () => {}, { replaceState() {} },
-    { href: 'https://x.test/public/join.html?room=ROOM1' });
+    { href: 'https://x.test/public/join.html?room=ROOM1' },
+    ({ kind, size }) => ({ tag: 'svg', kind, size, classList: { add() {} } }));
   const root = mk('div');
   fn(root, 'ROOM1', errorCode);
   assert.equal(root.children.length, 1, '루트에 section 하나가 아니다');
-  return root.children[0].children;
+  // The approved moon stands first (mock 12/25 screen 2); the words and buttons after it are what JG6/JG7 lock.
+  const [face, ...kids] = root.children[0].children;
+  assert.deepEqual([face.tag, face.kind, face.size], ['svg', 'moon', 96]);
+  return kids;
 }
 
 /* 리터럴 기대값 — 구현에서 복사하지 않고 정본 구조(h1 → 고지 p → 다음 행동 p → 버튼 → 홈 링크)를 손으로 적었다. */
@@ -181,13 +185,14 @@ test('JG7b — 클릭 실행: reset → replaceState(room 없음 · 나머지 �
   });
   const lookup = (key) => key.split('.').reduce((n, p) => n[p], KO);
   // eslint-disable-next-line no-new-func
-  const f = new Function('document', 't', 'renderForm', 'appUrlFor', 'resetPassState', 'history', 'location',
+  const f = new Function('document', 't', 'renderForm', 'appUrlFor', 'resetPassState', 'history', 'location', 'Mascot',
     '"use strict";\n' + src + '\nreturn renderRoomGone;');
   const root = mk('div');
   f({ createElement: mk }, lookup, (r, id) => calls.push(['renderForm', r === root, id]), (h) => h,
     () => calls.push(['reset']),
     { replaceState: (s, ti, url) => calls.push(['replace', String(url)]) },
-    { href: 'https://x.test/public/join.html?room=ROOM1&utm=a#/h' })(root, 'ROOM1', 'room_not_found');
+    { href: 'https://x.test/public/join.html?room=ROOM1&utm=a#/h' },
+    () => ({ classList: { add() {} } }))(root, 'ROOM1', 'room_not_found');
   assert.equal(handlers.length, 1, '클릭 핸들러가 정확히 하나여야 한다');
   handlers[0]();
   assert.deepEqual(calls[0], ['reset'], '판 상태(_passMode)를 먼저 리셋해야 한다');

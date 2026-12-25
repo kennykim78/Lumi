@@ -22,6 +22,7 @@ import { initI18n, t, getLanguage } from './i18nClient.js';
 import { getShare, isError } from './shareClient.js';
 import { shareCardPreviewHtml, tierLabel } from './screens/share-sheet.js';
 import { toBand } from '../engine/score.js';
+import { Mascot } from './ui/mascot.js';
 
 /** 코드 형식(서버 valid_share_code 미러 — 형식 불량은 네트워크 왕복 없이 not_found 취급). */
 const CODE_RE = /^[0-9a-hjkmnp-tv-z]{4,12}$/;
@@ -64,6 +65,12 @@ function homeCta(labelKey) {
 /** 상태 화면(404·429·에러) — 제목/본문/홈 CTA. 막다른 길 0. */
 function stateScreen(titleKey, bodyKey) {
   const wrap = el('section', 'stack--loose stack');
+  // Only "could not open" has the moon (mock 12/25 screen 1); "gone" and "busy" were not drawn.
+  if (titleKey === 'landing.errorTitle') {
+    const face = Mascot({ kind: 'moon', size: 96 });
+    face.classList.add('mascot--start');
+    wrap.appendChild(face);
+  }
   wrap.appendChild(el('h1', 't-h1', t(titleKey)));
   wrap.appendChild(el('p', 't-body t-muted', t(bodyKey)));
   wrap.appendChild(homeCta('landing.home'));

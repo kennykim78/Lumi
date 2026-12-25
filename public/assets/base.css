@@ -3239,6 +3239,19 @@ body:has([data-birth-later]) .tabbar {
   display: block;
 }
 
+/* Mascots on the eight still screens (mock 2026-12-25-still-screens-mascot, Kenny 12/25). Motion = the shared art-* rules. */
+.mascot--start { align-self: flex-start; }
+.mascot--center { align-self: center; }
+/* A small face in the empty right end of a title or banner; the padding keeps wrapped words off it. */
+.mascot-beside { position: relative; padding-inline-end: 52px; }
+.mascot-beside > .mascot { position: absolute; right: 0; top: 0; bottom: 0; margin: auto 0; }
+.conn-banner.mascot-beside { padding-inline-end: 72px; }
+.conn-banner.mascot-beside > .mascot { right: var(--space-xl); }
+.people-header > .mascot { margin: -4px auto -4px 10px; }
+/* When title, face and buttons do not fit in one row, the buttons take the next one. */
+.people-header:has(> .mascot) { flex-wrap: wrap; }
+.people-header > .mascot ~ * { margin-inline-start: auto; }
+
 /* W4-1 표시명 = 상세 진입 버튼(링크형). 색 단독 아님 → 밑줄로도 탭 가능 표시. */
 .person-card__open {
   appearance: none;
