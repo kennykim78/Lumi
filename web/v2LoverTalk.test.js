@@ -166,6 +166,28 @@ test('two questions, two cards out of seven, flipped in order, then the result',
   assert.doesNotMatch(words(root), /\{\w+\}|v2\w+\./);
 });
 
+test('in a browser the deck folds after the second pick and each card turns before the next step', async ctx => {
+  await env(); const root = mount();
+  press(root, 'heart', 'skip');
+  ctx.mock.timers.enable({ apis: ['setTimeout'] });
+  globalThis.matchMedia = () => ({ matches: false });
+  try {
+    press(root, 'card-3', 'card-5');
+    assert.equal(act(root, 'toolSkip'), undefined);
+    assert.equal(act(root, 'flip-me'), undefined, 'the deck is still on screen');
+    ctx.mock.timers.tick(480);
+    press(root, 'flip-me');
+    assert.equal(images(root).length, 1);
+    assert.equal(act(root, 'flip-you').disabled, true, 'the first card is still turning');
+    ctx.mock.timers.tick(560);
+    press(root, 'flip-you');
+    assert.equal(images(root).length, 2, 'the second card turns in its seat');
+    assert.equal(saved().pick, null);
+    ctx.mock.timers.tick(560);
+    assert.equal(saved().pick, `${deck[3]}-${deck[5]}`);
+  } finally { delete globalThis.matchMedia; }
+});
+
 test('focus goes to the next card still in the deck after the first pick', async () => {
   await env(); const root = mount();
   let focused = null;
