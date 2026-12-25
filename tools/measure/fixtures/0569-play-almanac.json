@@ -10,26 +10,6 @@
         ]
       ]
     },
-    "public/assets/play-mafia.css": {
-      "before": "b2274c9ba51f0a7ccf5a3b0e4177713a94d82b2fb44f2bf17d95d1d50b59e4ea",
-      "after": "8a9a648497842d34bbd6d29335e45e7ba4cc7dab0b54e73b84b4be69c41397f7",
-      "reverse": [
-        [
-          ".play-root .scene--day { margin-top: 0; }\n/* The whole scene picture stays put and only its pieces move, as in the mockup: the mascot hop rule in base.css would\n * otherwise scale the full-width picture (the sun is painted in it) and the page would scroll sideways. */\n.play-root .scene > svg { width: 100%; height: auto; overflow: hidden; animation: none; }\n.play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }\n",
-          ".play-root .scene--day { margin-top: 0; }\n.play-root .scene > svg { width: 100%; height: auto; overflow: hidden; }\n.play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }\n"
-        ]
-      ]
-    },
-    "public/assets/play-together.css": {
-      "before": "46e6ca08a1f398acd7b1916a35559417fafd038ae83f1e78248b2b57d1f40b41",
-      "after": "fc142f50519bd573300d54ca8c677d44e13735df7576220af60bfc043b2740e6",
-      "reverse": [
-        [
-          ".play-root .together .bars > div { display: grid; grid-template-columns: 34px 78px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }\n/* A long choice would fold into many lines in the narrow name column: the bar gets a line of its own. */\n.play-root .together .bars--long > div { grid-template-columns: 34px 1fr auto; }\n.play-root .together .bars--long i { grid-row: 2; grid-column: 2 / -1; }\n.play-root .together .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }\n",
-          ".play-root .together .bars > div { display: grid; grid-template-columns: 34px 78px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }\n.play-root .together .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }\n"
-        ]
-      ]
-    },
     "web/play/screens/nunchi.test.js": {
       "before": "49ccd52fddd172b00fe58bc9ee07a645110015a1afb01998c7dcb62d3ebe5a53",
       "after": "6514bd02aa7f9d5539d0f6d3cced93517b8d7dfc7896dfb368033b9956750354",
@@ -310,16 +290,6 @@
         ]
       ]
     },
-    "web/screens/room-waiting.js": {
-      "before": "9a106b40bcc7b9cbe7203d28746a5b08945906696c26ed8f23ba9ded9eb8eaa7",
-      "after": "477d0dbf3712cb67b0bfa63e23fde3505ba9a2094baf6a04e9303ed53b463c83",
-      "reverse": [
-        [
-          "const HOST_CSS = `<style>\n.room-waiting__card { padding: 16px !important; }\n.room-waiting .room-waiting__body { padding-top: 14px !important; padding-inline: 20px !important; }\n.room-waiting__title { margin: 0; font-size: 22px; line-height: 31px; font-weight: 600; text-align: center; word-break: keep-all; }\n#app .room-waiting .room-waiting__share { width: auto !important; align-self: center; border: 0 !important; background: none !important; color: var(--color-text-muted) !important; text-decoration: underline; }\n.room-waiting__codes { display: flex; flex-direction: column; align-items: center; gap: 8px; }\n.room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 20px; max-width: 100%; }\n.room-waiting [data-region=\"qr\"] { padding: 0 !important; border: 0 !important; }\n.room-waiting [data-region=\"qr\"] canvas { display: block; width: 112px !important; height: 112px !important; max-width: 100%; }\n#app .room-waiting .room-waiting__code { font-family: ui-monospace, Menlo, Consolas, monospace !important; font-size: 27px !important; line-height: 1.2 !important; font-weight: 600 !important; letter-spacing: 0.06em !important; }\n.room-waiting [role=\"switch\"] { min-height: 58px; padding: 6px 14px !important; gap: 10px !important; }\n.room-waiting [role=\"switch\"] > div > div:first-child { font-weight: 600 !important; }\n.room-waiting [aria-checked=\"false\"] [data-role=\"track\"] { background: var(--color-border-strong) !important; }\n/* Narrower than 360: a smaller QR and tighter spacing keep the code beside it (mock-group frame 168). Too narrow still wraps. */\n@media (max-width: 359px) {\n  .room-waiting__card { padding: 16px 8px !important; }\n  .room-waiting__entry { gap: 8px; }\n  .room-waiting [data-region=\"qr\"] canvas { width: 100px !important; height: 100px !important; }\n}\n.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; width: auto !important; }\n/* The two text links share one line, so the fixed dock covers less of the room. */\n#app .room-waiting .room-waiting__dock { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px; padding-inline: 20px; padding-bottom: 8px; }\n#app .room-waiting .room-waiting__share { font-weight: 400 !important; }\n.room-waiting__dock > .room-waiting__reason, .room-waiting__dock > .room-waiting__play { flex: 0 0 100%; }\n/* Short phones: tighter spacing keeps the close friends row above the dock with up to four people. */\n@media (max-height: 820px) {\n  #app .room-waiting .room-waiting__body { padding-top: 10px !important; gap: 10px !important; }\n  #app .room-waiting .room-waiting__card { padding-block: 12px !important; gap: 8px !important; }\n  #app .room-waiting .jw-seats.party-roster { padding-block: 10px; }\n  /* Four people and the open place keep one row where it fits, instead of a second row under the dock. */\n  #app .room-waiting .jw-seats .party-roster__list:has(> :nth-child(5):last-child) { grid-template-columns: repeat(auto-fill, minmax(min(3.9em, 100%), 1fr)); }\n}\n</style>`;\n",
-          "const HOST_CSS = `<style>\n.room-waiting__card { padding: 18px 14px !important; }\n.room-waiting__title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; word-break: keep-all; }\n#app .room-waiting .room-waiting__share { width: auto !important; align-self: center; border: 0 !important; background: none !important; color: var(--color-text-muted) !important; text-decoration: underline; }\n.room-waiting__codes { display: flex; flex-direction: column; align-items: center; gap: 8px; }\n.room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; max-width: 100%; }\n.room-waiting [data-region=\"qr\"] canvas { display: block; width: 120px !important; height: 120px !important; max-width: 100%; }\n#app .room-waiting .room-waiting__code { font-size: 28px !important; }\n/* Narrower than 360: a smaller QR and tighter spacing keep the code beside it (mock-group frame 168). Too narrow still wraps. */\n@media (max-width: 359px) {\n  .room-waiting__card { padding: 18px 8px !important; }\n  .room-waiting__entry { gap: 8px; }\n  .room-waiting [data-region=\"qr\"] { padding: 8px !important; }\n  .room-waiting [data-region=\"qr\"] canvas { width: 100px !important; height: 100px !important; }\n  #app .room-waiting .room-waiting__code { letter-spacing: 0.08em !important; }\n}\n.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; }\n#app .room-waiting .room-waiting__dock { gap: 4px; padding-bottom: 8px; }\n</style>`;\n"
-        ]
-      ]
-    },
     "web/screens/v2-group-talk.js": {
       "before": "2b0f32ae580a35139bb0f230d43b6d8b6ba363782d4bed354043020c24105ae3",
       "after": "52856fda95f07d3d3258eb6e337559deb19d94589cd54d34aecf8a8a9444185b",
@@ -380,24 +350,6 @@
         ]
       ]
     },
-    "public/assets/play-gauge.css": {
-      "before": "cd1bb24424de6102459bb1ee8d4e894baf42be3406f10ebeb004340fb1a90b53",
-      "after": "8d29cbe2388a78cc83a0f3923da40c460dd1f1fab3f9b215ab37ae02efd0281a",
-      "reverse": [
-        [
-          "/* The two ends and the scale (frames 108-116, 118). Long pairs wrap. */\n.play-root .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: -4px; font-size: 15px; }\n.play-root .box .ends { font-size: 14px; }\n.play-root .ends b { min-width: 0; max-width: 100%; padding: 4px 14px; border-radius: 999px; background: var(--b-c); color: var(--b-i); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }\n.play-root .ends b + b { margin-left: auto; background: var(--a-c); color: var(--a-i); text-align: right; }\n",
-          "/* The two ends and the scale (frames 108-116, 118). Long pairs wrap. */\n.play-root .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: -4px; font-size: 14px; }\n.play-root .ends b { min-width: 0; max-width: 100%; padding: 4px 14px; border-radius: 16px; background: var(--b-c); color: var(--b-i); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }\n.play-root .ends b + b { margin-left: auto; background: var(--a-c); color: var(--a-i); text-align: right; }\n"
-        ],
-        [
-          "\n/* Every picture reacts to its moment: peek on private turns, closed eyes when lost. Result faces only sway (frames 115, 117, 118). */\n.play-root .gg-peek .eye { animation: play-look 3s ease-in-out infinite; }\n",
-          "\n/* Every picture reacts to its moment: peek on private turns, closed eyes when lost, a hop on results. */\n.play-root .gg-peek .eye { animation: play-look 3s ease-in-out infinite; }\n"
-        ],
-        [
-          ".play-root .gg-clue svg { animation: play-rockabit 2.6s ease-in-out infinite; }\n@keyframes play-gauge-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n",
-          ".play-root .gg-clue svg { animation: play-rockabit 2.6s ease-in-out infinite; }\n.play-root .gg-tally .hot svg .mv, .play-root .gg-pair .mv, .play-root .gg-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n@keyframes play-gauge-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n"
-        ]
-      ]
-    },
     "locale/kr/config.json": {
       "before": "95575676f7c79b293f378030c9d1888543198d1c2c0121f1aa81f8eea010a0b8",
       "after": "e1f970f8ce847b0999df8945bb8c5ccb1e81ad49d0616679085c7960e1517590",
@@ -429,70 +381,6 @@
         [
           ".play-root .box-game[data-moment=\"peek\"] .names .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .box-game .spec[data-on] .pic { animation: play-beat 1.5s ease-in-out infinite; }\n",
           ".play-root .box-game[data-moment=\"peek\"] .names .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .box-game[data-moment=\"peek\"] .piles .hot > svg + svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .box-game[data-moment=\"win\"] :is(.art, .shead, .crowns, .whos [aria-pressed=\"true\"]) .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .box-game[data-moment=\"win\"] .art .hop .mv { animation: none; }\n.play-root .box-game[data-moment=\"win\"] .tally .hot > svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .box-game .spec[data-on] .pic { animation: play-beat 1.5s ease-in-out infinite; }\n"
-        ]
-      ]
-    },
-    "public/assets/play-ideal.css": {
-      "before": "d936a134f0bbc6d0842316448dccf4275746f5d5aa7accb7d1eb9c1d247e50d7",
-      "after": "5a751aa6c9715b2d1dd84f5a38f1d6ef16f2bd946b2a30d34e014a24fb7fa282",
-      "reverse": [
-        [
-          "\n/* The boast card and what goes on it (frames 88 and 90). */\n.play-root .ideal .switches { padding: 4px 18px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }\n.play-root .ideal .switches div { display: flex; align-items: center; justify-content: space-between; min-height: 62px; }\n.play-root .ideal .switches div + div { border-top: 1px solid var(--border); }\n.play-root .ideal .switches b { font-weight: 600; }\n.play-root .ideal .ask-min { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 18px; border: 1px dashed var(--primary); border-radius: 20px; background: var(--surface); color: var(--primary); }\n.play-root .ideal .ask-min b { font-weight: 600; }\n.play-root .ideal .share { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 16px; border: 1px solid var(--sand-line); border-radius: 26px; background: linear-gradient(180deg, var(--d-t), var(--surface)); text-align: center; }\n.play-root .ideal .share .art svg { max-width: 100%; height: auto; }\n.play-root .ideal .share h3 { font-size: 21px; line-height: 30px; font-weight: 600; }\n.play-root .ideal .share .mini { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }\n.play-root .ideal .share .mini svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .ideal .share b { font-weight: 600; }\n.play-root .ideal .share small { color: var(--muted); }\n\n/* A long name stays in its own column of the gathered page. */\n",
-          "\n/* A long name stays in its own column of the gathered page. */\n"
-        ],
-        [
-          ".play-root .ideal[data-moment=\"hide\"] .hold:active .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .ideal .vcard .photo { animation-name: play-rockabit; animation-duration: 4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }\n",
-          ".play-root .ideal[data-moment=\"hide\"] .hold:active .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .ideal[data-moment=\"pick\"] .pics [aria-pressed=\"true\"] svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .ideal[data-moment=\"win\"] :is(.art, .shead, .whos [aria-pressed=\"true\"], .rank li:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .ideal[data-moment=\"win\"] .art .hop .mv { animation: none; }\n.play-root .ideal .vcard .photo { animation-name: play-rockabit; animation-duration: 4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }\n"
-        ]
-      ]
-    },
-    "public/assets/play-mind.css": {
-      "before": "3422c396ec4be6528f7583fe72596ce5fbe87cc40b41f6cf9c185975f3cdfaf3",
-      "after": "10872239feded066287a7ced723cf208c65514221390d92275a737bfbb3e7c67",
-      "reverse": [
-        [
-          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .m-pic > svg { width: 140px; height: 140px; }\n.play-root .mind .m-pic > svg { animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n",
-          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n"
-        ]
-      ]
-    },
-    "public/assets/play-nunchi.css": {
-      "before": "2f89dd04bf2ec7405c204354590ceb33952e073e291248d5bbf6fb0c69a5e10c",
-      "after": "6f55810e42662aa4611c8c4a0dbc897cfd85ff3a3464a2569a1d8602b3c79282",
-      "reverse": [
-        [
-          ".play-root .nc-drop { animation: play-nunchi-fall 1.2s ease-in-out infinite; }\n.play-root .nc-joy .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }\n",
-          ".play-root .nc-drop { animation: play-nunchi-fall 1.2s ease-in-out infinite; }\n.play-root .nc-joy .mv, .play-root .nc-tally .hot svg .mv, .play-root .nc-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }\n"
-        ]
-      ]
-    },
-    "public/index.html": {
-      "before": "a748cf27653176e306eaf48f29b8a502ac82a94310ea7752ab3d3dd2f7b151c0",
-      "after": "b0506738af3013b6f4b0ba3bcfeba1100123362079d52d6b39ed33fb3c3fc40c",
-      "reverse": [
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/app.js\" />\n    <link rel=\"modulepreload\" href=\"../web/backTo.js\" />\n    <link rel=\"modulepreload\" href=\"../web/firstChar.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/app.js\" />\n    <link rel=\"modulepreload\" href=\"../web/firstChar.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/keepStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/starJoin.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-keep.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n"
         ]
       ]
     },
@@ -1000,34 +888,6 @@
         ]
       ]
     },
-    "web/play/screens/ending.js": {
-      "before": "228dcf5823717be5ab108cd5f014ef1d1c97b243b5313bddf373cdde6d7c5413",
-      "after": "c8ac7597b066a9f728310e24199ad71418370d015361e3fa78f02b744d1ba21a",
-      "reverse": [
-        [
-          "\n  /* The card on screen last, so that Back from the pair's overview returns to it. */\n  let shown = null;\n\n  /* Frames 12-15 and 18: one picture and one sentence per card. */\n  function showDeck(deck) {\n    shown = deck;\n    const { cards, at, title, seat, first, before = 0, done } = deck;\n",
-          "\n  /* Frames 12-15 and 18: one picture and one sentence per card. */\n  function showDeck(deck) {\n    const { cards, at, title, seat, first, before = 0, done } = deck;\n"
-        ],
-        [
-          "  function showSum(seat) {\n    const back = !pair ? showPick : () => (shown ? showDeck(shown) : start());\n    shell.show({\n",
-          "  function showSum(seat) {\n    const back = pair ? () => start() : showPick;\n    shell.show({\n"
-        ]
-      ]
-    },
-    "web/play/screens/ending.test.js": {
-      "before": "bf1ac49304917205212ddab62e1ddcf66848be6ae11f620fc2587f9be69011b0",
-      "after": "cd848a7ac8bb1e7fcf2c1fa0d5493fcd725d9f2d00972c4bddff180b3ae9109e",
-      "reverse": [
-        [
-          "\ntest('two players: back from the overview returns to the card the user came from', () => {\n  const s = open(people(2));\n  s.tap(NEXT); s.tap(NEXT); s.tap(SUM);\n  s.back();\n  assert.equal(s.title(), '둘의 궁합');\n  assert.equal(s.dots(), '3장 가운데 3번째');\n});\n\ntest('frame 19: no birthday gives one line, a birthday button and the next person', () => {\n",
-          "\ntest('frame 19: no birthday gives one line, a birthday button and the next person', () => {\n"
-        ],
-        [
-          "});\n\ntest('long names: the who row of the results stays a row, each name in its own column', () => {\n  assert.match(read('../../../public/assets/play.css'), /\\.play-root \\.whos button \\{[^}]*max-width: 84px;/);\n});\n",
-          "});\n"
-        ]
-      ]
-    },
     "web/play/screens/gauge.js": {
       "before": "51840e5dcd9630f84de232be9bcc1afa784fec13360ead164404ccebfc2c2138",
       "after": "60e3a085fb8b1a33deae23ac9d41715c36f84cae3e2ccc9ffec1a4bca5d34119",
@@ -1224,68 +1084,6 @@
         ]
       ]
     },
-    "web/play/screens/nunchi.js": {
-      "before": "ee9b3fa1d0c16d8dfb0973ab0620f7f8e16fe72b507fecde679e29c7f6f9551a",
-      "after": "dae6546ab6aa500f82209225f9b0ca5937bae5939446ac2ccecd955e60197a9f",
-      "reverse": [
-        [
-          "import { lobbyText } from './lobby.js';\nimport { carry } from './paused.js';\nimport { receiveText } from './handover.js';\n",
-          "import { lobbyText } from './lobby.js';\nimport { receiveText } from './handover.js';\n"
-        ],
-        [
-          " * @param {object} options.parts loaded parts pack (turn and flip words)\n * @param {{ name: string }[]} options.players 2 to 8 (one phone)\n * @param {number[]} [options.order] seat order as player indexes (lobby setup.order)\n",
-          " * @param {object} options.parts loaded parts pack (turn and flip words)\n * @param {{ name: string }[]} options.players 2 to 5 (one phone)\n * @param {number[]} [options.order] seat order as player indexes (lobby setup.order)\n"
-        ],
-        [
-          "export function openNunchi({ shell, pack, parts, players, order = null, mix = DEFAULT_MIX, ending = {},\n  onBack = null, onDecide = null, onOtherGame, earlier = null, random = Math.random, doc = document }) {\n  const words = { ...pack.ui.label, ...pack.ui.sentence };\n",
-          "export function openNunchi({ shell, pack, parts, players, order = null, mix = DEFAULT_MIX, ending = {},\n  onBack = null, onDecide = null, onOtherGame, random = Math.random, doc = document }) {\n  const words = { ...pack.ui.label, ...pack.ui.sentence };\n"
-        ],
-        [
-          "  let resume = null, over = false;\n  const held = carry(earlier, () => (resume && !over ? resume : null));\n  /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */\n",
-          "  let resume = null, over = false;\n  /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */\n"
-        ],
-        [
-          "  function showStart() {\n    if (held.moved()) return;\n    const again = held.paused();\n    show({\n",
-          "  function showStart() {\n    const again = resume;\n    show({\n"
-        ],
-        [
-          "    over = false;\n    held.forget();\n    state = createGame({ players: seats, phones: 'one', mix }, random);\n",
-          "    over = false;\n    state = createGame({ players: seats, phones: 'one', mix }, random);\n"
-        ],
-        [
-          "    const row = el('div', 'tally nc-tally');\n    row.setAttribute('style', `--n:${seats.length > 5 ? 4 : seats.length}`); // six to eight go in two rows\n    for (const seat of seats) {\n",
-          "    const row = el('div', 'tally nc-tally');\n    row.setAttribute('style', `--n:${seats.length}`);\n    for (const seat of seats) {\n"
-        ],
-        [
-          "    if (entry.clashed.length === seats.length) return showAllOut(entry, clashedNumbers[0]);\n    if (!clashedNumbers.length) return showTaker(entry, []);\n    const [n] = clashedNumbers;\n",
-          "    if (entry.clashed.length === seats.length) return showAllOut(entry, clashedNumbers[0]);\n    if (!clashedNumbers.length) return showTaker(entry, [plays(entry)]);\n    const [n] = clashedNumbers;\n"
-        ],
-        [
-          "\n  function cloudSentence(entry) {\n    const lost = lostToCloud(entry);\n    return t(lost > 0 ? 'final.cloud' : 'final.cloud.none', { name: name(entry.cloudTo), k: lost });\n  }\n\n  /** Frame 103: the last line of a round in which only some cards were the same. */\n  function lastClash(entry) {\n    const { clashed, cards } = entry;\n    if (clashed.length !== 2 || cards[clashed[0]] !== cards[clashed[1]]) return clashSentence(clashed);\n    const again = state.log.slice(0, -1).some(past => clashed.every(seat => past.clashed.includes(seat))\n      && past.cards[clashed[0]] === past.cards[clashed[1]]);\n    return t(again ? 'final.clashAgain' : 'final.clash',\n      { a: name(clashed[0]), b: name(clashed[1]), n: cards[clashed[0]] });\n  }\n",
-          "\n  /** Who took what, for the last line of a round in which only some cards were the same. */\n  function takenSentences(entry) {\n    const { starsTo, cloudTo } = entry;\n    const lines = [];\n    if (starsTo !== null) lines.push(t('final.star', { name: name(starsTo), n: sum(entry.prizes, 'star') }));\n    if (cloudTo !== null) {\n      const lost = lostToCloud(entry);\n      lines.push(t(lost > 0 ? 'final.cloud' : 'final.cloud.none', { name: name(cloudTo), k: lost }));\n    }\n    return lines;\n  }\n"
-        ],
-        [
-          "    if (entry.clashed.length === seats.length) sub = t('final.allOut');\n    else if (entry.clashed.length) sub = lastClash(entry); // frame 103: one sentence\n    else {\n",
-          "    if (entry.clashed.length === seats.length) sub = t('final.allOut');\n    else if (entry.clashed.length) sub = [clashSentence(entry.clashed), ...takenSentences(entry)].join(' ');\n    else {\n"
-        ],
-        [
-          "      }\n      sub = [stars, entry.cloudTo !== null && cloudSentence(entry)].filter(Boolean).join(' ');\n    }\n",
-          "      }\n      sub = [stars, entry.cloudTo !== null && takenSentences(entry).at(-1)].filter(Boolean).join(' ');\n    }\n"
-        ],
-        [
-          "      art: crownArt(winners[0]), title, sub,\n      extra: [tally({ hot: winners[0], delta: entry.delta })],\n      label: t('final.button'), next: showPair,\n",
-          "      art: crownArt(winners[0]), title, sub,\n      extra: [tally({ hot: winners[0], delta: entry.delta }), plays(entry)],\n      label: t('final.button'), next: showPair,\n"
-        ],
-        [
-          "  function reopen() {\n    if (!held.paused()) return false;\n    showStart();\n",
-          "  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
-        ],
-        [
-          "  showStart();\n  return { showStart: fresh, reopen, handOff: held.handOff };\n}\n",
-          "  showStart();\n  return { showStart: fresh, reopen };\n}\n"
-        ]
-      ]
-    },
     "web/play/screens/surprise-box.js": {
       "before": "73deb0265350557f1d5f900655284ecf07a1dab04e31635dd2a838b9fe6b8013",
       "after": "958501c53bf6e80b03704af31d439de4240123e4591b8ab86a6de32c64b73b72",
@@ -1422,28 +1220,6 @@
         ]
       ]
     },
-    "public/assets/play.css": {
-      "before": "2ea0d9f6c746340b3b07cda7ebaf45a212a3a02f83de47a4b6fa5cd4f279576a",
-      "after": "93390a83c2f2df4e51aee11a2d46c443d635f3b4e66c20d97b0004865eba2bfc",
-      "reverse": [
-        [
-          ".play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }\n/* 200% zoom: two cards a row would break the Korean names mid-phrase. */\n@media (max-width: 240px) { .play-root .games { grid-template-columns: minmax(0, 1fr); } }\n.play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }\n",
-          ".play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }\n.play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }\n"
-        ],
-        [
-          ".play-root .who .name b { text-align: center; }\n.play-root .who .name small:empty { display: none; } /* not picked: no gap for a number that is not there */\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n",
-          ".play-root .who .name b { text-align: center; }\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n"
-        ],
-        [
-          ".play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root .m-hop .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root .duo .won svg { transform-origin: 50% 100%; animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n",
-          ".play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root :is(.m-hop, .votes, .tally > span:has(em), .bars > div:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root :is(.names, .whos) [aria-pressed=\"true\"] .mv { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button[aria-pressed=\"true\"] svg, .play-root .duo .won svg { transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n"
-        ],
-        [
-          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; max-width: 84px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n",
-          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n"
-        ]
-      ]
-    },
     "web/join.js": {
       "before": "3a484ad2e343f9317afe2c31f8f4d82eb8e7ea6b061f05c7b59c9fc530cb6e5b",
       "after": "e9a22b9d17bee4b64bb9637604949c31b5960b2fe9f1048c088a202fc073642b",
@@ -1497,24 +1273,6 @@
         [
           "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    ['keep.json', '/send.message', 'ending', keepLine],\n    ['keep.json', '/send.notCard', 'metaphor', keepShown],\n    // 12/24 P1 day tools, approved as written (17:55).\n",
           "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    // 12/24 P1 day tools, approved as written (17:55).\n"
-        ]
-      ]
-    },
-    "web/screens/join-waiting.js": {
-      "before": "3229fd9128a0d5a701e65f793477e1cf37ce71896d2e71a114730f5fd3f46668",
-      "after": "199e41840a3702b9df5c5b17acfb7d34cdbc5d17ee44f4b77cdc042b0ecf00bf",
-      "reverse": [
-        [
-          "export const SEAT_CSS = `<style>\n.jw-seats.party-roster { padding: 18px 8px; border-radius: 22px; }\n.join-waiting__status[data-role=\"joinStatus\"] { flex-wrap: wrap; justify-content: center; text-align: center; }\n.jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 22px 20px 0; }\n.jw-title { font-size: 16px; font-weight: 600; min-width: 0; }\n.jw-head > .jw-count { margin-left: auto; }\n@media (max-width: 220px) { .jw-head { flex-wrap: wrap; } .jw-title { white-space: nowrap; } }\n.jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }\n",
-          "export const SEAT_CSS = `<style>\n.jw-seats.party-roster { padding: 18px 8px; }\n.join-waiting__status[data-role=\"joinStatus\"] { flex-wrap: wrap; justify-content: center; text-align: center; }\n.jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 0; }\n.jw-title { font-size: 16px; font-weight: 600; min-width: 0; }\n.jw-head > .jw-count { margin-left: auto; }\n.jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }\n"
-        ],
-        [
-          ".jw-back { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 20px; line-height: 1; cursor: pointer; }\n.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(3.9em, 23%), 100%), 1fr)); align-items: start; gap: 10px 4px; }\n.jw-seats .party-roster__row, .jw-seats .party-roster__waiting { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; text-align: center; }\n",
-          ".jw-back { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 20px; line-height: 1; cursor: pointer; }\n.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(3.9em, 100%), 1fr)); align-items: start; gap: 10px 4px; }\n.jw-seats .party-roster__row, .jw-seats .party-roster__waiting { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; text-align: center; }\n"
-        ],
-        [
-          ".jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; }\n.jw-seats .party-roster__waiting .party-roster__name { font-weight: 400; }\n/* Frames 167/168 spacing and type; the markup keeps the mirrored inline values. */\n.jw-screen > div:first-of-type { gap: 14px !important; padding-bottom: 0 !important; }\n.jw-screen .jw-talk .join-waiting__status { font-size: var(--type-body-size); line-height: var(--type-body-line); }\n.jw-screen h1 { font-size: 22px !important; line-height: 31px; }\n.jw-screen .jw-body { padding: 18px 20px 20px !important; gap: 18px !important; }\n.jw-screen .join-waiting__action { font-size: 16px !important; line-height: 24px; font-weight: 500 !important; padding: 12px 16px !important; }\n.jw-screen .join-waiting__action:not(:disabled) { color: var(--color-text) !important; border-color: var(--color-border-strong) !important; }\n</style>`;\n",
-          ".jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; }\n</style>`;\n"
         ]
       ]
     },
@@ -2375,6 +2133,316 @@
         [
           "\ntest('in a browser the deck folds after the second pick and each card turns before the next step', async ctx => {\n  await env(); const root = mount();\n  press(root, 'heart', 'skip');\n  ctx.mock.timers.enable({ apis: ['setTimeout'] });\n  globalThis.matchMedia = () => ({ matches: false });\n  try {\n    press(root, 'card-3', 'card-5');\n    assert.equal(act(root, 'toolSkip'), undefined);\n    assert.equal(act(root, 'flip-me'), undefined, 'the deck is still on screen');\n    ctx.mock.timers.tick(480);\n    press(root, 'flip-me');\n    assert.equal(images(root).length, 1);\n    assert.equal(act(root, 'flip-you').disabled, true, 'the first card is still turning');\n    ctx.mock.timers.tick(560);\n    press(root, 'flip-you');\n    assert.equal(images(root).length, 2, 'the second card turns in its seat');\n    assert.equal(saved().pick, null);\n    ctx.mock.timers.tick(560);\n    assert.equal(saved().pick, `${deck[3]}-${deck[5]}`);\n  } finally { delete globalThis.matchMedia; }\n});\n\ntest('focus goes to the next card still in the deck after the first pick', async () => {\n",
           "\ntest('focus goes to the next card still in the deck after the first pick', async () => {\n"
+        ]
+      ]
+    },
+    "public/assets/play-gauge.css": {
+      "before": "cd1bb24424de6102459bb1ee8d4e894baf42be3406f10ebeb004340fb1a90b53",
+      "after": "634c7e575e574cbb9cd6b03c8844fe9a553fabc7dc04a0d61b67abb3172c7616",
+      "reverse": [
+        [
+          "/* The two ends and the scale (frames 108-116, 118). Long pairs wrap. */\n.play-root .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: -4px; font-size: 15px; }\n.play-root .box .ends { font-size: 14px; }\n.play-root .ends b { min-width: 0; max-width: 100%; padding: 4px 14px; border-radius: 999px; background: var(--b-c); color: var(--b-i); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }\n.play-root .ends b + b { margin-left: auto; background: var(--a-c); color: var(--a-i); text-align: right; }\n.play-root .art > svg[role=\"img\"] { max-width: 100%; height: auto; }\n.play-root .slide { animation: play-gauge-slide 1.3s ease-in-out infinite; }\n.play-root .move { display: flex; align-items: center; justify-content: center; gap: 16px; }\n",
+          "/* The two ends and the scale (frames 108-116, 118). Long pairs wrap. */\n.play-root .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: -4px; font-size: 14px; }\n.play-root .ends b { min-width: 0; max-width: 100%; padding: 4px 14px; border-radius: 16px; background: var(--b-c); color: var(--b-i); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }\n.play-root .ends b + b { margin-left: auto; background: var(--a-c); color: var(--a-i); text-align: right; }\n.play-root .art > svg[role=\"img\"] { max-width: 100%; height: auto; }\n.play-root .slide { animation: play-gauge-slide 1.6s ease-in-out infinite; }\n.play-root .move { display: flex; align-items: center; justify-content: center; gap: 16px; }\n"
+        ],
+        [
+          "\n/* Every picture reacts to its moment: peek on private turns, closed eyes when lost. Result faces only sway (frames 115, 117, 118). */\n.play-root .gg-peek .eye { animation: play-look 3s ease-in-out infinite; }\n",
+          "\n/* Every picture reacts to its moment: peek on private turns, closed eyes when lost, a hop on results. */\n.play-root .gg-peek .eye { animation: play-look 3s ease-in-out infinite; }\n"
+        ],
+        [
+          ".play-root .gg-how svg, .play-root .gg-two svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .gg-how li:nth-child(2) svg { animation-delay: 1s; }\n.play-root .gg-how li:nth-child(3) svg { animation-delay: 2s; }\n.play-root .gg-two > :disabled svg { animation: none; }\n.play-root .gg-clue svg { animation: play-rockabit 2.6s ease-in-out infinite; }\n@keyframes play-gauge-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n",
+          ".play-root .gg-how svg, .play-root .gg-two svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .gg-two > :disabled svg { animation: none; }\n.play-root .gg-clue svg { animation: play-rockabit 2.6s ease-in-out infinite; }\n.play-root .gg-tally .hot svg .mv, .play-root .gg-pair .mv, .play-root .gg-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n@keyframes play-gauge-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n"
+        ]
+      ]
+    },
+    "public/assets/play-ideal.css": {
+      "before": "d936a134f0bbc6d0842316448dccf4275746f5d5aa7accb7d1eb9c1d247e50d7",
+      "after": "440a0a3684cb1bc3690022285713e0d981cff65b57cc53d2c46dcd626f35343b",
+      "reverse": [
+        [
+          "\n/* The boast card and what goes on it (frames 88 and 90). */\n.play-root .ideal .switches { padding: 4px 18px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }\n.play-root .ideal .switches div { display: flex; align-items: center; justify-content: space-between; min-height: 62px; }\n.play-root .ideal .switches div + div { border-top: 1px solid var(--border); }\n.play-root .ideal .switches b { font-weight: 600; }\n.play-root .ideal .ask-min { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 18px; border: 1px dashed var(--primary); border-radius: 20px; background: var(--surface); color: var(--primary); }\n.play-root .ideal .ask-min b { font-weight: 600; }\n.play-root .ideal .ask-min .mv { animation-duration: 4.8s; }\n.play-root .ideal .polaroid { animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .ideal .share { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 16px; border: 1px solid var(--sand-line); border-radius: 26px; background: linear-gradient(180deg, var(--d-t), var(--surface)); text-align: center; }\n.play-root .ideal .share .art svg { max-width: 100%; height: auto; }\n.play-root .ideal .share h3 { font-size: 21px; line-height: 30px; font-weight: 600; }\n.play-root .ideal .share .mini { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }\n.play-root .ideal .share .mini svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .ideal .share b { font-weight: 600; }\n.play-root .ideal .share small { color: var(--muted); }\n\n/* A long name stays in its own column of the gathered page. */\n",
+          "\n/* A long name stays in its own column of the gathered page. */\n"
+        ],
+        [
+          ".play-root .ideal[data-moment=\"hide\"] .hold:active .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .ideal .vcard .photo { animation-name: play-rockabit; animation-duration: 4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }\n",
+          ".play-root .ideal[data-moment=\"hide\"] .hold:active .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .ideal[data-moment=\"pick\"] .pics [aria-pressed=\"true\"] svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .ideal[data-moment=\"win\"] :is(.art, .shead, .whos [aria-pressed=\"true\"], .rank li:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .ideal[data-moment=\"win\"] .art .hop .mv { animation: none; }\n.play-root .ideal .vcard .photo { animation-name: play-rockabit; animation-duration: 4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }\n"
+        ]
+      ]
+    },
+    "public/assets/play-mafia.css": {
+      "before": "b2274c9ba51f0a7ccf5a3b0e4177713a94d82b2fb44f2bf17d95d1d50b59e4ea",
+      "after": "338c6801156ebec75bca209a1c259e632930baa1b8f2bf9a956a0209ece8fb22",
+      "reverse": [
+        [
+          ".play-root .scene--day { margin-top: 0; }\n/* The whole scene picture stays put and only its pieces move, as in the mockup: the mascot hop rule in base.css would\n * otherwise scale the full-width picture (the sun is painted in it) and the page would scroll sideways. */\n.play-root .scene > svg { width: 100%; height: auto; overflow: hidden; animation: none; }\n.play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }\n",
+          ".play-root .scene--day { margin-top: 0; }\n.play-root .scene > svg { width: 100%; height: auto; overflow: hidden; }\n.play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }\n"
+        ],
+        [
+          "/* The end (frames 56-58). */\n.play-root .sum .mv { animation-duration: 6s; }\n.play-root :is(.tl li, .box > h4) > .pic:first-child > svg { animation: play-nudge 6s ease-in-out infinite; }\n",
+          "/* The end (frames 56-58). */\n.play-root :is(.tl li, .box > h4) > .pic:first-child > svg { animation: play-nudge 6s ease-in-out infinite; }\n"
+        ]
+      ]
+    },
+    "public/assets/play-mind.css": {
+      "before": "3422c396ec4be6528f7583fe72596ce5fbe87cc40b41f6cf9c185975f3cdfaf3",
+      "after": "141e5ff3de68b84e3357cadf5d0997eccf515784775d760d4175c96aed8a47e2",
+      "reverse": [
+        [
+          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .m-pic > svg { width: 140px; height: 140px; }\n.play-root .mind .m-pic > svg { animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n",
+          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n"
+        ],
+        [
+          ".play-root .mind .votes b { font-size: 18px; font-weight: 600; color: var(--primary); }\n.play-root .mind .votes .mv { animation-duration: 4.8s; }\n.play-root .mind .faces { display: flex; gap: 4px; }\n",
+          ".play-root .mind .votes b { font-size: 18px; font-weight: 600; color: var(--primary); }\n.play-root .mind .faces { display: flex; gap: 4px; }\n"
+        ]
+      ]
+    },
+    "public/assets/play-nunchi.css": {
+      "before": "2f89dd04bf2ec7405c204354590ceb33952e073e291248d5bbf6fb0c69a5e10c",
+      "after": "700140c6125f484719394093e3f9479e9d4e3c900544ef71acf35f61d4a4932e",
+      "reverse": [
+        [
+          ".play-root .shk { transform-box: fill-box; transform-origin: center; animation: play-nunchi-shake .3s linear infinite; }\n.play-root .cf { transform-box: fill-box; transform-origin: center; animation: play-nunchi-fall 2.8s ease-in-out var(--d, 0s) infinite; }\n.play-root .crownhop { transform-box: fill-box; transform-origin: 50% 100%; animation: play-nunchi-crown 2.4s ease-in-out infinite; }\n\n",
+          ".play-root .shk { transform-box: fill-box; transform-origin: center; animation: play-nunchi-shake .3s linear infinite; }\n.play-root .cf { transform-box: fill-box; transform-origin: center; animation: play-nunchi-fall 2.4s ease-in-out var(--d, 0s) infinite; }\n.play-root .crownhop { transform-box: fill-box; transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }\n\n"
+        ],
+        [
+          "@keyframes play-nunchi-burst { 0% { transform: scale(.9); } 35% { transform: scale(1.07); } 100% { transform: scale(.97); } }\n@keyframes play-nunchi-fall { 0%, 100% { transform: translateY(-4px) rotate(0); } 50% { transform: translateY(9px) rotate(50deg); } }\n@keyframes play-nunchi-crown { 0%, 50%, 100% { transform: none; } 22% { transform: translateY(-8px) rotate(-5deg); } 38% { transform: translateY(1px) rotate(2deg); } }\n@keyframes play-nunchi-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }\n@keyframes play-nunchi-grow { from { transform: scaleX(0); } }\n",
+          "@keyframes play-nunchi-burst { 0% { transform: scale(.9); } 35% { transform: scale(1.07); } 100% { transform: scale(.97); } }\n@keyframes play-nunchi-fall { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(8px) rotate(30deg); } }\n@keyframes play-nunchi-grow { from { transform: scaleX(0); } }\n"
+        ],
+        [
+          ".play-root .nc-shut .eye { animation: play-nunchi-shut 2.8s ease-in-out infinite; }\n.play-root .slide { animation: play-nunchi-slide 1.3s ease-in-out infinite; }\n.play-root .nc-how li:nth-child(2) svg { animation-delay: 1s; }\n.play-root .nc-how li:nth-child(3) svg { animation-delay: 2s; }\n.play-root .nc-joy .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }\n",
+          ".play-root .nc-shut .eye { animation: play-nunchi-shut 2.8s ease-in-out infinite; }\n.play-root .nc-drop { animation: play-nunchi-fall 1.2s ease-in-out infinite; }\n.play-root .nc-joy .mv, .play-root .nc-tally .hot svg .mv, .play-root .nc-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }\n"
+        ]
+      ]
+    },
+    "public/assets/play-together.css": {
+      "before": "46e6ca08a1f398acd7b1916a35559417fafd038ae83f1e78248b2b57d1f40b41",
+      "after": "00f05728561d11769bf230bf9cf40548b6135479bb84e25240b9b1f8574eedcb",
+      "reverse": [
+        [
+          ".play-root .together .votes b { font-size: 18px; font-weight: 600; color: var(--primary); }\n.play-root .together .votes .mv { animation-duration: 4.8s; }\n.play-root .together .faces { display: flex; gap: 4px; }\n",
+          ".play-root .together .votes b { font-size: 18px; font-weight: 600; color: var(--primary); }\n.play-root .together .faces { display: flex; gap: 4px; }\n"
+        ],
+        [
+          ".play-root .together .sum { display: flex; flex-direction: column; gap: 14px; }\n.play-root .together .sum .mv { animation-duration: 6s; }\n.play-root .together .box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }\n",
+          ".play-root .together .sum { display: flex; flex-direction: column; gap: 14px; }\n.play-root .together .box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }\n"
+        ],
+        [
+          ".play-root .together .bars > div { display: grid; grid-template-columns: 34px 78px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }\n/* A long choice would fold into many lines in the narrow name column: the bar gets a line of its own. */\n.play-root .together .bars--long > div { grid-template-columns: 34px 1fr auto; }\n.play-root .together .bars--long i { grid-row: 2; grid-column: 2 / -1; }\n.play-root .together .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }\n",
+          ".play-root .together .bars > div { display: grid; grid-template-columns: 34px 78px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }\n.play-root .together .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }\n"
+        ]
+      ]
+    },
+    "public/assets/play.css": {
+      "before": "2ea0d9f6c746340b3b07cda7ebaf45a212a3a02f83de47a4b6fa5cd4f279576a",
+      "after": "bd05b93bed517ebb9713ebcf64bf4f2e52c83c44f7ad577eda4e75c7b17f396e",
+      "reverse": [
+        [
+          ".play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }\n/* 200% zoom: two cards a row would break the Korean names mid-phrase. */\n@media (max-width: 240px) { .play-root .games { grid-template-columns: minmax(0, 1fr); } }\n.play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }\n",
+          ".play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }\n.play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }\n"
+        ],
+        [
+          ".play-root .who .name b { text-align: center; }\n.play-root .who .name small:empty { display: none; } /* not picked: no gap for a number that is not there */\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n",
+          ".play-root .who .name b { text-align: center; }\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n"
+        ],
+        [
+          " * m-hide = eyes shut while something is secret, m-peek = shut, then a quick look around, m-hop = glad. */\n/* The app-wide eye rule of base.css must not add a second blink to eyes the mockup already blinks or moves. */\n.play-root :is(.eye, .look) circle[fill$=\"-ink)\"] { animation: none; }\n.play-root :is(.m-hide, .hold, .game:disabled) .eye { animation: play-shut 7s linear infinite; }\n.play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root .m-hop .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root .duo .won svg { transform-origin: 50% 100%; animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n",
+          " * m-hide = eyes shut while something is secret, m-peek = shut, then a quick look around, m-hop = glad. */\n.play-root :is(.m-hide, .hold, .game:disabled) .eye { animation: play-shut 7s linear infinite; }\n.play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root :is(.m-hop, .votes, .tally > span:has(em), .bars > div:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root :is(.names, .whos) [aria-pressed=\"true\"] .mv { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button[aria-pressed=\"true\"] svg, .play-root .duo .won svg { transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n"
+        ],
+        [
+          ".play-root .sum { display: flex; flex-direction: column; gap: 14px; }\n.play-root .sum .mv { animation-duration: 6s; }\n.play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; max-width: 84px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n",
+          ".play-root .sum { display: flex; flex-direction: column; gap: 14px; }\n.play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n"
+        ]
+      ]
+    },
+    "public/index.html": {
+      "before": "a748cf27653176e306eaf48f29b8a502ac82a94310ea7752ab3d3dd2f7b151c0",
+      "after": "b489018ae8210556d605c957ee7f7ee21b589123406156d2ede3612cef530954",
+      "reverse": [
+        [
+          "        gtag('js', new Date());\n        // GA gets no code or id from an address: only origin, path and utm_* (/c/<code> becomes /c).\n        var bare = function (url) {\n          var a = new URL(url, location.href);\n          var utm = new URLSearchParams();\n          new URLSearchParams(a.search).forEach(function (v, k) {\n            if (/^utm_(source|medium|campaign|term|content)$/.test(k)) utm.append(k, v);\n          });\n          var q = utm.toString();\n          return a.origin + a.pathname.replace(/\\/c\\/[^/]*$/, '/c') + (q ? '?' + q : '');\n        };\n        gtag('config', id, {\n          send_page_view: false,\n          page_location: bare(location.href),\n          page_referrer: document.referrer ? bare(document.referrer) : '',\n        });\n      })();\n",
+          "        gtag('js', new Date());\n        gtag('config', id, { send_page_view: false });\n      })();\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/app.js\" />\n    <link rel=\"modulepreload\" href=\"../web/backTo.js\" />\n    <link rel=\"modulepreload\" href=\"../web/firstChar.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/app.js\" />\n    <link rel=\"modulepreload\" href=\"../web/firstChar.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/keepStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/starJoin.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-keep.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n"
+        ]
+      ]
+    },
+    "web/play/screens/ending.js": {
+      "before": "228dcf5823717be5ab108cd5f014ef1d1c97b243b5313bddf373cdde6d7c5413",
+      "after": "b74f6336a84e1b7716d5d6033a4180a8aa36f1d2d39bba6a4cfd19dc0aac4faa",
+      "reverse": [
+        [
+          "\n  /* The card on screen last, so that Back from the pair's overview returns to it. */\n  let shown = null;\n\n  /* Frames 12-15 and 18: one picture and one sentence per card. */\n  function showDeck(deck) {\n    shown = deck;\n    const { cards, at, title, seat, first, before = 0, done } = deck;\n",
+          "\n  /* Frames 12-15 and 18: one picture and one sentence per card. */\n  function showDeck(deck) {\n    const { cards, at, title, seat, first, before = 0, done } = deck;\n"
+        ],
+        [
+          "  /* ---- gathered page ---- */\n  // Frame s29: each face on the page sways 0.73 later than the one before (from 2.49, over 5 s).\n  let turn = 0;\n  const staggered = (name, width) => face(name, { width, delay: ((2.49 + turn++ * 0.73) % 5).toFixed(2) });\n\n  const row = (seats, small, strong, note) => {\n    const pic = el('span', seats.length > 1 ? 'pic pic--two' : 'pic');\n    for (const i of seats) add(pic, drawn('span', '', staggered(faceName(i), seats.length > 1 ? 32 : 48)));\n    const words = add(el('span'), el('small', '', small), el('strong', '', strong));\n",
+          "  /* ---- gathered page ---- */\n  const row = (seats, small, strong, note) => {\n    const pic = el('span', seats.length > 1 ? 'pic pic--two' : 'pic');\n    for (const i of seats) add(pic, drawn('span', '', face(faceName(i), { width: seats.length > 1 ? 32 : 48 })));\n    const words = add(el('span'), el('small', '', small), el('strong', '', strong));\n"
+        ],
+        [
+          "    const pic = drawn('span', 'pic', '<svg viewBox=\"0 0 48 48\" width=\"50\" height=\"50\" aria-hidden=\"true\">'\n      + `<g transform=\"translate(0 10) scale(.52)\">${staggered('heart', 54)}</g>`\n      + `<g transform=\"translate(20 10) scale(.52)\">${staggered('cloud', 54)}</g></svg>`);\n    return add(el('li'), pic, add(el('span'), el('small', '', t('group.all')), el('strong', '', t('role.mvp'))));\n",
+          "    const pic = drawn('span', 'pic', '<svg viewBox=\"0 0 48 48\" width=\"50\" height=\"50\" aria-hidden=\"true\">'\n      + `<g transform=\"translate(0 10) scale(.52)\">${face('heart', { width: 54 })}</g>`\n      + `<g transform=\"translate(20 10) scale(.52)\">${face('cloud', { width: 54 })}</g></svg>`);\n    return add(el('li'), pic, add(el('span'), el('small', '', t('group.all')), el('strong', '', t('role.mvp'))));\n"
+        ],
+        [
+          "  function showSum(seat) {\n    const back = !pair ? showPick : () => (shown ? showDeck(shown) : start());\n    shell.show({\n",
+          "  function showSum(seat) {\n    const back = pair ? () => start() : showPick;\n    shell.show({\n"
+        ],
+        [
+          "      paint(body, foot) {\n        turn = 0;\n        const sum = el('div', 'sum');\n",
+          "      paint(body, foot) {\n        const sum = el('div', 'sum');\n"
+        ],
+        [
+          "          const node = button('', '', () => { if (i !== seat) showSum(i); });\n          node.innerHTML = staggered(faceName(i), 36);\n          node.setAttribute('aria-pressed', String(i === seat));\n",
+          "          const node = button('', '', () => { if (i !== seat) showSum(i); });\n          node.innerHTML = face(faceName(i), { width: 36 });\n          node.setAttribute('aria-pressed', String(i === seat));\n"
+        ]
+      ]
+    },
+    "web/play/screens/ending.test.js": {
+      "before": "bf1ac49304917205212ddab62e1ddcf66848be6ae11f620fc2587f9be69011b0",
+      "after": "43f26446407d53a7868c9aa96597c094e809383670d8b50a2110c9f1b53daa54",
+      "reverse": [
+        [
+          "\ntest('two players: back from the overview returns to the card the user came from', () => {\n  const s = open(people(2));\n  s.tap(NEXT); s.tap(NEXT); s.tap(SUM);\n  s.back();\n  assert.equal(s.title(), '둘의 궁합');\n  assert.equal(s.dots(), '3장 가운데 3번째');\n});\n\ntest('frame 19: no birthday gives one line, a birthday button and the next person', () => {\n",
+          "\ntest('frame 19: no birthday gives one line, a birthday button and the next person', () => {\n"
+        ],
+        [
+          "\ntest('frame s29: every face on the gathered page sways on its own beat, 0.73 apart', () => {\n  const s = open(people(4));\n  s.tap('지우');\n  s.tap(NEXT); s.tap(NEXT); s.tap(NEXT);\n  s.tap(SUM);\n  const delays = () => [...s.dom().matchAll(/class=\"mv\" style=\"--d:-([\\d.]+)s\"/g)].map(m => m[1]);\n  const seen = delays();\n  assert.ok(seen.length > 4, 'the chips and the row faces');\n  assert.deepEqual(seen, seen.map((_, i) => ((2.49 + i * 0.73) % 5).toFixed(2)));\n  s.cls('whos')[0].children[1].click();\n  assert.equal(delays()[0], '2.49', 'a repaint starts over');\n});\n\n/** The words of the rows a game's mark gives, painted on their own. */\n",
+          "\n/** The words of the rows a game's mark gives, painted on their own. */\n"
+        ],
+        [
+          "});\n\ntest('long names: the who row of the results stays a row, each name in its own column', () => {\n  assert.match(read('../../../public/assets/play.css'), /\\.play-root \\.whos button \\{[^}]*max-width: 84px;/);\n});\n",
+          "});\n"
+        ]
+      ]
+    },
+    "web/play/screens/nunchi.js": {
+      "before": "ee9b3fa1d0c16d8dfb0973ab0620f7f8e16fe72b507fecde679e29c7f6f9551a",
+      "after": "44fbc0e367bce093ecd11cc2c9cc72fd80670eedb34da0510398ce0379d640af",
+      "reverse": [
+        [
+          "import { lobbyText } from './lobby.js';\nimport { carry } from './paused.js';\nimport { receiveText } from './handover.js';\n",
+          "import { lobbyText } from './lobby.js';\nimport { receiveText } from './handover.js';\n"
+        ],
+        [
+          "  + '<path fill=\"none\" stroke=\"var(--surface)\" stroke-width=\"2.5\" stroke-linecap=\"round\" d=\"M-7 16q5-5 10 0\"/>';\nconst RAIN = '<path class=\"slide\" fill=\"none\" stroke=\"var(--illus-number-mark)\" stroke-width=\"4\" stroke-linecap=\"round\" d=\"M-24 28l-5 12M0 30l-5 13M24 28l-5 12\"/>';\n\n",
+          "  + '<path fill=\"none\" stroke=\"var(--surface)\" stroke-width=\"2.5\" stroke-linecap=\"round\" d=\"M-7 16q5-5 10 0\"/>';\nconst RAIN = '<path fill=\"none\" stroke=\"var(--illus-number-mark)\" stroke-width=\"4\" stroke-linecap=\"round\" d=\"M-24 28l-5 12M0 30l-5 13M24 28l-5 12\"/>';\n\n"
+        ],
+        [
+          "const rainArt = seat => svg(260, 190,\n  faceAt('translate(82 84) scale(1.8)', seat) + at('translate(132 44) scale(1.7)', `<g class=\"mv\">${RAIN}${CLOUD}</g>`));\n\n",
+          "const rainArt = seat => svg(260, 190,\n  faceAt('translate(82 84) scale(1.8)', seat) + at('translate(132 44) scale(1.7)', `<g class=\"nc-drop\">${RAIN}</g><g class=\"mv\">${CLOUD}</g>`));\n\n"
+        ],
+        [
+          " * @param {object} options.parts loaded parts pack (turn and flip words)\n * @param {{ name: string }[]} options.players 2 to 8 (one phone)\n * @param {number[]} [options.order] seat order as player indexes (lobby setup.order)\n",
+          " * @param {object} options.parts loaded parts pack (turn and flip words)\n * @param {{ name: string }[]} options.players 2 to 5 (one phone)\n * @param {number[]} [options.order] seat order as player indexes (lobby setup.order)\n"
+        ],
+        [
+          "export function openNunchi({ shell, pack, parts, players, order = null, mix = DEFAULT_MIX, ending = {},\n  onBack = null, onDecide = null, onOtherGame, earlier = null, random = Math.random, doc = document }) {\n  const words = { ...pack.ui.label, ...pack.ui.sentence };\n",
+          "export function openNunchi({ shell, pack, parts, players, order = null, mix = DEFAULT_MIX, ending = {},\n  onBack = null, onDecide = null, onOtherGame, random = Math.random, doc = document }) {\n  const words = { ...pack.ui.label, ...pack.ui.sentence };\n"
+        ],
+        [
+          "  let resume = null, over = false;\n  const held = carry(earlier, () => (resume && !over ? resume : null));\n  /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */\n",
+          "  let resume = null, over = false;\n  /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */\n"
+        ],
+        [
+          "  function showStart() {\n    if (held.moved()) return;\n    const again = held.paused();\n    show({\n",
+          "  function showStart() {\n    const again = resume;\n    show({\n"
+        ],
+        [
+          "    over = false;\n    held.forget();\n    state = createGame({ players: seats, phones: 'one', mix }, random);\n",
+          "    over = false;\n    state = createGame({ players: seats, phones: 'one', mix }, random);\n"
+        ],
+        [
+          "    const row = el('div', 'tally nc-tally');\n    row.setAttribute('style', `--n:${seats.length > 5 ? 4 : seats.length}`); // six to eight go in two rows\n    for (const seat of seats) {\n",
+          "    const row = el('div', 'tally nc-tally');\n    row.setAttribute('style', `--n:${seats.length}`);\n    for (const seat of seats) {\n"
+        ],
+        [
+          "    if (entry.clashed.length === seats.length) return showAllOut(entry, clashedNumbers[0]);\n    if (!clashedNumbers.length) return showTaker(entry, []);\n    const [n] = clashedNumbers;\n",
+          "    if (entry.clashed.length === seats.length) return showAllOut(entry, clashedNumbers[0]);\n    if (!clashedNumbers.length) return showTaker(entry, [plays(entry)]);\n    const [n] = clashedNumbers;\n"
+        ],
+        [
+          "\n  function cloudSentence(entry) {\n    const lost = lostToCloud(entry);\n    return t(lost > 0 ? 'final.cloud' : 'final.cloud.none', { name: name(entry.cloudTo), k: lost });\n  }\n\n  /** Frame 103: the last line of a round in which only some cards were the same. */\n  function lastClash(entry) {\n    const { clashed, cards } = entry;\n    if (clashed.length !== 2 || cards[clashed[0]] !== cards[clashed[1]]) return clashSentence(clashed);\n    const again = state.log.slice(0, -1).some(past => clashed.every(seat => past.clashed.includes(seat))\n      && past.cards[clashed[0]] === past.cards[clashed[1]]);\n    return t(again ? 'final.clashAgain' : 'final.clash',\n      { a: name(clashed[0]), b: name(clashed[1]), n: cards[clashed[0]] });\n  }\n",
+          "\n  /** Who took what, for the last line of a round in which only some cards were the same. */\n  function takenSentences(entry) {\n    const { starsTo, cloudTo } = entry;\n    const lines = [];\n    if (starsTo !== null) lines.push(t('final.star', { name: name(starsTo), n: sum(entry.prizes, 'star') }));\n    if (cloudTo !== null) {\n      const lost = lostToCloud(entry);\n      lines.push(t(lost > 0 ? 'final.cloud' : 'final.cloud.none', { name: name(cloudTo), k: lost }));\n    }\n    return lines;\n  }\n"
+        ],
+        [
+          "    if (entry.clashed.length === seats.length) sub = t('final.allOut');\n    else if (entry.clashed.length) sub = lastClash(entry); // frame 103: one sentence\n    else {\n",
+          "    if (entry.clashed.length === seats.length) sub = t('final.allOut');\n    else if (entry.clashed.length) sub = [clashSentence(entry.clashed), ...takenSentences(entry)].join(' ');\n    else {\n"
+        ],
+        [
+          "      }\n      sub = [stars, entry.cloudTo !== null && cloudSentence(entry)].filter(Boolean).join(' ');\n    }\n",
+          "      }\n      sub = [stars, entry.cloudTo !== null && takenSentences(entry).at(-1)].filter(Boolean).join(' ');\n    }\n"
+        ],
+        [
+          "      art: crownArt(winners[0]), title, sub,\n      extra: [tally({ hot: winners[0], delta: entry.delta })],\n      label: t('final.button'), next: showPair,\n",
+          "      art: crownArt(winners[0]), title, sub,\n      extra: [tally({ hot: winners[0], delta: entry.delta }), plays(entry)],\n      label: t('final.button'), next: showPair,\n"
+        ],
+        [
+          "  function reopen() {\n    if (!held.paused()) return false;\n    showStart();\n",
+          "  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
+        ],
+        [
+          "  showStart();\n  return { showStart: fresh, reopen, handOff: held.handOff };\n}\n",
+          "  showStart();\n  return { showStart: fresh, reopen };\n}\n"
+        ]
+      ]
+    },
+    "web/screens/join-waiting.js": {
+      "before": "3229fd9128a0d5a701e65f793477e1cf37ce71896d2e71a114730f5fd3f46668",
+      "after": "0734f3e8e443636a37189ee4aa5186e4cdfcb2ff899b8766f18bd7df8ef649b5",
+      "reverse": [
+        [
+          "/** One seat (mock 167/168): a face, the name, \"(me)\". The host badge is read out but not drawn. */\n// `from` is the mockup delay of the first seat (167: 2.77, 168: 0.69); each next seat is 0.73 later.\nexport function seatRow(m, i, me = m?.isMe, from = 2.77) {\n  const name = String(m?.name ?? '').trim();\n",
+          "/** One seat (mock 167/168): a face, the name, \"(me)\". The host badge is read out but not drawn. */\nexport function seatRow(m, i, me = m?.isMe) {\n  const name = String(m?.name ?? '').trim();\n"
+        ],
+        [
+          "  const label = esc(name || t('party.anonymousMember')) + (me ? ` (${esc(t('me'))})` : '');\n  return `<div class=\"party-roster__row\" data-role=\"member\"><span class=\"party-roster__avatar\" aria-hidden=\"true\">${face(SEAT_FACES[i % SEAT_FACES.length], { width: 54, delay: (from + i * 0.73).toFixed(2) })}</span><span class=\"party-roster__name${anonymous ? ' party-roster__name--anonymous' : ''}\" data-role=\"memberName\">${label}</span>${host}</div>`;\n}\n",
+          "  const label = esc(name || t('party.anonymousMember')) + (me ? ` (${esc(t('me'))})` : '');\n  return `<div class=\"party-roster__row\" data-role=\"member\"><span class=\"party-roster__avatar\" aria-hidden=\"true\">${face(SEAT_FACES[i % SEAT_FACES.length], { width: 54 })}</span><span class=\"party-roster__name${anonymous ? ' party-roster__name--anonymous' : ''}\" data-role=\"memberName\">${label}</span>${host}</div>`;\n}\n"
+        ],
+        [
+          "export const SEAT_CSS = `<style>\n.jw-seats.party-roster { padding: 18px 8px; border-radius: 22px; }\n.join-waiting__status[data-role=\"joinStatus\"] { flex-wrap: wrap; justify-content: center; text-align: center; }\n.jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 22px 20px 0; }\n.jw-title { font-size: 16px; font-weight: 600; min-width: 0; }\n.jw-head > .jw-count { margin-left: auto; }\n@media (max-width: 220px) { .jw-head { flex-wrap: wrap; } .jw-title { white-space: nowrap; } }\n.jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }\n",
+          "export const SEAT_CSS = `<style>\n.jw-seats.party-roster { padding: 18px 8px; }\n.join-waiting__status[data-role=\"joinStatus\"] { flex-wrap: wrap; justify-content: center; text-align: center; }\n.jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 0; }\n.jw-title { font-size: 16px; font-weight: 600; min-width: 0; }\n.jw-head > .jw-count { margin-left: auto; }\n.jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }\n"
+        ],
+        [
+          ".jw-back { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 20px; line-height: 1; cursor: pointer; }\n.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(3.9em, 23%), 100%), 1fr)); align-items: start; gap: 10px 4px; }\n.jw-seats .party-roster__row, .jw-seats .party-roster__waiting { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; text-align: center; }\n",
+          ".jw-back { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 20px; line-height: 1; cursor: pointer; }\n.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(3.9em, 100%), 1fr)); align-items: start; gap: 10px 4px; }\n.jw-seats .party-roster__row, .jw-seats .party-roster__waiting { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; text-align: center; }\n"
+        ],
+        [
+          ".jw-seats .party-roster__waiting i { display: flex; align-items: center; justify-content: center; border: 2px dashed var(--color-border-strong); border-radius: 50%; color: var(--color-text-muted); font-style: normal; font-size: 24px; }\n.jw-seats .party-roster__waiting i { animation: jw-tw 1.8s ease-in-out infinite; }\n.jw-seats .party-roster__avatar .mv { transform-origin: 50% 100%; animation: jw-sway 3.8s ease-in-out var(--d, 0s) infinite; }\n@keyframes jw-sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg) translateY(-1px); } }\n@keyframes jw-tw { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }\n.jw-seats .party-roster__waiting .party-roster__name { font-weight: 400; }\n/* Frames 167/168 spacing and type; the markup keeps the mirrored inline values. */\n.jw-screen > div:first-of-type { gap: 14px !important; padding-bottom: 0 !important; }\n.jw-screen .jw-talk .join-waiting__status { font-size: var(--type-body-size); line-height: var(--type-body-line); }\n.jw-screen h1 { font-size: 22px !important; line-height: 31px; }\n.jw-screen .jw-body { padding: 18px 20px 20px !important; gap: 18px !important; }\n.jw-screen .join-waiting__action { font-size: 16px !important; line-height: 24px; font-weight: 500 !important; padding: 12px 16px !important; }\n.jw-screen .join-waiting__action:not(:disabled) { color: var(--color-text) !important; border-color: var(--color-border-strong) !important; }\n</style>`;\n",
+          ".jw-seats .party-roster__waiting i { display: flex; align-items: center; justify-content: center; border: 2px dashed var(--color-border-strong); border-radius: 50%; color: var(--color-text-muted); font-style: normal; font-size: 24px; }\n.jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; }\n</style>`;\n"
+        ]
+      ]
+    },
+    "web/screens/room-waiting.js": {
+      "before": "9a106b40bcc7b9cbe7203d28746a5b08945906696c26ed8f23ba9ded9eb8eaa7",
+      "after": "2f5a6dae0f2501570e5d82cd00326d4eeee647e907db720ec63b27d5bb8669ab",
+      "reverse": [
+        [
+          "const HOST_CSS = `<style>\n.room-waiting__card { padding: 16px !important; }\n.room-waiting .room-waiting__body { padding-top: 14px !important; padding-inline: 20px !important; }\n.room-waiting__title { margin: 0; font-size: 22px; line-height: 31px; font-weight: 600; text-align: center; word-break: keep-all; }\n#app .room-waiting .room-waiting__share { width: auto !important; align-self: center; border: 0 !important; background: none !important; color: var(--color-text-muted) !important; text-decoration: underline; }\n.room-waiting__codes { display: flex; flex-direction: column; align-items: center; gap: 8px; }\n.room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 20px; max-width: 100%; }\n.room-waiting [data-region=\"qr\"] { padding: 0 !important; border: 0 !important; }\n.room-waiting [data-region=\"qr\"] canvas { display: block; width: 112px !important; height: 112px !important; max-width: 100%; }\n#app .room-waiting .room-waiting__code { font-family: ui-monospace, Menlo, Consolas, monospace !important; font-size: 27px !important; line-height: 1.2 !important; font-weight: 600 !important; letter-spacing: 0.06em !important; }\n.room-waiting [role=\"switch\"] { min-height: 58px; padding: 6px 14px !important; gap: 10px !important; }\n.room-waiting [role=\"switch\"] > div > div:first-child { font-weight: 600 !important; }\n.room-waiting [aria-checked=\"false\"] [data-role=\"track\"] { background: var(--color-border-strong) !important; }\n/* Narrower than 360: a smaller QR and tighter spacing keep the code beside it (mock-group frame 168). Too narrow still wraps. */\n@media (max-width: 359px) {\n  .room-waiting__card { padding: 16px 8px !important; }\n  .room-waiting__entry { gap: 8px; }\n  .room-waiting [data-region=\"qr\"] canvas { width: 100px !important; height: 100px !important; }\n}\n.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; width: auto !important; }\n/* The two text links share one line, so the fixed dock covers less of the room. */\n#app .room-waiting .room-waiting__dock { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px; padding-inline: 20px; padding-bottom: 8px; }\n#app .room-waiting .room-waiting__share { font-weight: 400 !important; }\n.room-waiting__dock > .room-waiting__reason, .room-waiting__dock > .room-waiting__play { flex: 0 0 100%; }\n/* Short phones: tighter spacing keeps the close friends row above the dock with up to four people. */\n@media (max-height: 820px) {\n  #app .room-waiting .room-waiting__body { padding-top: 10px !important; gap: 10px !important; }\n  #app .room-waiting .room-waiting__card { padding-block: 12px !important; gap: 8px !important; }\n  #app .room-waiting .jw-seats.party-roster { padding-block: 10px; }\n  /* Four people and the open place keep one row where it fits, instead of a second row under the dock. */\n  #app .room-waiting .jw-seats .party-roster__list:has(> :nth-child(5):last-child) { grid-template-columns: repeat(auto-fill, minmax(min(3.9em, 100%), 1fr)); }\n}\n</style>`;\n",
+          "const HOST_CSS = `<style>\n.room-waiting__card { padding: 18px 14px !important; }\n.room-waiting__title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; word-break: keep-all; }\n#app .room-waiting .room-waiting__share { width: auto !important; align-self: center; border: 0 !important; background: none !important; color: var(--color-text-muted) !important; text-decoration: underline; }\n.room-waiting__codes { display: flex; flex-direction: column; align-items: center; gap: 8px; }\n.room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; max-width: 100%; }\n.room-waiting [data-region=\"qr\"] canvas { display: block; width: 120px !important; height: 120px !important; max-width: 100%; }\n#app .room-waiting .room-waiting__code { font-size: 28px !important; }\n/* Narrower than 360: a smaller QR and tighter spacing keep the code beside it (mock-group frame 168). Too narrow still wraps. */\n@media (max-width: 359px) {\n  .room-waiting__card { padding: 18px 8px !important; }\n  .room-waiting__entry { gap: 8px; }\n  .room-waiting [data-region=\"qr\"] { padding: 8px !important; }\n  .room-waiting [data-region=\"qr\"] canvas { width: 100px !important; height: 100px !important; }\n  #app .room-waiting .room-waiting__code { letter-spacing: 0.08em !important; }\n}\n.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; }\n#app .room-waiting .room-waiting__dock { gap: 4px; padding-bottom: 8px; }\n</style>`;\n"
+        ],
+        [
+          "\nconst rosterOf = (members) => members.map((m, i) => seatRow(m, i, m?.isHost, 0.69)).join('') + waitingRow(members.length);\n\n",
+          "\nconst rosterOf = (members) => members.map((m, i) => seatRow(m, i, m?.isHost)).join('') + waitingRow(members.length);\n\n"
         ]
       ]
     }
