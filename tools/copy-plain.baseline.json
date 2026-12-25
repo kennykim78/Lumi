@@ -22156,6 +22156,7 @@
       "/todoLeadOne": "sentence"
     },
     "content/ko/_talk/today-extras.json": {
+      "/ownPick/0": "schema",
       "/week.0": "sentence",
       "/week.1": "sentence",
       "/week.2": "sentence",
