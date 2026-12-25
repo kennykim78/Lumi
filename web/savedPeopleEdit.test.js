@@ -11,7 +11,8 @@ import { saveReplayMembers } from './boardReplay.js';
 let calls;
 let serverPeople;
 
-beforeEach(() => {
+beforeEach(async () => {
+  await new Promise((r) => setImmediate(r)); // requests still in line from the test before go out first
   const map = new Map();
   globalThis.localStorage = {
     getItem: (k) => (map.has(k) ? map.get(k) : null),

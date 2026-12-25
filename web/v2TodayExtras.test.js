@@ -87,6 +87,23 @@ test('the first question follows the weekday and reading again keeps the origina
   assert.equal(bubbles, 1);
 });
 
+test('the approved first questions alternate week by week, Monday to Sunday', async () => {
+  await env();
+  const asked = async date => said(await mount(date));
+  // Solar-term days ask their own question, so several weeks are read.
+  for (const [monday, set, other] of [['2026-02-09', 'week', 'week2'], ['2026-02-23', 'week', 'week2'], ['2026-12-28', 'week', 'week2'],
+    ['2026-02-16', 'week2', 'week'], ['2026-03-02', 'week2', 'week'], ['2027-01-04', 'week2', 'week']]) {
+    for (let i = 0; i < 7; i += 1) {
+      const date = new Date(Date.parse(`${monday}T00:00:00Z`) + i * 86400000).toISOString().slice(0, 10);
+      if (specialDay(person, date, { seventh: null })) continue;
+      localStorage.removeItem(EXTRAS_KEY);
+      const text = await asked(date), day = (i + 1) % 7;
+      assert.ok(text.includes(words[`${set}.${day}`]), `${date} asks ${set}.${day}`);
+      assert.equal(text.includes(words[`${other}.${day}`]), false, `${date} does not ask ${other}.${day}`);
+    }
+  }
+});
+
 test('a guess before the first card is answered after it, replays after a reload and is optional', async ctx => {
   await env(); let root = await mount(); toPick(root);
   assert.ok(said(root).includes(words['guess.ask']));
