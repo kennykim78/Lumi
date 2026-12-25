@@ -161,7 +161,21 @@ function installBootGuard(w, d, T) {
           encodeURIComponent(id);
         document.head.appendChild(s);
         gtag('js', new Date());
-        gtag('config', id, { send_page_view: false });
+        // GA gets no code or id from an address: only origin, path and utm_* (/c/<code> becomes /c).
+        var bare = function (url) {
+          var a = new URL(url, location.href);
+          var utm = new URLSearchParams();
+          new URLSearchParams(a.search).forEach(function (v, k) {
+            if (/^utm_(source|medium|campaign|term|content)$/.test(k)) utm.append(k, v);
+          });
+          var q = utm.toString();
+          return a.origin + a.pathname.replace(/\/c\/[^/]*$/, '/c') + (q ? '?' + q : '');
+        };
+        gtag('config', id, {
+          send_page_view: false,
+          page_location: bare(location.href),
+          page_referrer: document.referrer ? bare(document.referrer) : '',
+        });
       })();
     </script>
   </head>

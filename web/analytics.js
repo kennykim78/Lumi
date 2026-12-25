@@ -53,7 +53,9 @@ function gtag() {
 export function track(eventName, params = {}) {
   const g = gtag();
   if (!g) return; // 스니펫 미적재 → 무음(검증/오프라인 안전)
-  g('event', eventName, params);
+  // The code per couple stays in the app (report archive, report.php); GA never gets it.
+  const { pair_key: _pairKey, ...sent } = params;
+  g('event', eventName, sent);
 }
 
 let _sessionStarted = false;
