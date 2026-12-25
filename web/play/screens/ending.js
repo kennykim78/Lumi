@@ -237,7 +237,10 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
     add(box, add(el('ul', 'rows'), todo));
     if (color !== null && number !== null) {
       const lucky = (mark, key, value) => add(el('span'), mark, add(el('span'), el('span', '', t(key)), el('b', '', String(value))));
-      add(box, add(el('div', 'luck'), lucky(el('i'), 'lucky.color', color), lucky(el('i', '', String(number)), 'lucky.number', number)));
+      const dot = el('i');
+      // play.css paints the dot by this name; a name it does not know keeps the lavender.
+      dot.setAttribute('data-color', color);
+      add(box, add(el('div', 'luck'), lucky(dot, 'lucky.color', color), lucky(el('i', '', String(number)), 'lucky.number', number)));
     }
     return box;
   }

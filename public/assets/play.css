@@ -223,6 +223,18 @@
 .play-root .luck > span { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--sunken); font-size: 13px; line-height: 18px; color: var(--muted); }
 .play-root .luck b { display: block; color: var(--text); font-size: 15px; line-height: 21px; font-weight: 600; }
 .play-root .luck i { flex: none; width: 2.16em; height: 2.16em; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 2.16em; }
+/* The dot takes the colour of its name (2026-12-25-lucky-colours.html). A name not listed, such as a
+ * Vietnamese one, keeps the lavender above. The names are those of content/ko/lucky.json. */
+.play-root .luck i[data-color="청록"] { background: var(--ok); }
+.play-root .luck i[data-color="살구"] { background: var(--mascot-sun-body); }
+.play-root .luck i[data-color="라벤더"] { background: var(--illus-number-frame); }
+.play-root .luck i[data-color="연두"] { background: var(--mascot-cloud-body); }
+.play-root .luck i[data-color="코랄"] { background: var(--lucky-coral); }
+.play-root .luck i[data-color="아이보리"] { background: var(--v2-die-face); border: 1px solid var(--border-strong); }
+.play-root .luck i[data-color="머스타드"] { background: var(--mascot-star); }
+.play-root .luck i[data-color="인디고"] { background: var(--primary); }
+.play-root .luck i[data-color="로즈"] { background: var(--mascot-heart-body); }
+.play-root .luck i[data-color="민트"] { background: var(--share-mascot-partner-body); }
 @media (max-width: 279px) { .play-root .luck { grid-template-columns: 1fr; } }
 @keyframes play-rockabit { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 @keyframes play-peekbtn { 0%, 80%, 100% { transform: none; } 86%, 94% { transform: rotate(-1.5deg); } 90% { transform: rotate(1.5deg); } }
