@@ -21,6 +21,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/cors.php'; // 하이브리드 CORS(Vercel↔Cafe24) — db·출력 이전 최상단.
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/ratelimit.php'; // 공유 레이트리밋(room/report 와 동일 패턴) — 남용 완화.
+require_once __DIR__ . '/../cron/cleanup.php'; // 1년 지난 저장한 사람 삭제(create·list 때 lazy).
 
 // relation 화이트리스트 = analytics.js trackPersonSave / schema.sql ENUM 과 일치.
 const RELATION_WHITELIST = ['friend', 'partner', 'work', 'group'];
@@ -173,6 +174,7 @@ function save_create(): void
     // ★ 레이트리밋: 입력 검증 후 · upsert(무거운 DB) 이전(room_create/join 과 동일 순서).
     //   IP 고정창(기본 60/시간). best-effort seam — 429 여도 클라 localStorage 폴백(관대).
     rate_limit('save_create', 60, 3600);
+    cleanup_old_saved_people();
 
     // 정본 멱등 = PK(id). 동일 id 재요청은 relation 갱신(및 owner 스코프 방어) — 1행 유지.
     // owner_id 는 UPDATE 시 자기 스코프로만 재확정(다른 owner 의 id 탈취 방어):
@@ -180,9 +182,10 @@ function save_create(): void
     //   → 타인 소유 id 를 우연/의도로 보내도 그 소유권은 바뀌지 않음(IDOR 방어).
     // 원자적: INSERT ... ON DUPLICATE KEY UPDATE(prepared, 보간 0).
     q(
-        'INSERT INTO saved_people (id, owner_id, birth, nickname, relation)
-         VALUES (?, ?, ?, ?, ?)
+        'INSERT INTO saved_people (id, owner_id, birth, nickname, relation, updated_at)
+         VALUES (?, ?, ?, ?, ?, NOW())
          ON DUPLICATE KEY UPDATE
+           updated_at = IF(owner_id = VALUES(owner_id), NOW(), updated_at),
            birth    = IF(owner_id = VALUES(owner_id), VALUES(birth),    birth),
            nickname = IF(owner_id = VALUES(owner_id), VALUES(nickname), nickname),
            relation = IF(owner_id = VALUES(owner_id), VALUES(relation), relation),
@@ -218,6 +221,7 @@ function save_list(): void
 
     // ★ 레이트리밋: 읽기지만 폴링 남용 방지(기본 120/시간, 관대). 검증 후 · 조회 이전.
     rate_limit('save_list', 120, 3600);
+    cleanup_old_saved_people(); // 조회 전에 지워 만료 행은 돌려주지 않는다.
 
     $rows = q(
         'SELECT id, nickname, birth, relation
@@ -346,7 +350,7 @@ function save_upgrade(): void
     // affected rows: birth 동일해도 upgrade_token→NULL 변경이 있어 매칭 시 항상 ≥ 1.
     $stmt = q(
         'UPDATE saved_people
-            SET birth = ?, upgrade_token = NULL
+            SET birth = ?, upgrade_token = NULL, updated_at = NOW()
           WHERE id = ? AND upgrade_token = ?',
         [$birth, $personId, $token]
     );

@@ -27,6 +27,40 @@ function at(text, needle) {
   return i;
 }
 
+test('T3 saved people are removed 1 year after the last save or edit, on create and list', () => {
+  const clean = body('cron/cleanup.php', 'cleanup_old_saved_people');
+  at(clean, 'DELETE FROM saved_people');
+  at(clean, 'WHERE updated_at < NOW() - INTERVAL 1 YEAR');
+  at(clean, 'OR (updated_at IS NULL AND created_at < NOW() - INTERVAL 1 YEAR)');
+  assert.ok(!/\b(date|time|strtotime)\(/.test(clean), 'the PHP clock is used');
+  at(src('cron/cleanup.php'), '= cleanup_old_saved_people();');
+
+  at(src('api/save.php'), "require_once __DIR__ . '/../cron/cleanup.php';");
+  const create = body('api/save.php', 'save_create');
+  const inCreate = at(create, 'cleanup_old_saved_people();');
+  assert.ok(at(create, "rate_limit('save_create'") < inCreate);
+  assert.ok(inCreate < at(create, 'INSERT INTO saved_people'));
+  at(create, 'relation, updated_at)');
+  at(create, 'updated_at = IF(owner_id = VALUES(owner_id), NOW(), updated_at)');
+
+  const list = body('api/save.php', 'save_list');
+  const inList = at(list, 'cleanup_old_saved_people();');
+  assert.ok(at(list, "rate_limit('save_list'") < inList);
+  assert.ok(inList < at(list, 'FROM saved_people'));
+
+  at(body('api/save.php', 'save_upgrade'), 'updated_at = NOW()');
+  assert.ok(!body('api/save.php', 'save_invite').includes('updated_at'), 'invite moves the date');
+
+  const schema = src('sql/schema.sql');
+  const table = schema.slice(at(schema, 'CREATE TABLE IF NOT EXISTS saved_people'));
+  const def = table.slice(0, at(table, 'ENGINE='));
+  assert.match(def, /\n\s*updated_at\s+DATETIME\s+DEFAULT NULL,/);
+  at(def, 'KEY idx_saved_age (updated_at, created_at)');
+  const migrate = src('sql/migrate.sql');
+  at(migrate, 'ADD COLUMN IF NOT EXISTS updated_at DATETIME DEFAULT NULL,');
+  at(migrate, 'ADD INDEX IF NOT EXISTS idx_saved_age (updated_at, created_at);');
+});
+
 test('T1 share_create removes expired cards on every share, after the rate limit, before the insert', () => {
   const fn = body('api/share.php', 'share_create');
   const del = at(fn, "\n    q('DELETE FROM lumi_shares WHERE expires_at < NOW()');");

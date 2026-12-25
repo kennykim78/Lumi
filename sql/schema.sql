@@ -75,8 +75,11 @@ CREATE TABLE IF NOT EXISTS saved_people (
   --   ★ 프라이버시: 토큰은 응답 외 로그 금지, upgrade 응답에 birth/nickname 에코 금지.
   upgrade_token VARCHAR(64)  DEFAULT NULL,
   created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  -- 마지막 저장·수정 시각. NULL = 이 칸이 생기기 전 행(그때는 created_at 으로 센다). 1년 지나면 삭제.
+  updated_at  DATETIME      DEFAULT NULL,
   PRIMARY KEY (id),
   KEY idx_owner (owner_id),                     -- list(owner) 스코프 조회
+  KEY idx_saved_age (updated_at, created_at),   -- 1년 지난 행 삭제 스캔
   UNIQUE KEY uniq_owner_person (owner_id, nickname, birth)  -- 멱등: owner당 동일인 1행
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

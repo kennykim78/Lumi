@@ -53,10 +53,26 @@ function cleanup_expired_shares(): int
     return $stmt->rowCount();
 }
 
+/**
+ * 마지막 저장·수정 후 1년 지난 저장한 사람 삭제. updated_at 이 빈 옛 행은 created_at 으로 센다.
+ *   양쪽 비교 모두 DB 시계. save.php 의 create·list 가 요청 중에 부른다(cron 은 백업).
+ * @return int 삭제된 사람 수.
+ */
+function cleanup_old_saved_people(): int
+{
+    $stmt = q(
+        'DELETE FROM saved_people
+          WHERE updated_at < NOW() - INTERVAL 1 YEAR
+             OR (updated_at IS NULL AND created_at < NOW() - INTERVAL 1 YEAR)'
+    );
+    return $stmt->rowCount();
+}
+
 // cron 으로 직접 실행될 때만 동작(include 시에는 함수 정의만).
 if (PHP_SAPI === 'cli' && isset($argv) && realpath($argv[0]) === realpath(__FILE__)) {
     $rooms   = cleanup_expired_rooms();
     $reports = cleanup_stale_reports();
     $shares  = cleanup_expired_shares();
-    fwrite(STDOUT, "lumi cleanup: removed {$rooms} expired room(s), {$reports} stale report(s), {$shares} expired share(s)\n");
+    $people  = cleanup_old_saved_people();
+    fwrite(STDOUT, "lumi cleanup: removed {$rooms} expired room(s), {$reports} stale report(s), {$shares} expired share(s), {$people} old saved person(s)\n");
 }
