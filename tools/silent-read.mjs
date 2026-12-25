@@ -239,6 +239,8 @@ export const FAKE_INTERP_KNOWN = Object.freeze([
       + 'HTML 속성 따옴표를 문자열 경계로 오인했다. RC39 B4 실렌더에서 두 번역값을 확인한다' },
   { at: 'web/play/screens/surprise-box-art.js', why: '**오탐** — `wonArt` 의 `--d:-${wait(3)}s` 는 바깥 템플릿 보간 안에 든 '
       + '중첩 백틱 템플릿이라 실제로 보간된다. 스캐너가 중첩 템플릿 안의 HTML 속성 따옴표를 문자열 경계로 오인했다' },
+  { at: 'web/play/mockMotion.test.js', why: '**의도** — 비가 구름 안에서 움직이는지 보려고 `nunchi.js` 의 '
+      + '**소스 모양을 니들로** 적었다(`leadBlock.test.js` 와 같은 계열 · 보간하면 검사가 성립 안 한다)' },
 ]);
 
 /* 줄 번호 — **자르지 않고 센다.** 앞 판은 `src.slice(0,i).split('\n').length` 라
