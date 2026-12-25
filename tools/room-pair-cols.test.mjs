@@ -35,6 +35,9 @@ const NEW_COLS = Object.freeze([
   { table: 'members', col: 'hour', type: 'TINYINT NULL' },
   { table: 'members', col: 'cal', type: 'VARCHAR(24) NULL' },
   { table: 'rooms', col: 'day', type: 'CHAR(10) NULL' },
+  /* 2026-12-25: api/play.php (Kenny decision 7) — same add-only rule for its two columns. */
+  { table: 'rooms', col: 'play', type: 'MEDIUMTEXT NULL' },
+  { table: 'members', col: 'play_key', type: 'CHAR(64) NULL' },
 ]);
 
 /** SQL `--` 줄 주석을 걷는다(주석 안 낱말이 파괴 키워드로 잡히지 않게). */

@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS rooms (
   created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   expires_at  DATETIME      NOT NULL,           -- TTL: 만료 시 방·멤버 삭제
   day         CHAR(10) NULL,                    -- 0364: 방의 날(YYYY-MM-DD) · NULL = v1 방 · kind='pair' ∧ day = v2 방
+  play        MEDIUMTEXT NULL,                  -- 2026-12-25: 폰 여러 대 게임의 봉인 기록(api/play.php · 규칙 없음 · 방 행과 같이 삭제)
   PRIMARY KEY (id),
   UNIQUE KEY uniq_code (code),                  -- 활성 코드 충돌 방지 + 조회 인덱스
   KEY idx_expires (expires_at)                  -- cleanup 스캔용
@@ -42,6 +43,7 @@ CREATE TABLE IF NOT EXISTS members (
   hour        TINYINT NULL,                     -- 0364: 태어난 시 0..23 · NULL = 모름/안 보냄(방 TTL 로 같이 삭제)
   cal         VARCHAR(24) NULL,                 -- 0364: NULL = 양력 · 'lunar:YYYY-MM-DD:leap|normal|unknown'
   picked      TINYINT(1) NOT NULL DEFAULT 0,    -- 12-S: 두 사람 방 「골랐다」 한 비트(0→1 한 방향 · 시각 칸 없음 · 방 TTL 로 같이 삭제)
+  play_key    CHAR(64) NULL,                    -- 2026-12-25: 폰 비밀값의 SHA-256(api/play.php · 원문 저장 안 함 · 방 TTL 로 같이 삭제)
   PRIMARY KEY (id),
   KEY idx_room (room_id),                       -- get(roomId) 로스터 조회
   CONSTRAINT fk_members_room
