@@ -609,6 +609,13 @@ body:has([data-birth-later]) .tabbar {
     font-size: var(--type-h2-size) !important;
   }
 }
+/* Large text: the field shrinks its letters so a whole typed date shows (same step as the join form). */
+.onb-birth { container-type: inline-size; }
+@container (max-width: 11.5em) {
+  .onb-birth > input {
+    font-size: 22px !important; /* beats the inline size */
+  }
+}
 .onb-content {
   padding: 28px 24px 24px; /* comp-literal 17c-r2 .ob */
 }
@@ -1528,6 +1535,8 @@ body:has([data-birth-later]) .tabbar {
 .board-queue__acts { display: flex; gap: var(--space-xs); align-items: flex-start; }
 .board-queue__act { display: flex; flex-direction: column; gap: var(--space-xs); flex: 1 1 0; text-align: center; color: var(--color-text-faint); }
 .board-queue__act[data-act="open"] { flex-grow: 2; }
+/* Large text: a step never gets narrower than its word, so the other steps give way (the list around the board sets overflow-wrap: anywhere). */
+.board-queue__act { overflow-wrap: break-word; }
 .board-queue__act--done { color: var(--color-accent-warm); }
 .board-queue__act--current { color: var(--color-text); font-weight: 700; }
 .board-queue__bar { height: 8px; border-radius: 99px; background: var(--color-border); overflow: hidden; }
