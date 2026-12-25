@@ -68,8 +68,8 @@ test('T3 saved people are removed 1 year after the last save or edit, on create 
   assert.match(def, /\n\s*updated_at\s+DATETIME\s+DEFAULT NULL,/);
   at(def, 'KEY idx_saved_age (updated_at, created_at)');
   const migrate = src('sql/migrate.sql');
-  at(migrate, 'ADD COLUMN IF NOT EXISTS updated_at DATETIME DEFAULT NULL,');
-  at(migrate, 'ADD INDEX IF NOT EXISTS idx_saved_age (updated_at, created_at);');
+  at(migrate, 'ALTER TABLE saved_people ADD COLUMN IF NOT EXISTS updated_at DATETIME DEFAULT NULL;');
+  at(migrate, 'ALTER TABLE saved_people ADD INDEX IF NOT EXISTS idx_saved_age (updated_at, created_at);');
 });
 
 test('T1 share_create removes expired cards on every share, after the rate limit, before the insert', () => {

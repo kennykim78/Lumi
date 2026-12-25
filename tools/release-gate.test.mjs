@@ -25,16 +25,21 @@ test('R1 원래 결함(0042: 로케일당 7 · 총 14)과 지금 토큰 수', { 
   //   vi 는 `terms.sections.1.body` 토큰이 남아 7 그대로 — ko/vi 가 처음으로 갈렸다(vi 는 출시 범위 밖 · R5).
   // ★2026-11-01(판정 0389 Q3W · Kenny 승인 면책 안 1) — **13→12 · ko 6→5 · 총 15→14 · 자리표시 9→8.** 까닭: ko `terms.sections.4.body`
   //   (면책 문장)가 확정 문안으로 반영돼 `LEGAL-REVIEW` 토큰 하나가 **닫혔다**(배너 4 불변 · vi 7 그대로).
-  assert.equal(a.token, 12, '토큰 파생분');
+  // 2026-12-25 (Kenny 12/25 decision 1, commit 4f82f394): 12 to 10, ko 5 to 3, total 14 to 12, placeholders 8 to 6. The approved
+  //   contact details closed two ko notes: privacy.sections.7.body and terms.sections.5.body. Still open in ko: both review
+  //   banners and terms.sections.3.body (payment and refund). vi stays 7.
+  assert.equal(a.token, 10, '토큰 파생분');
   assert.equal(a.kenny, 2, 'Kenny 지목 — 과금·광고');
-  assert.equal(a.total, 14, '합');
-  assert.equal(a.byLocale.ko, 5);
+  assert.equal(a.total, 12, '합');
+  assert.equal(a.byLocale.ko, 3);
+  assert.deepEqual(a.blockers.filter((b) => b.source === '토큰' && b.locale === 'ko').map((b) => b.key).sort(),
+    ['privacy.reviewNotice', 'terms.reviewNotice', 'terms.sections.3.body']);
   assert.equal(a.byLocale.vi, 7);
   assert.deepEqual(a.locales.sort(), ['ko', 'vi']);
   // 두 종류로 갈린다 — 본문에 섞인 자리표시 ↔ 상단 검토중 배너.
-  assert.equal(a.placeholder, 8);
+  assert.equal(a.placeholder, 6);
   assert.equal(a.banner, 4);
-  // ★종류가 셋이다 — 자리표시 8 · 검토중 배너 4 · **미지정 2**(Kenny 지목).
+  // ★종류가 셋이다 — 자리표시 6· 검토중 배너 4 · **미지정 2**(Kenny 지목).
   const unspec = a.blockers.filter((b) => b.kind === '미지정').length;
   assert.equal(unspec, 2);
   assert.equal(a.placeholder + a.banner + unspec, a.total, '합 항등');
@@ -104,7 +109,8 @@ test('R8 보류는 항목을 지우지 않는다 — 사유와 해제 사건을 
   const a = releaseAudit();
   // 16→15(2026-10-31 · 판정 0384 L①): ko 연령 문장 반영으로 토큰 하나가 **닫혔다** — 지워진 게 아니라 해결됐다.
   // 15→14(2026-11-01 · 판정 0389 Q3W): 보류가 지운 것이 아니라 ko 면책 문장이 해결됐다 · 0389 Q3W.
-  assert.ok(a.total >= 14, '보류가 항목을 지우면 안 된다');
+  // 14 to 12 (2026-12-25, Kenny decision 1): the hold removed nothing, the two ko contact notes were answered.
+  assert.ok(a.total >= 12, '보류가 항목을 지우면 안 된다');
 });
 
 test('R8b 보류 해제 범위(lifted)는 좁게 — ko legal 문안만 · 과금·광고·결제·환불은 그대로 · 출력에 찍힌다', () => {
