@@ -1344,32 +1344,6 @@
         ]
       ]
     },
-    "public/assets/v2-today.css": {
-      "before": "b0d079b8701e31dcd9937522e932d4fb8dcb59d45266f002310c91fed4ecf292",
-      "after": "6cba5ac1600439f5d04244f9e8830fc10d0ecc05ee8ee29d8d1e9a80a447d570",
-      "reverse": [
-        [
-          ".v2-group-result .board-card { border-radius: var(--v2-radius-card-l); box-shadow: var(--v2-shadow-object-s); padding: var(--v2-space-card); }\n.v2-group-result :is(.board-roles, .board-opened) > .board-card { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-md); position: relative; }\n.v2-group-result .board-card__head { grid-column: 2; }\n",
-          ".v2-group-result .board-card { border-radius: var(--v2-radius-card-l); box-shadow: var(--v2-shadow-object-s); padding: var(--v2-space-card); }\n.v2-group-result .board-roles > .board-card { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-md); position: relative; }\n.v2-group-result .board-card__head { grid-column: 2; }\n"
-        ],
-        [
-          ".v2-group-result .board-card:nth-child(3n) .board-card__emoji { background: var(--situation-party); }\n/* Opened cards are prepended (newest first): count from the end so a card keeps its circle colour. */\n.v2-group-result .board-opened > .board-card .board-card__emoji { background: var(--situation-bond); }\n.v2-group-result .board-opened > .board-card:nth-last-child(2n) .board-card__emoji { background: var(--situation-bored); }\n.v2-group-result .board-opened > .board-card:nth-last-child(3n) .board-card__emoji { background: var(--situation-party); }\n.v2-group-result .board-card > :not(.board-card__head) { grid-column: 2; margin-top: var(--space-sm); }\n",
-          ".v2-group-result .board-card:nth-child(3n) .board-card__emoji { background: var(--situation-party); }\n.v2-group-result .board-card > :not(.board-card__head) { grid-column: 2; margin-top: var(--space-sm); }\n"
-        ],
-        [
-          ".v2-friend-talk .v2-relationship-result__zodiac { width: min(76px, 100%); height: auto; aspect-ratio: 1; }\n/* 200% zoom (under 240px wide): the action words drop under the die, the two dice wrap, and the axis word takes its own line. */\n@media (max-width: 240px) {\n  .v2-friend-talk .v2-friend-talk__job, .v2-friend-talk .v2-friend-talk__pair { flex-wrap: wrap; }\n  .v2-friend-talk .v2-friend-talk__axis .v2-friend-talk__fit { grid-column: 1 / -1; }\n  .talk .talk-lover-res__scene, .talk .talk-lover-res__grade { flex-wrap: wrap; }\n  .talk .talk-lover-res__scene > div:last-child, .talk .talk-lover-res__grade p { flex: 1 1 100%; }\n}\n\n",
-          ".v2-friend-talk .v2-relationship-result__zodiac { width: min(76px, 100%); height: auto; aspect-ratio: 1; }\n\n"
-        ],
-        [
-          "  .v2-friend-talk :is(.v2-friend-talk__choice, .btn):active { transform: scale(.97); }\n  /* The 12/21 friend mock: my answer pops, the reply pops 420ms later, then the next question. */\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__history > :nth-last-child(2) { animation: v2-ft-pop .3s ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__history > :last-child { animation: v2-ft-pop .35s 420ms ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__active > * { animation: v2-ft-pop .35s 840ms ease-out both; }\n  .v2-friend-talk:is([data-friend-motion=\"ask\"], [data-friend-motion=\"roll\"]) .v2-friend-talk__active > * { animation: v2-ft-pop .35s ease-out both; }\n  /* Same path as the approved dice throw in web/v2Art.js. */\n",
-          "  .v2-friend-talk :is(.v2-friend-talk__choice, .btn):active { transform: scale(.97); }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__history > :nth-last-child(2) { animation: v2-ft-in 220ms ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__history > :last-child { animation: v2-ft-in 220ms 120ms ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__active > * { animation: v2-ft-in 220ms 260ms ease-out both; }\n  .v2-friend-talk:is([data-friend-motion=\"ask\"], [data-friend-motion=\"roll\"]) .v2-friend-talk__active > * { animation: v2-ft-in 220ms ease-out both; }\n  /* Same path as the approved dice throw in web/v2Art.js. */\n"
-        ],
-        [
-          "  .v2-friend-talk[data-friend-motion=\"result\"] .v2-today-result__meter > span { transform-origin: left center; animation: v2-ft-bar 450ms 850ms ease-out both; }\n@keyframes v2-ft-pop { 0% { opacity: 0; scale: .92; } 1% { opacity: .2; } to { opacity: 1; scale: 1; } }\n@keyframes v2-ft-in { from { opacity: 0; transform: translateY(.5rem); } to { opacity: 1; transform: none; } }\n",
-          "  .v2-friend-talk[data-friend-motion=\"result\"] .v2-today-result__meter > span { transform-origin: left center; animation: v2-ft-bar 450ms 850ms ease-out both; }\n@keyframes v2-ft-in { from { opacity: 0; transform: translateY(.5rem); } to { opacity: 1; transform: none; } }\n"
-        ]
-      ]
-    },
     "web/screens/v2-exam-talk.js": {
       "before": "54df6aed7f89dfbd7ac29a36079900c18a2d75356c9ed8059d063db4e11faf35",
       "after": "705896a3bb599d941ce080d9c66cffb9396a572e9877ec97bbd78514299bc6e9",
@@ -2088,32 +2062,6 @@
         ]
       ]
     },
-    "public/assets/base.css": {
-      "before": "8113ef8884d85099b44fa1a10cb7785f43c22d67e857198178c57b427aa37219",
-      "after": "d323a498448ec6d75c60e6d60e0971d19bef8886b8bd0af81c1dbdfb0eba007c",
-      "reverse": [
-        [
-          "}\n/* A play screen is the whole page (no tab bar): the bottom gutter goes too, or a light band shows under dark screens. */\n.screen-bleed:has(> .play-root) { margin-bottom: calc(-1 * var(--space-2xl)); }\n\n",
-          "}\n\n"
-        ],
-        [
-          "}\n/* 200% zoom (under 240px wide): the whole date placeholder stays inside the field; the field's size is set inline. */\n@media (max-width: 240px) {\n  .onb-birth > input {\n    font-size: var(--type-h2-size) !important;\n  }\n}\n.onb-content {\n",
-          "}\n.onb-content {\n"
-        ],
-        [
-          "}\n.board-queue__gate-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }\n/* Large text: the buttons stack instead of cutting a word (the card list around them sets overflow-wrap: anywhere). */\n.board-queue__gate-btn { flex: 1 1 7em; overflow-wrap: break-word; }\n.board-queue__gate-btn[aria-pressed=\"true\"] { border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }\n.board-queue__remaining { margin: 0; text-align: center; }\n/* Face-down cards (approved P5 page, part 2). */\n.board-queue__pick { display: flex; flex-direction: column; gap: 12px; }\n.board-queue__pick[hidden], .board-star[hidden] { display: none; }\n[data-picks] .board-queue__title { line-height: 1.4; }\n/* Opened face-down cards leave the role grid: same card width as there, one column. */\n.board-opened { margin-top: var(--space-md); gap: var(--space-md); }\n.board-opened .board-card { width: auto; }\n.board-opened .board-hero .board-card { width: 100%; }\n.board-opened:empty { display: none; }\n.board-queue__turn { margin: 0; font-size: 16px; font-weight: 700; }\n.board-queue__backs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }\n.board-queue__back { display: block; min-width: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }\n.board-queue__back img { display: block; width: 100%; height: auto; }\n.board-queue__back[data-opened] { visibility: hidden; }\n.board-queue__back:disabled { opacity: .45; cursor: default; }\n/* Star joining (approved P5 page, part 1). */\n.board-star { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg) var(--space-md); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }\n/* At 320 the app page is 6px narrower on each side than the drawn one: take the drawn width there. */\n@media (max-width: 340px) { .board-star { margin-inline: calc(-1 * 6px); } }\n.board-star__title, .board-star__say, .board-star__note { margin: 0; }\n.board-star__title { font-size: 18px; font-weight: 700; }\n.board-star__say, .board-star__note { font-size: 15px; }\n.board-star__sky { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1 / 1; margin: 0 auto; }\n.board-star__sky--crowded { aspect-ratio: 5 / 8; }\n.board-star__sky--crowded .board-star__star { width: 52px; }\n.board-star__lines, .board-star__lines > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }\n.board-star__star { position: absolute; width: 64px; min-height: 64px; padding: 0; transform: translate(-50%, -26px); border: 0; background: none; color: var(--color-text); font: inherit; font-size: 14px; line-height: 1.3; text-align: center; cursor: pointer; }\n.board-star__art { display: block; }\n.board-star__star svg { display: block; width: 44px; height: 46px; margin: 0 auto; overflow: visible; }\n.board-star__star .f { fill: var(--color-surface); stroke: var(--talk-obj-wood-deep); stroke-width: 2; stroke-dasharray: 3, 3; }\n.board-star__name { padding: 1px 6px; border-radius: 6px; background: var(--color-surface); overflow-wrap: anywhere; }\n/* 9 to 12 people is not on the approved page: that layout keeps one clipped line. */\n.board-star__sky--crowded .board-star__name { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }\n.board-star__star[aria-pressed=\"true\"] { font-weight: 700; cursor: default; }\n.board-star__star:focus-visible, .board-queue__back:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }\n/* R4-14b 플립 시작 */\n",
-          "}\n.board-queue__gate-row { display: flex; gap: var(--space-sm); }\n.board-queue__gate-btn { flex: 1 1 0; }\n.board-queue__gate-btn[aria-pressed=\"true\"] { border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }\n.board-queue__remaining { margin: 0; text-align: center; }\n/* R4-14b 플립 시작 */\n"
-        ],
-        [
-          "}\n/* A failed action shows the lilac \"!\" instead of the check (Kenny 12/25). */\n.feedback-toast__icon--fail {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background-color: var(--situation-bored);\n  color: var(--color-text);\n  font-size: 14px;\n  font-weight: 700;\n  line-height: 1;\n}\n.feedback-toast__icon--fail::after { content: none; }\n.feedback-toast__action {\n",
-          "}\n.feedback-toast__action {\n"
-        ],
-        [
-          "\n/* 200% zoom on a small phone (180-200px): the date example fits, the friend-mode switch stays in its card. */\n@media (max-width: 220px) {\n  #app .join-form [data-role=\"birth\"]::placeholder { font-size: var(--type-body-size); }\n  #app .room-waiting [role=\"switch\"] { flex-wrap: wrap; justify-content: flex-end; padding-inline: var(--space-sm) !important; }\n}\n\n/* 그림의 작은 움직임(Kenny 12/22 · 본 = 모임 놀이 시안의 눈 깜박임·두리번·흔들림·폴짝·숨기).\n",
-          "\n/* 그림의 작은 움직임(Kenny 12/22 · 본 = 모임 놀이 시안의 눈 깜박임·두리번·흔들림·폴짝·숨기).\n"
-        ]
-      ]
-    },
     "tools/copy-plain.baseline.json": {
       "before": "571574a56a2d6e29cb88ff3890a1956efddfdb7dfdb5482ff5d8740befb0beba",
       "after": "6ce3fbf880ba8cee8951159f5dbfa6d7f44712998505e2ef564c6bd2ef78bbac",
@@ -2645,6 +2593,66 @@
         [
           "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    ['keep.json', '/send.message', 'ending', keepLine],\n    ['keep.json', '/send.notCard', 'metaphor', keepShown],\n    // 12/25: the Korean privacy text and contact details, put in as Kenny approved them.\n    ...['dot', 'length']\n      .map(rule => ['content/ko/legal.json', '/privacy/sections/0/body', rule, 'Kenny 12/25 decision 1 and 12:20 answer 2 (item 11): privacy text approved as written']),\n    ['content/ko/legal.json', '/privacy/sections/3/body', 'length', 'Kenny 12/25 decision 1 and the 1-year sentence: privacy text approved as written'],\n    ...['/privacy/sections/7/body', '/terms/sections/5/body'].flatMap(key => ['ending', 'length']\n      .map(rule => ['content/ko/legal.json', key, rule, 'Kenny 12/25 decision 1: contact details approved as written'])),\n    // 12/24 P1 day tools, approved as written (17:55).\n",
           "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    // 12/24 P1 day tools, approved as written (17:55).\n"
+        ]
+      ]
+    },
+    "public/assets/base.css": {
+      "before": "8113ef8884d85099b44fa1a10cb7785f43c22d67e857198178c57b427aa37219",
+      "after": "5e61c81d90e0df53142261cbb894eb0188af56a21926232d8e0de04c58935524",
+      "reverse": [
+        [
+          "}\n/* A play screen is the whole page (no tab bar): the bottom gutter goes too, or a light band shows under dark screens. */\n.screen-bleed:has(> .play-root) { margin-bottom: calc(-1 * var(--space-2xl)); }\n\n",
+          "}\n\n"
+        ],
+        [
+          "}\n/* 200% zoom (under 240px wide): the whole date placeholder stays inside the field; the field's size is set inline. */\n@media (max-width: 240px) {\n  .onb-birth > input {\n    font-size: var(--type-h2-size) !important;\n  }\n}\n/* Large text: the field shrinks its letters so a whole typed date shows (same step as the join form). */\n.onb-birth { container-type: inline-size; }\n@container (max-width: 11.5em) {\n  .onb-birth > input {\n    font-size: 22px !important; /* beats the inline size */\n  }\n}\n.onb-content {\n",
+          "}\n.onb-content {\n"
+        ],
+        [
+          ".board-queue__act[data-act=\"open\"] { flex-grow: 2; }\n/* Large text: a step never gets narrower than its word, so the other steps give way (the list around the board sets overflow-wrap: anywhere). */\n.board-queue__act { overflow-wrap: break-word; }\n.board-queue__act--done { color: var(--color-accent-warm); }\n",
+          ".board-queue__act[data-act=\"open\"] { flex-grow: 2; }\n.board-queue__act--done { color: var(--color-accent-warm); }\n"
+        ],
+        [
+          "}\n.board-queue__gate-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }\n/* Large text: the buttons stack instead of cutting a word (the card list around them sets overflow-wrap: anywhere). */\n.board-queue__gate-btn { flex: 1 1 7em; overflow-wrap: break-word; }\n.board-queue__gate-btn[aria-pressed=\"true\"] { border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }\n.board-queue__remaining { margin: 0; text-align: center; }\n/* Face-down cards (approved P5 page, part 2). */\n.board-queue__pick { display: flex; flex-direction: column; gap: 12px; }\n.board-queue__pick[hidden], .board-star[hidden] { display: none; }\n[data-picks] .board-queue__title { line-height: 1.4; }\n/* Opened face-down cards leave the role grid: same card width as there, one column. */\n.board-opened { margin-top: var(--space-md); gap: var(--space-md); }\n.board-opened .board-card { width: auto; }\n.board-opened .board-hero .board-card { width: 100%; }\n.board-opened:empty { display: none; }\n.board-queue__turn { margin: 0; font-size: 16px; font-weight: 700; }\n.board-queue__backs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }\n.board-queue__back { display: block; min-width: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }\n.board-queue__back img { display: block; width: 100%; height: auto; }\n.board-queue__back[data-opened] { visibility: hidden; }\n.board-queue__back:disabled { opacity: .45; cursor: default; }\n/* Star joining (approved P5 page, part 1). */\n.board-star { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg) var(--space-md); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }\n/* At 320 the app page is 6px narrower on each side than the drawn one: take the drawn width there. */\n@media (max-width: 340px) { .board-star { margin-inline: calc(-1 * 6px); } }\n.board-star__title, .board-star__say, .board-star__note { margin: 0; }\n.board-star__title { font-size: 18px; font-weight: 700; }\n.board-star__say, .board-star__note { font-size: 15px; }\n.board-star__sky { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1 / 1; margin: 0 auto; }\n.board-star__sky--crowded { aspect-ratio: 5 / 8; }\n.board-star__sky--crowded .board-star__star { width: 52px; }\n.board-star__lines, .board-star__lines > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }\n.board-star__star { position: absolute; width: 64px; min-height: 64px; padding: 0; transform: translate(-50%, -26px); border: 0; background: none; color: var(--color-text); font: inherit; font-size: 14px; line-height: 1.3; text-align: center; cursor: pointer; }\n.board-star__art { display: block; }\n.board-star__star svg { display: block; width: 44px; height: 46px; margin: 0 auto; overflow: visible; }\n.board-star__star .f { fill: var(--color-surface); stroke: var(--talk-obj-wood-deep); stroke-width: 2; stroke-dasharray: 3, 3; }\n.board-star__name { padding: 1px 6px; border-radius: 6px; background: var(--color-surface); overflow-wrap: anywhere; }\n/* 9 to 12 people is not on the approved page: that layout keeps one clipped line. */\n.board-star__sky--crowded .board-star__name { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }\n.board-star__star[aria-pressed=\"true\"] { font-weight: 700; cursor: default; }\n.board-star__star:focus-visible, .board-queue__back:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }\n/* R4-14b 플립 시작 */\n",
+          "}\n.board-queue__gate-row { display: flex; gap: var(--space-sm); }\n.board-queue__gate-btn { flex: 1 1 0; }\n.board-queue__gate-btn[aria-pressed=\"true\"] { border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }\n.board-queue__remaining { margin: 0; text-align: center; }\n/* R4-14b 플립 시작 */\n"
+        ],
+        [
+          "}\n/* A failed action shows the lilac \"!\" instead of the check (Kenny 12/25). */\n.feedback-toast__icon--fail {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background-color: var(--situation-bored);\n  color: var(--color-text);\n  font-size: 14px;\n  font-weight: 700;\n  line-height: 1;\n}\n.feedback-toast__icon--fail::after { content: none; }\n.feedback-toast__action {\n",
+          "}\n.feedback-toast__action {\n"
+        ],
+        [
+          "\n/* 200% zoom on a small phone (180-200px): the date example fits, the friend-mode switch stays in its card. */\n@media (max-width: 220px) {\n  #app .join-form [data-role=\"birth\"]::placeholder { font-size: var(--type-body-size); }\n  #app .room-waiting [role=\"switch\"] { flex-wrap: wrap; justify-content: flex-end; padding-inline: var(--space-sm) !important; }\n}\n\n/* 그림의 작은 움직임(Kenny 12/22 · 본 = 모임 놀이 시안의 눈 깜박임·두리번·흔들림·폴짝·숨기).\n",
+          "\n/* 그림의 작은 움직임(Kenny 12/22 · 본 = 모임 놀이 시안의 눈 깜박임·두리번·흔들림·폴짝·숨기).\n"
+        ]
+      ]
+    },
+    "public/assets/v2-today.css": {
+      "before": "b0d079b8701e31dcd9937522e932d4fb8dcb59d45266f002310c91fed4ecf292",
+      "after": "ebea285261496821676bc6ebc76e0ba1793fc6639fd6c1b0bc06be1740c9bbe3",
+      "reverse": [
+        [
+          ".v2-group-result .board-card { border-radius: var(--v2-radius-card-l); box-shadow: var(--v2-shadow-object-s); padding: var(--v2-space-card); }\n.v2-group-result :is(.board-roles, .board-opened) > .board-card { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-md); position: relative; }\n.v2-group-result .board-card__head { grid-column: 2; }\n",
+          ".v2-group-result .board-card { border-radius: var(--v2-radius-card-l); box-shadow: var(--v2-shadow-object-s); padding: var(--v2-space-card); }\n.v2-group-result .board-roles > .board-card { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-md); position: relative; }\n.v2-group-result .board-card__head { grid-column: 2; }\n"
+        ],
+        [
+          ".v2-group-result .board-card:nth-child(3n) .board-card__emoji { background: var(--situation-party); }\n/* Opened cards are prepended (newest first): count from the end so a card keeps its circle colour. */\n.v2-group-result .board-opened > .board-card .board-card__emoji { background: var(--situation-bond); }\n.v2-group-result .board-opened > .board-card:nth-last-child(2n) .board-card__emoji { background: var(--situation-bored); }\n.v2-group-result .board-opened > .board-card:nth-last-child(3n) .board-card__emoji { background: var(--situation-party); }\n.v2-group-result .board-card > :not(.board-card__head) { grid-column: 2; margin-top: var(--space-sm); }\n",
+          ".v2-group-result .board-card:nth-child(3n) .board-card__emoji { background: var(--situation-party); }\n.v2-group-result .board-card > :not(.board-card__head) { grid-column: 2; margin-top: var(--space-sm); }\n"
+        ],
+        [
+          "}\n/* Large text: stack the same way, so the card column gets the full width and keeps words whole. */\n:has(> .v2-step__pair) { container-type: inline-size; }\n@container (max-width: 14em) {\n  .v2-step__pair { flex-direction: column; }\n  .v2-step__pair > .v2-step__pair-side { flex: none; align-self: stretch; }\n  .v2-step__pair-side > .v2-step__pair-empty { align-self: center; }\n  .v2-step__pair > .v2-step__pair-arrow { transform: rotate(90deg); }\n}\n\n",
+          "}\n\n"
+        ],
+        [
+          ".v2-friend-talk .v2-relationship-result__zodiac { width: min(76px, 100%); height: auto; aspect-ratio: 1; }\n/* 200% zoom (under 240px wide): the action words drop under the die, the two dice wrap, and the axis word takes its own line. */\n@media (max-width: 240px) {\n  .v2-friend-talk .v2-friend-talk__job, .v2-friend-talk .v2-friend-talk__pair { flex-wrap: wrap; }\n  .v2-friend-talk .v2-friend-talk__axis .v2-friend-talk__fit { grid-column: 1 / -1; }\n  .talk .talk-lover-res__scene, .talk .talk-lover-res__grade { flex-wrap: wrap; }\n  .talk .talk-lover-res__scene > div:last-child, .talk .talk-lover-res__grade p { flex: 1 1 100%; }\n}\n\n",
+          ".v2-friend-talk .v2-relationship-result__zodiac { width: min(76px, 100%); height: auto; aspect-ratio: 1; }\n\n"
+        ],
+        [
+          "  .v2-friend-talk :is(.v2-friend-talk__choice, .btn):active { transform: scale(.97); }\n  /* The 12/21 friend mock: my answer pops, the reply pops 420ms later, then the next question. */\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__history > :nth-last-child(2) { animation: v2-ft-pop .3s ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__history > :last-child { animation: v2-ft-pop .35s 420ms ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__active > * { animation: v2-ft-pop .35s 840ms ease-out both; }\n  .v2-friend-talk:is([data-friend-motion=\"ask\"], [data-friend-motion=\"roll\"]) .v2-friend-talk__active > * { animation: v2-ft-pop .35s ease-out both; }\n  /* Same path as the approved dice throw in web/v2Art.js. */\n",
+          "  .v2-friend-talk :is(.v2-friend-talk__choice, .btn):active { transform: scale(.97); }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__history > :nth-last-child(2) { animation: v2-ft-in 220ms ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__history > :last-child { animation: v2-ft-in 220ms 120ms ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__active > * { animation: v2-ft-in 220ms 260ms ease-out both; }\n  .v2-friend-talk:is([data-friend-motion=\"ask\"], [data-friend-motion=\"roll\"]) .v2-friend-talk__active > * { animation: v2-ft-in 220ms ease-out both; }\n  /* Same path as the approved dice throw in web/v2Art.js. */\n"
+        ],
+        [
+          "  .v2-friend-talk[data-friend-motion=\"result\"] .v2-today-result__meter > span { transform-origin: left center; animation: v2-ft-bar 450ms 850ms ease-out both; }\n@keyframes v2-ft-pop { 0% { opacity: 0; scale: .92; } 1% { opacity: .2; } to { opacity: 1; scale: 1; } }\n@keyframes v2-ft-in { from { opacity: 0; transform: translateY(.5rem); } to { opacity: 1; transform: none; } }\n",
+          "  .v2-friend-talk[data-friend-motion=\"result\"] .v2-today-result__meter > span { transform-origin: left center; animation: v2-ft-bar 450ms 850ms ease-out both; }\n@keyframes v2-ft-in { from { opacity: 0; transform: translateY(.5rem); } to { opacity: 1; transform: none; } }\n"
         ]
       ]
     }
