@@ -174,3 +174,13 @@ CREATE TABLE IF NOT EXISTS lumi_push_access (
   expires_at  DATETIME      NOT NULL,
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 2026-12-26: records on their way to a new phone (api/move.php).
+--   data: locked twice (by the phone, then by the server), at most 10 minutes; NULL = taken, the row stays 30 days.
+CREATE TABLE IF NOT EXISTS lumi_moves (
+  id          CHAR(64)      NOT NULL,
+  data        MEDIUMBLOB    NULL,
+  expires_at  DATETIME      NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_move_expires (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

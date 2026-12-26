@@ -131,6 +131,8 @@ export const ROUND_ALLOW = [
   // 12/26 (Kenny's choice dialog ~14:55): content/ko/legal.json was opened for the one Google Analytics sentence, CLOSED again.
   // ⑦ 12/26 (Kenny's choice dialog after 16:38, yeona/REPORT.md): api/room, save, push.php and sql/schema, migrate.sql
   //    were opened for the push server part, CLOSED again before its commit.
+  // ⑧ 12/26 (Kenny's choice dialog after 17:50, yeona/REPORT.md): api/move.php and sql/schema, migrate.sql
+  //    were opened for the transfer server part, CLOSED again before its commit.
 ];
 
 /** 이 경로가 한시 예외에 드는가. **`DENY_PATHS` 보다 먼저** 본다. */
