@@ -123,7 +123,10 @@ test('SK2 ★제외와 미판독을 **세어서 남긴다**(0 이라고 적지 �
      둘 다 **같은 탐침 규약**(`__lumi_*probe__`)을 쓴다 ⇒ 탐침이 둘 는 것은 **예상된 증가**다. */
   assert.ok(probes.length >= 5 && probes.length <= 16,
     `가용성 탐침 ${probes.length}곳 — 크게 변했으면 「정말 탐침인가」를 다시 읽어라`);
-  const unresolved = writes.filter((w) => w.resolved === null);
+  // One write is known by name: a move puts back whole records, and only keys that pass travels() (`lumi:`) get there.
+  const isMove = (w) => w.file === 'web/moveData.js' && w.expr === 'key';
+  assert.equal(writes.filter(isMove).length, 1);
+  const unresolved = writes.filter((w) => w.resolved === null && !isMove(w));
   /* ★값을 못 읽은 것을 「괜찮다」로 넘기면 그게 눈감기다. 수를 들고, 늘면 운다. */
   assert.ok(unresolved.length <= 2,
     `키 값을 못 읽은 자리 ${unresolved.length} — ${unresolved.map((w) => `${w.file}:${w.line} ${w.expr}`).join(' · ')}`);

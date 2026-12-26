@@ -104,6 +104,38 @@ test('old phone to new phone, from settings to home', async () => {
   }
 });
 
+test('"delete my data" on the old phone: people leave the server before a move, not after it', async () => {
+  const browser = await chromium.launch();
+  try {
+    for (const moved of [false, true]) {
+      const people = JSON.stringify([{ id: 'p_one', nickname: '민수', birth: '1991-02-03' }]);
+      const old = await phone(browser, { ...OLD, 'lumi:people': people });
+      const deletes = [];
+      old.on('request', (r) => { if (/save\.php\?action=delete/.test(r.url())) deletes.push(r.postDataJSON().id); });
+      await old.goto(`${HOST}/public/index.html#/move`);
+      await old.click('[data-act="moveOld"]');
+      const code = (await at(old, 'move-code').innerText()).match(/\b\d{4} \d{4}\b/)[0];
+      if (moved) {
+        const fresh = await phone(browser, ON);
+        await fresh.goto(`${HOST}/public/index.html#/`);
+        await fresh.click('[data-act="ageMove"]');
+        await fresh.locator('.join-form__code').fill(code);
+        await fresh.click('[data-act="moveTake"]');
+        await at(fresh, 'move-done').waitFor();
+      }
+      await old.evaluate(() => { location.hash = '#/settings'; });
+      await old.click('[data-row="delete"]');
+      await old.click('.feedback-dialog__confirm');
+      await at(old, 'age-one').waitFor();
+      assert.equal(await old.evaluate(() => localStorage.getItem('lumi:people')), null);
+      assert.deepEqual(deletes, moved ? [] : ['p_one']);
+      assert.deepEqual(old.errors, []);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('a new phone with records is asked first, and "cancel" keeps them', async () => {
   const browser = await chromium.launch();
   try {

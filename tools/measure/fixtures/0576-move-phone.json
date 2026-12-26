@@ -30,8 +30,12 @@
     },
     "web/app.js": {
       "before": "2945e547107b7fc41470e7720bd117aa219b97e653d1f9c79e9d8f07685c1158",
-      "after": "99b46271e56103c15de37ee7c4376f00a00901923989b758bcc529cc95f7ad76",
+      "after": "72410b7f5484f4d7faf052866a6a6b680e121294311b357a06740672c220e31a",
       "reverse": [
+        [
+          "  // After a move the new phone has the same owner number, so its people stay on the server.\n  const moved = flag('v2Move') === true\n    && await import('./moveData.js').then((m) => m.movedAway()).catch(() => false);\n  for (const p of moved ? [] : listPeople()) {\n",
+          "  for (const p of listPeople()) {\n"
+        ],
         [
           "    ...(flag('v2Move') === true ? { move: true } : {}),\n",
           ""
@@ -46,6 +50,16 @@
         ],
         [
           "    case 'move':\n      return () => (flag('v2Move') === true ? renderMovePhone() : renderNotFound());\n",
+          ""
+        ]
+      ]
+    },
+    "web/presentTalk.test.js": {
+      "before": "1a9cfa2fed97467fa7c7eaafebad90e03ab977d63e7a4142e4d70e0475c0bf11",
+      "after": "eee358c1a2bce82e9ee6ca5bc33851972961eea25acfc52f54b14bb93c13d6e7",
+      "reverse": [
+        [
+          "    // 12/26 moving to a new phone: two drawn sentences.\n    ...['/move/codeIntro', '/move/enterIntro'].map(key => ['i18n/ko.json', key, 'length',\n      'Approved drawing drafts/2026-12-26-move-to-new-phone.html (Kenny 12/26: build as drawn)']),\n",
           ""
         ]
       ]

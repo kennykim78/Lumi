@@ -238,6 +238,9 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['schoolmate-talk.json', '/result.methodMore', 'length', 'Drawn in approved-mocks/2026-12-24-0040_result-school.html; Kenny 12/24 09:27 item 1'],
     ...page2.flatMap(([file, rule, keys]) => keys.map(key => [file, key, rule, page2Source])),
     ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),
+    // 12/26 moving to a new phone: two drawn sentences.
+    ...['/move/codeIntro', '/move/enterIntro'].map(key => ['i18n/ko.json', key, 'length',
+      'Approved drawing drafts/2026-12-26-move-to-new-phone.html (Kenny 12/26: build as drawn)']),
     ['keep.json', '/send.message', 'ending', keepLine],
     ['keep.json', '/send.notCard', 'metaphor', keepShown],
     // 12/25: the Korean privacy text and contact details, put in as Kenny approved them.

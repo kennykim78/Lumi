@@ -512,9 +512,11 @@ function shareHandle(action, req, inp, res) {
 }
 
 /* ─────────────────────────  move.php  ───────────────────────── */
-/* Locked records on their way to a new phone: one row per code, read once, gone after 10 minutes. */
-const moves = new Map(); // id -> { data, until }
+/* Locked records on their way to a new phone: one row per code, read once, gone after 10 minutes.
+ * A row that was read stays 30 days without its records, so the old phone can ask whether its code was used. */
+const moves = new Map(); // id -> { data (null = taken), until }
 const MOVE_SECONDS = 600;
+const MOVE_TAKEN_MS = 30 * 86400000;
 const MOVE_ID_RE = /^[0-9a-f]{32}$/;
 function moveHandle(action, req, inp, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'method_not_allowed' });
@@ -525,14 +527,15 @@ function moveHandle(action, req, inp, res) {
     if (inp.__bytes > 2_000_000) return send(res, 413, { error: 'too_big' });
     if (!/^[A-Za-z0-9+/]{38,}={0,2}$/.test(String(data))) return send(res, 400, { error: 'invalid_input' });
     if (moves.has(id)) return send(res, 409, { error: 'taken' });
-    moves.delete(old);
+    if (moves.get(old)?.data) moves.delete(old);
     moves.set(id, { data, until: Date.now() + MOVE_SECONDS * 1000 });
     return send(res, 200, { seconds: MOVE_SECONDS });
   }
-  if (action !== 'take') return send(res, 400, { error: 'unknown_action' });
   const row = moves.get(id);
-  if (!row) return send(res, 404, { error: 'not_found' });
-  moves.delete(id);
+  if (action === 'state') return send(res, 200, { taken: row?.data === null });
+  if (action !== 'take') return send(res, 400, { error: 'unknown_action' });
+  if (!row?.data) return send(res, 404, { error: 'not_found' });
+  moves.set(id, { data: null, until: Date.now() + MOVE_TAKEN_MS });
   return send(res, 200, { data: row.data });
 }
 

@@ -8368,7 +8368,10 @@ async function confirmSettingsDeletion() {
     appearance: 'delete',
   });
   if (!ok) return;                  // 취소·ESC·백·딤 — 아무것도 안 지운다
-  for (const p of listPeople()) {
+  // After a move the new phone has the same owner number, so its people stay on the server.
+  const moved = flag('v2Move') === true
+    && await import('./moveData.js').then((m) => m.movedAway()).catch(() => false);
+  for (const p of moved ? [] : listPeople()) {
     if (p && p.id) deletePerson(p.id);
   }
   const cleared = clearAllLocal();

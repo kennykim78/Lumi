@@ -5,7 +5,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { flag, _resetFlags } from './flags.js';
-import { makeMoveCode, takeMoveCode, codeDigits, hasRecords } from './moveData.js';
+import { makeMoveCode, takeMoveCode, codeDigits, hasRecords, movedAway } from './moveData.js';
 import { handleMockApi, _stores } from '../tools/mock-api.mjs';
 
 function storage(entries = {}) {
@@ -108,6 +108,30 @@ test('after 10 minutes the code is gone, and a new code removes the one before',
   t.mock.timers.enable({ apis: ['Date'], now: second.until + 1000 });
   assert.deepEqual(await takeMoveCode(second.code), { error: 'code' });
   assert.equal(_stores.moves.size, 0);
+});
+
+test('the old phone learns that its code was used, for 30 days', async (t) => {
+  const old = oldPhone();
+  use(old);
+  assert.equal(await movedAway(), false);
+  assert.deepEqual(sent, [], 'a phone that made no code asks nothing');
+  const first = await makeMoveCode();
+  assert.equal(await movedAway(), false);
+  const to = storage();
+  use(to);
+  assert.deepEqual(await takeMoveCode(first.code), { ok: true });
+  assert.equal(await movedAway(), false, 'the new phone gave nothing away');
+  use(old);
+  assert.equal(await movedAway(), true);
+  await makeMoveCode();
+  assert.equal(await movedAway(), true, 'a later code does not hide the used one');
+  offline = true;
+  assert.equal(await movedAway(), false);
+  offline = false;
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 31 * 86400000 });
+  sent.length = 0;
+  assert.equal(await movedAway(), false);
+  assert.deepEqual(sent, []);
 });
 
 test('no connection is told apart from a wrong code', async () => {
