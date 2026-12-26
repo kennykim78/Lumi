@@ -133,6 +133,16 @@
           " *   새 폴백을 들이면 이 수도 같이 고친다 — 그 손질이 「삭제 훅을 달았나」를 묻는 자리다.\n *   0360 O1: +1 `identity.js:_memorySelfCal`(「나」 음력 메타 · `clearSelfMemory` 가 비운다) = 18 (면제 2 · 훅 대상 16).\n *   p4: +1 `settingsStore.js:_memorySoundOff` (`clearSettings` 가 비운다) = 19 (면제 2 · 훅 대상 17).\n *   P3: +1 `keepStore.js:_memory` (card collection and 7-day record, emptied by `clearKeep`) = 20 with the line above (exempt 2, hooked 18). */\nconst INVENTORY_TOTAL = 20;\n\nfunction functionBody(src, name, label) {\n  const at = src.search(new RegExp('(?:^|\\\\n)(?:export\\\\s+)?function\\\\s+' + name + '\\\\s*\\\\('));\n"
         ]
       ]
+    },
+    "locale/kr/config.json": {
+      "before": "24cf9650cfbb8e9fc573b422c9ad70a34a93c1b80ca2caf52d9b285b21b54c9a",
+      "after": "329607cecdb998b1eeb356b8721a7d38fd3df28a0169d3884256749794cf9782",
+      "reverse": [
+        [
+          "    \"v2Keep\": true,\n    \"v2SameQuestion\": true,\n    \"v2Sound\": true,\n    \"v2Music\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": true,\n",
+          "    \"v2Keep\": true,\n    \"v2SameQuestion\": true,\n    \"v2Sound\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": true,\n"
+        ]
+      ]
     }
   }
 }
