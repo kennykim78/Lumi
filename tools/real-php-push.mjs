@@ -5,7 +5,7 @@
  * Not seen here: real Google answers, a real phone, PHP-FPM (the built-in PHP server ends the reply after the push).
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { generateKeyPairSync } from 'node:crypto';
+import { createHash, generateKeyPairSync } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, normalize } from 'node:path';
@@ -198,6 +198,8 @@ async function caseJoin() {
   await keep(r, 0, token('host'));
   const { reply, rows, sent } = await during(() => join2(r, 'guestname'));
   check('a friend joins: the host gets one message', reply.status === 200 && sent.length === 1 && sent[0].token.startsWith('host:') && loc(sent[0]) === 'push_joined', JSON.stringify(rows).slice(0, 300));
+  const tag = createHash('sha256').update('push:' + r.roomId).digest('hex').slice(0, 16);
+  check('the app gets the hashed tag of the room for a tap, and nothing else', JSON.stringify(sent[0]?.data) === JSON.stringify({ about: tag }), JSON.stringify(sent[0]?.data));
   const login = rows.find((x) => x.path === '/token');
   check('the login to Google is signed with the key and asks for messages only', login?.signed === true && login.claims.scope.endsWith('/firebase.messaging') && login.claims.iss === 'fake@example.invalid');
   const raw = rows.find((x) => x.path === '/send')?.raw ?? '';

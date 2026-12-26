@@ -245,7 +245,7 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['keep.json', '/send.notCard', 'metaphor', keepShown],
     // 12/25: the Korean privacy text and contact details, put in as Kenny approved them.
     ...['dot', 'length']
-      .map(rule => ['content/ko/legal.json', '/privacy/sections/0/body', rule, "Kenny 12/25 decision 1, 12:20 answer 2 (item 11) and 23:2x choice dialog (invited person's birth date) + 12/26 23:1x choice dialog (moving to a new phone): privacy text approved as written"]),
+      .map(rule => ['content/ko/legal.json', '/privacy/sections/0/body', rule, "Kenny 12/25 decision 1, 12:20 answer 2 (item 11) and 23:2x choice dialog (invited person's birth date) + 12/26 23:1x choice dialog (moving to a new phone) + 12/27 08:2x choice dialog (room record on the phone): privacy text approved as written"]),
     ['content/ko/legal.json', '/privacy/sections/3/body', 'length', 'Kenny 12/25 decision 1 and the 1-year sentence + 12/26 23:1x choice dialog (moving to a new phone): privacy text approved as written'],
     ['content/ko/legal.json', '/privacy/sections/5/body', 'length', 'Kenny 12/26 23:1x choice dialog (moving to a new phone): privacy text approved as written'],
     ...['/privacy/sections/7/body', '/terms/sections/5/body'].flatMap(key => ['ending', 'length']

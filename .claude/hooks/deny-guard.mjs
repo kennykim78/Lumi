@@ -135,6 +135,8 @@ export const ROUND_ALLOW = [
   //    were opened for the transfer server part, CLOSED again before its commit.
   // ⑨ 12/26 (Kenny's choice dialog ~23:1x, yeona/REPORT.md): content/ko/legal.json only was opened for the
   //    approved transfer text, CLOSED again before its commit.
+  // ⑩ 12/27 (Kenny's choice dialog after 08:1x, yeona/REPORT.md): api/push.php (the hashed tag for a tap) and
+  //    content/ko/legal.json (approved sentence 13) only were opened, CLOSED again before their commit.
 ];
 
 /** 이 경로가 한시 예외에 드는가. **`DENY_PATHS` 보다 먼저** 본다. */

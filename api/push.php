@@ -249,6 +249,7 @@ function push_send(array $push, string $token, string $sentence, string $tag, in
     }
     $message = ['message' => [
         'token' => $token,
+        'data' => ['about' => $tag], // A tap hands it to the app, which finds its own room or person by it.
         'android' => [
             'priority' => 'HIGH', 'ttl' => $seconds . 's',
             'notification' => ['channel_id' => 'friend', 'tag' => $tag, 'body_loc_key' => 'push_' . $sentence],

@@ -438,6 +438,15 @@ export const PROMISE_INSTRUMENTS = [
   { id: 'move-old-delete', needle: '서버의 저장한 사람 정보는 지우지 않습니다',
     claim: 'delete-my-data on the old phone after a move keeps the people on the server',
     instrument: 'web/movePhone.test.js', measurable: true, note: 'measured against the mock that follows api/move.php' },
+  { id: 'room-record-kept', needle: '친한 친구 모드 선택이 이 휴대폰의 앱에 저장됩니다',
+    claim: 'the app keeps the room record on the phone', instrument: null, measurable: false,
+    note: 'Android app only, still to be built there on 12/27; no test in this branch can see it' },
+  { id: 'room-record-6-hours', needle: '그 뒤 앱을 처음 열 때 지워집니다',
+    claim: 'the room record is not used after 6 hours and goes at the next start', instrument: null, measurable: false,
+    note: 'Android app only, still to be built there on 12/27; no test in this branch can see it' },
+  { id: 'room-record-delete', needle: "'내 데이터 삭제'를 누르면 바로 지워집니다",
+    claim: 'delete-my-data removes the room record at once', instrument: null, measurable: false,
+    note: 'Android app only, still to be built there on 12/27; no test in this branch can see it' },
   { id: 'contact', needle: '문의는 아래로 연락해 주세요', claim: '문의 연락처를 준다',
     instrument: null, measurable: false, note: 'contact details are in the text since 12/25; whether mail is answered cannot be measured here' },
 ];
@@ -519,7 +528,8 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 52;
+export const PROMISE_SENTENCE_BASELINE = 55;
+// 52 to 55 (2026-12-27, Kenny approved sentence 13): the room record on the phone. Registered: the three room-record-* rows.
 // 43 to 52 (2026-12-26, Kenny turned the transfer on): the approved transfer text. Registered: the seven move-* rows.
 // 41 to 43 (2026-12-26, Kenny's answer 3): the Google Analytics text. Registered: ga-visitor-region, no-exact-location.
 // 40 to 41 (2026-12-25, Kenny item 11): the birth date an invited person types. Registered: invited-birth-saved.
