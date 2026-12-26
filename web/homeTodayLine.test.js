@@ -5,6 +5,7 @@ import { todayLineBand, todayLineFromScore, TODAY_LINE_BANDS } from './homeToday
 import { generateDaily } from '../engine/fortune.js';
 import { toBand } from '../engine/score.js';
 import { judgeToday } from '../engine/judge.js';
+import { talkRules } from './todayTalk.js';
 
 const person = { birth: '1990-05-17', hour: 9 };
 
@@ -50,4 +51,26 @@ test('HT5 점수 판 홈 문장 = 결과 머리 점수의 밴드(366일)', () =>
   }
   assert.equal(seen.size, 3);
   assert.equal(todayLineFromScore(person, '2026-12-11', null), null);
+});
+
+// The today conversation (v2TodayTalk) answers from the saju verdict, not from the score.
+test('HT6 the home line and the answer of the today conversation never disagree (366 days)', () => {
+  const side = { good: 'good', smooth: 'good', neutral: 'mid', caution: 'caution', hard: 'caution' };
+  const seen = new Set();
+  for (let i = 0; i < 366; i += 1) {
+    const d = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    const { favor } = judgeToday({ birth: person.birth, hour: person.hour, when: d }, {}).today;
+    const daily = { scores: { overall: 80 }, timeline: [{ slot: 'morning', score: 80 }], favor };
+    const line = todayLineBand(person, d);
+    assert.equal(talkRules({}, daily).answer, line ? `day.${side[line]}` : 'nobirth.day', d);
+    seen.add(side[line]);
+  }
+  assert.ok(['good', 'mid', 'caution'].every((s) => seen.has(s)));
+});
+
+test('HT7 app.js leaves the score line only for the screens without the conversation', () => {
+  const src = fs.readFileSync(new URL('./app.js', import.meta.url), 'utf8');
+  const body = src.slice(src.indexOf('function homeTodayLine('), src.indexOf('function homeTodayLine(') + 1100);
+  assert.match(body, /const talk = flag\('v2TodayTalk'\) === true && \['ko', 'vi'\]\.includes\(getLanguage\(\)\);/);
+  assert.match(body, /flag\('v2Category4'\) === true && !talk\s*\? todayLineFromScore\(/);
 });

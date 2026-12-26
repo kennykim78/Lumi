@@ -853,7 +853,9 @@ function homeTodayLine(fortunePack) {
     const rawHour = getSelfBirthHour();
     const hour = typeof rawHour === 'number' ? rawHour : undefined;
     const person = v2PersonOf({ birth, hour, cal: getSelfBirthCal() });
-    return flag('v2Category4') === true
+    // The today conversation answers from the saju verdict, so this line does too: one verdict per day.
+    const talk = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage());
+    return flag('v2Category4') === true && !talk
       ? todayLineFromScore(person, todayStr(), fortunePack)
       : todayLineBand(person, todayStr());
   } catch {

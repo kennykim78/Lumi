@@ -1,0 +1,14 @@
+{
+  "rows": {
+    "web/app.js": {
+      "before": "26c72b491eec17f601af2fc72cd8841b0f418911bc9fb0bb72eb1dba9ec4c575",
+      "after": "23a9b5ef90e68428af683a0cebf407f08ebff4b262ec15a11afbcdc2a648f816",
+      "reverse": [
+        [
+          "    const person = v2PersonOf({ birth, hour, cal: getSelfBirthCal() });\n    // The today conversation answers from the saju verdict, so this line does too: one verdict per day.\n    const talk = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage());\n    return flag('v2Category4') === true && !talk\n      ? todayLineFromScore(person, todayStr(), fortunePack)\n",
+          "    const person = v2PersonOf({ birth, hour, cal: getSelfBirthCal() });\n    return flag('v2Category4') === true\n      ? todayLineFromScore(person, todayStr(), fortunePack)\n"
+        ]
+      ]
+    }
+  }
+}
