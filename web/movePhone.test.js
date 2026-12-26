@@ -44,7 +44,7 @@ const at = (page, name) => page.locator(`[data-screen="${name}"]`);
 test('off: no row in settings, no button on the first screen, no page', async () => {
   const browser = await chromium.launch();
   try {
-    const fresh = await phone(browser, {});
+    const fresh = await phone(browser, { 'lumi:flagOverrides': '{"v2Move":false}' });
     await fresh.goto(`${HOST}/public/index.html#/`);
     await at(fresh, 'age-one').waitFor();
     assert.equal(await fresh.locator('[data-act="ageMove"]').count(), 0);
