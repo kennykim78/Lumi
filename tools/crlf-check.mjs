@@ -30,7 +30,7 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 /** 줄바꿈 변환 대상이 아닌 확장자 — **목록으로 적고 개수를 찍는다**(눈감지 않는다). */
 export const EXT_BINARY = new Set([
   '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.pdf',
-  '.woff', '.woff2', '.ttf', '.otf', '.zip', '.pem', '.mp4', '.mp3',
+  '.woff', '.woff2', '.ttf', '.otf', '.zip', '.pem', '.mp4', '.mp3', '.m4a',
 ]);
 
 /** 추적 + 미추적(무시 제외) 파일 목록. git 이 없거나 리포가 아니면 **터진다**("모르면 터진다"). */
