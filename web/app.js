@@ -8064,6 +8064,7 @@ function renderSettings() {
     ...(flag('v2Sound') === true ? { soundOn: isSoundOn() } : {}),
     ...(flag('v2Music') === true ? { musicOn: isMusicOn() } : {}),
     ...(flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) ? { talkTone: readTalkTone() } : {}),
+    ...(flag('v2Move') === true ? { move: true } : {}),
     version: ENGINE_VERSION,
   });
 
@@ -8902,7 +8903,33 @@ function renderAgeOne(root, minAge, onDone) {
     onYes: () => { confirmAge(); onDone(); },
     // Routing is not active yet, so the policy opens in place and its back link returns here.
     onPrivacy: (back) => root.replaceChildren(renderPrivacyPolicy(back)),
+    ...(flag('v2Move') === true ? { onMove: (back) => openMovePhone(root, back) } : {}),
   });
+}
+
+/** Moving to a new phone. onBack = opened from the first screen, straight at the code page. Loaded when asked for. */
+async function openMovePhone(root, onBack) {
+  const screen = await import('./screens/movePhone.js').catch(() => null);
+  if (!screen) { toast(t('join.error.network'), { failed: true }); return; }
+  const sun = () => Mascot({ kind: 'sun', size: 84 });
+  const cloud = () => Mascot({ kind: 'cloud', size: 70 });
+  screen.mountMovePhone(root, {
+    art: { both: () => [sun(), cloud()], sun: () => [sun()], cloud: () => [cloud()] },
+    shown: () => { focusScreen(); window.scrollTo(0, 0); },
+    say: (text) => toast(text, { failed: true }),
+  }, {
+    onBack,
+    // A fresh start of the page: every store reads the moved records, nothing of the old ones stays in memory.
+    onDone: () => { markOnboardedThisSession(); history.replaceState(null, '', '#/'); location.reload(); },
+  });
+}
+
+/** `#/move` — from settings. */
+function renderMovePhone() {
+  const host = el('div', 'stack');
+  host.dataset.birthLater = ''; // the same base.css rule hides the tab bar here (drawing: no tab bar)
+  openMovePhone(host);
+  return host;
 }
 
 /**
@@ -9673,6 +9700,8 @@ function resolve(hash) {
       return () => (getSelfBirth() ? renderSettings() : renderBirthLater());
     case 'settings':
       return () => renderSettings();
+    case 'move':
+      return () => (flag('v2Move') === true ? renderMovePhone() : renderNotFound());
     case 'legal':
       // 스코프: 개인정보처리방침(privacy) · 이용약관(terms). 그 외 legal 경로는 미정의.
       if (seg[1] === 'privacy') return () => renderPrivacyPolicy();

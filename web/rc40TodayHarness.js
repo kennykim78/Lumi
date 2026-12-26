@@ -9,10 +9,10 @@ import { chromium } from 'playwright';
 const ROOT = new URL('../', import.meta.url);
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.woff2':'font/woff2' };
 export const BASE = 'http://today.test';
-export async function fileRoutes(context) {
+export async function fileRoutes(context, base = BASE) {
   await context.route('**/*', async route => {
     const u = new URL(route.request().url());
-    assert.equal(u.origin, BASE, '외부 요청 금지');
+    assert.equal(u.origin, base, '외부 요청 금지');
     if (u.pathname === '/public/config.js') return route.fulfill({contentType:MIME['.js'],body:'window.LUMI_CONFIG = {};'});
     if (u.pathname.startsWith('/api/')) return route.fulfill({json:{ok:true,people:[]}});
     assert.match(u.pathname, /^\/(?:public|web|engine|i18n|locale|content)\/[\w./-]+$/);

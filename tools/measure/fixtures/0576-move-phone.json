@@ -1,0 +1,112 @@
+{
+  "rows": {
+    "i18n/ko.json": {
+      "before": "fffb14e5b4331888a7a2670e8a7778121ecd164aad1e52474a1172d9cfa72217",
+      "after": "bce9036c94475515c3c6880c713c720b15375da3f75e954e84309fb02822e214",
+      "reverse": [
+        [
+          "    \"move\": \"휴대폰 바꾸기\",\n",
+          ""
+        ],
+        [
+          "  },\n  \"move\": {\n    \"fromAge\": \"쓰던 휴대폰에서 옮겨 올게요\",\n    \"title\": \"휴대폰을 바꾸시나요?\",\n    \"intro\": \"생일과 이름, 저장한 사람, 지난 기록과 카드 모음을 새 휴대폰으로 옮겨 드려요. 회원 가입은 하지 않으셔도 돼요.\",\n    \"which\": \"지금 이 휴대폰은 어느 쪽인가요?\",\n    \"isOld\": \"쓰던 휴대폰이에요\",\n    \"isNew\": \"새 휴대폰이에요\",\n    \"codeTitle\": \"새 휴대폰에 이 코드를 넣어 주세요\",\n    \"codeIntro\": \"새 휴대폰에서 연아를 여시고 첫 화면 아래의 「쓰던 휴대폰에서 옮겨 올게요」를 눌러 주세요.\",\n    \"minSec\": \"{m}분 {s}초\",\n    \"sec\": \"{s}초\",\n    \"leftAfter\": \" 뒤에 사라져요. 한 번 쓰면 다시 쓸 수 없어요.\",\n    \"again\": \"코드를 새로 만들게요\",\n    \"warn\": \"코드를 아는 사람은 내 기록을 가져갈 수 있어요. 다른 사람에게 알려 주지 마세요.\",\n    \"enterTitle\": \"쓰던 휴대폰의 코드를 넣어 주세요\",\n    \"enterIntro\": \"쓰던 휴대폰에서 설정, 「휴대폰 바꾸기」, 「쓰던 휴대폰이에요」를 차례로 누르시면 8자리 숫자가 나와요.\",\n    \"codeLabel\": \"옮기기 코드\",\n    \"codeHint\": \"숫자 8개를 넣어 주세요.\",\n    \"wrong\": \"맞지 않거나 시간이 지난 코드예요. 쓰던 휴대폰에서 코드를 새로 만들어 주세요.\",\n    \"take\": \"옮겨 올게요\",\n    \"back\": \"돌아갈게요\",\n    \"replaceTitle\": \"이 휴대폰의 기록을 바꿀까요?\",\n    \"replaceBody\": \"이 휴대폰에 이미 있는 생일과 기록은 지워지고, 쓰던 휴대폰의 기록으로 바뀌어요. 바꾸면 되돌릴 수 없어요.\",\n    \"replaceYes\": \"바꿀게요\",\n    \"doneTitle\": \"모두 옮겨 왔어요\",\n    \"doneIntro\": \"이제 이 휴대폰에서 이어서 보실 수 있어요.\",\n    \"keptTitle\": \"쓰던 휴대폰의 기록은 그대로 있어요\",\n    \"keptBody\": \"그 휴대폰을 다른 분께 드리신다면, 설정에서 「내 데이터 삭제」를 눌러 주세요.\",\n    \"start\": \"시작할게요\"\n",
+          ""
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "before": "7dd0aef74f43342d8d307145f7f4c0c3ae40b2a1a03ce72b0c9e2fd396478d4d",
+      "after": "1e1f2257b19bde5f20f93210415fae472f495dce0371a3da0f7a2afb86b261f9",
+      "reverse": [
+        [
+          "    {\"file\": \"i18n/ko.json\", \"key\": \"/move/codeIntro\", \"rule\": \"length\", \"text\": \"새 휴대폰에서 연아를 여시고 첫 화면 아래의 「쓰던 휴대폰에서 옮겨 올게요」를 눌러 주세요.\", \"source\": \"Approved drawing drafts/2026-12-26-move-to-new-phone.html (Kenny 12/26: build as drawn)\"},\n    {\"file\": \"i18n/ko.json\", \"key\": \"/move/enterIntro\", \"rule\": \"length\", \"text\": \"쓰던 휴대폰에서 설정, 「휴대폰 바꾸기」, 「쓰던 휴대폰이에요」를 차례로 누르시면 8자리 숫자가 나와요.\", \"source\": \"Approved drawing drafts/2026-12-26-move-to-new-phone.html (Kenny 12/26: build as drawn)\"},\n",
+          ""
+        ],
+        [
+          "      \"/settings/move\": \"label\",\n      \"/move/fromAge\": \"label\",\n      \"/move/title\": \"sentence\",\n      \"/move/intro\": \"sentence\",\n      \"/move/which\": \"sentence\",\n      \"/move/isOld\": \"label\",\n      \"/move/isNew\": \"label\",\n      \"/move/codeTitle\": \"sentence\",\n      \"/move/codeIntro\": \"sentence\",\n      \"/move/minSec\": \"label\",\n      \"/move/sec\": \"label\",\n      \"/move/leftAfter\": \"sentence\",\n      \"/move/again\": \"label\",\n      \"/move/warn\": \"sentence\",\n      \"/move/enterTitle\": \"sentence\",\n      \"/move/enterIntro\": \"sentence\",\n      \"/move/codeLabel\": \"label\",\n      \"/move/codeHint\": \"sentence\",\n      \"/move/wrong\": \"sentence\",\n      \"/move/take\": \"label\",\n      \"/move/back\": \"label\",\n      \"/move/replaceTitle\": \"sentence\",\n      \"/move/replaceBody\": \"sentence\",\n      \"/move/replaceYes\": \"label\",\n      \"/move/doneTitle\": \"sentence\",\n      \"/move/doneIntro\": \"sentence\",\n      \"/move/keptTitle\": \"sentence\",\n      \"/move/keptBody\": \"sentence\",\n      \"/move/start\": \"label\",\n",
+          ""
+        ]
+      ]
+    },
+    "web/app.js": {
+      "before": "2945e547107b7fc41470e7720bd117aa219b97e653d1f9c79e9d8f07685c1158",
+      "after": "99b46271e56103c15de37ee7c4376f00a00901923989b758bcc529cc95f7ad76",
+      "reverse": [
+        [
+          "    ...(flag('v2Move') === true ? { move: true } : {}),\n",
+          ""
+        ],
+        [
+          "    ...(flag('v2Move') === true ? { onMove: (back) => openMovePhone(root, back) } : {}),\n",
+          ""
+        ],
+        [
+          "/** Moving to a new phone. onBack = opened from the first screen, straight at the code page. Loaded when asked for. */\nasync function openMovePhone(root, onBack) {\n  const screen = await import('./screens/movePhone.js').catch(() => null);\n  if (!screen) { toast(t('join.error.network'), { failed: true }); return; }\n  const sun = () => Mascot({ kind: 'sun', size: 84 });\n  const cloud = () => Mascot({ kind: 'cloud', size: 70 });\n  screen.mountMovePhone(root, {\n    art: { both: () => [sun(), cloud()], sun: () => [sun()], cloud: () => [cloud()] },\n    shown: () => { focusScreen(); window.scrollTo(0, 0); },\n    say: (text) => toast(text, { failed: true }),\n  }, {\n    onBack,\n    // A fresh start of the page: every store reads the moved records, nothing of the old ones stays in memory.\n    onDone: () => { markOnboardedThisSession(); history.replaceState(null, '', '#/'); location.reload(); },\n  });\n}\n\n/** `#/move` — from settings. */\nfunction renderMovePhone() {\n  const host = el('div', 'stack');\n  host.dataset.birthLater = ''; // the same base.css rule hides the tab bar here (drawing: no tab bar)\n  openMovePhone(host);\n  return host;\n}\n\n",
+          ""
+        ],
+        [
+          "    case 'move':\n      return () => (flag('v2Move') === true ? renderMovePhone() : renderNotFound());\n",
+          ""
+        ]
+      ]
+    },
+    "web/flags.js": {
+      "before": "ee8a914db843e617e95fe77e8dc3915fd32c1d05dab499cd0b379664fbda882a",
+      "after": "9d383d0d7b9cee4e56bfd4b61d78bd97ff7c3880e8726df34f46487f7b68f9f4",
+      "reverse": [
+        [
+          "  // Moving the records to a new phone with a code (web/moveData.js). Off until the server file and the policy are in.\n  v2Move: false,\n",
+          ""
+        ]
+      ]
+    },
+    "web/screens/ageOne.js": {
+      "before": "35f71c56a7586301909b9907a893fb350476ac5b2cfb3255fc02fd1ddad4ec0f",
+      "after": "1bea3111ebcfa61f1b055f7f04fbe43975e6ff832dd96213f7a0117b1aa9311f",
+      "reverse": [
+        [
+          "export const BOX = 'display:flex;flex-direction:column;gap:10px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:18px 16px;';\n",
+          "const BOX = 'display:flex;flex-direction:column;gap:10px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:18px 16px;';\n"
+        ],
+        [
+          "export function node(tag, className, text) {\n",
+          "function node(tag, className, text) {\n"
+        ],
+        [
+          "export function button(className, text, act, onClick) {\n",
+          "function button(className, text, act, onClick) {\n"
+        ],
+        [
+          "/** One intro-style page. logo null = no wordmark row. */\nexport function page(screenName, logo, pieces, title, body, rest) {\n",
+          "function page(screenName, logo, pieces, title, body, rest) {\n"
+        ],
+        [
+          "  if (logo) mark.appendChild(logo);\n",
+          "  mark.appendChild(logo);\n"
+        ],
+        [
+          "  screen.append(...(logo ? [mark] : []), faces, node('h1', 'v2-intro__title', title), node('p', 't-body t-muted v2-intro__text', body), ...rest);\n",
+          "  screen.append(mark, faces, node('h1', 'v2-intro__title', title), node('p', 't-body t-muted v2-intro__text', body), ...rest);\n"
+        ],
+        [
+          " * @param {{onYes:Function, onPrivacy:Function, onMove?:Function}} handlers onMove: \"bring my records from the old phone\"\n",
+          " * @param {{onYes:Function, onPrivacy:Function}} handlers\n"
+        ],
+        [
+          "      [box, ...(handlers.onMove ? [moveButton()] : []), node('div', 'v2-intro__fill'), fine]));\n  };\n\n  const moveButton = () => {\n    const b = button('btn btn--block tap', t('move.fromAge'), 'ageMove', () => handlers.onMove(ask));\n    b.style.cssText = 'background:transparent;color:var(--color-primary);';\n    return b;\n",
+          "      [box, node('div', 'v2-intro__fill'), fine]));\n"
+        ]
+      ]
+    },
+    "web/screens/settings.js": {
+      "before": "e80e45327019eaf5ceee06b37e8bbeec5ac7e1ea7f7d5e69868fec0e0ea89aa0",
+      "after": "76964f6cfe14f1d126710b13285b25d1640bc011a76182866c1781f8d7f00304",
+      "reverse": [
+        [
+          "    (c.move ? `<a href=\"#/move\" data-act=\"move\" class=\"settings-row settings-row--tap tap\">` +\n      `<span class=\"settings-row__label t-body\">${t('settings.move')}</span>` +\n      `<span class=\"settings-row__chevron\" aria-hidden=\"true\">›</span>` +\n      `</a>` : '') +\n",
+          ""
+        ]
+      ]
+    }
+  }
+}

@@ -8,16 +8,16 @@ import { t } from '../i18nClient.js';
 import { isStorageBlocked } from '../identity.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 
-const BOX = 'display:flex;flex-direction:column;gap:10px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:18px 16px;';
+export const BOX = 'display:flex;flex-direction:column;gap:10px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:18px 16px;';
 
-function node(tag, className, text) {
+export function node(tag, className, text) {
   const n = document.createElement(tag);
   if (className) n.className = className;
   if (text) n.textContent = text;
   return n;
 }
 
-function button(className, text, act, onClick) {
+export function button(className, text, act, onClick) {
   const b = node('button', className, text);
   b.type = 'button';
   b.dataset.act = act;
@@ -25,16 +25,17 @@ function button(className, text, act, onClick) {
   return b;
 }
 
-function page(screenName, logo, pieces, title, body, rest) {
+/** One intro-style page. logo null = no wordmark row. */
+export function page(screenName, logo, pieces, title, body, rest) {
   ensureV2Styles(document, 'intro');
   const screen = node('section', 'v2-steps v2-intro screen-bleed');
   screen.dataset.screen = screenName;
   const mark = node('div');
-  mark.appendChild(logo);
+  if (logo) mark.appendChild(logo);
   const faces = node('div', 'v2-intro__faces');
   faces.setAttribute('aria-hidden', 'true');
   faces.append(...pieces);
-  screen.append(mark, faces, node('h1', 'v2-intro__title', title), node('p', 't-body t-muted v2-intro__text', body), ...rest);
+  screen.append(...(logo ? [mark] : []), faces, node('h1', 'v2-intro__title', title), node('p', 't-body t-muted v2-intro__text', body), ...rest);
   return screen;
 }
 
@@ -47,7 +48,7 @@ function fineLine(text) {
 /**
  * @param {HTMLElement} root
  * @param {{minAge:number, logo:() => Node, art:{ask:() => Node[], no:() => Node[]}}} ctx
- * @param {{onYes:Function, onPrivacy:Function}} handlers
+ * @param {{onYes:Function, onPrivacy:Function, onMove?:Function}} handlers onMove: "bring my records from the old phone"
  */
 export function mountAgeOne(root, ctx, handlers) {
   const age = ctx.minAge;
@@ -72,7 +73,13 @@ export function mountAgeOne(root, ctx, handlers) {
     link.addEventListener('click', (e) => { e.preventDefault(); handlers.onPrivacy(ask); });
     fine.appendChild(link);
     root.replaceChildren(page('age-one', ctx.logo(), ctx.art.ask(), t('ageOne.title'), t('ageOne.intro'),
-      [box, node('div', 'v2-intro__fill'), fine]));
+      [box, ...(handlers.onMove ? [moveButton()] : []), node('div', 'v2-intro__fill'), fine]));
+  };
+
+  const moveButton = () => {
+    const b = button('btn btn--block tap', t('move.fromAge'), 'ageMove', () => handlers.onMove(ask));
+    b.style.cssText = 'background:transparent;color:var(--color-primary);';
+    return b;
   };
 
   const refuse = () => mountAgeNo(root, ctx, ask);

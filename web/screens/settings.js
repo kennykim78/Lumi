@@ -181,6 +181,10 @@ export function settingsHtml(ctx) {
 
   const dataGroup = group(
     'settings.groupData',
+    (c.move ? `<a href="#/move" data-act="move" class="settings-row settings-row--tap tap">` +
+      `<span class="settings-row__label t-body">${t('settings.move')}</span>` +
+      `<span class="settings-row__chevron" aria-hidden="true">›</span>` +
+      `</a>` : '') +
     `<button type="button" data-act="export" class="settings-row settings-row--tap tap">` +
       `<span class="settings-row__label t-body">${t('settings.exportData')}</span>` +
       `<span data-note="export" class="settings-row__value t-body settings-row__value--unset"></span>` +

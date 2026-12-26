@@ -112,6 +112,8 @@ const DEFAULT_FLAGS = Object.freeze({
   v2Music: false,
   // Push messages in the Android app (web/push.js). Off until the server, its key and a real phone are checked.
   v2Push: false,
+  // Moving the records to a new phone with a code (web/moveData.js). Off until the server file and the policy are in.
+  v2Move: false,
   // Decision and focus chats (Korean only). They stop before a result screen. Off = the current screens.
   v2DecideTalk: false,
   v2FocusTalk: false,

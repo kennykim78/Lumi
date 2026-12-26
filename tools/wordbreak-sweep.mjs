@@ -62,6 +62,7 @@ const SURFACES = [
    *     **방금 자기가 깨뜨린 파일을 긁어서 낸 수**였다. 그 수는 **적힌 순간에 이미 거짓**이었다. */
   { id: 'ritual', url: '#/ritual' },
   { id: 'settings', url: '#/settings' },
+  { id: 'move', url: '#/move', seed: { 'lumi:flagOverrides': '{"v2Move":true}' } }, // behind v2Move: walked with the flag on
   { id: 'legal-privacy', url: '#/legal/privacy' },
   { id: 'legal-terms', url: '#/legal/terms' },
   { id: 'birth-later', url: '#/birth' },
@@ -160,7 +161,7 @@ async function visit(browser, s) {
   await ctx.addInitScript((seed) => {
     localStorage.clear();
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
-  }, SEED);
+  }, { ...SEED, ...s.seed });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));

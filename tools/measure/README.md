@@ -603,6 +603,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0574-sound-pieces.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0575-push-client.mjs` | 12/26 push messages behind v2Push (calls, flag, copy, preload list), reversed before 0574 | fixtures/0575-push-client.json | exact registered blocks | no screen check |
 | `0575-push-client.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0576-move-phone.mjs` | 12/26 move to a new phone behind v2Move (route, settings row, first page button, flag, copy), reversed inside 0575 | fixtures/0576-move-phone.json | exact registered blocks | no screen check |
+| `0576-move-phone.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0558-lane-results-1224.mjs` | 12/24 merge of the school, friend, lover, collaboration and coworker results, reversed before 0557 | fixtures/0558-lane-results-1224.json | exact registered blocks | no screen check |
 | `0558-lane-results-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0559-chart-motion.mjs` | 12/24 chart motion marks and hooks, reversed before 0558 | fixtures/0559-chart-motion.json | exact registered blocks | no screen check |

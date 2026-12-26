@@ -511,6 +511,31 @@ function shareHandle(action, req, inp, res) {
   return send(res, 200, { code });
 }
 
+/* ─────────────────────────  move.php  ───────────────────────── */
+/* Locked records on their way to a new phone: one row per code, read once, gone after 10 minutes. */
+const moves = new Map(); // id -> { data, until }
+const MOVE_SECONDS = 600;
+const MOVE_ID_RE = /^[0-9a-f]{32}$/;
+function moveHandle(action, req, inp, res) {
+  if (req.method !== 'POST') return send(res, 405, { error: 'method_not_allowed' });
+  const { id, data, old } = inp.__json;
+  for (const [key, row] of moves) if (row.until <= Date.now()) moves.delete(key);
+  if (!MOVE_ID_RE.test(String(id))) return send(res, 400, { error: 'invalid_input' });
+  if (action === 'put') {
+    if (inp.__bytes > 2_000_000) return send(res, 413, { error: 'too_big' });
+    if (!/^[A-Za-z0-9+/]{38,}={0,2}$/.test(String(data))) return send(res, 400, { error: 'invalid_input' });
+    if (moves.has(id)) return send(res, 409, { error: 'taken' });
+    moves.delete(old);
+    moves.set(id, { data, until: Date.now() + MOVE_SECONDS * 1000 });
+    return send(res, 200, { seconds: MOVE_SECONDS });
+  }
+  if (action !== 'take') return send(res, 400, { error: 'unknown_action' });
+  const row = moves.get(id);
+  if (!row) return send(res, 404, { error: 'not_found' });
+  moves.delete(id);
+  return send(res, 200, { data: row.data });
+}
+
 /* ─────────────────────────  play.php  ───────────────────────── */
 /* A group game on several phones: a sealed log of rounds and random numbers per room, no game rules.
  * There is no server file for it yet. LUMI_MOCK_NO_PLAY=1 answers like a server without it. */
@@ -676,6 +701,10 @@ export async function handleMockApi(req, res, url) {
       pushHandle(req, inp, res);
       return true;
     }
+    if (file === 'move.php') {
+      moveHandle(action, req, inp, res);
+      return true;
+    }
     if (file === 'report.php') {
       if (action === 'create') return void reportCreate(inp, res), true;
       if (action === 'callback') return void reportCallback(inp, res), true;
@@ -702,4 +731,4 @@ export async function handleMockApi(req, res, url) {
 }
 
 /** 진단용(테스트) — 인메모리 스토어 접근. */
-export const _stores = { rooms, codeIndex, reports };
+export const _stores = { rooms, codeIndex, reports, moves };
