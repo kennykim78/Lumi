@@ -22,6 +22,7 @@ require_once __DIR__ . '/cors.php'; // 하이브리드 CORS(Vercel↔Cafe24) —
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/ratelimit.php'; // 공유 레이트리밋(room/report 와 동일 패턴) — 남용 완화.
 require_once __DIR__ . '/../cron/cleanup.php'; // 1년 지난 저장한 사람 삭제(create·list 때 lazy).
+require_once __DIR__ . '/push.php';
 
 // relation 화이트리스트 = analytics.js trackPersonSave / schema.sql ENUM 과 일치.
 const RELATION_WHITELIST = ['friend', 'partner', 'work', 'group'];
@@ -250,6 +251,7 @@ function save_clear(): void
         [$id, $ownerId]
     )->rowCount();
 
+    push_forget($id, $ownerId);
     json_out(['cleared' => $done + $gone > 0]);
 }
 
@@ -414,5 +416,6 @@ function save_upgrade(): void
         json_out(['error' => 'forbidden'], 403);
     }
 
+    push_birthday($personId);
     json_out(['ok' => true]);
 }

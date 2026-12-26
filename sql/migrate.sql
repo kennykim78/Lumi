@@ -78,3 +78,14 @@ ALTER TABLE saved_people ADD INDEX IF NOT EXISTS idx_saved_age (updated_at, crea
 -- 2026-12-25: 폰 여러 대 게임(api/play.php). 칸 추가만 · 기존 행 NULL. 방이 만료되면 행째 지워진다.
 ALTER TABLE rooms ADD COLUMN IF NOT EXISTS play MEDIUMTEXT NULL;
 ALTER TABLE members ADD COLUMN IF NOT EXISTS play_key CHAR(64) NULL;
+
+-- 2026-12-26: push messages (api/push.php). Columns and one table are added only, existing rows stay NULL.
+--   members.push_token goes with the room, saved_people.push_token is emptied after the one message.
+ALTER TABLE members ADD COLUMN IF NOT EXISTS push_token VARCHAR(512) NULL;
+ALTER TABLE saved_people ADD COLUMN IF NOT EXISTS push_token VARCHAR(512) NULL;
+CREATE TABLE IF NOT EXISTS lumi_push_access (
+  id          TINYINT       NOT NULL,
+  token       TEXT          NOT NULL,
+  expires_at  DATETIME      NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

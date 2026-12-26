@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS members (
   cal         VARCHAR(24) NULL,                 -- 0364: NULL = 양력 · 'lunar:YYYY-MM-DD:leap|normal|unknown'
   picked      TINYINT(1) NOT NULL DEFAULT 0,    -- 12-S: 두 사람 방 「골랐다」 한 비트(0→1 한 방향 · 시각 칸 없음 · 방 TTL 로 같이 삭제)
   play_key    CHAR(64) NULL,                    -- 2026-12-25: 폰 비밀값의 SHA-256(api/play.php · 원문 저장 안 함 · 방 TTL 로 같이 삭제)
+  push_token  VARCHAR(512) NULL,                -- 2026-12-26: phone address for push (api/push.php), deleted with the room
   PRIMARY KEY (id),
   KEY idx_room (room_id),                       -- get(roomId) 로스터 조회
   CONSTRAINT fk_members_room
@@ -80,6 +81,7 @@ CREATE TABLE IF NOT EXISTS saved_people (
   created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   -- 마지막 저장·수정 시각. NULL = 이 칸이 생기기 전 행(그때는 created_at 으로 센다). 1년 지나면 삭제.
   updated_at  DATETIME      DEFAULT NULL,
+  push_token  VARCHAR(512)  DEFAULT NULL,          -- 2026-12-26: phone address of the inviting owner, emptied after the one message
   PRIMARY KEY (id),
   KEY idx_owner (owner_id),                     -- list(owner) 스코프 조회
   KEY idx_saved_age (updated_at, created_at),   -- 1년 지난 행 삭제 스캔
@@ -163,4 +165,12 @@ CREATE TABLE IF NOT EXISTS lumi_rate_limits (
   count         INT UNSIGNED  NOT NULL DEFAULT 0, -- 해당 창 내 요청 수
   PRIMARY KEY (rl_key, window_start),             -- 원자적 upsert 대상 + 조회 인덱스
   KEY idx_window (window_start)                    -- lazy cleanup 스캔용
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 2026-12-26: Google access token of the push sender (api/push.php), one row, about one hour long. No personal data.
+CREATE TABLE IF NOT EXISTS lumi_push_access (
+  id          TINYINT       NOT NULL,
+  token       TEXT          NOT NULL,
+  expires_at  DATETIME      NOT NULL,
+  PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

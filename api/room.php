@@ -15,6 +15,7 @@ require_once __DIR__ . '/cors.php'; // 하이브리드 CORS(Vercel↔Cafe24) —
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/ratelimit.php'; // T2 DB 고정창 레이트리밋(create/join 남용 차단).
 require_once __DIR__ . '/../cron/cleanup.php';
+require_once __DIR__ . '/push.php';
 
 const ROOM_TTL_SECONDS = 21600; // 6시간 — 모임 1회 수명(프라이버시: 짧게)
 const PARTY_MAX_MEMBERS = 12;   // party 방 멤버 상한(호스트 포함). 보드 엔진은 n≤11 게스트 상정 — 안전판.
@@ -432,6 +433,7 @@ function room_join(): void
         throw $e; // set_exception_handler 가 JSON 500 으로 봉쇄.
     }
 
+    push_joined($room['id']);
     json_out(['roomId' => $room['id'], 'memberId' => $memberId]);
 }
 
@@ -681,7 +683,8 @@ function room_pick(): void
     try {
         $st = db()->prepare('UPDATE members SET picked = 1 WHERE id = ? AND room_id = ?');
         $st->execute([$memberId, $room['id']]);
-        if ($st->rowCount() === 0) {
+        $first = $st->rowCount() > 0;
+        if (!$first) {
             // 이미 1 이면 영향행 0 — 「없음(404)」과 「이미 참(200 멱등)」을 존재 확인으로 가른다(멤버 존재 여부를 따로 알리지 않는다).
             $has = q('SELECT 1 FROM members WHERE id = ? AND room_id = ?', [$memberId, $room['id']])->fetch();
             if (!$has) {
@@ -699,6 +702,9 @@ function room_pick(): void
         json_out(['error' => 'db_error'], 500);
     }
 
+    if ($first) {
+        push_picked($room['id'], $memberId, count($rows) === PAIR_MAX_MEMBERS && !in_array(0, array_map('intval', array_column($rows, 'picked')), true));
+    }
     json_out([
         'roomId'  => $room['id'],
         'members' => array_map(static fn (array $m): array => ['id' => $m['id'], 'picked' => (bool) $m['picked']], $rows),
