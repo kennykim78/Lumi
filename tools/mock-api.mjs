@@ -617,6 +617,31 @@ function playHandle(req, inp, res) {
   return send(res, 200, playView(room, memberId, body));
 }
 
+/* ─────────────────────────  push.php  ───────────────────────── */
+/* Keeps the app's push token on the seat or the invited person. Nothing is sent: a mock has no Google. */
+function pushHandle(req, inp, res) {
+  if (req.method !== 'POST') return send(res, 405, { error: 'method_not_allowed' });
+  if (inp.__bytes > 2048) return send(res, 413, { error: 'too_big' });
+  const { roomId, memberId, key, ownerId, personId, token } = inp.__json;
+  const isRoom = !!roomId && !!memberId && PLAY_KEY_RE.test(String(key));
+  if (!/^[A-Za-z0-9_:-]{20,512}$/.test(String(token)) || !(isRoom || (ownerId && personId))) {
+    return send(res, 400, { error: 'invalid_input' });
+  }
+  if (isRoom) {
+    const room = rooms.get(roomId);
+    const seated = room && room.expiresAt >= Date.now() && room.members.some((m) => m.id === memberId);
+    const hash = createHash('sha256').update(key).digest('hex');
+    if (!seated || (room.playKeys?.get(memberId) ?? hash) !== hash) return send(res, 403, { error: 'forbidden' });
+    (room.playKeys ??= new Map()).set(memberId, hash);
+    (room.pushTokens ??= new Map()).set(memberId, token);
+  } else {
+    const row = savedPeople.get(personId);
+    if (!row || row.ownerId !== ownerId || !row.token) return send(res, 403, { error: 'forbidden' });
+    row.pushToken = token;
+  }
+  return send(res, 200, { ok: true });
+}
+
 /**
  * /api/*.php 요청을 목 핸들러로 라우팅. 매치 없으면 false 반환(호출부가 정적/404 처리).
  * @returns {Promise<boolean>} 처리했으면 true.
@@ -645,6 +670,10 @@ export async function handleMockApi(req, res, url) {
     if (file === 'play.php') {
       if (process.env.LUMI_MOCK_NO_PLAY === '1') send(res, 404, { error: 'not_found' });
       else playHandle(req, inp, res);
+      return true;
+    }
+    if (file === 'push.php') {
+      pushHandle(req, inp, res);
       return true;
     }
     if (file === 'report.php') {

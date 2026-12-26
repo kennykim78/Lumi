@@ -89,7 +89,7 @@ for (const comp of [true, false]) {
       mountRoomCreate: (_r, _c, h) => { handlers = h; },
       getCountry: () => 'KR', getLanguage: () => 'ko', isError,
       createRoom: () => { requests++; return pending.promise; },
-      setActiveParty() {}, trackRoomJoin() {}, mountHostRoom: () => mounts++, scrollToTop() {},
+      setActiveParty() {}, trackRoomJoin() {}, pushForRoom() {}, mountHostRoom: () => mounts++, scrollToTop() {},
       screenHeader: () => el('header'), todayStr: () => '2026-11-27', buildBirthPickerLabels: () => ({}),
       BirthInput: () => ({ el: birthEl, read: () => ({ birth: '1990-01-02', nickname: 'name' }), isValid: () => true }),
       selfAgeNote: async () => null,
@@ -134,7 +134,7 @@ test('A2b 기본 방 만들기: 연령 확인 reject 뒤 잠금 해제·입력 �
       assert.equal(body.birth, input.birth); assert.equal(body.nickname, input.nickname);
       return { roomId: 'room-a', code: '123456' };
     },
-    setActiveParty() {}, trackRoomJoin() {}, mountHostRoom: () => mounts++, scrollToTop() {},
+    setActiveParty() {}, trackRoomJoin() {}, pushForRoom() {}, mountHostRoom: () => mounts++, scrollToTop() {},
   })();
   const button = root.children.find(x => x.textContent === 'party.create');
   const note = root.children.find(x => x.className === 'form-note');

@@ -1,0 +1,84 @@
+{
+  "rows": {
+    "web/app.js": {
+      "before": "cf7345556cd08e3dd9aa79f1a03b6c6208fd8727c781b45d06d5920b76da458a",
+      "after": "2945e547107b7fc41470e7720bd117aa219b97e653d1f9c79e9d8f07685c1158",
+      "reverse": [
+        [
+          "import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf, isPeopleUnsaved } from './savedPeople.js';\nimport { resolutionOf, levelRank } from './resolution.js';\nimport { applyLocaleText, resolveSlots } from './localeText.js';\nimport { pushForRoom, pushForPerson } from './push.js';\nimport { createRoom, getRoom, setRoomFlags, isError, rememberFriendChoice, recallFriendChoice } from './roomClient.js';\nimport { startPolling } from './poller.js';\nimport { initPwa, markOnboardedThisSession } from './pwa.js';\n",
+          "import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf, isPeopleUnsaved } from './savedPeople.js';\nimport { resolutionOf, levelRank } from './resolution.js';\nimport { applyLocaleText, resolveSlots } from './localeText.js';\nimport { createRoom, getRoom, setRoomFlags, isError, rememberFriendChoice, recallFriendChoice } from './roomClient.js';\nimport { startPolling } from './poller.js';\nimport { initPwa, markOnboardedThisSession } from './pwa.js';\n"
+        ],
+        [
+          "  }\n  trackRoomJoin('app'); // 호스트 방 생성 1회(게스트 web join 은 join.js 가 'web')\n  const roomId = res.roomId;\n  pushForRoom(roomId);\n\n  // 본인 Person(반쪽 결과 소환 유형용) — 서버 로스터 도착 전 로컬 파생.\n  // 생시가 이 기기의 self 생일과 일치하면 birthHour 부착(리포트 사주 축 4주 · 로컬 판별만).\n",
+          "  }\n  trackRoomJoin('app'); // 호스트 방 생성 1회(게스트 web join 은 join.js 가 'web')\n  const roomId = res.roomId;\n\n  // 본인 Person(반쪽 결과 소환 유형용) — 서버 로스터 도착 전 로컬 파생.\n  // 생시가 이 기기의 self 생일과 일치하면 birthHour 부착(리포트 사주 축 4주 · 로컬 판별만).\n"
+        ],
+        [
+          "    }\n    setActiveParty(res.roomId, res.code); // W7-1 ④: 재진입 [이어하기]\n    trackRoomJoin('app'); // 호스트 방 생성 1회\n    pushForRoom(res.roomId);\n    formHost.hidden = true; // 중복 생성 방지(호스트는 이미 member #1)\n    if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume\n    mountHostRoom(slot, res.roomId, res.code);\n",
+          "    }\n    setActiveParty(res.roomId, res.code); // W7-1 ④: 재진입 [이어하기]\n    trackRoomJoin('app'); // 호스트 방 생성 1회\n    formHost.hidden = true; // 중복 생성 방지(호스트는 이미 member #1)\n    if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume\n    mountHostRoom(slot, res.roomId, res.code);\n"
+        ],
+        [
+          "\n    // 호스트가 인앱에서 방 생성 → room_join('app') 1회(게스트 web join 은 join.js 가 'web').\n    trackRoomJoin('app');\n    pushForRoom(res.roomId);\n\n    // 방 생성 후 입력·CTA·합류 진입점 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).\n    header.hidden = true; // the room has its own head\n",
+          "\n    // 호스트가 인앱에서 방 생성 → room_join('app') 1회(게스트 web join 은 join.js 가 'web').\n    trackRoomJoin('app');\n\n    // 방 생성 후 입력·CTA·합류 진입점 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).\n    header.hidden = true; // the room has its own head\n"
+        ],
+        [
+          "    track('person_invite_create', { relation: person.relation || 'none' });\n    const link = completeUrlFor(person.id, res.token);\n    mountInviteLink(linkSlot, link);\n    pushForPerson(getAnonId(), person.id);\n    btn.hidden = true; // 발급 후 버튼 숨김(링크·QR 노출)\n    linkSlot.querySelector?.('button')?.focus();\n  });\n",
+          "    track('person_invite_create', { relation: person.relation || 'none' });\n    const link = completeUrlFor(person.id, res.token);\n    mountInviteLink(linkSlot, link);\n    btn.hidden = true; // 발급 후 버튼 숨김(링크·QR 노출)\n    linkSlot.querySelector?.('button')?.focus();\n  });\n"
+        ],
+        [
+          "        return;\n      }\n      trackRoomJoin('app');\n      pushForRoom(res.roomId);\n      rememberRoomPointer(res.roomId, { code: res.code, day });\n      try { history.replaceState(history.state, '', roomHashOf(res.roomId)); } catch { /* 주소만 옛 글자 */ }\n      open(res.roomId);\n",
+          "        return;\n      }\n      trackRoomJoin('app');\n      rememberRoomPointer(res.roomId, { code: res.code, day });\n      try { history.replaceState(history.state, '', roomHashOf(res.roomId)); } catch { /* 주소만 옛 글자 */ }\n      open(res.roomId);\n"
+        ]
+      ]
+    },
+    "web/flags.js": {
+      "before": "3fc135f83d213b80f7dfd17f952cbf8e4cbacbe3cca4794b2f7812286b98f137",
+      "after": "ee8a914db843e617e95fe77e8dc3915fd32c1d05dab499cd0b379664fbda882a",
+      "reverse": [
+        [
+          "  v2Sound: false,\n  // Background music (web/music.js) and its settings row. Off until the pair is picked and its files are in the repo.\n  v2Music: false,\n  // Push messages in the Android app (web/push.js). Off until the server, its key and a real phone are checked.\n  v2Push: false,\n  // Decision and focus chats (Korean only). They stop before a result screen. Off = the current screens.\n  v2DecideTalk: false,\n  v2FocusTalk: false,\n",
+          "  v2Sound: false,\n  // Background music (web/music.js) and its settings row. Off until the pair is picked and its files are in the repo.\n  v2Music: false,\n  // Decision and focus chats (Korean only). They stop before a result screen. Off = the current screens.\n  v2DecideTalk: false,\n  v2FocusTalk: false,\n"
+        ]
+      ]
+    },
+    "i18n/ko.json": {
+      "before": "e4991bc3e2178b5f49c2ef630fde316e7218139f26311ee665069dfd2e8247c2",
+      "after": "fffb14e5b4331888a7a2670e8a7778121ecd164aad1e52474a1172d9cfa72217",
+      "reverse": [
+        [
+          "    \"pass\": \"이 물음은 넘어갈게요.\",\n    \"loading\": \"놀이를 준비하고 있어요.\",\n    \"unavailable\": \"놀이를 불러오지 못했어요. 다시 눌러 주세요.\"\n  },\n  \"push\": {\n    \"joined\": \"친구가 방에 들어왔어요. 눌러서 확인해 보세요.\",\n    \"picked\": \"상대가 카드를 골랐어요. 내 카드도 골라 주세요.\",\n    \"pickedBoth\": \"상대가 카드를 골랐어요. 이제 결과를 함께 볼 수 있어요.\",\n    \"birthday\": \"초대한 친구가 생일을 입력했어요. 두 사람의 결과를 확인해 보세요.\"\n  }\n}\n",
+          "    \"pass\": \"이 물음은 넘어갈게요.\",\n    \"loading\": \"놀이를 준비하고 있어요.\",\n    \"unavailable\": \"놀이를 불러오지 못했어요. 다시 눌러 주세요.\"\n  }\n}\n"
+        ]
+      ]
+    },
+    "public/index.html": {
+      "before": "dd8a9dc1632f5f43afbda56dcba08a89fee9c0f4cba57d3761f8911f23e27b6a",
+      "after": "434769210b58f1f86d6449e478cf7a7de36f7f20fec115c88e22ebd2464e6134",
+      "reverse": [
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/savedPeople.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resolution.js\" />\n    <link rel=\"modulepreload\" href=\"../web/localeText.js\" />\n    <link rel=\"modulepreload\" href=\"../web/push.js\" />\n    <link rel=\"modulepreload\" href=\"../web/roomClient.js\" />\n    <link rel=\"modulepreload\" href=\"../web/poller.js\" />\n    <link rel=\"modulepreload\" href=\"../web/pwa.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/savedPeople.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resolution.js\" />\n    <link rel=\"modulepreload\" href=\"../web/localeText.js\" />\n    <link rel=\"modulepreload\" href=\"../web/roomClient.js\" />\n    <link rel=\"modulepreload\" href=\"../web/poller.js\" />\n    <link rel=\"modulepreload\" href=\"../web/pwa.js\" />\n"
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "before": "9fb926420b0ed33f10a75366e42392d94e838fc97bc6ef13517f9293f09e04e2",
+      "after": "7dd0aef74f43342d8d307145f7f4c0c3ae40b2a1a03ce72b0c9e2fd396478d4d",
+      "reverse": [
+        [
+          "      \"/settings/soundHint\": \"sentence\",\n      \"/settings/music\": \"label\",\n      \"/settings/musicHint\": \"sentence\",\n      \"/push/joined\": \"sentence\",\n      \"/push/picked\": \"sentence\",\n      \"/push/pickedBoth\": \"sentence\",\n      \"/push/birthday\": \"sentence\",\n      \"/season/name/bowl\": \"label\",\n      \"/season/name/moon\": \"label\",\n      \"/season/act/bowl\": \"label\",\n",
+          "      \"/settings/soundHint\": \"sentence\",\n      \"/settings/music\": \"label\",\n      \"/settings/musicHint\": \"sentence\",\n      \"/season/name/bowl\": \"label\",\n      \"/season/name/moon\": \"label\",\n      \"/season/act/bowl\": \"label\",\n"
+        ]
+      ]
+    },
+    "web/rc39RoomState.test.js": {
+      "before": "63dfa46721241b529dd2f47fbfa13f6ff65abaf6b9c1321a33d67dcc9e3d9091",
+      "after": "48ce6e2b7f642c7f166e358d6e2a7a9d9d6881831fca5c53c7c4fa4584394254",
+      "reverse": [
+        [
+          "    await page.evaluate(src => {\n      const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };\n      const deps = { el, ...room, firstChar: s => Array.from(String(s ?? ''))[0] || '', getSelfBirth: () => '1994-07-22', selfRealName: () => '민아', getCountry: () => 'KR', getLanguage: () => localStorage.getItem('lumi:lang'),\n        setActiveParty: () => {}, trackRoomJoin: () => {}, pushForRoom: () => {}, mountHostRoom: () => window.mounted = (window.mounted || 0) + 1, scrollToTop: () => {} };\n      document.querySelector('#surface').className = '';\n      document.querySelector('#surface').replaceChildren(new Function(...Object.keys(deps), `${src};return renderPartyCreateComp();`)(...Object.values(deps)));\n    }, functionSource('renderPartyCreateComp'));\n",
+          "    await page.evaluate(src => {\n      const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };\n      const deps = { el, ...room, firstChar: s => Array.from(String(s ?? ''))[0] || '', getSelfBirth: () => '1994-07-22', selfRealName: () => '민아', getCountry: () => 'KR', getLanguage: () => localStorage.getItem('lumi:lang'),\n        setActiveParty: () => {}, trackRoomJoin: () => {}, mountHostRoom: () => window.mounted = (window.mounted || 0) + 1, scrollToTop: () => {} };\n      document.querySelector('#surface').className = '';\n      document.querySelector('#surface').replaceChildren(new Function(...Object.keys(deps), `${src};return renderPartyCreateComp();`)(...Object.values(deps)));\n    }, functionSource('renderPartyCreateComp'));\n"
+        ]
+      ]
+    }
+  }
+}

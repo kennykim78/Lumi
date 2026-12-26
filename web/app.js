@@ -145,6 +145,7 @@ import { drawTarot } from '../engine/tarot.js';
 import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf, isPeopleUnsaved } from './savedPeople.js';
 import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
+import { pushForRoom, pushForPerson } from './push.js';
 import { createRoom, getRoom, setRoomFlags, isError, rememberFriendChoice, recallFriendChoice } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { initPwa, markOnboardedThisSession } from './pwa.js';
@@ -3782,6 +3783,7 @@ async function startSoftLock(self, resultSlot, situation, selfDisplay, opts = {}
   }
   trackRoomJoin('app'); // 호스트 방 생성 1회(게스트 web join 은 join.js 가 'web')
   const roomId = res.roomId;
+  pushForRoom(roomId);
 
   // 본인 Person(반쪽 결과 소환 유형용) — 서버 로스터 도착 전 로컬 파생.
   // 생시가 이 기기의 self 생일과 일치하면 birthHour 부착(리포트 사주 축 4주 · 로컬 판별만).
@@ -6328,6 +6330,7 @@ function renderPartyCreateComp() {
     }
     setActiveParty(res.roomId, res.code); // W7-1 ④: 재진입 [이어하기]
     trackRoomJoin('app'); // 호스트 방 생성 1회
+    pushForRoom(res.roomId);
     formHost.hidden = true; // 중복 생성 방지(호스트는 이미 member #1)
     if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume
     mountHostRoom(slot, res.roomId, res.code);
@@ -6542,6 +6545,7 @@ function renderPartyCreate() {
 
     // 호스트가 인앱에서 방 생성 → room_join('app') 1회(게스트 web join 은 join.js 가 'web').
     trackRoomJoin('app');
+    pushForRoom(res.roomId);
 
     // 방 생성 후 입력·CTA·합류 진입점 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).
     header.hidden = true; // the room has its own head
@@ -7910,6 +7914,7 @@ function personCompleteInviteSection(person, displayName) {
     track('person_invite_create', { relation: person.relation || 'none' });
     const link = completeUrlFor(person.id, res.token);
     mountInviteLink(linkSlot, link);
+    pushForPerson(getAnonId(), person.id);
     btn.hidden = true; // 발급 후 버튼 숨김(링크·QR 노출)
     linkSlot.querySelector?.('button')?.focus();
   });
@@ -9049,6 +9054,7 @@ function renderV2RoomRoute(queryStr = '') {
         return;
       }
       trackRoomJoin('app');
+      pushForRoom(res.roomId);
       rememberRoomPointer(res.roomId, { code: res.code, day });
       try { history.replaceState(history.state, '', roomHashOf(res.roomId)); } catch { /* 주소만 옛 글자 */ }
       open(res.roomId);

@@ -110,6 +110,8 @@ const DEFAULT_FLAGS = Object.freeze({
   v2Sound: false,
   // Background music (web/music.js) and its settings row. Off until the pair is picked and its files are in the repo.
   v2Music: false,
+  // Push messages in the Android app (web/push.js). Off until the server, its key and a real phone are checked.
+  v2Push: false,
   // Decision and focus chats (Korean only). They stop before a result screen. Off = the current screens.
   v2DecideTalk: false,
   v2FocusTalk: false,

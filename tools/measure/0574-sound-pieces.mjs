@@ -3,11 +3,13 @@
 // Exact registered blocks only. No screen check.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforePushClient } from './0575-push-client.mjs';
 
 export const soundPiecesHash = source => createHash('sha256').update(source).digest('hex');
 export const soundPiecesLayer = JSON.parse(readFileSync(new URL('./fixtures/0574-sound-pieces.json', import.meta.url), 'utf8'));
 
 export function beforeSoundPieces(file, source) {
+  source = beforePushClient(file, source); // 0575 (newest layer) comes first, also for files without a row here.
   const row = soundPiecesLayer.rows[file];
   if (!row || typeof source !== 'string') return source;
   let text = source.replaceAll('\r\n', '\n');

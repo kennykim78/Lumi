@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { beforeHomeLine } from './0572-home-line.mjs';
 import { beforeSeatFaces } from './0573-seat-faces.mjs';
+import { beforePushClient } from './0575-push-client.mjs';
 
 export const musicHash = source => createHash('sha256').update(source).digest('hex');
 export const musicLayer = JSON.parse(readFileSync(new URL('./fixtures/0571-music.json', import.meta.url), 'utf8'));
@@ -13,7 +14,7 @@ export const musicLayer = JSON.parse(readFileSync(new URL('./fixtures/0571-music
 const isTree = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 // Parsed JSON: undo exactly the registered keys and values, and nothing that was edited since.
-function dropAdded(value, now, old) {
+export function dropAdded(value, now, old) {
   if (!isTree(value) || !isTree(now) || !isTree(old)) return value;
   const copy = { ...value };
   for (const key of Object.keys(now)) {
@@ -35,7 +36,7 @@ export function beforeMusic(file, source) {
   source = beforeHomeLine(file, source); // 0572 (newer layer) is reversed first.
   if (typeof source !== 'string') {
     if (!file.endsWith('.json')) return source;
-    const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    const current = beforePushClient(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
     if (musicHash(current) !== row.after) return source;
     return dropAdded(source, JSON.parse(current), JSON.parse(beforeMusic(file, current)));
   }
