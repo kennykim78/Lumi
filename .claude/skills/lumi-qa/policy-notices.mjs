@@ -150,8 +150,8 @@ export const LEGAL_CLAUSES = [
   },
   {
     path: 'privacy.sections[3].body',
-    needle: '새 기기로 이전되지 않습니다',
-    why: '§D P0 A2 — 기기 변경·저장소 초기화 시 미이전 고지(§4 보관·파기 절)',
+    needle: '저장한 사람과 기록을 되살릴 수 없습니다',
+    why: '§D P0 A2 — 옮기지 않은 기기 변경·저장소 초기화 시 복원 불가 고지(§4 보관·파기 절 · 12/26 transfer text)',
   },
   {
     path: 'privacy.sections[1].body',
@@ -374,7 +374,7 @@ export const PROMISE_INSTRUMENTS = [
     instrument: 'web/deleteData.test.js', measurable: true },
   { id: 'delete-server-now', needle: '저장한 사람 정보는 서버에도 지워 달라고 요청합니다', claim: '저장한 사람은 서버에도 삭제를 요청한다',
     instrument: 'web/deleteSync.test.js', measurable: true, note: '★`0128` 신설 — 전에는 「보냈다」였다' },
-  { id: 'no-transfer', needle: '새 기기로 이전되지 않습니다', claim: '기기를 바꾸면 이전되지 않는다',
+  { id: 'no-transfer', needle: '저장한 사람과 기록을 되살릴 수 없습니다', claim: 'without a transfer, a new phone or an emptied storage starts empty',
     instrument: 'web/policyClaims.test.js', measurable: true,
     note: '★`0132` 신설(`PC3`) — ⚠️**클라 쪽까지**다(저장소를 비우면 목록 0 · 새 익명 id · 주인을 실어 보낸다).'
       + ' 「서버가 새 주인에게 옛 데이터를 안 준다」는 `api/` 잠김이라 **안 든다**' },
@@ -417,6 +417,27 @@ export const PROMISE_INSTRUMENTS = [
     instrument: null, measurable: false, note: 'happens inside Google Analytics; no test here can see it' },
   { id: 'no-exact-location', needle: '정확한 위치는 수집하지 않습니다', claim: 'the exact location is not collected',
     instrument: 'web/policyClaims.test.js', measurable: true, note: 'web source text only, not the Android shell' },
+  { id: 'move-locked', needle: '기록을 휴대폰에서 먼저 잠근 뒤 서비스 서버에 잠시 보관합니다',
+    claim: 'the records are locked on the phone before they are sent',
+    instrument: 'web/moveData.test.js', measurable: true, note: 'measured against the mock that follows api/move.php' },
+  { id: 'move-code-not-sent', needle: '옮기기 번호는 서버로 보내지 않습니다',
+    claim: 'the transfer code is not sent to the server',
+    instrument: 'web/moveData.test.js', measurable: true, note: 'measured against the mock that follows api/move.php' },
+  { id: 'move-once', needle: '새 휴대폰에서 한 번 받으면 바로 지워집니다',
+    claim: 'a transferred record can be taken once',
+    instrument: 'web/moveData.test.js', measurable: true, note: 'measured against the mock that follows api/move.php' },
+  { id: 'move-10-min', needle: '받지 않은 기록은 10분이 지나면 받을 수 없으며',
+    claim: 'an untaken record stops working after 10 minutes and goes with a later code',
+    instrument: 'web/moveData.test.js', measurable: true, note: 'measured against the mock that follows api/move.php' },
+  { id: 'move-used-30-days', needle: '번호를 사용했다는 표시만 30일 동안 남으며',
+    claim: 'only the used mark stays, for 30 days',
+    instrument: 'web/moveData.test.js', measurable: true, note: 'measured against the mock that follows api/move.php' },
+  { id: 'move-from-settings', needle: "설정 화면의 '휴대폰 바꾸기'로 기록을 옮길 수 있습니다",
+    claim: 'the transfer starts from settings',
+    instrument: 'web/movePhone.test.js', measurable: true, note: 'measured against the mock that follows api/move.php' },
+  { id: 'move-old-delete', needle: '서버의 저장한 사람 정보는 지우지 않습니다',
+    claim: 'delete-my-data on the old phone after a move keeps the people on the server',
+    instrument: 'web/movePhone.test.js', measurable: true, note: 'measured against the mock that follows api/move.php' },
   { id: 'contact', needle: '문의는 아래로 연락해 주세요', claim: '문의 연락처를 준다',
     instrument: null, measurable: false, note: 'contact details are in the text since 12/25; whether mail is answered cannot be measured here' },
 ];
@@ -468,6 +489,13 @@ export const PROMISE_PROBES = Object.freeze({
   'invited-birth-saved': /save\('upgrade'[\s\S]*people\[0\]\.birth, '1992-03-04'/,
   'play-key-hashed': /hash\\\('sha256', \\\$key\\\)/,
   'no-exact-location': /geolocation/,
+  'move-locked': /the server gets neither the code nor a readable record/,
+  'move-code-not-sent': /the server gets neither the code nor a readable record/,
+  'move-once': /a code works once/,
+  'move-10-min': /after 10 minutes the code is gone, and a new code removes the one before/,
+  'move-used-30-days': /the old phone learns that its code was used, for 30 days/,
+  'move-from-settings': /old phone to new phone, from settings to home/,
+  'move-old-delete': /people leave the server before a move, not after it/,
   'delete-server-now': /action=delete|ownerId/,
   'no-sale': /origin|출처|제3자/,
   'processors': /GA4|gtag|googletagmanager|analytics/i,
@@ -491,7 +519,8 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 43;
+export const PROMISE_SENTENCE_BASELINE = 52;
+// 43 to 52 (2026-12-26, Kenny turned the transfer on): the approved transfer text. Registered: the seven move-* rows.
 // 41 to 43 (2026-12-26, Kenny's answer 3): the Google Analytics text. Registered: ga-visitor-region, no-exact-location.
 // 40 to 41 (2026-12-25, Kenny item 11): the birth date an invited person types. Registered: invited-birth-saved.
 // 30 to 40 (2026-12-25, Kenny decision 1 and the balloon sentence; counted by countPolicySentences): request limit, tab record,

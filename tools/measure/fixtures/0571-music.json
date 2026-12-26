@@ -144,10 +144,10 @@
     },
     "locale/kr/config.json": {
       "before": "24cf9650cfbb8e9fc573b422c9ad70a34a93c1b80ca2caf52d9b285b21b54c9a",
-      "after": "329607cecdb998b1eeb356b8721a7d38fd3df28a0169d3884256749794cf9782",
+      "after": "c2340a96c7ccfe808b812161a127b4a5eef2d3987b748f23a0a679777751c05e",
       "reverse": [
         [
-          "    \"v2Keep\": true,\n    \"v2SameQuestion\": true,\n    \"v2Sound\": true,\n    \"v2Music\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": true,\n",
+          "    \"v2Keep\": true,\n    \"v2SameQuestion\": true,\n    \"v2Sound\": true,\n    \"v2Music\": true,\n    \"v2Move\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": true,\n",
           "    \"v2Keep\": true,\n    \"v2SameQuestion\": true,\n    \"v2Sound\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": true,\n"
         ]
       ]

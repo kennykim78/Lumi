@@ -39,6 +39,7 @@
     "v2SameQuestion": true,
     "v2Sound": true,
     "v2Music": true,
+    "v2Move": true,
     "v2GroupParts": true,
     "v2GroupPair": false,
     "v2Play": true,

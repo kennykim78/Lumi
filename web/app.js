@@ -8362,7 +8362,8 @@ let _deletionAsked = false;
 async function confirmSettingsDeletion() {
   if (_deletionAsked) return; // a second tap while the server is asked
   // After a move the new phone has the same owner number, so its people stay on the server.
-  const movedAway = async () => flag('v2Move') === true
+  // A phone that never made a code opens the window at once, without the extra file.
+  const movedAway = async () => flag('v2Move') === true && !!localStorage.getItem('lumi:moveCodes')
     && await import('./moveData.js').then((m) => m.movedAway()).catch(() => false);
   const from = location.hash;
   _deletionAsked = true;
@@ -8925,14 +8926,21 @@ async function openMovePhone(root, onBack) {
   if (!screen) { toast(t('join.error.network'), { failed: true }); return; }
   const sun = () => Mascot({ kind: 'sun', size: 84 });
   const cloud = () => Mascot({ kind: 'cloud', size: 70 });
+  // A fresh start of the page: every store reads the moved records, nothing of the old ones stays in memory.
+  const restart = () => { markOnboardedThisSession(); history.replaceState(null, '', '#/'); location.reload(); };
+  if (onBack) {
+    // One history entry, so the phone Back returns to the age question instead of leaving the app.
+    history.pushState({ lumiMove: 1 }, '');
+    window.addEventListener('popstate', () => (root.querySelector('[data-screen="move-done"]') ? restart() : onBack()), { once: true });
+  }
   screen.mountMovePhone(root, {
     art: { both: () => [sun(), cloud()], sun: () => [sun()], cloud: () => [cloud()] },
     shown: () => { focusScreen(); window.scrollTo(0, 0); },
     say: (text) => toast(text, { failed: true }),
   }, {
-    onBack,
-    // A fresh start of the page: every store reads the moved records, nothing of the old ones stays in memory.
-    onDone: () => { markOnboardedThisSession(); history.replaceState(null, '', '#/'); location.reload(); },
+    onBack: onBack && (() => history.back()),
+    // Left with Back while the records were on their way: the entry is gone already.
+    onDone: () => (history.state?.lumiMove ? history.back() : restart()),
   });
 }
 

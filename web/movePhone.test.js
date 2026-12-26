@@ -104,6 +104,43 @@ test('old phone to new phone, from settings to home', async () => {
   }
 });
 
+test('first start: the phone Back on the code page returns to the age question, and leaves nothing behind after the move', async () => {
+  const browser = await chromium.launch();
+  try {
+    const old = await phone(browser, OLD);
+    await old.goto(`${HOST}/public/index.html#/move`);
+    await old.click('[data-act="moveOld"]');
+    const code = (await at(old, 'move-code').innerText()).match(/\b\d{4} \d{4}\b/)[0];
+
+    const fresh = await phone(browser, ON);
+    await fresh.goto(`${HOST}/public/index.html#/`);
+    await at(fresh, 'age-one').waitFor();
+    const entries = await fresh.evaluate(() => history.length);
+    for (let i = 0; i < 2; i += 1) {
+      await fresh.click('[data-act="ageMove"]');
+      await at(fresh, 'move-enter').waitFor();
+      await fresh.evaluate(() => history.back());
+      await at(fresh, 'age-one').waitFor();
+      assert.equal(await at(fresh, 'move-enter').count(), 0);
+    }
+    assert.equal(await fresh.evaluate(() => history.state?.lumiMove), undefined);
+    assert.equal(await fresh.evaluate(() => history.length), entries + 1); // the entry is reused, not piled up
+
+    await fresh.click('[data-act="ageMove"]');
+    await fresh.locator('.join-form__code').fill(code);
+    await fresh.click('[data-act="moveTake"]');
+    await at(fresh, 'move-done').waitFor();
+    await fresh.evaluate(() => history.back()); // Back on the last page starts the app with the moved records
+    await fresh.locator('.tabbar').waitFor();
+    assert.equal(await at(fresh, 'age-one').count(), 0);
+    assert.equal(await fresh.evaluate(() => localStorage.getItem('lumi:anonId')), 'owner-old');
+    assert.equal(await fresh.evaluate(() => history.state?.lumiMove), undefined);
+    assert.deepEqual(fresh.errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
 test('"delete my data" on the old phone: people leave the server before a move, not after it', async () => {
   const browser = await chromium.launch();
   try {

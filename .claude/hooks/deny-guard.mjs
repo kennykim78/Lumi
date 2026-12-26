@@ -133,6 +133,8 @@ export const ROUND_ALLOW = [
   //    were opened for the push server part, CLOSED again before its commit.
   // ⑧ 12/26 (Kenny's choice dialog after 17:50, yeona/REPORT.md): api/move.php and sql/schema, migrate.sql
   //    were opened for the transfer server part, CLOSED again before its commit.
+  // ⑨ 12/26 (Kenny's choice dialog ~23:1x, yeona/REPORT.md): content/ko/legal.json only was opened for the
+  //    approved transfer text, CLOSED again before its commit.
 ];
 
 /** 이 경로가 한시 예외에 드는가. **`DENY_PATHS` 보다 먼저** 본다. */
