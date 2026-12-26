@@ -2,12 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { releaseKoreanLayer, releaseKoreanHash, beforeReleaseKorean } from './0570-release-korean.mjs';
+import { beforeMusic } from './0571-music.mjs';
 
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 
 test('0570 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, { before, after, reverse }] of Object.entries(releaseKoreanLayer.rows)) {
-    const source = read(file), old = beforeReleaseKorean(file, source);
+    const source = beforeMusic(file, read(file)), old = beforeReleaseKorean(file, source);
     assert.equal(releaseKoreanHash(source), after, file);
     assert.equal(releaseKoreanHash(old), before, file);
     assert.equal(beforeReleaseKorean(file, old), old, file);

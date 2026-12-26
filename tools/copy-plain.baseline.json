@@ -21234,6 +21234,8 @@
       "/settings/spicyShowHint": "sentence",
       "/settings/sound": "label",
       "/settings/soundHint": "sentence",
+      "/settings/music": "label",
+      "/settings/musicHint": "sentence",
       "/season/name/bowl": "label",
       "/season/name/moon": "label",
       "/season/act/bowl": "label",

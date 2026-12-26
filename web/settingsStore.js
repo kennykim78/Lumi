@@ -23,6 +23,7 @@ const AGE_KEY = 'lumi:ageConfirmed';
 const SPICY_OPT_OUT_KEY = 'lumi:spicyOptOut';
 const TALK_TONE_KEY = 'lumi:talk:tone';
 const SOUND_OFF_KEY = 'lumi:soundOff';
+const MUSIC_OFF_KEY = 'lumi:musicOff';
 
 export function readTalkTone() {
   try {
@@ -64,6 +65,7 @@ const DEFAULT_MIN_AGE = 15;
 let _memoryAge = null;
 let _memorySpicy = null;
 let _memorySoundOff = null;
+let _memoryMusicOff = null;
 /** 매운맛 선택을 저장하지 못했다(그동안은 메모리 값이 옛 저장값보다 우선). */
 let _spicyUnsaved = false;
 
@@ -89,6 +91,7 @@ export function clearSettings() {
   _memoryAge = null;
   _memorySpicy = null;
   _memorySoundOff = null;
+  _memoryMusicOff = null;
   _spicyUnsaved = false;
   const store = safeStorage();
   if (!store) return;
@@ -96,6 +99,7 @@ export function clearSettings() {
     store.removeItem(AGE_KEY);
     store.removeItem(SPICY_OPT_OUT_KEY);
     store.removeItem(SOUND_OFF_KEY);
+    store.removeItem(MUSIC_OFF_KEY);
     store.removeItem(TALK_TONE_KEY);
     store.removeItem(TALK_TODO_KEY);
   } catch {
@@ -189,6 +193,24 @@ export function setSoundOn(on) {
     if (on) store.removeItem(SOUND_OFF_KEY);
     else store.setItem(SOUND_OFF_KEY, '1');
     _memorySoundOff = null;
+    return true;
+  } catch { return false; /* The choice stays for this page. */ }
+}
+
+/** Background music starts on, like sound; only an explicit off is stored ('1'). */
+export function isMusicOn() {
+  if (_memoryMusicOff !== null) return !_memoryMusicOff;
+  try { return safeStorage()?.getItem(MUSIC_OFF_KEY) !== '1'; } catch { return true; }
+}
+
+export function setMusicOn(on) {
+  _memoryMusicOff = !on;
+  try {
+    const store = safeStorage();
+    if (!store) return false;
+    if (on) store.removeItem(MUSIC_OFF_KEY);
+    else store.setItem(MUSIC_OFF_KEY, '1');
+    _memoryMusicOff = null;
     return true;
   } catch { return false; /* The choice stays for this page. */ }
 }

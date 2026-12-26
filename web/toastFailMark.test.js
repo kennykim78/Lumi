@@ -45,7 +45,7 @@ test('success toast keeps the check', () => {
 
 // Every place that reports a failure with this toast passes the flag.
 const SITES = {
-  'app.js': 11,
+  'app.js': 12,
   'boardEvent.js': 1,
   'join.js': 3,
   'screens/v2-share-button.js': 1,

@@ -102,8 +102,9 @@ const EXEMPT = {
  *   새 폴백을 들이면 이 수도 같이 고친다 — 그 손질이 「삭제 훅을 달았나」를 묻는 자리다.
  *   0360 O1: +1 `identity.js:_memorySelfCal`(「나」 음력 메타 · `clearSelfMemory` 가 비운다) = 18 (면제 2 · 훅 대상 16).
  *   p4: +1 `settingsStore.js:_memorySoundOff` (`clearSettings` 가 비운다) = 19 (면제 2 · 훅 대상 17).
- *   P3: +1 `keepStore.js:_memory` (card collection and 7-day record, emptied by `clearKeep`) = 20 with the line above (exempt 2, hooked 18). */
-const INVENTORY_TOTAL = 20;
+ *   P3: +1 `keepStore.js:_memory` (card collection and 7-day record, emptied by `clearKeep`) = 20 with the line above (exempt 2, hooked 18).
+ *   Music: +1 `settingsStore.js:_memoryMusicOff` (emptied by `clearSettings`) = 21 (exempt 2, hooked 19). */
+const INVENTORY_TOTAL = 21;
 
 function functionBody(src, name, label) {
   const at = src.search(new RegExp('(?:^|\\n)(?:export\\s+)?function\\s+' + name + '\\s*\\('));

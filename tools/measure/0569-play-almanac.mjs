@@ -38,7 +38,7 @@ export function beforePlayAlmanac(file, source) {
   if (!row) return source;
   if (typeof source !== 'string') {
     if (!file.endsWith('.json')) return source;
-    const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    const current = beforeReleaseKorean(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
     if (playAlmanacHash(current) !== row.after) return source;
     return reverseTree(source, JSON.parse(current), JSON.parse(beforePlayAlmanac(file, current)));
   }

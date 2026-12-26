@@ -6,13 +6,20 @@ import { isSoundOn } from './settingsStore.js';
 
 export const SOUND_HZ = Object.freeze({ die: 800, card: 1100, drum: 180 });
 let audio = null;
+/** The one audio context of the page (music.js plays on it too); null before the first press. */
+export const audioContext = () => audio;
 const chosenOff = () => flag('v2Sound') === true && !isSoundOn();
 const enabled = () => flag('v2Sound') === true && isSoundOn();
 
 /** Call inside a press: a browser only lets sound start there. */
 export function unlockSound() {
+  if (enabled()) openAudio();
+}
+
+/** The same without the sound row, for a caller that has checked its own setting. */
+export function openAudio() {
   const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
-  if (!enabled() || !Context || globalThis.navigator?.userActivation?.hasBeenActive === false) return;
+  if (!Context || globalThis.navigator?.userActivation?.hasBeenActive === false) return;
   try {
     audio ??= new Context();
     if (audio.state !== 'running') audio.resume()?.catch?.(() => {});

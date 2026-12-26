@@ -130,6 +130,17 @@ function soundRow(soundOn) {
     `</label>`;
 }
 
+function musicRow(musicOn) {
+  if (musicOn === undefined) return '';
+  return `<label class="settings-row settings-row--toggle">` +
+    `<span class="settings-row__text">` +
+    `<span class="settings-row__label t-body">${t('settings.music')}</span>` +
+    `<span class="settings-row__hint t-caption t-faint" id="settings-music-hint">${t('settings.musicHint')}</span>` +
+    `</span>` +
+    `<input type="checkbox" role="switch" class="settings-switch" data-act="toggle-music" aria-label="${esc(t('settings.music'))}" aria-describedby="settings-music-hint"${musicOn ? ' checked' : ''}>` +
+    `</label>`;
+}
+
 export function settingsHtml(ctx) {
   const c = ctx || {};
   const rows = c.rows || {};
@@ -164,7 +175,8 @@ export function settingsHtml(ctx) {
       `</span>` +
       `<input type="checkbox" role="switch" class="settings-switch" data-act="toggle-spicy" aria-label="${esc(t('settings.spicyShow'))}" aria-describedby="settings-spicy-hint"${c.spicyOptedOut ? '' : ' checked'}>` +
       `</label>` +
-      soundRow(c.soundOn)
+      soundRow(c.soundOn) +
+      musicRow(c.musicOn)
   );
 
   const dataGroup = group(
@@ -230,6 +242,10 @@ export function mountSettings(container, ctx, handlers = {}) {
     spicy.addEventListener('change', () => handlers.onToggleSpicy(spicy.checked));
   }
 
+  const music = container.querySelector('[data-act="toggle-music"]');
+  if (music && typeof handlers.onToggleMusic === 'function') {
+    music.addEventListener('change', () => handlers.onToggleMusic(music.checked));
+  }
   const sound = container.querySelector('[data-act="toggle-sound"]');
   if (sound && typeof handlers.onToggleSound === 'function') {
     sound.addEventListener('change', () => handlers.onToggleSound(sound.checked));

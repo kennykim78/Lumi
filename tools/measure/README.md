@@ -593,6 +593,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0569-play-almanac.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0570-release-korean.mjs` | 12/26 Korean-only release (settings language row, legal dates), reversed before 0569 | fixtures/0570-release-korean.json | exact registered blocks | no screen check |
 | `0570-release-korean.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0571-music.mjs` | 12/26 background music behind v2Music (start calls, settings row, copy), reversed before 0570 | fixtures/0571-music.json | exact registered blocks | no screen check |
+| `0571-music.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0558-lane-results-1224.mjs` | 12/24 merge of the school, friend, lover, collaboration and coworker results, reversed before 0557 | fixtures/0558-lane-results-1224.json | exact registered blocks | no screen check |
 | `0558-lane-results-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0559-chart-motion.mjs` | 12/24 chart motion marks and hooks, reversed before 0558 | fixtures/0559-chart-motion.json | exact registered blocks | no screen check |

@@ -108,6 +108,8 @@ const DEFAULT_FLAGS = Object.freeze({
   // The sixth tool, the old almanac, in that turn (needs v2P1Tools). Separate so the five can go on without it.
   v2Almanac: false,
   v2Sound: false,
+  // Background music (web/music.js) and its settings row. Off until the pair is picked and its files are in the repo.
+  v2Music: false,
   // Decision and focus chats (Korean only). They stop before a result screen. Off = the current screens.
   v2DecideTalk: false,
   v2FocusTalk: false,

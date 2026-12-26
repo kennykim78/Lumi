@@ -19,12 +19,15 @@ import {
   setSpicyOptOut,
   isSoundOn,
   setSoundOn,
+  isMusicOn,
+  setMusicOn,
   clearSettings,
   readTalkTone,
   saveTalkTone,
   clearTalkTodo,
 } from './settingsStore.js';
 import { loadFlags, flag, applyFlagOverrides } from './flags.js';
+import { installMusic, leaveIntro, syncMusic } from './music.js';
 import {
   trackSessionStart,
   // (아래 installErrorReporting 은 별도 모듈 — 계측 사전 이벤트 하나만 쓴다)
@@ -8048,6 +8051,7 @@ function renderSettings() {
     },
     spicyOptedOut: isSpicyOptedOut(),
     ...(flag('v2Sound') === true ? { soundOn: isSoundOn() } : {}),
+    ...(flag('v2Music') === true ? { musicOn: isMusicOn() } : {}),
     ...(flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) ? { talkTone: readTalkTone() } : {}),
     version: ENGINE_VERSION,
   });
@@ -8064,7 +8068,8 @@ function renderSettings() {
     onTone: saveTalkTone,
     onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },
     onToggleSpicy: (checked) => { if (!setSpicyOptOut(!checked)) toast(t('error.saveFailed'), { failed: true }); },   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로
-    onToggleSound: (checked) => { if (!setSoundOn(checked)) toast(t('error.saveFailed'), { failed: true }); },
+    onToggleSound: (checked) => { if (!setSoundOn(checked)) toast(t('error.saveFailed'), { failed: true }); syncMusic(); },
+    onToggleMusic: (checked) => { if (!setMusicOn(checked)) toast(t('error.saveFailed'), { failed: true }); syncMusic(); },
     onExport: () => {
       const note = moduleEl.querySelector('[data-note="export"]');
       const ok = exportLocalData();
@@ -9750,6 +9755,7 @@ export async function boot() {
    *   (`web/errorReport.js` `sanitize` · `web/errorReport.test.js` 가 그 계약을 든다). */
   installErrorReporting();
   trackReturnIfDue(savedCount, todayStr()); // T6: 저장 보유자 익일+ 재방문
+  installMusic(); // v2Music: the first press starts it.
   initPwa(); // T7: SW 등록 + 방문 카운트 + 조건부 설치 배너(3회+·14일 스누즈)
 
   // ★ 라우팅 활성화는 온보딩/게이트 통과 후에만. hashchange 리스너를 앞에서 걸면
@@ -9771,6 +9777,7 @@ export async function boot() {
       if (location.hash === '#/birth' && document.querySelector('[data-birth-gate]')) window.history.replaceState({ ...window.history.state, birthFromGate: true }, '');
     });
     window.addEventListener('hashchange', mount);
+    leaveIntro(); // v2Music: title piece -> background piece.
     mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)
     pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only
     installHomeDayRefresh();

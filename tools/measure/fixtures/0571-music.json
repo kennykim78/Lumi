@@ -1,0 +1,138 @@
+{
+  "rows": {
+    "web/app.js": {
+      "before": "6334b97c6e8e0210115a8cf144624cc680f96d3301a16b9d0e9d8063ab0df234",
+      "after": "26c72b491eec17f601af2fc72cd8841b0f418911bc9fb0bb72eb1dba9ec4c575",
+      "reverse": [
+        [
+          "  setSpicyOptOut,\n  isSoundOn,\n  setSoundOn,\n  isMusicOn,\n  setMusicOn,\n  clearSettings,\n  readTalkTone,\n  saveTalkTone,\n  clearTalkTodo,\n} from './settingsStore.js';\nimport { loadFlags, flag, applyFlagOverrides } from './flags.js';\nimport { installMusic, leaveIntro, syncMusic } from './music.js';\nimport {\n  trackSessionStart,\n  // (아래 installErrorReporting 은 별도 모듈 — 계측 사전 이벤트 하나만 쓴다)\n",
+          "  setSpicyOptOut,\n  isSoundOn,\n  setSoundOn,\n  clearSettings,\n  readTalkTone,\n  saveTalkTone,\n  clearTalkTodo,\n} from './settingsStore.js';\nimport { loadFlags, flag, applyFlagOverrides } from './flags.js';\nimport {\n  trackSessionStart,\n  // (아래 installErrorReporting 은 별도 모듈 — 계측 사전 이벤트 하나만 쓴다)\n"
+        ],
+        [
+          "    },\n    spicyOptedOut: isSpicyOptedOut(),\n    ...(flag('v2Sound') === true ? { soundOn: isSoundOn() } : {}),\n    ...(flag('v2Music') === true ? { musicOn: isMusicOn() } : {}),\n    ...(flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) ? { talkTone: readTalkTone() } : {}),\n    version: ENGINE_VERSION,\n  });\n",
+          "    },\n    spicyOptedOut: isSpicyOptedOut(),\n    ...(flag('v2Sound') === true ? { soundOn: isSoundOn() } : {}),\n    ...(flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) ? { talkTone: readTalkTone() } : {}),\n    version: ENGINE_VERSION,\n  });\n"
+        ],
+        [
+          "    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => { if (!setSpicyOptOut(!checked)) toast(t('error.saveFailed'), { failed: true }); },   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => { if (!setSoundOn(checked)) toast(t('error.saveFailed'), { failed: true }); syncMusic(); },\n    onToggleMusic: (checked) => { if (!setMusicOn(checked)) toast(t('error.saveFailed'), { failed: true }); syncMusic(); },\n    onExport: () => {\n      const note = moduleEl.querySelector('[data-note=\"export\"]');\n      const ok = exportLocalData();\n",
+          "    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => { if (!setSpicyOptOut(!checked)) toast(t('error.saveFailed'), { failed: true }); },   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => { if (!setSoundOn(checked)) toast(t('error.saveFailed'), { failed: true }); },\n    onExport: () => {\n      const note = moduleEl.querySelector('[data-note=\"export\"]');\n      const ok = exportLocalData();\n"
+        ],
+        [
+          "   *   (`web/errorReport.js` `sanitize` · `web/errorReport.test.js` 가 그 계약을 든다). */\n  installErrorReporting();\n  trackReturnIfDue(savedCount, todayStr()); // T6: 저장 보유자 익일+ 재방문\n  installMusic(); // v2Music: the first press starts it.\n  initPwa(); // T7: SW 등록 + 방문 카운트 + 조건부 설치 배너(3회+·14일 스누즈)\n\n  // ★ 라우팅 활성화는 온보딩/게이트 통과 후에만. hashchange 리스너를 앞에서 걸면\n",
+          "   *   (`web/errorReport.js` `sanitize` · `web/errorReport.test.js` 가 그 계약을 든다). */\n  installErrorReporting();\n  trackReturnIfDue(savedCount, todayStr()); // T6: 저장 보유자 익일+ 재방문\n  initPwa(); // T7: SW 등록 + 방문 카운트 + 조건부 설치 배너(3회+·14일 스누즈)\n\n  // ★ 라우팅 활성화는 온보딩/게이트 통과 후에만. hashchange 리스너를 앞에서 걸면\n"
+        ],
+        [
+          "      if (location.hash === '#/birth' && document.querySelector('[data-birth-gate]')) window.history.replaceState({ ...window.history.state, birthFromGate: true }, '');\n    });\n    window.addEventListener('hashchange', mount);\n    leaveIntro(); // v2Music: title piece -> background piece.\n    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n",
+          "      if (location.hash === '#/birth' && document.querySelector('[data-birth-gate]')) window.history.replaceState({ ...window.history.state, birthFromGate: true }, '');\n    });\n    window.addEventListener('hashchange', mount);\n    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n"
+        ]
+      ]
+    },
+    "web/flags.js": {
+      "before": "c8d3ef0a0ddf4d6c0e5e392241f014967bfedd0dd6bb2a1af781a46157399655",
+      "after": "3fc135f83d213b80f7dfd17f952cbf8e4cbacbe3cca4794b2f7812286b98f137",
+      "reverse": [
+        [
+          "  // The sixth tool, the old almanac, in that turn (needs v2P1Tools). Separate so the five can go on without it.\n  v2Almanac: false,\n  v2Sound: false,\n  // Background music (web/music.js) and its settings row. Off until the pair is picked and its files are in the repo.\n  v2Music: false,\n  // Decision and focus chats (Korean only). They stop before a result screen. Off = the current screens.\n  v2DecideTalk: false,\n  v2FocusTalk: false,\n",
+          "  // The sixth tool, the old almanac, in that turn (needs v2P1Tools). Separate so the five can go on without it.\n  v2Almanac: false,\n  v2Sound: false,\n  // Decision and focus chats (Korean only). They stop before a result screen. Off = the current screens.\n  v2DecideTalk: false,\n  v2FocusTalk: false,\n"
+        ]
+      ]
+    },
+    "web/settingsStore.js": {
+      "before": "246e3947ca2f58b85ab744932fef6c1e07ec3f615121bc2bebc58bc1003c47cc",
+      "after": "411ee7b9b571f365cdcd740e4912968db1901cc0403a3b1adcaf64d8d5065bdc",
+      "reverse": [
+        [
+          "const SPICY_OPT_OUT_KEY = 'lumi:spicyOptOut';\nconst TALK_TONE_KEY = 'lumi:talk:tone';\nconst SOUND_OFF_KEY = 'lumi:soundOff';\nconst MUSIC_OFF_KEY = 'lumi:musicOff';\n\nexport function readTalkTone() {\n  try {\n",
+          "const SPICY_OPT_OUT_KEY = 'lumi:spicyOptOut';\nconst TALK_TONE_KEY = 'lumi:talk:tone';\nconst SOUND_OFF_KEY = 'lumi:soundOff';\n\nexport function readTalkTone() {\n  try {\n"
+        ],
+        [
+          "let _memoryAge = null;\nlet _memorySpicy = null;\nlet _memorySoundOff = null;\nlet _memoryMusicOff = null;\n/** 매운맛 선택을 저장하지 못했다(그동안은 메모리 값이 옛 저장값보다 우선). */\nlet _spicyUnsaved = false;\n\n",
+          "let _memoryAge = null;\nlet _memorySpicy = null;\nlet _memorySoundOff = null;\n/** 매운맛 선택을 저장하지 못했다(그동안은 메모리 값이 옛 저장값보다 우선). */\nlet _spicyUnsaved = false;\n\n"
+        ],
+        [
+          "  _memoryAge = null;\n  _memorySpicy = null;\n  _memorySoundOff = null;\n  _memoryMusicOff = null;\n  _spicyUnsaved = false;\n  const store = safeStorage();\n  if (!store) return;\n",
+          "  _memoryAge = null;\n  _memorySpicy = null;\n  _memorySoundOff = null;\n  _spicyUnsaved = false;\n  const store = safeStorage();\n  if (!store) return;\n"
+        ],
+        [
+          "    store.removeItem(AGE_KEY);\n    store.removeItem(SPICY_OPT_OUT_KEY);\n    store.removeItem(SOUND_OFF_KEY);\n    store.removeItem(MUSIC_OFF_KEY);\n    store.removeItem(TALK_TONE_KEY);\n    store.removeItem(TALK_TODO_KEY);\n  } catch {\n",
+          "    store.removeItem(AGE_KEY);\n    store.removeItem(SPICY_OPT_OUT_KEY);\n    store.removeItem(SOUND_OFF_KEY);\n    store.removeItem(TALK_TONE_KEY);\n    store.removeItem(TALK_TODO_KEY);\n  } catch {\n"
+        ],
+        [
+          "    return true;\n  } catch { return false; /* The choice stays for this page. */ }\n}\n\n/** Background music starts on, like sound; only an explicit off is stored ('1'). */\nexport function isMusicOn() {\n  if (_memoryMusicOff !== null) return !_memoryMusicOff;\n  try { return safeStorage()?.getItem(MUSIC_OFF_KEY) !== '1'; } catch { return true; }\n}\n\nexport function setMusicOn(on) {\n  _memoryMusicOff = !on;\n  try {\n    const store = safeStorage();\n    if (!store) return false;\n    if (on) store.removeItem(MUSIC_OFF_KEY);\n    else store.setItem(MUSIC_OFF_KEY, '1');\n    _memoryMusicOff = null;\n    return true;\n  } catch { return false; /* The choice stays for this page. */ }\n}\n",
+          "    return true;\n  } catch { return false; /* The choice stays for this page. */ }\n}\n"
+        ]
+      ]
+    },
+    "web/screens/settings.js": {
+      "before": "b073de3965ef4625bff5ffdd9eb033dbe3c176af907b28fde3d974e54678b7d4",
+      "after": "e80e45327019eaf5ceee06b37e8bbeec5ac7e1ea7f7d5e69868fec0e0ea89aa0",
+      "reverse": [
+        [
+          "    `</label>`;\n}\n\nfunction musicRow(musicOn) {\n  if (musicOn === undefined) return '';\n  return `<label class=\"settings-row settings-row--toggle\">` +\n    `<span class=\"settings-row__text\">` +\n    `<span class=\"settings-row__label t-body\">${t('settings.music')}</span>` +\n    `<span class=\"settings-row__hint t-caption t-faint\" id=\"settings-music-hint\">${t('settings.musicHint')}</span>` +\n    `</span>` +\n    `<input type=\"checkbox\" role=\"switch\" class=\"settings-switch\" data-act=\"toggle-music\" aria-label=\"${esc(t('settings.music'))}\" aria-describedby=\"settings-music-hint\"${musicOn ? ' checked' : ''}>` +\n    `</label>`;\n}\n\nexport function settingsHtml(ctx) {\n  const c = ctx || {};\n  const rows = c.rows || {};\n",
+          "    `</label>`;\n}\n\nexport function settingsHtml(ctx) {\n  const c = ctx || {};\n  const rows = c.rows || {};\n"
+        ],
+        [
+          "      `</span>` +\n      `<input type=\"checkbox\" role=\"switch\" class=\"settings-switch\" data-act=\"toggle-spicy\" aria-label=\"${esc(t('settings.spicyShow'))}\" aria-describedby=\"settings-spicy-hint\"${c.spicyOptedOut ? '' : ' checked'}>` +\n      `</label>` +\n      soundRow(c.soundOn) +\n      musicRow(c.musicOn)\n  );\n\n  const dataGroup = group(\n",
+          "      `</span>` +\n      `<input type=\"checkbox\" role=\"switch\" class=\"settings-switch\" data-act=\"toggle-spicy\" aria-label=\"${esc(t('settings.spicyShow'))}\" aria-describedby=\"settings-spicy-hint\"${c.spicyOptedOut ? '' : ' checked'}>` +\n      `</label>` +\n      soundRow(c.soundOn)\n  );\n\n  const dataGroup = group(\n"
+        ],
+        [
+          "    spicy.addEventListener('change', () => handlers.onToggleSpicy(spicy.checked));\n  }\n\n  const music = container.querySelector('[data-act=\"toggle-music\"]');\n  if (music && typeof handlers.onToggleMusic === 'function') {\n    music.addEventListener('change', () => handlers.onToggleMusic(music.checked));\n  }\n  const sound = container.querySelector('[data-act=\"toggle-sound\"]');\n  if (sound && typeof handlers.onToggleSound === 'function') {\n    sound.addEventListener('change', () => handlers.onToggleSound(sound.checked));\n",
+          "    spicy.addEventListener('change', () => handlers.onToggleSpicy(spicy.checked));\n  }\n\n  const sound = container.querySelector('[data-act=\"toggle-sound\"]');\n  if (sound && typeof handlers.onToggleSound === 'function') {\n    sound.addEventListener('change', () => handlers.onToggleSound(sound.checked));\n"
+        ]
+      ]
+    },
+    "public/index.html": {
+      "before": "3c6a11384e564263faaab8adb7a8c8939161d40fdb2302cd5f3d639ee62c8ceb",
+      "after": "300359da54d5efa6d60a59cadab90bebc626a6467d21f20e72c4854cb9aab10b",
+      "reverse": [
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/i18nClient.js\" />\n    <link rel=\"modulepreload\" href=\"../web/settingsStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/flags.js\" />\n    <link rel=\"modulepreload\" href=\"../web/music.js\" />\n    <link rel=\"modulepreload\" href=\"../web/analytics.js\" />\n    <link rel=\"modulepreload\" href=\"../web/errorReport.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/mascot.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/i18nClient.js\" />\n    <link rel=\"modulepreload\" href=\"../web/settingsStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/flags.js\" />\n    <link rel=\"modulepreload\" href=\"../web/analytics.js\" />\n    <link rel=\"modulepreload\" href=\"../web/errorReport.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/mascot.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/todayShell.js\" />\n    <link rel=\"modulepreload\" href=\"../web/tabOrigin.js\" />\n    <link rel=\"modulepreload\" href=\"../locale/ko/particles.js\" />\n    <link rel=\"modulepreload\" href=\"../web/sound.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/BirthPicker.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/DomainCard.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/leadBadge.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/OptionalFold.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Tool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/join-waiting.js\" />\n    <link rel=\"modulepreload\" href=\"../web/talkFrame.js\" />\n    <link rel=\"modulepreload\" href=\"../web/presentTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/talkQuestions.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/todayShell.js\" />\n    <link rel=\"modulepreload\" href=\"../web/tabOrigin.js\" />\n    <link rel=\"modulepreload\" href=\"../locale/ko/particles.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/BirthPicker.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/DomainCard.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/leadBadge.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/OptionalFold.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Tool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/join-waiting.js\" />\n    <link rel=\"modulepreload\" href=\"../web/sound.js\" />\n    <link rel=\"modulepreload\" href=\"../web/talkFrame.js\" />\n    <link rel=\"modulepreload\" href=\"../web/presentTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/talkQuestions.js\" />\n"
+        ]
+      ]
+    },
+    "i18n/ko.json": {
+      "before": "627fd94585796ac01b0d358dba79c5da67f4aae6d123399456a44fab229f0b13",
+      "after": "e4991bc3e2178b5f49c2ef630fde316e7218139f26311ee665069dfd2e8247c2",
+      "reverse": [
+        [
+          "    \"spicyShowHint\": \"끄면 장난스러운 매운맛 카드가 어디서도 나오지 않아요\",\n    \"sound\": \"소리와 진동\",\n    \"soundHint\": \"끄면 소리와 진동 없이 글과 그림으로만 보여 드려요\",\n    \"music\": \"배경 음악\",\n    \"musicHint\": \"화면을 보는 동안 잔잔한 음악을 들려 드려요. 소리와 진동을 끄면 음악도 함께 꺼져요\",\n    \"selfBirth\": \"내 생년월일\",\n    \"selfBirthHint\": \"오늘의 운과 궁합에 사용하는 내 생일이에요. 날짜와 달력을 확인한 뒤 저장해요. 이후 새로 계산하는 풀이에 반영돼요.\",\n    \"selfHour\": \"태어난 시 (선택)\",\n",
+          "    \"spicyShowHint\": \"끄면 장난스러운 매운맛 카드가 어디서도 나오지 않아요\",\n    \"sound\": \"소리와 진동\",\n    \"soundHint\": \"끄면 소리와 진동 없이 글과 그림으로만 보여 드려요\",\n    \"selfBirth\": \"내 생년월일\",\n    \"selfBirthHint\": \"오늘의 운과 궁합에 사용하는 내 생일이에요. 날짜와 달력을 확인한 뒤 저장해요. 이후 새로 계산하는 풀이에 반영돼요.\",\n    \"selfHour\": \"태어난 시 (선택)\",\n"
+        ]
+      ]
+    },
+    "i18n/vi.json": {
+      "before": "7b9df92a620eaa19e5ca53f8f7ce5d5a97c7dc44d3363910abab168ee99ffb85",
+      "after": "1f214b4408d26d14586c180da8deddd54156bf4a1571d1e4cbd24413adbb1ced",
+      "reverse": [
+        [
+          "    \"spicyShowHint\": \"Tắt để không hiển thị lá bài trêu đùa ở bất cứ đâu.\",\n    \"sound\": \"Âm thanh và rung\",\n    \"soundHint\": \"Tắt để chỉ hiện chữ và hình, không có âm thanh hay rung.\",\n    \"music\": \"Nhạc nền\",\n    \"musicHint\": \"Nhạc nhẹ phát khi bạn xem màn hình. Khi tắt âm thanh và rung, nhạc cũng tắt.\",\n    \"selfBirth\": \"Ngày sinh của tôi\",\n    \"selfBirthHint\": \"Đây là ngày sinh dùng để xem vận hôm nay và độ hợp. Hãy kiểm tra ngày và loại lịch rồi lưu. Thông tin sẽ được dùng cho các lần diễn giải tính mới sau đó.\",\n    \"selfHour\": \"Giờ sinh (tùy chọn)\",\n",
+          "    \"spicyShowHint\": \"Tắt để không hiển thị lá bài trêu đùa ở bất cứ đâu.\",\n    \"sound\": \"Âm thanh và rung\",\n    \"soundHint\": \"Tắt để chỉ hiện chữ và hình, không có âm thanh hay rung.\",\n    \"selfBirth\": \"Ngày sinh của tôi\",\n    \"selfBirthHint\": \"Đây là ngày sinh dùng để xem vận hôm nay và độ hợp. Hãy kiểm tra ngày và loại lịch rồi lưu. Thông tin sẽ được dùng cho các lần diễn giải tính mới sau đó.\",\n    \"selfHour\": \"Giờ sinh (tùy chọn)\",\n"
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "before": "a60a9390e7518d9cfbb7b69c835000bb15da69030dd678b99715aa1632130ecf",
+      "after": "1c1512482e594202b159b4d8f84d9df561a7083b435c0c3c3c60d92e1a85c94b",
+      "reverse": [
+        [
+          "      \"/settings/spicyShowHint\": \"sentence\",\n      \"/settings/sound\": \"label\",\n      \"/settings/soundHint\": \"sentence\",\n      \"/settings/music\": \"label\",\n      \"/settings/musicHint\": \"sentence\",\n      \"/season/name/bowl\": \"label\",\n      \"/season/name/moon\": \"label\",\n      \"/season/act/bowl\": \"label\",\n",
+          "      \"/settings/spicyShowHint\": \"sentence\",\n      \"/settings/sound\": \"label\",\n      \"/settings/soundHint\": \"sentence\",\n      \"/season/name/bowl\": \"label\",\n      \"/season/name/moon\": \"label\",\n      \"/season/act/bowl\": \"label\",\n"
+        ]
+      ]
+    },
+    "web/deleteData.test.js": {
+      "before": "4b3df900d71187e58af2b6abf5cea239bb6f8146ab8d03061011d5e2fe635f53",
+      "after": "2b8f5a81f4d077b071641fd5df34f20848a6566cf0195cecb536f0e0ce18df46",
+      "reverse": [
+        [
+          " *   새 폴백을 들이면 이 수도 같이 고친다 — 그 손질이 「삭제 훅을 달았나」를 묻는 자리다.\n *   0360 O1: +1 `identity.js:_memorySelfCal`(「나」 음력 메타 · `clearSelfMemory` 가 비운다) = 18 (면제 2 · 훅 대상 16).\n *   p4: +1 `settingsStore.js:_memorySoundOff` (`clearSettings` 가 비운다) = 19 (면제 2 · 훅 대상 17).\n *   P3: +1 `keepStore.js:_memory` (card collection and 7-day record, emptied by `clearKeep`) = 20 with the line above (exempt 2, hooked 18).\n *   Music: +1 `settingsStore.js:_memoryMusicOff` (emptied by `clearSettings`) = 21 (exempt 2, hooked 19). */\nconst INVENTORY_TOTAL = 21;\n\nfunction functionBody(src, name, label) {\n  const at = src.search(new RegExp('(?:^|\\\\n)(?:export\\\\s+)?function\\\\s+' + name + '\\\\s*\\\\('));\n",
+          " *   새 폴백을 들이면 이 수도 같이 고친다 — 그 손질이 「삭제 훅을 달았나」를 묻는 자리다.\n *   0360 O1: +1 `identity.js:_memorySelfCal`(「나」 음력 메타 · `clearSelfMemory` 가 비운다) = 18 (면제 2 · 훅 대상 16).\n *   p4: +1 `settingsStore.js:_memorySoundOff` (`clearSettings` 가 비운다) = 19 (면제 2 · 훅 대상 17).\n *   P3: +1 `keepStore.js:_memory` (card collection and 7-day record, emptied by `clearKeep`) = 20 with the line above (exempt 2, hooked 18). */\nconst INVENTORY_TOTAL = 20;\n\nfunction functionBody(src, name, label) {\n  const at = src.search(new RegExp('(?:^|\\\\n)(?:export\\\\s+)?function\\\\s+' + name + '\\\\s*\\\\('));\n"
+        ]
+      ]
+    }
+  }
+}

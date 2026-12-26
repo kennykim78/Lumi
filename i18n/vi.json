@@ -1719,6 +1719,8 @@
     "spicyShowHint": "Tắt để không hiển thị lá bài trêu đùa ở bất cứ đâu.",
     "sound": "Âm thanh và rung",
     "soundHint": "Tắt để chỉ hiện chữ và hình, không có âm thanh hay rung.",
+    "music": "Nhạc nền",
+    "musicHint": "Nhạc nhẹ phát khi bạn xem màn hình. Khi tắt âm thanh và rung, nhạc cũng tắt.",
     "selfBirth": "Ngày sinh của tôi",
     "selfBirthHint": "Đây là ngày sinh dùng để xem vận hôm nay và độ hợp. Hãy kiểm tra ngày và loại lịch rồi lưu. Thông tin sẽ được dùng cho các lần diễn giải tính mới sau đó.",
     "selfHour": "Giờ sinh (tùy chọn)",
