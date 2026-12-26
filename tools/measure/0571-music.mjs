@@ -12,14 +12,18 @@ export const musicLayer = JSON.parse(readFileSync(new URL('./fixtures/0571-music
 
 const isTree = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-// Parsed JSON: this layer only added keys, so undo exactly those and nothing that was edited since.
+// Parsed JSON: undo exactly the registered keys and values, and nothing that was edited since.
 function dropAdded(value, now, old) {
   if (!isTree(value) || !isTree(now) || !isTree(old)) return value;
   const copy = { ...value };
   for (const key of Object.keys(now)) {
     if (!(key in copy)) continue;
-    if (key in old) copy[key] = dropAdded(copy[key], now[key], old[key]);
-    else if (isDeepStrictEqual(copy[key], now[key])) delete copy[key];
+    if (key in old) {
+      // A registered changed value (a list or a text) goes back only when it is exactly the registered one.
+      const leaf = !isTree(now[key]) || !isTree(old[key]);
+      copy[key] = !leaf ? dropAdded(copy[key], now[key], old[key])
+        : isDeepStrictEqual(copy[key], now[key]) ? old[key] : copy[key];
+    } else if (isDeepStrictEqual(copy[key], now[key])) delete copy[key];
   }
   return copy;
 }

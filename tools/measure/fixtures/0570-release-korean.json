@@ -70,8 +70,12 @@
     },
     "content/ko/legal.json": {
       "before": "58b86dc1bfddd34e59eed123ad2b497ca545ba22a564fb472467864aae2d1f06",
-      "after": "9005865e351a68746242d5ae6a7e2ed6e042992b5de6bb3f2e98486de3bcd8d9",
+      "after": "914a98691038aa48ad9077178c21a5a6dcc0ee804fc7852bc290450369745e76",
       "reverse": [
+        [
+          "구간 등). 사용통계를 위해 Google Analytics가 임의의 방문자 번호를 만들고, 접속 주소로 대략적인 지역을 추정합니다. 정확한 위치는 수집하지 않습니다. (7)",
+          "구간 등). (7)"
+        ],
         [
           "  \"privacy\": {\n    \"updatedAt\": \"2026-12-26\",\n",
           "  \"privacy\": {\n    \"updatedAt\": \"2026-12-23\",\n"
