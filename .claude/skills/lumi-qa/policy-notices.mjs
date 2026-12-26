@@ -412,6 +412,11 @@ export const PROMISE_INSTRUMENTS = [
     claim: 'a birth date typed by an invited person is saved under the inviter and shown to the inviter',
     instrument: 'tools/mock-save-share-parity.test.mjs', measurable: true,
     note: 'measures the mock that follows api/save.php (invite, upgrade, list), not the live server' },
+  { id: 'ga-visitor-region', needle: 'Google Analytics가 임의의 방문자 번호를 만들고, 접속 주소로 대략적인 지역을 추정합니다',
+    claim: 'Google Analytics makes a random visitor number and guesses a rough region from the address',
+    instrument: null, measurable: false, note: 'happens inside Google Analytics; no test here can see it' },
+  { id: 'no-exact-location', needle: '정확한 위치는 수집하지 않습니다', claim: 'the exact location is not collected',
+    instrument: 'web/policyClaims.test.js', measurable: true, note: 'web source text only, not the Android shell' },
   { id: 'contact', needle: '문의는 아래로 연락해 주세요', claim: '문의 연락처를 준다',
     instrument: null, measurable: false, note: 'contact details are in the text since 12/25; whether mail is answered cannot be measured here' },
 ];
@@ -462,6 +467,7 @@ export const PROMISE_PROBES = Object.freeze({
   'tab-record': /sessionStorage/,
   'invited-birth-saved': /save\('upgrade'[\s\S]*people\[0\]\.birth, '1992-03-04'/,
   'play-key-hashed': /hash\\\('sha256', \\\$key\\\)/,
+  'no-exact-location': /geolocation/,
   'delete-server-now': /action=delete|ownerId/,
   'no-sale': /origin|출처|제3자/,
   'processors': /GA4|gtag|googletagmanager|analytics/i,
@@ -485,7 +491,8 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 41;
+export const PROMISE_SENTENCE_BASELINE = 43;
+// 41 to 43 (2026-12-26, Kenny's answer 3): the Google Analytics text. Registered: ga-visitor-region, no-exact-location.
 // 40 to 41 (2026-12-25, Kenny item 11): the birth date an invited person types. Registered: invited-birth-saved.
 // 30 to 40 (2026-12-25, Kenny decision 1 and the balloon sentence; counted by countPolicySentences): request limit, tab record,
 //   room play key, delete request and retry, the 1-year rule. Registered: delete-retry, people-1-year, ip-2-hours, tab-record, play-key-hashed.

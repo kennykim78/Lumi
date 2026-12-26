@@ -102,6 +102,16 @@ test('PC2 ★「계정·전화번호·실명 등을 수집하지 않으며 로�
   assert.ok(types.size > 0, `입력 타입을 하나도 못 찾았다 — 자가 아무것도 안 보고 있다(파일 ${files.length}개)`);
 });
 
+test('policy "정확한 위치는 수집하지 않습니다": no shipped web file asks the browser for a location', () => {
+  // Sees source text only. Not seen: the Android shell (own branch), what Google Analytics works out from the address.
+  const files = ['web', 'engine', 'public'].flatMap((d) => readdirSync(pjoin(ROOT, d), { recursive: true })
+    .map((f) => `${d}/${String(f).replaceAll('\\', '/')}`).filter((f) => /\.(js|mjs|html)$/.test(f) && !/\.test\./.test(f)));
+  const asks = (src) => /geolocation/i.test(src);
+  assert.ok(files.includes('web/app.js') && files.includes('public/index.html'), `the file list is broken (${files.length})`);
+  assert.ok(asks('navigator.geolocation.getCurrentPosition(f)'), 'the check itself is blind');
+  assert.deepEqual(files.filter((f) => asks(read(f))), []);
+});
+
 test('PC3 ★「기기를 변경하거나 저장소를 초기화하면 저장한 사람이 새 기기로 이전되지 않습니다」', () => {
   savePerson({ nickname: '지훈', birth: '1990-01-01' });
   assert.equal(listPeople().length, 1, '저장이 안 됐다 — 전제가 깨졌다');
