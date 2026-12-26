@@ -30,6 +30,7 @@ import {
 } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { flag, loadFlags } from './flags.js';
+import { friendJoinSound, installTapSound } from './sound.js';
 import { loadEnginePack, loadDiscoveryPack } from './contentClient.js';
 // CW-C W-B: 발견 경험 블록(C-2 왜? · C-6 내일 예고). 게스트 보드는 host(app.js)와 **대칭**으로
 //   같은 헬퍼·같은 근거(combo)·같은 salt 를 쓴다 — 두 표면의 문구가 갈리지 않게.
@@ -617,6 +618,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     window.addEventListener('pageshow', onPageShow);
   }
 
+  const soundJoin = friendJoinSound();
   function startGuestPoll() {
   stopGuestPoll();
   _guestPoll = startPolling(async () => {
@@ -660,6 +662,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
       }
       hasRoster = true;
       latestRoom = room;
+      soundJoin(room.members);
       renderWaiting();
       // Back ignores only an opening that had already happened: one that arrives later is followed once.
       if (leftBoard) {
@@ -1411,6 +1414,7 @@ export async function boot() {
   const flagsReady = loadFlags(getCountry());
   await Promise.all([i18nReady, flagsReady]);
   if (!isI18nReady()) { if (window.__boot) window.__boot.fail(); return; }
+  installTapSound(); // v2Sound
   primeGuestMinAge(); // (180) 나라가 정해진 직후 하한을 미리 읽는다(제출 때 기다림 0 · 실패 = 폴백 · throw 0)
   document.documentElement.lang = getLanguage();
   trackSessionStart({ language: getLanguage(), via: 'web_join' });

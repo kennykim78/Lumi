@@ -4,6 +4,7 @@
 import { face, prop, endArt, daySun, seatFace as faceName } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 import { showHold } from './hold.js';
+import { playSound } from '../../sound.js';
 
 const LOCK = '<svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">'
   + '<path fill="none" stroke="var(--mascot-moon-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M15 22v-6q0-9 9-9t9 9v6"/>'
@@ -105,6 +106,7 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
   }
   function showPerson(seat) {
     if (!people[seat].ready) return showNoBirthday(seat, showPick);
+    playSound('result');
     showDeck({ cards: cardsOf(seat), at: 0, title: t('person.title', { name: people[seat].name }), seat, first: showPick });
   }
 
@@ -269,6 +271,7 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
   function showCards(seat, { done, back }) {
     const missing = pair ? people.findIndex(p => !p.ready) : (people[seat].ready ? -1 : seat);
     if (missing >= 0) return showNoBirthday(missing, done, back);
+    playSound('result');
     const title = pair ? t('pair.title') : t('person.title', { name: people[seat].name });
     showDeck({ cards: pair ? duoCards() : cardsOf(seat), at: 0, title, seat, first: back, before: 1, done });
   }
@@ -308,6 +311,7 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
     if (!pair) return showPick();
     const missing = people.findIndex(p => !p.ready);
     if (missing >= 0) return showNoBirthday(missing, () => showSum(0), onBack);
+    playSound('result');
     showDeck({ cards: duoCards(), at: 0, title: t('pair.title'), seat: 0, first: onBack });
   }
 

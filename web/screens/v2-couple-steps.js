@@ -75,7 +75,7 @@ import { v2ShareButton } from './v2-share-button.js';
 /* ★두 사람 방 진입 손잡이(0364 DR3 · 판 RC27-Q 19i) — 플래그 + 방 주소. v2-room.js 는 이 파일의 partnerOf 를 불러 서로 물린다 →
    ROOM_HASH 는 그리는 순간에만 읽는다(모듈 위쪽 0). */
 import { flag, v2ArtRun } from '../flags.js';
-import { SOUND_HZ, effect, unlockSound } from '../sound.js';
+import { SOUND_HZ, effect, playSound, unlockSound } from '../sound.js';
 import { ROOM_HASH } from './v2-room.js';
 /* ★12-M(판 RC34-X) — 걸음 ② 입구의 카드 같이 열기. room.reveal 이 있을 때만 닿는다(플래그 v2PairReveal 켜짐 ∧ 두 사람 방). */
 import { mountRevealStep } from './v2-room-reveal-view.js';
@@ -1574,6 +1574,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
         }
       };
       applyRevealed = () => {
+        if (s.getAttribute(REVEAL_ATTR) === 'busy' && s.isConnected !== false) playSound('result'); // a press only, never a restored result
         swapOrb('acted');
         progress.hidden = true;
         touch.hidden = true;

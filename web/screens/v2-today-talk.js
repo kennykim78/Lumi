@@ -15,6 +15,7 @@ import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { loadTalkPack, loadTalkCardsPack, loadWordingsPack } from '../v2Pack.js';
 import { WORDING_GROUPS, rowsOf, withDayWordings } from '../dayWordings.js';
 import { flag } from '../flags.js';
+import { playSound } from '../sound.js';
 import { SEASON_TOOLS } from '../seasonTool.js';
 import { EVENTS, track } from '../analytics.js';
 
@@ -321,7 +322,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   const topicQuestion = first => [first && extras ? extras.firstQuestion() : t('v2talk.topicQuestion'), first && !extras?.firstAsksPick() ? t('v2talk.topicTap') : ''].filter(Boolean).join(' ');
   function advance(step, patch = {}) {
     state = { ...state, ...patch, step }; persist(); paint(true, true);
-    if (step === 'result') track(EVENTS.TODAY_TALK_FINISH);
+    if (step === 'result') { playSound('result'); track(EVENTS.TODAY_TALK_FINISH); }
   }
   // Chosen but unconfirmed cards come first, the rest follow in fan order.
   function ensurePicks(chosen) {

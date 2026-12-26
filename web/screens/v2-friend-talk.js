@@ -7,7 +7,7 @@ import { SELF_SLOT, fillSelfSlot, resolveParticles } from '../../locale/ko/parti
 import { elementWheel, givingArrows, needCells, nineCells, starCells, stepStair, valueBars } from '../ui/charts.js';
 import { animateCharts } from '../ui/chartMotion.js';
 import { readAction, setScene } from '../actionStore.js';
-import { SOUND_HZ, effect, unlockSound } from '../sound.js';
+import { SOUND_HZ, effect, playSound, unlockSound } from '../sound.js';
 import { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, starTurn, throwDice } from '../friendTalk.js';
 import { identities } from '../pairGroupResult.js';
 import { axisDirection } from '../signal.js';
@@ -237,7 +237,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   function advance(step, patch = {}, motion) { state = { ...state, ...patch, step }; save(); paint(true, motion); }
   function roll() { state.dice = throwDice(pairId, when); save(true); }
   // `left` = the chat was left for the result without keeping a die; the first die is used then.
-  function finish(motion, left) { roll(); state.keep ??= 0; advance('result', { left }, motion); }
+  function finish(motion, left) { roll(); state.keep ??= 0; advance('result', { left }, motion); playSound('result'); }
   // Nameless friend: the label is the placeholder, so no sentence may address it.
   const named = () => labels.them !== t('v2steps.namePlaceholder');
   const job = face => copy(diceFaces(state.kind, paired, state.set && { pairId, when })[face]);

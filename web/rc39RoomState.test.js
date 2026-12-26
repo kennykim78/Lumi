@@ -213,6 +213,7 @@ test('ROOM-4 실제 호스트 함수: 첫 로딩부터 aria 잠금, 기존 2500m
     const deps = { el, ...room, _partyLiveRoom: null, isSpicyOptedOut: () => false, SPICY_INITIAL: false, flag: () => false,
       ConnectionBanner: () => ({ el: el('div'), hide() {}, show() {} }),
       setCleanup() {}, chainCleanup() {}, renderQrTo() {}, joinUrlFor: () => '', POLL_INTERVAL_MS: 2500, MIN_BOARD_MEMBERS: 2,
+      friendJoinSound: () => () => {}, playSound: () => false, // 0574: no sound in this test
       OFFLINE_FAIL_THRESHOLD: 3, getRoom() {}, startPolling: (_fn, opts) => { window.pollOptions = opts; return { stop() {}, poke() {} }; },
       toPartyRosterMembers: (ms, hostId) => ms.map(m => ({ initial: m.nickname[0], name:m.nickname, isHost:m.id === hostId })),
     };

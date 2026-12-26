@@ -34,6 +34,7 @@ import {
 } from './v2-room.js';
 /* ★방 「상대의 오늘 보기 ›」 왕복의 메모리 손 — 방에 돌아오면 놓는다(0364 §16 DR2 ② · 상대 정보가 메모리에 남아 다른 면으로 새지 않게). */
 import { dropCoupleScene, takeHeldFace } from '../v2CoupleHold.js';
+import { playSound } from '../sound.js';
 
 /** 폴링 간격(호스트 · v1 소프트잠금과 같다) · 연결 배너 문턱(O5 와 같다). */
 const POLL_INTERVAL_MS = 2500;
@@ -346,6 +347,7 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
       return;
     }
     const wasHalf = shown === 'half';
+    if (wasHalf) playSound('friend');
     if (handle) handle.stop();                            // 두 사람이 섰다 — 더 읽을 것이 없다(누수 0)
     banner.hide();
     const view = roomStepsView({

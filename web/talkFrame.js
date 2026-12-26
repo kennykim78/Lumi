@@ -21,6 +21,7 @@ import { t, getLanguage } from './i18nClient.js';
 import { readAction, setScene } from './actionStore.js';
 import { readTalkTone, saveTalkTone } from './settingsStore.js';
 import { TALK_TONES } from './todayTalk.js';
+import { playSound } from './sound.js';
 import { ensureV2Styles, backButton } from './screens/v2-skeleton-bits.js';
 import { TALK_STYLES, text, button, bubble, mine, questionControls } from './ui/talkQuestions.js';
 
@@ -115,7 +116,8 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   const still = () => typeof globalThis.matchMedia !== 'function';
   const wait = ms => new Promise(done => setTimeout(done, ms));
   let turn = 0;   // any newer tap or repaint drops the waits still running
-  function update(patch) { turn++; state = { ...state, ...patch }; save(); paint(true, 'in'); }
+  const chime = patch => { if (patch.view === 'result') playSound('result'); };
+  function update(patch) { turn++; state = { ...state, ...patch }; save(); paint(true, 'in'); chime(patch); }
   // The mock's turn: the press, then my line, then the reply, then the next question.
   async function answered(step, value, patch, control, again = false) {
     if (still()) { update(patch); return; }
@@ -126,7 +128,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     await wait(230); if (left()) return;
     root.setAttribute('data-talk-motion', 'turn'); act.textContent = '';
     mine(log, value === null ? t('v2friendtalk.skip') : step.say(value));
-    if (again) { await wait(300); if (!left()) paint(true, 'ask'); return; }
+    if (again) { await wait(300); if (!left()) { paint(true, 'ask'); chime(patch); } return; }
     await wait(260); if (left()) return;
     const line = value === null ? play.skipReply : step.reply(value);
     if (line) bubble(log, line, speaker);

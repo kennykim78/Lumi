@@ -28,6 +28,7 @@ import {
 } from './settingsStore.js';
 import { loadFlags, flag, applyFlagOverrides } from './flags.js';
 import { installMusic, leaveIntro, syncMusic } from './music.js';
+import { friendJoinSound, installTapSound, playSound } from './sound.js';
 import {
   trackSessionStart,
   // (아래 installErrorReporting 은 별도 모듈 — 계측 사전 이벤트 하나만 쓴다)
@@ -6671,6 +6672,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
   applyFriendChoice();
 
   // 폴링: 로스터 실시간 갱신. 이탈/reveal 시 stop(누수 0).
+  const soundJoin = friendJoinSound();
   const handle = startPolling(async () => {
     const room = await getRoom(roomId);
     // A failed get counts toward the retry banner; only "room gone" ends the polling.
@@ -6701,6 +6703,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       applyFriendChoice(); // another tab may have changed or locked it
       // 로스터 표시행(아바타 이니셜+표시명+호스트 배지). 표시명=닉네임 또는 익명(Roster 규칙 동일).
       const rosterMembers = toPartyRosterMembers(room.members, room.hostId);
+      soundJoin(room.members);
       // 소환 line(호스트 최고 케미 zodiac/element 표시 라벨) — host birth 있을 때만. 없으면 소환 카드 생략.
       let summon = null;
       const host = room.members.find(m => m && m.id === room.hostId);
@@ -6785,6 +6788,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
      *   ⚠️문서 세션 단위 가드다 — 탭을 새로 열면 다시 한 번 쏜다(그건 다른 세션이다). */
     if (!_boardGenerated.has(roomId)) {
       _boardGenerated.add(roomId);
+      playSound('result'); // the host's phone only: the guests' phones lie next to it
       trackBoardGenerate(latestRoom.members.length);
     }
     markCoreComplete(); // 보드 열기 도달 → drop_off 해제
@@ -9758,6 +9762,7 @@ export async function boot() {
   installErrorReporting();
   trackReturnIfDue(savedCount, todayStr()); // T6: 저장 보유자 익일+ 재방문
   installMusic(); // v2Music: the first press starts it.
+  installTapSound(); // v2Sound
   initPwa(); // T7: SW 등록 + 방문 카운트 + 조건부 설치 배너(3회+·14일 스누즈)
 
   // ★ 라우팅 활성화는 온보딩/게이트 통과 후에만. hashchange 리스너를 앞에서 걸면

@@ -1,0 +1,186 @@
+{
+  "rows": {
+    "public/index.html": {
+      "before": "300359da54d5efa6d60a59cadab90bebc626a6467d21f20e72c4854cb9aab10b",
+      "after": "dd8a9dc1632f5f43afbda56dcba08a89fee9c0f4cba57d3761f8911f23e27b6a",
+      "reverse": [
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/flags.js\" />\n    <link rel=\"modulepreload\" href=\"../web/music.js\" />\n    <link rel=\"modulepreload\" href=\"../web/sound.js\" />\n    <link rel=\"modulepreload\" href=\"../web/analytics.js\" />\n    <link rel=\"modulepreload\" href=\"../web/errorReport.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/flags.js\" />\n    <link rel=\"modulepreload\" href=\"../web/music.js\" />\n    <link rel=\"modulepreload\" href=\"../web/analytics.js\" />\n    <link rel=\"modulepreload\" href=\"../web/errorReport.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/tabOrigin.js\" />\n    <link rel=\"modulepreload\" href=\"../locale/ko/particles.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/BirthPicker.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/DomainCard.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/tabOrigin.js\" />\n    <link rel=\"modulepreload\" href=\"../locale/ko/particles.js\" />\n    <link rel=\"modulepreload\" href=\"../web/sound.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/BirthPicker.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/DomainCard.js\" />\n"
+        ]
+      ]
+    },
+    "web/app.js": {
+      "before": "23a9b5ef90e68428af683a0cebf407f08ebff4b262ec15a11afbcdc2a648f816",
+      "after": "cf7345556cd08e3dd9aa79f1a03b6c6208fd8727c781b45d06d5920b76da458a",
+      "reverse": [
+        [
+          "import { loadFlags, flag, applyFlagOverrides } from './flags.js';\nimport { installMusic, leaveIntro, syncMusic } from './music.js';\nimport { friendJoinSound, installTapSound, playSound } from './sound.js';\nimport {\n  trackSessionStart,\n",
+          "import { loadFlags, flag, applyFlagOverrides } from './flags.js';\nimport { installMusic, leaveIntro, syncMusic } from './music.js';\nimport {\n  trackSessionStart,\n"
+        ],
+        [
+          "\n  // 폴링: 로스터 실시간 갱신. 이탈/reveal 시 stop(누수 0).\n  const soundJoin = friendJoinSound();\n  const handle = startPolling(async () => {\n    const room = await getRoom(roomId);\n",
+          "\n  // 폴링: 로스터 실시간 갱신. 이탈/reveal 시 stop(누수 0).\n  const handle = startPolling(async () => {\n    const room = await getRoom(roomId);\n"
+        ],
+        [
+          "      // 로스터 표시행(아바타 이니셜+표시명+호스트 배지). 표시명=닉네임 또는 익명(Roster 규칙 동일).\n      const rosterMembers = toPartyRosterMembers(room.members, room.hostId);\n      soundJoin(room.members);\n      // 소환 line(호스트 최고 케미 zodiac/element 표시 라벨) — host birth 있을 때만. 없으면 소환 카드 생략.\n      let summon = null;\n",
+          "      // 로스터 표시행(아바타 이니셜+표시명+호스트 배지). 표시명=닉네임 또는 익명(Roster 규칙 동일).\n      const rosterMembers = toPartyRosterMembers(room.members, room.hostId);\n      // 소환 line(호스트 최고 케미 zodiac/element 표시 라벨) — host birth 있을 때만. 없으면 소환 카드 생략.\n      let summon = null;\n"
+        ],
+        [
+          "    if (!_boardGenerated.has(roomId)) {\n      _boardGenerated.add(roomId);\n      playSound('result'); // the host's phone only: the guests' phones lie next to it\n      trackBoardGenerate(latestRoom.members.length);\n    }\n",
+          "    if (!_boardGenerated.has(roomId)) {\n      _boardGenerated.add(roomId);\n      trackBoardGenerate(latestRoom.members.length);\n    }\n"
+        ],
+        [
+          "  trackReturnIfDue(savedCount, todayStr()); // T6: 저장 보유자 익일+ 재방문\n  installMusic(); // v2Music: the first press starts it.\n  installTapSound(); // v2Sound\n  initPwa(); // T7: SW 등록 + 방문 카운트 + 조건부 설치 배너(3회+·14일 스누즈)\n\n",
+          "  trackReturnIfDue(savedCount, todayStr()); // T6: 저장 보유자 익일+ 재방문\n  installMusic(); // v2Music: the first press starts it.\n  initPwa(); // T7: SW 등록 + 방문 카운트 + 조건부 설치 배너(3회+·14일 스누즈)\n\n"
+        ]
+      ]
+    },
+    "web/join.js": {
+      "before": "173e2f2cfdd21819b6f6274f1d02d7f763df220088233dea0d88da2ad0add713",
+      "after": "01a88876f76cd393c0c6ff2048215e9e611ab5ab69ba311f731a5d6f7d0e29a3",
+      "reverse": [
+        [
+          "import { startPolling } from './poller.js';\nimport { flag, loadFlags } from './flags.js';\nimport { friendJoinSound, installTapSound } from './sound.js';\nimport { loadEnginePack, loadDiscoveryPack } from './contentClient.js';\n// CW-C W-B: 발견 경험 블록(C-2 왜? · C-6 내일 예고). 게스트 보드는 host(app.js)와 **대칭**으로\n",
+          "import { startPolling } from './poller.js';\nimport { flag, loadFlags } from './flags.js';\nimport { loadEnginePack, loadDiscoveryPack } from './contentClient.js';\n// CW-C W-B: 발견 경험 블록(C-2 왜? · C-6 내일 예고). 게스트 보드는 host(app.js)와 **대칭**으로\n"
+        ],
+        [
+          "  }\n\n  const soundJoin = friendJoinSound();\n  function startGuestPoll() {\n  stopGuestPoll();\n",
+          "  }\n\n  function startGuestPoll() {\n  stopGuestPoll();\n"
+        ],
+        [
+          "      hasRoster = true;\n      latestRoom = room;\n      soundJoin(room.members);\n      renderWaiting();\n      // Back ignores only an opening that had already happened: one that arrives later is followed once.\n",
+          "      hasRoster = true;\n      latestRoom = room;\n      renderWaiting();\n      // Back ignores only an opening that had already happened: one that arrives later is followed once.\n"
+        ],
+        [
+          "  await Promise.all([i18nReady, flagsReady]);\n  if (!isI18nReady()) { if (window.__boot) window.__boot.fail(); return; }\n  installTapSound(); // v2Sound\n  primeGuestMinAge(); // (180) 나라가 정해진 직후 하한을 미리 읽는다(제출 때 기다림 0 · 실패 = 폴백 · throw 0)\n  document.documentElement.lang = getLanguage();\n",
+          "  await Promise.all([i18nReady, flagsReady]);\n  if (!isI18nReady()) { if (window.__boot) window.__boot.fail(); return; }\n  primeGuestMinAge(); // (180) 나라가 정해진 직후 하한을 미리 읽는다(제출 때 기다림 0 · 실패 = 폴백 · throw 0)\n  document.documentElement.lang = getLanguage();\n"
+        ]
+      ]
+    },
+    "web/play/screens/ending.js": {
+      "before": "681b510250cccfbca0fc6500bb0fea081496e7a236328252fd1af73748b71208",
+      "after": "0d0be7bf48a73b17f1516297053ade0e515c46a412d1ea7c95eda85d4aeacced",
+      "reverse": [
+        [
+          "import { lobbyText } from './lobby.js';\nimport { showHold } from './hold.js';\nimport { playSound } from '../../sound.js';\n\nconst LOCK = '<svg viewBox=\"0 0 48 48\" width=\"36\" height=\"36\" aria-hidden=\"true\">'\n",
+          "import { lobbyText } from './lobby.js';\nimport { showHold } from './hold.js';\n\nconst LOCK = '<svg viewBox=\"0 0 48 48\" width=\"36\" height=\"36\" aria-hidden=\"true\">'\n"
+        ],
+        [
+          "  function showPerson(seat) {\n    if (!people[seat].ready) return showNoBirthday(seat, showPick);\n    playSound('result');\n    showDeck({ cards: cardsOf(seat), at: 0, title: t('person.title', { name: people[seat].name }), seat, first: showPick });\n  }\n",
+          "  function showPerson(seat) {\n    if (!people[seat].ready) return showNoBirthday(seat, showPick);\n    showDeck({ cards: cardsOf(seat), at: 0, title: t('person.title', { name: people[seat].name }), seat, first: showPick });\n  }\n"
+        ],
+        [
+          "    const missing = pair ? people.findIndex(p => !p.ready) : (people[seat].ready ? -1 : seat);\n    if (missing >= 0) return showNoBirthday(missing, done, back);\n    playSound('result');\n    const title = pair ? t('pair.title') : t('person.title', { name: people[seat].name });\n    showDeck({ cards: pair ? duoCards() : cardsOf(seat), at: 0, title, seat, first: back, before: 1, done });\n",
+          "    const missing = pair ? people.findIndex(p => !p.ready) : (people[seat].ready ? -1 : seat);\n    if (missing >= 0) return showNoBirthday(missing, done, back);\n    const title = pair ? t('pair.title') : t('person.title', { name: people[seat].name });\n    showDeck({ cards: pair ? duoCards() : cardsOf(seat), at: 0, title, seat, first: back, before: 1, done });\n"
+        ],
+        [
+          "    const missing = people.findIndex(p => !p.ready);\n    if (missing >= 0) return showNoBirthday(missing, () => showSum(0), onBack);\n    playSound('result');\n    showDeck({ cards: duoCards(), at: 0, title: t('pair.title'), seat: 0, first: onBack });\n  }\n",
+          "    const missing = people.findIndex(p => !p.ready);\n    if (missing >= 0) return showNoBirthday(missing, () => showSum(0), onBack);\n    showDeck({ cards: duoCards(), at: 0, title: t('pair.title'), seat: 0, first: onBack });\n  }\n"
+        ]
+      ]
+    },
+    "web/rc39RoomState.test.js": {
+      "before": "8bfd5ab49d8653aa48fac6e59871c37b00b3cab49277612a10f85dcd52d1d7fb",
+      "after": "63dfa46721241b529dd2f47fbfa13f6ff65abaf6b9c1321a33d67dcc9e3d9091",
+      "reverse": [
+        [
+          "      ConnectionBanner: () => ({ el: el('div'), hide() {}, show() {} }),\n      setCleanup() {}, chainCleanup() {}, renderQrTo() {}, joinUrlFor: () => '', POLL_INTERVAL_MS: 2500, MIN_BOARD_MEMBERS: 2,\n      friendJoinSound: () => () => {}, playSound: () => false, // 0574: no sound in this test\n      OFFLINE_FAIL_THRESHOLD: 3, getRoom() {}, startPolling: (_fn, opts) => { window.pollOptions = opts; return { stop() {}, poke() {} }; },\n      toPartyRosterMembers: (ms, hostId) => ms.map(m => ({ initial: m.nickname[0], name:m.nickname, isHost:m.id === hostId })),\n",
+          "      ConnectionBanner: () => ({ el: el('div'), hide() {}, show() {} }),\n      setCleanup() {}, chainCleanup() {}, renderQrTo() {}, joinUrlFor: () => '', POLL_INTERVAL_MS: 2500, MIN_BOARD_MEMBERS: 2,\n      OFFLINE_FAIL_THRESHOLD: 3, getRoom() {}, startPolling: (_fn, opts) => { window.pollOptions = opts; return { stop() {}, poke() {} }; },\n      toPartyRosterMembers: (ms, hostId) => ms.map(m => ({ initial: m.nickname[0], name:m.nickname, isHost:m.id === hostId })),\n"
+        ]
+      ]
+    },
+    "web/screens/v2-couple-steps.js": {
+      "before": "f1aba83805efff7e76b35749040a333e912f143bd6a793dcc939c9613388da8b",
+      "after": "1cc7bb68e28a09dde44aab55070ed52543bc547bf07f98a2326427a367c29b0e",
+      "reverse": [
+        [
+          "   ROOM_HASH 는 그리는 순간에만 읽는다(모듈 위쪽 0). */\nimport { flag, v2ArtRun } from '../flags.js';\nimport { SOUND_HZ, effect, playSound, unlockSound } from '../sound.js';\nimport { ROOM_HASH } from './v2-room.js';\n/* ★12-M(판 RC34-X) — 걸음 ② 입구의 카드 같이 열기. room.reveal 이 있을 때만 닿는다(플래그 v2PairReveal 켜짐 ∧ 두 사람 방). */\n",
+          "   ROOM_HASH 는 그리는 순간에만 읽는다(모듈 위쪽 0). */\nimport { flag, v2ArtRun } from '../flags.js';\nimport { SOUND_HZ, effect, unlockSound } from '../sound.js';\nimport { ROOM_HASH } from './v2-room.js';\n/* ★12-M(판 RC34-X) — 걸음 ② 입구의 카드 같이 열기. room.reveal 이 있을 때만 닿는다(플래그 v2PairReveal 켜짐 ∧ 두 사람 방). */\n"
+        ],
+        [
+          "      };\n      applyRevealed = () => {\n        if (s.getAttribute(REVEAL_ATTR) === 'busy' && s.isConnected !== false) playSound('result'); // a press only, never a restored result\n        swapOrb('acted');\n        progress.hidden = true;\n",
+          "      };\n      applyRevealed = () => {\n        swapOrb('acted');\n        progress.hidden = true;\n"
+        ]
+      ]
+    },
+    "web/screens/v2-friend-talk.js": {
+      "before": "d893702232443c0a681bcbce927f86ecdb517db7d5e3426e0e60e910ca91e7db",
+      "after": "876cffa259169f7e737d39512d43eb420c20b553f7c43fd2c90b62acd28b4155",
+      "reverse": [
+        [
+          "import { animateCharts } from '../ui/chartMotion.js';\nimport { readAction, setScene } from '../actionStore.js';\nimport { SOUND_HZ, effect, playSound, unlockSound } from '../sound.js';\nimport { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, starTurn, throwDice } from '../friendTalk.js';\nimport { identities } from '../pairGroupResult.js';\n",
+          "import { animateCharts } from '../ui/chartMotion.js';\nimport { readAction, setScene } from '../actionStore.js';\nimport { SOUND_HZ, effect, unlockSound } from '../sound.js';\nimport { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, starTurn, throwDice } from '../friendTalk.js';\nimport { identities } from '../pairGroupResult.js';\n"
+        ],
+        [
+          "  function roll() { state.dice = throwDice(pairId, when); save(true); }\n  // `left` = the chat was left for the result without keeping a die; the first die is used then.\n  function finish(motion, left) { roll(); state.keep ??= 0; advance('result', { left }, motion); playSound('result'); }\n  // Nameless friend: the label is the placeholder, so no sentence may address it.\n  const named = () => labels.them !== t('v2steps.namePlaceholder');\n",
+          "  function roll() { state.dice = throwDice(pairId, when); save(true); }\n  // `left` = the chat was left for the result without keeping a die; the first die is used then.\n  function finish(motion, left) { roll(); state.keep ??= 0; advance('result', { left }, motion); }\n  // Nameless friend: the label is the placeholder, so no sentence may address it.\n  const named = () => labels.them !== t('v2steps.namePlaceholder');\n"
+        ]
+      ]
+    },
+    "web/screens/v2-group-talk.js": {
+      "before": "52856fda95f07d3d3258eb6e337559deb19d94589cd54d34aecf8a8a9444185b",
+      "after": "cea3c8d2199c6a0bbf05887b895d358df8f618490051227a5e81b26025fbe450",
+      "reverse": [
+        [
+          "import { MOODS, groupPackReady, kindOrder, nextQuestion, sajuAnswer, sameGuess, tally } from '../groupTalk.js';\nimport { flag } from '../flags.js';\nimport { SOUND_HZ, effect, playSound, unlockSound } from '../sound.js';\nimport { pairDice, pairTopic, closingKey, pairPackReady } from '../groupPair.js';\nimport { ensureV2Styles } from './v2-skeleton-bits.js';\n",
+          "import { MOODS, groupPackReady, kindOrder, nextQuestion, sajuAnswer, sameGuess, tally } from '../groupTalk.js';\nimport { flag } from '../flags.js';\nimport { SOUND_HZ, effect, unlockSound } from '../sound.js';\nimport { pairDice, pairTopic, closingKey, pairPackReady } from '../groupPair.js';\nimport { ensureV2Styles } from './v2-skeleton-bits.js';\n"
+        ],
+        [
+          "    state.results = [...state.results, { match: result.match }];\n    me(same ? copy('votes', { count: picked }) : roster.find(m => m.id === picked)?.name || copy('tie'));\n    go('result'); playSound('result');\n  }\n  function countdown() {\n",
+          "    state.results = [...state.results, { match: result.match }];\n    me(same ? copy('votes', { count: picked }) : roster.find(m => m.id === picked)?.name || copy('tie'));\n    go('result');\n  }\n  function countdown() {\n"
+        ]
+      ]
+    },
+    "web/screens/v2-room-view.js": {
+      "before": "a84bbac556b2487cfb41c59f9375bab206d71e66b49fd934fde11b218ef6eae3",
+      "after": "6f825a94cb71b0482c1db4da75e4af82bf94fada1fc6d932484031763c009657",
+      "reverse": [
+        [
+          "/* ★방 「상대의 오늘 보기 ›」 왕복의 메모리 손 — 방에 돌아오면 놓는다(0364 §16 DR2 ② · 상대 정보가 메모리에 남아 다른 면으로 새지 않게). */\nimport { dropCoupleScene, takeHeldFace } from '../v2CoupleHold.js';\nimport { playSound } from '../sound.js';\n\n/** 폴링 간격(호스트 · v1 소프트잠금과 같다) · 연결 배너 문턱(O5 와 같다). */\n",
+          "/* ★방 「상대의 오늘 보기 ›」 왕복의 메모리 손 — 방에 돌아오면 놓는다(0364 §16 DR2 ② · 상대 정보가 메모리에 남아 다른 면으로 새지 않게). */\nimport { dropCoupleScene, takeHeldFace } from '../v2CoupleHold.js';\n\n/** 폴링 간격(호스트 · v1 소프트잠금과 같다) · 연결 배너 문턱(O5 와 같다). */\n"
+        ],
+        [
+          "    }\n    const wasHalf = shown === 'half';\n    if (wasHalf) playSound('friend');\n    if (handle) handle.stop();                            // 두 사람이 섰다 — 더 읽을 것이 없다(누수 0)\n    banner.hide();\n",
+          "    }\n    const wasHalf = shown === 'half';\n    if (handle) handle.stop();                            // 두 사람이 섰다 — 더 읽을 것이 없다(누수 0)\n    banner.hide();\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-talk.js": {
+      "before": "825b4a684a25fc819b96c33e243f0a8013d47e169aa47b2fd5c260f164907706",
+      "after": "aea7d4b84d83f7042fc8ef56e6fe785bfd140aa4c72b8743b1d93095515d7712",
+      "reverse": [
+        [
+          "import { WORDING_GROUPS, rowsOf, withDayWordings } from '../dayWordings.js';\nimport { flag } from '../flags.js';\nimport { playSound } from '../sound.js';\nimport { SEASON_TOOLS } from '../seasonTool.js';\nimport { EVENTS, track } from '../analytics.js';\n",
+          "import { WORDING_GROUPS, rowsOf, withDayWordings } from '../dayWordings.js';\nimport { flag } from '../flags.js';\nimport { SEASON_TOOLS } from '../seasonTool.js';\nimport { EVENTS, track } from '../analytics.js';\n"
+        ],
+        [
+          "  function advance(step, patch = {}) {\n    state = { ...state, ...patch, step }; persist(); paint(true, true);\n    if (step === 'result') { playSound('result'); track(EVENTS.TODAY_TALK_FINISH); }\n  }\n  // Chosen but unconfirmed cards come first, the rest follow in fan order.\n",
+          "  function advance(step, patch = {}) {\n    state = { ...state, ...patch, step }; persist(); paint(true, true);\n    if (step === 'result') track(EVENTS.TODAY_TALK_FINISH);\n  }\n  // Chosen but unconfirmed cards come first, the rest follow in fan order.\n"
+        ]
+      ]
+    },
+    "web/talkFrame.js": {
+      "before": "d994aebe58965a0753a4d2861517f39f751ea7bf91d5df42a338338852518735",
+      "after": "23a140ebf4c0d04034c92ded31946b1bb06a478160dd9b348f00509e88ef6eaa",
+      "reverse": [
+        [
+          "import { readTalkTone, saveTalkTone } from './settingsStore.js';\nimport { TALK_TONES } from './todayTalk.js';\nimport { playSound } from './sound.js';\nimport { ensureV2Styles, backButton } from './screens/v2-skeleton-bits.js';\nimport { TALK_STYLES, text, button, bubble, mine, questionControls } from './ui/talkQuestions.js';\n",
+          "import { readTalkTone, saveTalkTone } from './settingsStore.js';\nimport { TALK_TONES } from './todayTalk.js';\nimport { ensureV2Styles, backButton } from './screens/v2-skeleton-bits.js';\nimport { TALK_STYLES, text, button, bubble, mine, questionControls } from './ui/talkQuestions.js';\n"
+        ],
+        [
+          "  const wait = ms => new Promise(done => setTimeout(done, ms));\n  let turn = 0;   // any newer tap or repaint drops the waits still running\n  const chime = patch => { if (patch.view === 'result') playSound('result'); };\n  function update(patch) { turn++; state = { ...state, ...patch }; save(); paint(true, 'in'); chime(patch); }\n  // The mock's turn: the press, then my line, then the reply, then the next question.\n  async function answered(step, value, patch, control, again = false) {\n",
+          "  const wait = ms => new Promise(done => setTimeout(done, ms));\n  let turn = 0;   // any newer tap or repaint drops the waits still running\n  function update(patch) { turn++; state = { ...state, ...patch }; save(); paint(true, 'in'); }\n  // The mock's turn: the press, then my line, then the reply, then the next question.\n  async function answered(step, value, patch, control, again = false) {\n"
+        ],
+        [
+          "    root.setAttribute('data-talk-motion', 'turn'); act.textContent = '';\n    mine(log, value === null ? t('v2friendtalk.skip') : step.say(value));\n    if (again) { await wait(300); if (!left()) { paint(true, 'ask'); chime(patch); } return; }\n    await wait(260); if (left()) return;\n    const line = value === null ? play.skipReply : step.reply(value);\n",
+          "    root.setAttribute('data-talk-motion', 'turn'); act.textContent = '';\n    mine(log, value === null ? t('v2friendtalk.skip') : step.say(value));\n    if (again) { await wait(300); if (!left()) paint(true, 'ask'); return; }\n    await wait(260); if (left()) return;\n    const line = value === null ? play.skipReply : step.reply(value);\n"
+        ]
+      ]
+    }
+  }
+}

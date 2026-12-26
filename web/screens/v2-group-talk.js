@@ -2,7 +2,7 @@ import { t, getLanguage } from '../i18nClient.js';
 import { loadGroupTalkPack } from '../v2Pack.js';
 import { MOODS, groupPackReady, kindOrder, nextQuestion, sajuAnswer, sameGuess, tally } from '../groupTalk.js';
 import { flag } from '../flags.js';
-import { SOUND_HZ, effect, unlockSound } from '../sound.js';
+import { SOUND_HZ, effect, playSound, unlockSound } from '../sound.js';
 import { pairDice, pairTopic, closingKey, pairPackReady } from '../groupPair.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { Mascot } from '../ui/mascot.js';
@@ -264,7 +264,7 @@ export async function mountGroupTalk({ host, members, onBack, pack, when }) {
     result = { picked, guess, match: guess !== null && more !== null && more === guess };
     state.results = [...state.results, { match: result.match }];
     me(same ? copy('votes', { count: picked }) : roster.find(m => m.id === picked)?.name || copy('tie'));
-    go('result');
+    go('result'); playSound('result');
   }
   function countdown() {
     if (step !== 'question') return;
