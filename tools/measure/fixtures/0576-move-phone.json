@@ -30,8 +30,16 @@
     },
     "web/app.js": {
       "before": "2945e547107b7fc41470e7720bd117aa219b97e653d1f9c79e9d8f07685c1158",
-      "after": "289ae281ac1181331f22258924ef2f04abe7282cdfdfd97f90a8f67a86ef69f7",
+      "after": "3fbc89000c93600fd831573ebe07097251f5984ee5f74717e549ef9d4fd51c62",
       "reverse": [
+        [
+          "import { pushForRoom, pushForPerson, pushForget } from './push.js';\n",
+          "import { pushForRoom, pushForPerson } from './push.js';\n"
+        ],
+        [
+          "  pushForget(); // rooms, and people kept after a move, still hold this phone's token\n",
+          ""
+        ],
         [
           "let _deletionAsked = false;\nasync function confirmSettingsDeletion() {\n  if (_deletionAsked) return; // a second tap while the server is asked\n  // After a move the new phone has the same owner number, so its people stay on the server.\n  const movedAway = async () => flag('v2Move') === true\n    && await import('./moveData.js').then((m) => m.movedAway()).catch(() => false);\n  const from = location.hash;\n  _deletionAsked = true;\n  let moved = await movedAway();\n  _deletionAsked = false;\n  if (location.hash !== from) return;\n  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t(moved ? 'move.deleteConfirm' : keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n    destructive: true,\n    appearance: 'delete',\n  });\n  if (!ok) return;                  // 취소·ESC·백·딤 — 아무것도 안 지운다\n  moved ||= await movedAway(); // the code may have been used while the window was open\n  for (const p of moved ? [] : listPeople()) {\n",
           "async function confirmSettingsDeletion() {\n  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n    destructive: true,\n    appearance: 'delete',\n  });\n  if (!ok) return;                  // 취소·ESC·백·딤 — 아무것도 안 지운다\n  for (const p of listPeople()) {\n"

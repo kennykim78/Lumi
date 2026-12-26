@@ -40,3 +40,12 @@ export function pushForRoom(roomId) {
 export function pushForPerson(ownerId, personId) {
   return register(async () => ({ ownerId, personId }));
 }
+
+/**
+ * "Delete my data": the phone gives its token back to Google, so no message arrives for what was deleted here. The
+ * server drops the dead token at its next try. Not behind the flag: a token may be left from before.
+ */
+export function pushForget() {
+  if (typeof globalThis.YeonaPush?.forget !== 'function') return;
+  globalThis.YeonaPush.forget().catch(() => {});
+}

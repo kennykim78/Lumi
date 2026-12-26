@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { flag, _setFlagsForTest, _resetFlags } from './flags.js';
-import { pushForRoom, pushForPerson } from './push.js';
+import { pushForRoom, pushForPerson, pushForget } from './push.js';
 import { handleMockApi, _stores } from '../tools/mock-api.mjs';
 
 const TOKEN = 'token:' + 'a'.repeat(40);
@@ -97,6 +97,20 @@ test('an invite: only the owner, and only while the invite is open', async (t) =
   assert.equal(await pushForPerson('other-0000-0001', PERSON), false);
   assert.equal(await pushForPerson(OWNER, PERSON), true);
   assert.deepEqual(pushes().at(-1), { ownerId: OWNER, personId: PERSON, token: TOKEN });
+});
+
+test('deleting my data gives the token back, also with the flag off; nothing happens without the app', async (t) => {
+  begin(t, { on: false });
+  assert.doesNotThrow(pushForget); // an app version without forget
+  let given = 0;
+  globalThis.YeonaPush.forget = async () => { given += 1; throw new Error('offline'); };
+  pushForget();
+  await new Promise(setImmediate); // an unhandled rejection fails this test
+  assert.equal(given, 1);
+  assert.equal(sent.length, 0);
+  const app = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
+  const wipe = app.slice(app.indexOf('async function confirmSettingsDeletion()'), app.indexOf('function settingsHourLabel('));
+  assert.ok(wipe.indexOf('if (!ok) return;') > 0 && wipe.indexOf('pushForget()') > wipe.indexOf('if (!ok) return;'), 'only after yes');
 });
 
 test('app.js asks after each room it makes and after an invite link, nowhere else', () => {

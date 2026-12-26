@@ -145,7 +145,7 @@ import { drawTarot } from '../engine/tarot.js';
 import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf, isPeopleUnsaved } from './savedPeople.js';
 import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
-import { pushForRoom, pushForPerson } from './push.js';
+import { pushForRoom, pushForPerson, pushForget } from './push.js';
 import { createRoom, getRoom, setRoomFlags, isError, rememberFriendChoice, recallFriendChoice } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { initPwa, markOnboardedThisSession } from './pwa.js';
@@ -8382,6 +8382,7 @@ async function confirmSettingsDeletion() {
   for (const p of moved ? [] : listPeople()) {
     if (p && p.id) deletePerson(p.id);
   }
+  pushForget(); // rooms, and people kept after a move, still hold this phone's token
   const cleared = clearAllLocal();
   await restartAfterDataDeletion(cleared);
   // ★「서버에서도 즉시 삭제됩니다」의 **결과**를 본다(0128 조건 2). 실패했을 때만 말한다.
