@@ -2,6 +2,7 @@
 //
 // ★플래그 features.v2Calendar 가 true 일 때만 버튼이 선다(false = DOM 0 · 코드 기본 false · kr/vn 설정 false).
 // ★앱 안 브라우저(카카오톡 등)와 네이티브 껍데기에서는 버튼을 숨긴다 — 파일이 안 열릴 수 있고 실기기 확인 전이다.
+//   단 우리 안드로이드 앱(주입된 YeonaNative 다리가 있는 창)은 파일을 직접 저장하고 달력을 열어 주므로 보인다.
 // ★파일에 들어가는 것 = 내일 날짜 · 제목 한 줄 · 앱 주소(경로까지만). 이름 · 생일 · 결과 · 쿼리 · 해시는 안 들어간다.
 //   서버 호출 0 · 저장 키 0 · 계측 0.
 // ⚠️이 파일 주석에 backtick 을 안 쓴다(qa-gate screen literal 검사) · 던지는 글자에 한글을 안 쓴다.
@@ -15,7 +16,8 @@ const FILE_NAME = 'yeona-tomorrow.ics';
 const IN_APP = /KAKAOTALK|NAVER\(inapp|DaumApps|FBAN|FBAV|FB_IAB|Instagram|Line\/|Zalo|; wv\)/i;
 
 /** 이 브라우저에서 달력 파일 내려받기를 보여 줄지. */
-export function calendarSupported({ userAgent, native } = {}) {
+export function calendarSupported({ userAgent, native, shell } = {}) {
+  if (shell ?? Boolean(globalThis.YeonaNative)) return true;
   const ua = userAgent ?? globalThis.navigator?.userAgent ?? '';
   const isNative = native ?? Boolean(globalThis.Capacitor?.isNativePlatform?.());
   return !isNative && !IN_APP.test(ua);

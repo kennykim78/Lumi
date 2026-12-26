@@ -28,6 +28,14 @@ test('C2 앱 안 브라우저와 네이티브 껍데기에서는 숨긴다', () 
   }
   assert.equal(calendarSupported({ userAgent: chrome.replace('SM-S911N', 'SM-S911N; wv)'), native: false }), false);
   assert.equal(calendarSupported({ userAgent: safari, native: true }), false);
+  const webview = chrome.replace('SM-S911N', 'SM-S911N; wv');
+  assert.equal(calendarSupported({ userAgent: webview }), false, '다리가 없는 웹뷰');
+  globalThis.YeonaNative = {};
+  try {
+    assert.equal(calendarSupported({ userAgent: webview }), true, '우리 안드로이드 앱');
+  } finally {
+    delete globalThis.YeonaNative;
+  }
   _setFlagsForTest({ v2Calendar: true });
   const had = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   Object.defineProperty(globalThis, 'navigator', { value: { userAgent: safari + ' KAKAOTALK' }, configurable: true });
