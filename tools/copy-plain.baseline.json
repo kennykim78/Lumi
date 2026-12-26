@@ -21270,6 +21270,7 @@
       "/move/doneIntro": "sentence",
       "/move/keptTitle": "sentence",
       "/move/keptBody": "sentence",
+      "/move/deleteConfirm": "sentence",
       "/move/start": "label",
       "/season/name/bowl": "label",
       "/season/name/moon": "label",

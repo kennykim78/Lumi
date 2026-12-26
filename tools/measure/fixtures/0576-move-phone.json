@@ -2,39 +2,39 @@
   "rows": {
     "i18n/ko.json": {
       "before": "fffb14e5b4331888a7a2670e8a7778121ecd164aad1e52474a1172d9cfa72217",
-      "after": "bce9036c94475515c3c6880c713c720b15375da3f75e954e84309fb02822e214",
+      "after": "bee289e157f5e0c7291f723a08fbbdc676c520319251a4ee1ef33df7be2849de",
       "reverse": [
         [
           "    \"move\": \"휴대폰 바꾸기\",\n",
           ""
         ],
         [
-          "  },\n  \"move\": {\n    \"fromAge\": \"쓰던 휴대폰에서 옮겨 올게요\",\n    \"title\": \"휴대폰을 바꾸시나요?\",\n    \"intro\": \"생일과 이름, 저장한 사람, 지난 기록과 카드 모음을 새 휴대폰으로 옮겨 드려요. 회원 가입은 하지 않으셔도 돼요.\",\n    \"which\": \"지금 이 휴대폰은 어느 쪽인가요?\",\n    \"isOld\": \"쓰던 휴대폰이에요\",\n    \"isNew\": \"새 휴대폰이에요\",\n    \"codeTitle\": \"새 휴대폰에 이 코드를 넣어 주세요\",\n    \"codeIntro\": \"새 휴대폰에서 연아를 여시고 첫 화면 아래의 「쓰던 휴대폰에서 옮겨 올게요」를 눌러 주세요.\",\n    \"minSec\": \"{m}분 {s}초\",\n    \"sec\": \"{s}초\",\n    \"leftAfter\": \" 뒤에 사라져요. 한 번 쓰면 다시 쓸 수 없어요.\",\n    \"again\": \"코드를 새로 만들게요\",\n    \"warn\": \"코드를 아는 사람은 내 기록을 가져갈 수 있어요. 다른 사람에게 알려 주지 마세요.\",\n    \"enterTitle\": \"쓰던 휴대폰의 코드를 넣어 주세요\",\n    \"enterIntro\": \"쓰던 휴대폰에서 설정, 「휴대폰 바꾸기」, 「쓰던 휴대폰이에요」를 차례로 누르시면 8자리 숫자가 나와요.\",\n    \"codeLabel\": \"옮기기 코드\",\n    \"codeHint\": \"숫자 8개를 넣어 주세요.\",\n    \"wrong\": \"맞지 않거나 시간이 지난 코드예요. 쓰던 휴대폰에서 코드를 새로 만들어 주세요.\",\n    \"take\": \"옮겨 올게요\",\n    \"back\": \"돌아갈게요\",\n    \"replaceTitle\": \"이 휴대폰의 기록을 바꿀까요?\",\n    \"replaceBody\": \"이 휴대폰에 이미 있는 생일과 기록은 지워지고, 쓰던 휴대폰의 기록으로 바뀌어요. 바꾸면 되돌릴 수 없어요.\",\n    \"replaceYes\": \"바꿀게요\",\n    \"doneTitle\": \"모두 옮겨 왔어요\",\n    \"doneIntro\": \"이제 이 휴대폰에서 이어서 보실 수 있어요.\",\n    \"keptTitle\": \"쓰던 휴대폰의 기록은 그대로 있어요\",\n    \"keptBody\": \"그 휴대폰을 다른 분께 드리신다면, 설정에서 「내 데이터 삭제」를 눌러 주세요.\",\n    \"start\": \"시작할게요\"\n",
+          "  },\n  \"move\": {\n    \"fromAge\": \"쓰던 휴대폰에서 옮겨 올게요\",\n    \"title\": \"휴대폰을 바꾸시나요?\",\n    \"intro\": \"생일과 이름, 저장한 사람, 지난 기록과 카드 모음을 새 휴대폰으로 옮겨 드려요. 회원 가입은 하지 않으셔도 돼요.\",\n    \"which\": \"지금 이 휴대폰은 어느 쪽인가요?\",\n    \"isOld\": \"쓰던 휴대폰이에요\",\n    \"isNew\": \"새 휴대폰이에요\",\n    \"codeTitle\": \"새 휴대폰에 이 코드를 넣어 주세요\",\n    \"codeIntro\": \"새 휴대폰에서 연아를 여시고 첫 화면 아래의 「쓰던 휴대폰에서 옮겨 올게요」를 눌러 주세요.\",\n    \"minSec\": \"{m}분 {s}초\",\n    \"sec\": \"{s}초\",\n    \"leftAfter\": \" 뒤에 사라져요. 한 번 쓰면 다시 쓸 수 없어요.\",\n    \"again\": \"코드를 새로 만들게요\",\n    \"warn\": \"코드를 아는 사람은 내 기록을 가져갈 수 있어요. 다른 사람에게 알려 주지 마세요.\",\n    \"enterTitle\": \"쓰던 휴대폰의 코드를 넣어 주세요\",\n    \"enterIntro\": \"쓰던 휴대폰에서 설정, 「휴대폰 바꾸기」, 「쓰던 휴대폰이에요」를 차례로 누르시면 8자리 숫자가 나와요.\",\n    \"codeLabel\": \"옮기기 코드\",\n    \"codeHint\": \"숫자 8개를 넣어 주세요.\",\n    \"wrong\": \"맞지 않거나 시간이 지난 코드예요. 쓰던 휴대폰에서 코드를 새로 만들어 주세요.\",\n    \"take\": \"옮겨 올게요\",\n    \"back\": \"돌아갈게요\",\n    \"replaceTitle\": \"이 휴대폰의 기록을 바꿀까요?\",\n    \"replaceBody\": \"이 휴대폰에 이미 있는 생일과 기록은 지워지고, 쓰던 휴대폰의 기록으로 바뀌어요. 바꾸면 되돌릴 수 없어요.\",\n    \"replaceYes\": \"바꿀게요\",\n    \"doneTitle\": \"모두 옮겨 왔어요\",\n    \"doneIntro\": \"이제 이 휴대폰에서 이어서 보실 수 있어요.\",\n    \"keptTitle\": \"쓰던 휴대폰의 기록은 그대로 있어요\",\n    \"keptBody\": \"그 휴대폰을 다른 분께 드리신다면, 설정에서 「내 데이터 삭제」를 눌러 주세요.\",\n    \"deleteConfirm\": \"이 기기에 있는 내 생일, 이름, 태어난 시, 성별을 지워요. 저장한 사람, 모임 기록, 리포트 기록, 오늘의 카드 기록, 앱 설정도 지워요. 카드 모음도 지워요. 저장한 사람은 새 휴대폰에서 계속 쓸 수 있도록 서버에는 남겨 둬요. 여기에서 지워도 서버에 있는 방과 리포트는 지워지지 않아요. 지우면 되돌릴 수 없어요\",\n    \"start\": \"시작할게요\"\n",
           ""
         ]
       ]
     },
     "tools/copy-plain.baseline.json": {
       "before": "7dd0aef74f43342d8d307145f7f4c0c3ae40b2a1a03ce72b0c9e2fd396478d4d",
-      "after": "1e1f2257b19bde5f20f93210415fae472f495dce0371a3da0f7a2afb86b261f9",
+      "after": "e96c439618896c483f8782c94f7b17c6697cdd1e2a41310cbf04545bf3a50714",
       "reverse": [
         [
           "    {\"file\": \"i18n/ko.json\", \"key\": \"/move/codeIntro\", \"rule\": \"length\", \"text\": \"새 휴대폰에서 연아를 여시고 첫 화면 아래의 「쓰던 휴대폰에서 옮겨 올게요」를 눌러 주세요.\", \"source\": \"Approved drawing drafts/2026-12-26-move-to-new-phone.html (Kenny 12/26: build as drawn)\"},\n    {\"file\": \"i18n/ko.json\", \"key\": \"/move/enterIntro\", \"rule\": \"length\", \"text\": \"쓰던 휴대폰에서 설정, 「휴대폰 바꾸기」, 「쓰던 휴대폰이에요」를 차례로 누르시면 8자리 숫자가 나와요.\", \"source\": \"Approved drawing drafts/2026-12-26-move-to-new-phone.html (Kenny 12/26: build as drawn)\"},\n",
           ""
         ],
         [
-          "      \"/settings/move\": \"label\",\n      \"/move/fromAge\": \"label\",\n      \"/move/title\": \"sentence\",\n      \"/move/intro\": \"sentence\",\n      \"/move/which\": \"sentence\",\n      \"/move/isOld\": \"label\",\n      \"/move/isNew\": \"label\",\n      \"/move/codeTitle\": \"sentence\",\n      \"/move/codeIntro\": \"sentence\",\n      \"/move/minSec\": \"label\",\n      \"/move/sec\": \"label\",\n      \"/move/leftAfter\": \"sentence\",\n      \"/move/again\": \"label\",\n      \"/move/warn\": \"sentence\",\n      \"/move/enterTitle\": \"sentence\",\n      \"/move/enterIntro\": \"sentence\",\n      \"/move/codeLabel\": \"label\",\n      \"/move/codeHint\": \"sentence\",\n      \"/move/wrong\": \"sentence\",\n      \"/move/take\": \"label\",\n      \"/move/back\": \"label\",\n      \"/move/replaceTitle\": \"sentence\",\n      \"/move/replaceBody\": \"sentence\",\n      \"/move/replaceYes\": \"label\",\n      \"/move/doneTitle\": \"sentence\",\n      \"/move/doneIntro\": \"sentence\",\n      \"/move/keptTitle\": \"sentence\",\n      \"/move/keptBody\": \"sentence\",\n      \"/move/start\": \"label\",\n",
+          "      \"/settings/move\": \"label\",\n      \"/move/fromAge\": \"label\",\n      \"/move/title\": \"sentence\",\n      \"/move/intro\": \"sentence\",\n      \"/move/which\": \"sentence\",\n      \"/move/isOld\": \"label\",\n      \"/move/isNew\": \"label\",\n      \"/move/codeTitle\": \"sentence\",\n      \"/move/codeIntro\": \"sentence\",\n      \"/move/minSec\": \"label\",\n      \"/move/sec\": \"label\",\n      \"/move/leftAfter\": \"sentence\",\n      \"/move/again\": \"label\",\n      \"/move/warn\": \"sentence\",\n      \"/move/enterTitle\": \"sentence\",\n      \"/move/enterIntro\": \"sentence\",\n      \"/move/codeLabel\": \"label\",\n      \"/move/codeHint\": \"sentence\",\n      \"/move/wrong\": \"sentence\",\n      \"/move/take\": \"label\",\n      \"/move/back\": \"label\",\n      \"/move/replaceTitle\": \"sentence\",\n      \"/move/replaceBody\": \"sentence\",\n      \"/move/replaceYes\": \"label\",\n      \"/move/doneTitle\": \"sentence\",\n      \"/move/doneIntro\": \"sentence\",\n      \"/move/keptTitle\": \"sentence\",\n      \"/move/keptBody\": \"sentence\",\n      \"/move/deleteConfirm\": \"sentence\",\n      \"/move/start\": \"label\",\n",
           ""
         ]
       ]
     },
     "web/app.js": {
       "before": "2945e547107b7fc41470e7720bd117aa219b97e653d1f9c79e9d8f07685c1158",
-      "after": "72410b7f5484f4d7faf052866a6a6b680e121294311b357a06740672c220e31a",
+      "after": "289ae281ac1181331f22258924ef2f04abe7282cdfdfd97f90a8f67a86ef69f7",
       "reverse": [
         [
-          "  // After a move the new phone has the same owner number, so its people stay on the server.\n  const moved = flag('v2Move') === true\n    && await import('./moveData.js').then((m) => m.movedAway()).catch(() => false);\n  for (const p of moved ? [] : listPeople()) {\n",
-          "  for (const p of listPeople()) {\n"
+          "let _deletionAsked = false;\nasync function confirmSettingsDeletion() {\n  if (_deletionAsked) return; // a second tap while the server is asked\n  // After a move the new phone has the same owner number, so its people stay on the server.\n  const movedAway = async () => flag('v2Move') === true\n    && await import('./moveData.js').then((m) => m.movedAway()).catch(() => false);\n  const from = location.hash;\n  _deletionAsked = true;\n  let moved = await movedAway();\n  _deletionAsked = false;\n  if (location.hash !== from) return;\n  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t(moved ? 'move.deleteConfirm' : keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n    destructive: true,\n    appearance: 'delete',\n  });\n  if (!ok) return;                  // 취소·ESC·백·딤 — 아무것도 안 지운다\n  moved ||= await movedAway(); // the code may have been used while the window was open\n  for (const p of moved ? [] : listPeople()) {\n",
+          "async function confirmSettingsDeletion() {\n  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n    destructive: true,\n    appearance: 'delete',\n  });\n  if (!ok) return;                  // 취소·ESC·백·딤 — 아무것도 안 지운다\n  for (const p of listPeople()) {\n"
         ],
         [
           "    ...(flag('v2Move') === true ? { move: true } : {}),\n",

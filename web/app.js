@@ -8358,19 +8358,27 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
 }
 
 /* RC40: 기기 전체 삭제 행에서 바로 확인. 삭제 본문·확정 뒤 실행 순서는 기존 그대로. */
+let _deletionAsked = false;
 async function confirmSettingsDeletion() {
+  if (_deletionAsked) return; // a second tap while the server is asked
+  // After a move the new phone has the same owner number, so its people stay on the server.
+  const movedAway = async () => flag('v2Move') === true
+    && await import('./moveData.js').then((m) => m.movedAway()).catch(() => false);
+  const from = location.hash;
+  _deletionAsked = true;
+  let moved = await movedAway();
+  _deletionAsked = false;
+  if (location.hash !== from) return;
   const ok = await confirmDialog({
     title: t('settings.deleteData'),
-    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),
+    body: t(moved ? 'move.deleteConfirm' : keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),
     confirmLabel: t('settings.deleteConfirmYes'),
     cancelLabel: t('common.cancel'),
     destructive: true,
     appearance: 'delete',
   });
   if (!ok) return;                  // 취소·ESC·백·딤 — 아무것도 안 지운다
-  // After a move the new phone has the same owner number, so its people stay on the server.
-  const moved = flag('v2Move') === true
-    && await import('./moveData.js').then((m) => m.movedAway()).catch(() => false);
+  moved ||= await movedAway(); // the code may have been used while the window was open
   for (const p of moved ? [] : listPeople()) {
     if (p && p.id) deletePerson(p.id);
   }

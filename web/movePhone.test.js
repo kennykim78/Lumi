@@ -125,6 +125,10 @@ test('"delete my data" on the old phone: people leave the server before a move, 
       }
       await old.evaluate(() => { location.hash = '#/settings'; });
       await old.click('[data-row="delete"]');
+      await old.locator('.feedback-dialog__confirm').waitFor();
+      const asked = await old.locator('body').innerText();
+      assert.equal(asked.includes('새 휴대폰에서 계속 쓸 수 있도록 서버에는 남겨 둬요.'), moved);
+      assert.equal(asked.includes('저장한 사람은 서버에도 지워 달라고 요청해요.'), !moved);
       await old.click('.feedback-dialog__confirm');
       await at(old, 'age-one').waitFor();
       assert.equal(await old.evaluate(() => localStorage.getItem('lumi:people')), null);
