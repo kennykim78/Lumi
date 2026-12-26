@@ -8,7 +8,9 @@
     { "source": "/", "destination": "/public/index.html", "permanent": false }
   ],
   "rewrites": [
-    { "source": "/c/:code", "destination": "/public/c.html" }
+    { "source": "/c/:code", "destination": "/public/c.html" },
+    { "source": "/privacy", "destination": "/public/privacy.html" },
+    { "source": "/privacy/", "destination": "/public/privacy.html" }
   ],
   "headers": [
     {
