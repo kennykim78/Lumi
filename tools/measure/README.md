@@ -597,6 +597,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0571-music.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0572-home-line.mjs` | 12/26 home today line follows the verdict of the today conversation, reversed before 0571 | fixtures/0572-home-line.json | exact registered block | no screen check |
 | `0572-home-line.test.mjs` | Exact reversal; an edit inside the registered block is left untouched | current sources | source checks | |
+| `0573-seat-faces.mjs` | 12/26 group play keeps each person's waiting-room character, reversed before 0572 | fixtures/0573-seat-faces.json | exact registered blocks | no screen check |
+| `0573-seat-faces.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0558-lane-results-1224.mjs` | 12/24 merge of the school, friend, lover, collaboration and coworker results, reversed before 0557 | fixtures/0558-lane-results-1224.json | exact registered blocks | no screen check |
 | `0558-lane-results-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0559-chart-motion.mjs` | 12/24 chart motion marks and hooks, reversed before 0558 | fixtures/0559-chart-motion.json | exact registered blocks | no screen check |

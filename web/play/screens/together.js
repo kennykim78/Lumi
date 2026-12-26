@@ -5,7 +5,7 @@ import { useSheet } from '../shell.js';
 import { coverOnHide } from './hold.js';
 import { DECIDED_SKIP, KINDS, PLAYERS, choose, count, createGame, phase, pick, pickRoles, result, settle, votes, waiting } from '../rules/together.js';
 import { createDraw } from '../draw.js';
-import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
+import { face, prop, endArt, seatFace as faceName } from '../art/base.js';
 import { icon, spotlight, torn } from '../art/mind.js';
 import { wheelArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
@@ -17,7 +17,6 @@ import { keepAwake } from './awake.js';
 const at = name => size => prop(name, { width: size, height: size });
 const KIND_ART = { do: at('askFood'), where: size => icon('suitcase', size), how: at('askTogether'), what: size => icon('photo', size) };
 const HOW = [['how.pick', 'heart'], ['how.drop', 'question'], ['how.final', 'cards'], ['how.double', 'dumbbell']];
-const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
 const kindArt = (kind, size = 52) => KIND_ART[kind](size);
 /** A card as a title: its sentence without the last full stop. */
 export const cardName = card => card.text.replace(/\.$/, '');

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { FACE_NAMES, PROP_NAMES, face, prop } from './base.js';
+import { FACE_NAMES, PROP_NAMES, face, prop, seatFace, setRoomPlaces } from './base.js';
 
 const tokens = readFileSync(new URL('../../../public/assets/play-tokens.css', import.meta.url), 'utf8');
 const source = readFileSync(new URL('./base.js', import.meta.url), 'utf8');
@@ -24,8 +24,16 @@ test('eight faces, one per player colour, all different', () => {
   assert.equal(new Set(FACE_NAMES.map((n) => face(n, { delay: '0' }))).size, 8);
 });
 
-test('player order is that of the full table', () => {
-  assert.deepEqual(FACE_NAMES, ['heart', 'cloud', 'block', 'sun', 'cat', 'bear', 'rose', 'cap']);
+test('player order is that of the waiting room (Kenny 12/26, answer 7)', () => {
+  assert.deepEqual(FACE_NAMES, ['heart', 'sun', 'cloud', 'block', 'bear', 'rose', 'cap', 'cat']);
+});
+
+test('a seat shows the face of its person\'s place in the room', () => {
+  assert.equal(seatFace(1), 'sun');
+  setRoomPlaces([3, 0, 1]);
+  assert.deepEqual([0, 1, 2].map(seatFace), ['block', 'heart', 'sun']);
+  setRoomPlaces(null);
+  assert.equal(seatFace(0), 'heart');
 });
 
 test('props of frames 1-19 are all there', () => {

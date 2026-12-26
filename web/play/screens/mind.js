@@ -8,7 +8,7 @@ import { coverOnHide } from './hold.js';
 import { PLAYERS, bet, callable, canBet, choose, createGame, currentTurn, guess, isOver, noCall, outcome, phase, pick, rest, reveal,
   shown, summary, waiting } from '../rules/mind.js';
 import { createDraw } from '../draw.js';
-import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
+import { face, prop, endArt, seatFace as faceName } from '../art/base.js';
 import { equal, icon, party, spotlight } from '../art/mind.js';
 import { answerPictures } from './mind-picks.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
@@ -47,7 +47,6 @@ export function bucketsOf(pack, close, flags = {}) {
   return out;
 }
 
-const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
 const mark = (d, color) => `<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true">`
   + `<path d="${d}" fill="none" stroke="var(--${color})" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const CHECK = mark('M10 25l10 10 19-21', 'primary');

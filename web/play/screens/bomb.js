@@ -5,7 +5,7 @@
 import { useSheet } from '../shell.js';
 import { createRound, isExploded, paceAt, pass, targets, tick, summary } from '../rules/bomb.js';
 import { createDraw } from '../draw.js';
-import { face, prop, FACE_NAMES } from '../art/base.js';
+import { face, prop, seatFace as faceName } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 import { keepAwake } from './awake.js';
 import { carry } from './paused.js';
@@ -59,7 +59,6 @@ const DIAL = '<svg viewBox="0 0 150 150" aria-hidden="true">'
   + '<path d="M75 8l7 13H68Z" fill="var(--pc-ink)" stroke="var(--pc-ink)" stroke-width="2" stroke-linejoin="round"/></g></svg>';
 
 const at = (transform, body) => `<g transform="${transform}">${body}</g>`;
-const faceName = index => FACE_NAMES[index % FACE_NAMES.length];
 /** Two players' faces side by side, as on frames 27 and 28. */
 const pairArt = (a, b, middle) => '<svg viewBox="0 0 280 150" width="280" height="150" aria-hidden="true">'
   + at('translate(22 38) rotate(-5 47 47)', face(faceName(a), { width: 94.5 }))

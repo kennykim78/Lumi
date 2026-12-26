@@ -826,6 +826,10 @@ test('flag on: in a room of nine only the people picked play, in the order picke
   const others = ['서연', '현우', '민호', '유진', '태오', '하나', '재민', '수아'];
   for (const [i, name] of others.entries()) await s.join(`199${i}-03-15`, name);
   await s.roster(9);
+  // The drawing alone, without its size and motion delay.
+  const drawing = where => where.locator('svg g').first().evaluate(node => node.innerHTML);
+  const inRoom = [];
+  for (const name of ['민호', '지우']) inRoom.push(await drawing(page.locator('.party-roster__row', { hasText: name })));
   await page.locator('[data-act="play"]').click();
   await page.locator('.play-root .games').first().waitFor();
   await tap(page, '마음 눈금');
@@ -838,6 +842,9 @@ test('flag on: in a room of nine only the people picked play, in the order picke
   await page.locator('.play-root .sum').waitFor();
   const faces = (await page.locator('.play-root .whos button').allTextContents()).map(text => text.trim());
   assert.deepEqual(faces, ['민호', '지우', '수아']);
+  // Picked in another order, everyone still has the character of the waiting room (Kenny 12/26, answer 7).
+  assert.notEqual(inRoom[0], inRoom[1]);
+  for (const i of [0, 1]) assert.equal(await drawing(page.locator('.play-root .whos button').nth(i)), inRoom[i]);
   assert.deepEqual(s.errors, []);
 });
 

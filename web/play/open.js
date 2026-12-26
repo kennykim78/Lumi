@@ -17,7 +17,7 @@ import { buildEnding } from './ending.js';
 import { toPartyRosterMembers } from '../ui/partyRoster.js';
 import { loadEnginePack, loadFortunePack } from '../contentClient.js';
 import { getLanguage, t } from '../i18nClient.js';
-import { face } from './art/base.js';
+import { face, setRoomPlaces } from './art/base.js';
 import { todayISO } from '../ui/birthField.js';
 import { flag } from '../flags.js';
 import { isSoundOn } from '../settingsStore.js';
@@ -101,6 +101,7 @@ export async function joinBalloon({ slot, room, memberId, table, onExit, wanted 
   const me = seats.indexOf(memberId);
   if (!words || !pack || !parts || me < 0 || playing.includes(undefined) || !slot.isConnected || !wanted()) return null;
   const names = playing.map(({ name }) => ({ name }));
+  setRoomPlaces(playing.map(person => people.indexOf(person)));
 
   const beside = [...(slot.parentNode?.children ?? [])].filter(node => node !== slot && !node.hidden);
   beside.forEach(node => { node.hidden = true; });
@@ -319,6 +320,9 @@ export function playEntry({ slot, room, flags, onInvite }) {
         mine.key = keyOf({ ...setup, close: false });
         closeOff(openGame.name);
       };
+      // Fewer seats than people ("who plays"): the game and its ending know only them, in the order picked.
+      const some = setup.order && (bySeat || setup.order.length < people.length) ? setup.order : null;
+      setRoomPlaces(some);
       const last = kept[openGame.name];
       if (last?.key === key && last.game.reopen()) {
         useSheet(last.sheet);
@@ -329,8 +333,6 @@ export function playEntry({ slot, room, flags, onInvite }) {
       const earlier = last && last.present !== present ? last.game.handOff?.(() => game.showStart()) : null;
       const carried = !!earlier?.();
       if (!carried) last?.game.discard?.();
-      // Fewer seats than people ("who plays"): the game and its ending know only them, in the order picked.
-      const some = setup.order && (bySeat || setup.order.length < people.length) ? setup.order : null;
       // Copies: a paused round keeps its own people when someone joins the room.
       const playing = some ? some.map(i => people[i]) : [...people];
       const names = some ? some.map(i => list[i]) : [...list];

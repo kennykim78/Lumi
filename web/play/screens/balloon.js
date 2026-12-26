@@ -5,7 +5,7 @@
  * All words come from content/ko/_play/balloon.json and parts.json. */
 import { useSheet } from '../shell.js';
 import { BALLOONS } from '../rules/balloon.js';
-import { endArt, face, FACE_NAMES, prop } from '../art/base.js';
+import { endArt, face, seatFace as faceName, prop } from '../art/base.js';
 import { crowned } from '../art/stage.js';
 import { lobbyText } from './lobby.js';
 import { openSheet } from './sheet.js';
@@ -43,7 +43,6 @@ export function openBalloon({ shell, pack, parts, players, me, table, ending = {
   const part = lobbyText(parts);
   const seats = players.map((_, index) => index);
   const name = seat => players[seat].name;
-  const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
   const countWord = n => (n <= COUNT_WORDS ? t(`count.${n}`) : String(n));
   const allNames = list => list.map(seat => t('name', { name: name(seat) })).join(', ');
   const faceOf = (seat, size) => face(faceName(seat), { width: size, height: size });

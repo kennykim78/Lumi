@@ -7,7 +7,7 @@ import { coverOnHide } from './hold.js';
 import { PLAYERS, STEPS, average, createGame, currentTurn, giveHint, guess, isOver, move, phase, reveal, setTarget,
   stay, summary, turnCount, waiting } from '../rules/gauge.js';
 import { createDraw } from '../draw.js';
-import { face, prop, FACE_NAMES } from '../art/base.js';
+import { face, prop, seatFace as faceName } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
 import { carry } from './paused.js';
@@ -36,7 +36,6 @@ export function dealScales(pack, count, { flags = {}, storage, seed } = {}) {
 const at = (transform, body) => `<g transform="${transform}">${body}</g>`;
 const svg = (width, height, body, attrs = 'aria-hidden="true"') =>
   `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" ${attrs}>${body}</svg>`;
-const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
 const hop = seat => `<g class="hop" style="--d:-${(seat * 0.43 % 2).toFixed(2)}s">${face(faceName(seat), { width: 54 })}</g>`;
 const x = step => Math.round((24 + 27.2 * step) * 10) / 10;
 const line = (d, color, width) => `<path d="${d}" fill="none" stroke="var(--${color})" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;

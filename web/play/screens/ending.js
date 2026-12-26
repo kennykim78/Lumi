@@ -1,7 +1,7 @@
 /* Shared ending of the group games: frames 11-15, 18 and 19 of the approved mockup, then the gathered page
  * (frame 105). The private card uses hold-to-see (frames 16-17). All words come from
  * content/ko/_play/ending.json; what is said about whom comes from ../ending.js. Memory only. */
-import { face, prop, endArt, daySun, FACE_NAMES } from '../art/base.js';
+import { face, prop, endArt, daySun, seatFace as faceName } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 import { showHold } from './hold.js';
 
@@ -34,7 +34,6 @@ const STEPS = '<svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true
 export function openEnding({ shell, pack, parts, ending, again, next, lead, game = {}, onBirthday, onBack, auto = true, doc = document }) {
   const t = lobbyText(pack);
   const { people, pair } = ending;
-  const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
   const tag = () => shell.countTag(people.length, t('people', { n: people.length }));
 
   const el = (name, className = '', text = '') => {

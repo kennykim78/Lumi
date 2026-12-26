@@ -250,7 +250,14 @@ const PROPS = {
     + '<path d="M24 11q-5-4 0-9 5 5 0 9Z" fill="var(--mascot-sun-body)"/>'],
 };
 
-export const FACE_NAMES = Object.freeze(Object.keys(FACES));
+/* The waiting room's order (mock 167/168), so a person keeps one face from the room to the games (Kenny 12/26, answer 7).
+ * The cat is last: its colours exist only inside the games. */
+export const FACE_NAMES = Object.freeze(['heart', 'sun', 'cloud', 'block', 'bear', 'rose', 'cap', 'cat']);
+let roomPlaces = null;
+/** Tells the games which place in the room each seat has; null: seat and place are the same. */
+export function setRoomPlaces(places) { roomPlaces = places; }
+/** The face of the person in this seat. */
+export const seatFace = seat => FACE_NAMES[(roomPlaces?.[seat] ?? seat) % FACE_NAMES.length];
 export const PROP_NAMES = Object.freeze(Object.keys(PROPS));
 
 /** One face as svg markup. `delay` staggers its idle motion. */

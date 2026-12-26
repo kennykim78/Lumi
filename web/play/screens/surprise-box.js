@@ -6,7 +6,7 @@ import { useSheet } from '../shell.js';
 import { coverOnHide } from './hold.js';
 import { callNumber, callRange, createGame, guessWinner, hand, loseBox, MIDDLE, onTable, openBox, openedCount,
   openTargets, pass, placeBox, publicView, SPECIALS, summary } from '../rules/surprise-box.js';
-import { endArt, face, FACE_NAMES, prop } from '../art/base.js';
+import { endArt, face, seatFace as faceName, prop } from '../art/base.js';
 import { spotlight } from '../art/mind.js';
 import { crowned } from '../art/stage.js';
 import { lobbyText } from './lobby.js';
@@ -52,7 +52,6 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   const part = lobbyText(parts);
   const seats = order ? [...order] : players.map((_, index) => index);
   const name = seat => players[seat].name;
-  const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
   const countWord = n => (n <= COUNT_WORDS ? t(`count.${n}`) : String(n));
   const columns = seats.length > 4 ? 3 : seats.length;
   let state = null, called = {};

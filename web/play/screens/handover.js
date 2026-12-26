@@ -1,6 +1,6 @@
 /* Pass the phone, frame 6 of the approved mockup. All words come from content/ko/_play/parts.json.
  * This screen is never given the question: the caller paints it from onReceive. */
-import { face, prop, FACE_NAMES } from '../art/base.js';
+import { face, prop, seatFace } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 
 /** Does the name, read aloud in Korean, end in a consonant? Spaces, marks and emoji at the end are not read. */
@@ -24,7 +24,7 @@ export function whoTag({ doc, t, name, seat, at, total }) {
   tag.setAttribute('role', 'img');
   tag.setAttribute('aria-label', t('turn.label', { name, n: at, total }));
   const who = doc.createElement('span');
-  who.innerHTML = face(FACE_NAMES[seat % FACE_NAMES.length], { width: 24 });
+  who.innerHTML = face(seatFace(seat), { width: 24 });
   const count = doc.createElement('span');
   count.textContent = t('turn.count', { n: at, total });
   tag.appendChild(who);

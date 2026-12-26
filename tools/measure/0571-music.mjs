@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { beforeHomeLine } from './0572-home-line.mjs';
+import { beforeSeatFaces } from './0573-seat-faces.mjs';
 
 export const musicHash = source => createHash('sha256').update(source).digest('hex');
 export const musicLayer = JSON.parse(readFileSync(new URL('./fixtures/0571-music.json', import.meta.url), 'utf8'));
@@ -24,6 +25,7 @@ function dropAdded(value, now, old) {
 }
 
 export function beforeMusic(file, source) {
+  source = beforeSeatFaces(file, source); // 0573 (newest layer) comes first, also for files without a row here.
   const row = musicLayer.rows[file];
   if (!row) return source;
   source = beforeHomeLine(file, source); // 0572 (newer layer) is reversed first.

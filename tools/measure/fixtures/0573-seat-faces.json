@@ -1,0 +1,204 @@
+{
+  "rows": {
+    "web/play/art/base.js": {
+      "before": "7f1ef3d93124c866aa65ea6de2fc40ab17021d2feac3962ad2c46852794e9c8d",
+      "after": "c6ffb4f2ed68742c4826842818e2ad3e59b5408f60178dbb735b006b3fb72eae",
+      "reverse": [
+        [
+          "};\n\n/* The waiting room's order (mock 167/168), so a person keeps one face from the room to the games (Kenny 12/26, answer 7).\n * The cat is last: its colours exist only inside the games. */\nexport const FACE_NAMES = Object.freeze(['heart', 'sun', 'cloud', 'block', 'bear', 'rose', 'cap', 'cat']);\nlet roomPlaces = null;\n/** Tells the games which place in the room each seat has; null: seat and place are the same. */\nexport function setRoomPlaces(places) { roomPlaces = places; }\n/** The face of the person in this seat. */\nexport const seatFace = seat => FACE_NAMES[(roomPlaces?.[seat] ?? seat) % FACE_NAMES.length];\nexport const PROP_NAMES = Object.freeze(Object.keys(PROPS));\n\n",
+          "};\n\nexport const FACE_NAMES = Object.freeze(Object.keys(FACES));\nexport const PROP_NAMES = Object.freeze(Object.keys(PROPS));\n\n"
+        ]
+      ]
+    },
+    "web/play/open.js": {
+      "before": "4594d9d610071e2e4faf03d2d9c185528acf782474193bb607efcdc5aff734b6",
+      "after": "7be310012dcc94555b7fbc4c128a4baf7986c815c3e7e9eaa19049736d2f036b",
+      "reverse": [
+        [
+          "import { loadEnginePack, loadFortunePack } from '../contentClient.js';\nimport { getLanguage, t } from '../i18nClient.js';\nimport { face, setRoomPlaces } from './art/base.js';\nimport { todayISO } from '../ui/birthField.js';\nimport { flag } from '../flags.js';\n",
+          "import { loadEnginePack, loadFortunePack } from '../contentClient.js';\nimport { getLanguage, t } from '../i18nClient.js';\nimport { face } from './art/base.js';\nimport { todayISO } from '../ui/birthField.js';\nimport { flag } from '../flags.js';\n"
+        ],
+        [
+          "  if (!words || !pack || !parts || me < 0 || playing.includes(undefined) || !slot.isConnected || !wanted()) return null;\n  const names = playing.map(({ name }) => ({ name }));\n  setRoomPlaces(playing.map(person => people.indexOf(person)));\n\n  const beside = [...(slot.parentNode?.children ?? [])].filter(node => node !== slot && !node.hidden);\n",
+          "  if (!words || !pack || !parts || me < 0 || playing.includes(undefined) || !slot.isConnected || !wanted()) return null;\n  const names = playing.map(({ name }) => ({ name }));\n\n  const beside = [...(slot.parentNode?.children ?? [])].filter(node => node !== slot && !node.hidden);\n"
+        ],
+        [
+          "        closeOff(openGame.name);\n      };\n      // Fewer seats than people (\"who plays\"): the game and its ending know only them, in the order picked.\n      const some = setup.order && (bySeat || setup.order.length < people.length) ? setup.order : null;\n      setRoomPlaces(some);\n      const last = kept[openGame.name];\n      if (last?.key === key && last.game.reopen()) {\n",
+          "        closeOff(openGame.name);\n      };\n      const last = kept[openGame.name];\n      if (last?.key === key && last.game.reopen()) {\n"
+        ],
+        [
+          "      const carried = !!earlier?.();\n      if (!carried) last?.game.discard?.();\n      // Copies: a paused round keeps its own people when someone joins the room.\n      const playing = some ? some.map(i => people[i]) : [...people];\n",
+          "      const carried = !!earlier?.();\n      if (!carried) last?.game.discard?.();\n      // Fewer seats than people (\"who plays\"): the game and its ending know only them, in the order picked.\n      const some = setup.order && (bySeat || setup.order.length < people.length) ? setup.order : null;\n      // Copies: a paused round keeps its own people when someone joins the room.\n      const playing = some ? some.map(i => people[i]) : [...people];\n"
+        ]
+      ]
+    },
+    "web/play/screens/balloon.js": {
+      "before": "04c6dbd26da748e1b206960bc6516f1892fa2cc1b639176e57672bb2a638c82a",
+      "after": "de3248ab36b42de092d509a889cdabf760d7bca57475c3fe9be909ddbe2433ec",
+      "reverse": [
+        [
+          "import { useSheet } from '../shell.js';\nimport { BALLOONS } from '../rules/balloon.js';\nimport { endArt, face, seatFace as faceName, prop } from '../art/base.js';\nimport { crowned } from '../art/stage.js';\nimport { lobbyText } from './lobby.js';\n",
+          "import { useSheet } from '../shell.js';\nimport { BALLOONS } from '../rules/balloon.js';\nimport { endArt, face, FACE_NAMES, prop } from '../art/base.js';\nimport { crowned } from '../art/stage.js';\nimport { lobbyText } from './lobby.js';\n"
+        ],
+        [
+          "  const seats = players.map((_, index) => index);\n  const name = seat => players[seat].name;\n  const countWord = n => (n <= COUNT_WORDS ? t(`count.${n}`) : String(n));\n  const allNames = list => list.map(seat => t('name', { name: name(seat) })).join(', ');\n",
+          "  const seats = players.map((_, index) => index);\n  const name = seat => players[seat].name;\n  const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];\n  const countWord = n => (n <= COUNT_WORDS ? t(`count.${n}`) : String(n));\n  const allNames = list => list.map(seat => t('name', { name: name(seat) })).join(', ');\n"
+        ]
+      ]
+    },
+    "web/play/screens/bomb.js": {
+      "before": "85cd93565784a77b9f8fdaedb06276b83acfe3f5e86dd2f30d46c06c85d29047",
+      "after": "ab8109098afddcb593d1d8728f9cd74a20f0bd80d4f6bc3ad624d3340218a0f7",
+      "reverse": [
+        [
+          "import { createRound, isExploded, paceAt, pass, targets, tick, summary } from '../rules/bomb.js';\nimport { createDraw } from '../draw.js';\nimport { face, prop, seatFace as faceName } from '../art/base.js';\nimport { lobbyText } from './lobby.js';\nimport { keepAwake } from './awake.js';\n",
+          "import { createRound, isExploded, paceAt, pass, targets, tick, summary } from '../rules/bomb.js';\nimport { createDraw } from '../draw.js';\nimport { face, prop, FACE_NAMES } from '../art/base.js';\nimport { lobbyText } from './lobby.js';\nimport { keepAwake } from './awake.js';\n"
+        ],
+        [
+          "\nconst at = (transform, body) => `<g transform=\"${transform}\">${body}</g>`;\n/** Two players' faces side by side, as on frames 27 and 28. */\nconst pairArt = (a, b, middle) => '<svg viewBox=\"0 0 280 150\" width=\"280\" height=\"150\" aria-hidden=\"true\">'\n",
+          "\nconst at = (transform, body) => `<g transform=\"${transform}\">${body}</g>`;\nconst faceName = index => FACE_NAMES[index % FACE_NAMES.length];\n/** Two players' faces side by side, as on frames 27 and 28. */\nconst pairArt = (a, b, middle) => '<svg viewBox=\"0 0 280 150\" width=\"280\" height=\"150\" aria-hidden=\"true\">'\n"
+        ]
+      ]
+    },
+    "web/play/screens/ending.js": {
+      "before": "8e1db519280ef369cec3bea5d76eb3d771a721f984b70b8dc7bd43972a655fb3",
+      "after": "681b510250cccfbca0fc6500bb0fea081496e7a236328252fd1af73748b71208",
+      "reverse": [
+        [
+          " * (frame 105). The private card uses hold-to-see (frames 16-17). All words come from\n * content/ko/_play/ending.json; what is said about whom comes from ../ending.js. Memory only. */\nimport { face, prop, endArt, daySun, seatFace as faceName } from '../art/base.js';\nimport { lobbyText } from './lobby.js';\nimport { showHold } from './hold.js';\n",
+          " * (frame 105). The private card uses hold-to-see (frames 16-17). All words come from\n * content/ko/_play/ending.json; what is said about whom comes from ../ending.js. Memory only. */\nimport { face, prop, endArt, daySun, FACE_NAMES } from '../art/base.js';\nimport { lobbyText } from './lobby.js';\nimport { showHold } from './hold.js';\n"
+        ],
+        [
+          "  const t = lobbyText(pack);\n  const { people, pair } = ending;\n  const tag = () => shell.countTag(people.length, t('people', { n: people.length }));\n\n",
+          "  const t = lobbyText(pack);\n  const { people, pair } = ending;\n  const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];\n  const tag = () => shell.countTag(people.length, t('people', { n: people.length }));\n\n"
+        ]
+      ]
+    },
+    "web/play/screens/gauge.js": {
+      "before": "60e3a085fb8b1a33deae23ac9d41715c36f84cae3e2ccc9ffec1a4bca5d34119",
+      "after": "4ad8e306e9f3967da80e9450e9862810366052b36b05bdac588f41ce7651bce0",
+      "reverse": [
+        [
+          "  stay, summary, turnCount, waiting } from '../rules/gauge.js';\nimport { createDraw } from '../draw.js';\nimport { face, prop, seatFace as faceName } from '../art/base.js';\nimport { drumArt } from '../art/parts.js';\nimport { lobbyText } from './lobby.js';\n",
+          "  stay, summary, turnCount, waiting } from '../rules/gauge.js';\nimport { createDraw } from '../draw.js';\nimport { face, prop, FACE_NAMES } from '../art/base.js';\nimport { drumArt } from '../art/parts.js';\nimport { lobbyText } from './lobby.js';\n"
+        ],
+        [
+          "const svg = (width, height, body, attrs = 'aria-hidden=\"true\"') =>\n  `<svg viewBox=\"0 0 ${width} ${height}\" width=\"${width}\" height=\"${height}\" ${attrs}>${body}</svg>`;\nconst hop = seat => `<g class=\"hop\" style=\"--d:-${(seat * 0.43 % 2).toFixed(2)}s\">${face(faceName(seat), { width: 54 })}</g>`;\nconst x = step => Math.round((24 + 27.2 * step) * 10) / 10;\n",
+          "const svg = (width, height, body, attrs = 'aria-hidden=\"true\"') =>\n  `<svg viewBox=\"0 0 ${width} ${height}\" width=\"${width}\" height=\"${height}\" ${attrs}>${body}</svg>`;\nconst faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];\nconst hop = seat => `<g class=\"hop\" style=\"--d:-${(seat * 0.43 % 2).toFixed(2)}s\">${face(faceName(seat), { width: 54 })}</g>`;\nconst x = step => Math.round((24 + 27.2 * step) * 10) / 10;\n"
+        ]
+      ]
+    },
+    "web/play/screens/handover.js": {
+      "before": "bb2ddd97715fb05e76bb81e70c3789acbe3f9b4b3f935209828bb4d9c5b8cf1c",
+      "after": "1090164f29daaa74be9a62610aad001308a4987964705e0e98a8f5bfb542fe6c",
+      "reverse": [
+        [
+          "/* Pass the phone, frame 6 of the approved mockup. All words come from content/ko/_play/parts.json.\n * This screen is never given the question: the caller paints it from onReceive. */\nimport { face, prop, seatFace } from '../art/base.js';\nimport { lobbyText } from './lobby.js';\n\n",
+          "/* Pass the phone, frame 6 of the approved mockup. All words come from content/ko/_play/parts.json.\n * This screen is never given the question: the caller paints it from onReceive. */\nimport { face, prop, FACE_NAMES } from '../art/base.js';\nimport { lobbyText } from './lobby.js';\n\n"
+        ],
+        [
+          "  tag.setAttribute('aria-label', t('turn.label', { name, n: at, total }));\n  const who = doc.createElement('span');\n  who.innerHTML = face(seatFace(seat), { width: 24 });\n  const count = doc.createElement('span');\n  count.textContent = t('turn.count', { n: at, total });\n",
+          "  tag.setAttribute('aria-label', t('turn.label', { name, n: at, total }));\n  const who = doc.createElement('span');\n  who.innerHTML = face(FACE_NAMES[seat % FACE_NAMES.length], { width: 24 });\n  const count = doc.createElement('span');\n  count.textContent = t('turn.count', { n: at, total });\n"
+        ]
+      ]
+    },
+    "web/play/screens/ideal-type.js": {
+      "before": "ae49770ce1ef824887c2ed08214dd348905f0edb37bc0a94c3364bc6f830e35d",
+      "after": "0b966eb1ae4818ee2695c18559d21ee734659e3b0aa162c494ac14fc16144407",
+      "reverse": [
+        [
+          "import { createGame, take, tray, trayOrder, TRAY, EXTRAS, EXTRA_POOL } from '../rules/ideal-type.js';\nimport { createDraw } from '../draw.js';\nimport { seatFace as faceName, prop } from '../art/base.js';\nimport { drumArt } from '../art/parts.js';\nimport { lobbyText } from './lobby.js';\n",
+          "import { createGame, take, tray, trayOrder, TRAY, EXTRAS, EXTRA_POOL } from '../rules/ideal-type.js';\nimport { createDraw } from '../draw.js';\nimport { FACE_NAMES, prop } from '../art/base.js';\nimport { drumArt } from '../art/parts.js';\nimport { lobbyText } from './lobby.js';\n"
+        ],
+        [
+          "  const seats = order ? [...order] : players.map((_, index) => index);\n  const name = index => players[index].name;\n  // Asked each time: a paused game must not bring close content back after an opt-out.\n  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();\n",
+          "  const seats = order ? [...order] : players.map((_, index) => index);\n  const name = index => players[index].name;\n  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];\n  // Asked each time: a paused game must not bring close content back after an opt-out.\n  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();\n"
+        ]
+      ]
+    },
+    "web/play/screens/mafia.js": {
+      "before": "4b6058dae6ba8b02cb8dc79e0854a359f4d35542e542a337b8e13cdbbffdc493",
+      "after": "f4005d1a2e49bdc80ec1abcdde2a8d895e197f2377383014233fedf7636a546c",
+      "reverse": [
+        [
+          "import { createDraw } from '../draw.js';\nimport { createLines } from '../lines.js';\nimport { face, prop, seatFace as faceName } from '../art/base.js';\nimport { cardBack } from '../art/parts.js';\nimport { lobbyText } from './lobby.js';\n",
+          "import { createDraw } from '../draw.js';\nimport { createLines } from '../lines.js';\nimport { face, prop, FACE_NAMES } from '../art/base.js';\nimport { cardBack } from '../art/parts.js';\nimport { lobbyText } from './lobby.js';\n"
+        ],
+        [
+          "const QUESTIONS = ['trust', 'together', 'thanks', 'imagine', 'tonight'];\n\nconst cardArt = cardBack().replace('width=\"66\" height=\"88\"', 'width=\"178\" height=\"237\"');\n/**\n",
+          "const QUESTIONS = ['trust', 'together', 'thanks', 'imagine', 'tonight'];\n\nconst faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];\nconst cardArt = cardBack().replace('width=\"66\" height=\"88\"', 'width=\"178\" height=\"237\"');\n/**\n"
+        ]
+      ]
+    },
+    "web/play/screens/mind.js": {
+      "before": "0fe0e5164206e522e777e1a0da791ed0f16255c0f20c2fda5fd81b8485cb8042",
+      "after": "ac2353231c1c5a6b21cbd39653ac2e29c7799e44ebaf7b49ad6a1cbf9bd30ad0",
+      "reverse": [
+        [
+          "  shown, summary, waiting } from '../rules/mind.js';\nimport { createDraw } from '../draw.js';\nimport { face, prop, endArt, seatFace as faceName } from '../art/base.js';\nimport { equal, icon, party, spotlight } from '../art/mind.js';\nimport { answerPictures } from './mind-picks.js';\n",
+          "  shown, summary, waiting } from '../rules/mind.js';\nimport { createDraw } from '../draw.js';\nimport { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { equal, icon, party, spotlight } from '../art/mind.js';\nimport { answerPictures } from './mind-picks.js';\n"
+        ],
+        [
+          "}\n\nconst mark = (d, color) => `<svg viewBox=\"0 0 48 48\" width=\"56\" height=\"56\" aria-hidden=\"true\">`\n  + `<path d=\"${d}\" fill=\"none\" stroke=\"var(--${color})\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>`;\n",
+          "}\n\nconst faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];\nconst mark = (d, color) => `<svg viewBox=\"0 0 48 48\" width=\"56\" height=\"56\" aria-hidden=\"true\">`\n  + `<path d=\"${d}\" fill=\"none\" stroke=\"var(--${color})\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>`;\n"
+        ]
+      ]
+    },
+    "web/play/screens/nunchi.js": {
+      "before": "44fbc0e367bce093ecd11cc2c9cc72fd80670eedb34da0510398ce0379d640af",
+      "after": "e12492cb2e41b40b9eb55f9a6d91a6168e211d53a2620b118370a3eb5a5ed63f",
+      "reverse": [
+        [
+          "import { coverOnHide } from './hold.js';\nimport { CARDS, createGame, currentRound, isOver, play, reveal, summary, waiting } from '../rules/nunchi.js';\nimport { face, prop, seatFace as faceName } from '../art/base.js';\nimport { lobbyText } from './lobby.js';\nimport { carry } from './paused.js';\n",
+          "import { coverOnHide } from './hold.js';\nimport { CARDS, createGame, currentRound, isOver, play, reveal, summary, waiting } from '../rules/nunchi.js';\nimport { face, prop, FACE_NAMES } from '../art/base.js';\nimport { lobbyText } from './lobby.js';\nimport { carry } from './paused.js';\n"
+        ],
+        [
+          "const svg = (width, height, body, attrs = 'aria-hidden=\"true\"') =>\n  `<svg viewBox=\"0 0 ${width} ${height}\" width=\"${width}\" height=\"${height}\" ${attrs}>${body}</svg>`;\nconst faceAt = (transform, seat, size = 54) => at(transform, face(faceName(seat), { width: size }));\n\n",
+          "const svg = (width, height, body, attrs = 'aria-hidden=\"true\"') =>\n  `<svg viewBox=\"0 0 ${width} ${height}\" width=\"${width}\" height=\"${height}\" ${attrs}>${body}</svg>`;\nconst faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];\nconst faceAt = (transform, seat, size = 54) => at(transform, face(faceName(seat), { width: size }));\n\n"
+        ]
+      ]
+    },
+    "web/play/screens/surprise-box.js": {
+      "before": "958501c53bf6e80b03704af31d439de4240123e4591b8ab86a6de32c64b73b72",
+      "after": "a50a8021706b67320b8949b546ec1b27050f514c85e27ec362c6e8b3a4c4e31b",
+      "reverse": [
+        [
+          "import { callNumber, callRange, createGame, guessWinner, hand, loseBox, MIDDLE, onTable, openBox, openedCount,\n  openTargets, pass, placeBox, publicView, SPECIALS, summary } from '../rules/surprise-box.js';\nimport { endArt, face, seatFace as faceName, prop } from '../art/base.js';\nimport { spotlight } from '../art/mind.js';\nimport { crowned } from '../art/stage.js';\n",
+          "import { callNumber, callRange, createGame, guessWinner, hand, loseBox, MIDDLE, onTable, openBox, openedCount,\n  openTargets, pass, placeBox, publicView, SPECIALS, summary } from '../rules/surprise-box.js';\nimport { endArt, face, FACE_NAMES, prop } from '../art/base.js';\nimport { spotlight } from '../art/mind.js';\nimport { crowned } from '../art/stage.js';\n"
+        ],
+        [
+          "  const seats = order ? [...order] : players.map((_, index) => index);\n  const name = seat => players[seat].name;\n  const countWord = n => (n <= COUNT_WORDS ? t(`count.${n}`) : String(n));\n  const columns = seats.length > 4 ? 3 : seats.length;\n",
+          "  const seats = order ? [...order] : players.map((_, index) => index);\n  const name = seat => players[seat].name;\n  const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];\n  const countWord = n => (n <= COUNT_WORDS ? t(`count.${n}`) : String(n));\n  const columns = seats.length > 4 ? 3 : seats.length;\n"
+        ]
+      ]
+    },
+    "web/play/screens/tiles.js": {
+      "before": "ed5823536ae43da2e2a48f293eda3e71a658f89c1eb8bc5867ae97341162f6b2",
+      "after": "5d9e4427f7dc895412538c0324346d296969f74c7ca3298d2f6c6fccb5ac91eb",
+      "reverse": [
+        [
+          "/* Answer tiles of one player's turn, frame 7 of the approved mockup.\n * The question leaves the DOM the moment an answer is pressed, before anyone is told. */\nimport { face, seatFace } from '../art/base.js';\nimport { lobbyText } from './lobby.js';\nimport { whoTag } from './handover.js';\n",
+          "/* Answer tiles of one player's turn, frame 7 of the approved mockup.\n * The question leaves the DOM the moment an answer is pressed, before anyone is told. */\nimport { face, FACE_NAMES } from '../art/base.js';\nimport { lobbyText } from './lobby.js';\nimport { whoTag } from './handover.js';\n"
+        ],
+        [
+          "      };\n      const art = el('div', 'art');\n      art.innerHTML = face(seatFace(seat), { width: 84 });\n      const words = el('div', 'h');\n      words.appendChild(el('h3', '', question));\n",
+          "      };\n      const art = el('div', 'art');\n      art.innerHTML = face(FACE_NAMES[seat % FACE_NAMES.length], { width: 84 });\n      const words = el('div', 'h');\n      words.appendChild(el('h3', '', question));\n"
+        ]
+      ]
+    },
+    "web/play/screens/together.js": {
+      "before": "d7ea6389bed4a9c129d58043651e6994afe6c8d71728f08135c378a24c9f9522",
+      "after": "7336e7e116bb902bf2002944865e4ad41647c7826e09a521f671ce619ae21935",
+      "reverse": [
+        [
+          "import { DECIDED_SKIP, KINDS, PLAYERS, choose, count, createGame, phase, pick, pickRoles, result, settle, votes, waiting } from '../rules/together.js';\nimport { createDraw } from '../draw.js';\nimport { face, prop, endArt, seatFace as faceName } from '../art/base.js';\nimport { icon, spotlight, torn } from '../art/mind.js';\nimport { wheelArt } from '../art/parts.js';\n",
+          "import { DECIDED_SKIP, KINDS, PLAYERS, choose, count, createGame, phase, pick, pickRoles, result, settle, votes, waiting } from '../rules/together.js';\nimport { createDraw } from '../draw.js';\nimport { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { icon, spotlight, torn } from '../art/mind.js';\nimport { wheelArt } from '../art/parts.js';\n"
+        ],
+        [
+          "const KIND_ART = { do: at('askFood'), where: size => icon('suitcase', size), how: at('askTogether'), what: size => icon('photo', size) };\nconst HOW = [['how.pick', 'heart'], ['how.drop', 'question'], ['how.final', 'cards'], ['how.double', 'dumbbell']];\nconst kindArt = (kind, size = 52) => KIND_ART[kind](size);\n/** A card as a title: its sentence without the last full stop. */\n",
+          "const KIND_ART = { do: at('askFood'), where: size => icon('suitcase', size), how: at('askTogether'), what: size => icon('photo', size) };\nconst HOW = [['how.pick', 'heart'], ['how.drop', 'question'], ['how.final', 'cards'], ['how.double', 'dumbbell']];\nconst faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];\nconst kindArt = (kind, size = 52) => KIND_ART[kind](size);\n/** A card as a title: its sentence without the last full stop. */\n"
+        ]
+      ]
+    }
+  }
+}

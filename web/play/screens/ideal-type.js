@@ -5,7 +5,7 @@ import { useSheet } from '../shell.js';
 import { coverOnHide, onVisibility } from './hold.js';
 import { createGame, take, tray, trayOrder, TRAY, EXTRAS, EXTRA_POOL } from '../rules/ideal-type.js';
 import { createDraw } from '../draw.js';
-import { FACE_NAMES, prop } from '../art/base.js';
+import { seatFace as faceName, prop } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
 import { carry } from './paused.js';
@@ -69,7 +69,6 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   const part = lobbyText(parts);
   const seats = order ? [...order] : players.map((_, index) => index);
   const name = index => players[index].name;
-  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];
   // Asked each time: a paused game must not bring close content back after an opt-out.
   const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();
   let closeOn = canClose() && close;

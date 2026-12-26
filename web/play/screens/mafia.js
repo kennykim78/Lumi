@@ -7,7 +7,7 @@ import { useSheet } from '../shell.js';
 import { blocked, createGame, nightTargets, resolveNight, roleCounts } from '../rules/mafia.js';
 import { createDraw } from '../draw.js';
 import { createLines } from '../lines.js';
-import { face, prop, FACE_NAMES } from '../art/base.js';
+import { face, prop, seatFace as faceName } from '../art/base.js';
 import { cardBack } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
 import { carry } from './paused.js';
@@ -24,7 +24,6 @@ const HOLD_KEYS = [' ', 'Enter'];
 /* What citizens answer at night, and the doctor on the first night. */
 const QUESTIONS = ['trust', 'together', 'thanks', 'imagine', 'tonight'];
 
-const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
 const cardArt = cardBack().replace('width="66" height="88"', 'width="178" height="237"');
 /**
  * @param {object} options

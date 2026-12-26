@@ -1,6 +1,6 @@
 /* Answer tiles of one player's turn, frame 7 of the approved mockup.
  * The question leaves the DOM the moment an answer is pressed, before anyone is told. */
-import { face, FACE_NAMES } from '../art/base.js';
+import { face, seatFace } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 import { whoTag } from './handover.js';
 
@@ -44,7 +44,7 @@ export function showTiles({ shell, pack, title, name, seat, at = seat + 1, total
         return node;
       };
       const art = el('div', 'art');
-      art.innerHTML = face(FACE_NAMES[seat % FACE_NAMES.length], { width: 84 });
+      art.innerHTML = face(seatFace(seat), { width: 84 });
       const words = el('div', 'h');
       words.appendChild(el('h3', '', question));
       // Two or four answers sit in two columns, three, five or six in three.

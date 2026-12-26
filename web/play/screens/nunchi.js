@@ -4,7 +4,7 @@
 import { useSheet } from '../shell.js';
 import { coverOnHide } from './hold.js';
 import { CARDS, createGame, currentRound, isOver, play, reveal, summary, waiting } from '../rules/nunchi.js';
-import { face, prop, FACE_NAMES } from '../art/base.js';
+import { face, prop, seatFace as faceName } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 import { carry } from './paused.js';
 import { receiveText } from './handover.js';
@@ -18,7 +18,6 @@ export const DEFAULT_MIX = Object.freeze({ cloud: 0.2, reverse: 0.15, double: 0.
 const at = (transform, body) => `<g transform="${transform}">${body}</g>`;
 const svg = (width, height, body, attrs = 'aria-hidden="true"') =>
   `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" ${attrs}>${body}</svg>`;
-const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
 const faceAt = (transform, seat, size = 54) => at(transform, face(faceName(seat), { width: size }));
 
 const COLORS = [['a-c', 'a-i'], ['b-c', 'b-i'], ['c-c', 'c-i'], ['d-t2', 'd-i']];
