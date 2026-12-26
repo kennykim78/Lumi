@@ -6264,6 +6264,8 @@ function renderPartyResume() {
     mountHostRoom(slot, active.roomId, active.code);
     slot.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
   });
+  // A tap on a push message names the room already, so it does not ask again.
+  if (/[?&]open=1(&|$)/.test(location.hash)) queueMicrotask(() => resumeBtn.click());
 
   newBtn.addEventListener('click', () => {
     clearActiveParty(); // ② 명시 종료: 이전 방을 버리고 새로 시작
@@ -6330,7 +6332,7 @@ function renderPartyCreateComp() {
     }
     setActiveParty(res.roomId, res.code); // W7-1 ④: 재진입 [이어하기]
     trackRoomJoin('app'); // 호스트 방 생성 1회
-    pushForRoom(res.roomId);
+    pushForRoom(res.roomId, '#/party?open=1');
     formHost.hidden = true; // 중복 생성 방지(호스트는 이미 member #1)
     if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume
     mountHostRoom(slot, res.roomId, res.code);
@@ -6545,7 +6547,7 @@ function renderPartyCreate() {
 
     // 호스트가 인앱에서 방 생성 → room_join('app') 1회(게스트 web join 은 join.js 가 'web').
     trackRoomJoin('app');
-    pushForRoom(res.roomId);
+    pushForRoom(res.roomId, '#/party?open=1');
 
     // 방 생성 후 입력·CTA·합류 진입점 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).
     header.hidden = true; // the room has its own head
@@ -9101,7 +9103,7 @@ function renderV2RoomRoute(queryStr = '') {
         return;
       }
       trackRoomJoin('app');
-      pushForRoom(res.roomId);
+      pushForRoom(res.roomId, roomHashOf(res.roomId));
       rememberRoomPointer(res.roomId, { code: res.code, day });
       try { history.replaceState(history.state, '', roomHashOf(res.roomId)); } catch { /* 주소만 옛 글자 */ }
       open(res.roomId);

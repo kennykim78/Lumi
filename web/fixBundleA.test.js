@@ -51,12 +51,27 @@ const click = (n) => n.handlers.click[0]();
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
 const isError = x => !!x && typeof x.error === 'string';
 
+for (const [hash, opens] of [['#/party', 0], ['#/party?open=1', 1]]) {
+  test(`resume at ${hash}: ${opens ? 'a tapped push message opens the room at once' : 'asks first'}`, async () => {
+    let mounts = 0;
+    const button = (tag, cls, text) => { const n = el(tag, cls, text); n.click = () => click(n); return n; };
+    const render = fn(app, 'renderPartyResume', {
+      location: { hash }, el: button, t: x => x, screenHeader: () => el('header'),
+      activeParty: () => ({ roomId: 'room-a', code: '123456' }), getRoom: async () => ({ members: [] }),
+      isError, clearActiveParty() {}, renderPartyCreate: () => el('form'), mountHostRoom: () => mounts++,
+    });
+    render();
+    await new Promise(setImmediate);
+    assert.equal(mounts, opens);
+  });
+}
+
 for (const failure of ['network', 'parse', 'db_error', 'unknown', 'malformed', 'room_not_found', 'room_expired']) {
   test(`A1 이어하기 ${failure}: 명시적 소멸만 삭제, 나머지는 같은 버튼 재시도`, async () => {
     let clears = 0, mounts = 0, requests = 0;
     const active = { roomId: 'room-a', code: '123456' };
     const render = fn(app, 'renderPartyResume', {
-      el, t: x => x, screenHeader: () => el('header'), activeParty: () => active,
+      location: { hash: '#/party' }, el, t: x => x, screenHeader: () => el('header'), activeParty: () => active,
       getRoom: async () => {
         if (++requests > 1) return { members: [] };
         if (failure === 'network' || failure === 'parse') throw new Error(failure);

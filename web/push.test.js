@@ -113,6 +113,32 @@ test('deleting my data gives the token back, also with the flag off; nothing hap
   assert.ok(wipe.indexOf('if (!ok) return;') > 0 && wipe.indexOf('pushForget()') > wipe.indexOf('if (!ok) return;'), 'only after yes');
 });
 
+test('the phone learns which page a tap opens; the server does not', async (t) => {
+  begin(t);
+  const places = [];
+  globalThis.YeonaPush = { token: async (place) => { places.push(place); return TOKEN; } };
+  const { roomId } = await makeRoom();
+  await pushForRoom(roomId, '#/party?open=1');
+  await pushForRoom(roomId);
+  await ask('/api/save.php?action=invite', { ownerId: OWNER, personId: PERSON });
+  await pushForPerson(OWNER, PERSON);
+  assert.deepEqual(places, [
+    { about: roomId, route: '#/party?open=1', hours: 6 }, undefined,
+    { about: PERSON, route: '#/people/' + PERSON, hours: 720 },
+  ]);
+  assert.equal(pushes().length, 3);
+  assert.ok(pushes().every((body) => !('route' in body) && !('about' in body) && !('hours' in body)));
+});
+
+test('app.js names the page of each room that has one, and a tap skips the resume question', () => {
+  const app = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
+  const count = (text) => app.split(text).length - 1;
+  assert.equal(count("pushForRoom(res.roomId, '#/party?open=1')"), 2);
+  assert.equal(count('pushForRoom(res.roomId, roomHashOf(res.roomId))'), 1);
+  const resume = app.slice(app.indexOf('function renderPartyResume()'), app.indexOf('function renderPartyCreateComp()'));
+  assert.ok(resume.includes('open=1') && resume.includes('resumeBtn.click()'));
+});
+
 test('app.js asks after each room it makes and after an invite link, nowhere else', () => {
   const app = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
   const count = (text) => app.split(text).length - 1;
