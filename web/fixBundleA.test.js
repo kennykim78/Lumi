@@ -51,14 +51,16 @@ const click = (n) => n.handlers.click[0]();
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
 const isError = x => !!x && typeof x.error === 'string';
 
-for (const [hash, opens] of [['#/party', 0], ['#/party?open=1', 1]]) {
-  test(`resume at ${hash}: ${opens ? 'a tapped push message opens the room at once' : 'asks first'}`, async () => {
+for (const [hash, on, opens] of [['#/party', true, 0], ['#/party?open=room-a', true, 1], ['#/party?open=room-b', true, 0],
+  ['#/party?open=room-a', false, 0]]) {
+  test(`resume at ${hash}, v2Push ${on}: ${opens ? 'a tapped push message opens the room at once' : 'asks first'}`, async () => {
     let mounts = 0;
     const button = (tag, cls, text) => { const n = el(tag, cls, text); n.click = () => click(n); return n; };
     const render = fn(app, 'renderPartyResume', {
       location: { hash }, el: button, t: x => x, screenHeader: () => el('header'),
       activeParty: () => ({ roomId: 'room-a', code: '123456' }), getRoom: async () => ({ members: [] }),
       isError, clearActiveParty() {}, renderPartyCreate: () => el('form'), mountHostRoom: () => mounts++,
+      flag: () => on, partyTapRoute: (id) => `#/party?open=${id}`,
     });
     render();
     await new Promise(setImmediate);
@@ -71,7 +73,7 @@ for (const failure of ['network', 'parse', 'db_error', 'unknown', 'malformed', '
     let clears = 0, mounts = 0, requests = 0;
     const active = { roomId: 'room-a', code: '123456' };
     const render = fn(app, 'renderPartyResume', {
-      location: { hash: '#/party' }, el, t: x => x, screenHeader: () => el('header'), activeParty: () => active,
+      location: { hash: '#/party' }, flag: () => false, el, t: x => x, screenHeader: () => el('header'), activeParty: () => active,
       getRoom: async () => {
         if (++requests > 1) return { members: [] };
         if (failure === 'network' || failure === 'parse') throw new Error(failure);
@@ -104,7 +106,7 @@ for (const comp of [true, false]) {
       mountRoomCreate: (_r, _c, h) => { handlers = h; },
       getCountry: () => 'KR', getLanguage: () => 'ko', isError,
       createRoom: () => { requests++; return pending.promise; },
-      setActiveParty() {}, trackRoomJoin() {}, pushForRoom() {}, mountHostRoom: () => mounts++, scrollToTop() {},
+      setActiveParty() {}, trackRoomJoin() {}, pushForRoom() {}, partyTapRoute() {}, mountHostRoom: () => mounts++, scrollToTop() {},
       screenHeader: () => el('header'), todayStr: () => '2026-11-27', buildBirthPickerLabels: () => ({}),
       BirthInput: () => ({ el: birthEl, read: () => ({ birth: '1990-01-02', nickname: 'name' }), isValid: () => true }),
       selfAgeNote: async () => null,
@@ -149,7 +151,7 @@ test('A2b 기본 방 만들기: 연령 확인 reject 뒤 잠금 해제·입력 �
       assert.equal(body.birth, input.birth); assert.equal(body.nickname, input.nickname);
       return { roomId: 'room-a', code: '123456' };
     },
-    setActiveParty() {}, trackRoomJoin() {}, pushForRoom() {}, mountHostRoom: () => mounts++, scrollToTop() {},
+    setActiveParty() {}, trackRoomJoin() {}, pushForRoom() {}, partyTapRoute() {}, mountHostRoom: () => mounts++, scrollToTop() {},
   })();
   const button = root.children.find(x => x.textContent === 'party.create');
   const note = root.children.find(x => x.className === 'form-note');

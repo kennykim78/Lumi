@@ -38,18 +38,18 @@
     },
     "web/app.js": {
       "before": "2945e547107b7fc41470e7720bd117aa219b97e653d1f9c79e9d8f07685c1158",
-      "after": "1d8a78260d98118918dd99b1486de95a3433811f7a18c077fbd5becf463a52ea",
+      "after": "35f070705dfee23d99914d617385b7504717ae1ed7a08706c324330b5181f4d2",
       "reverse": [
         [
-          "    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n  });\n  // A tap on a push message names the room already, so it does not ask again.\n  if (/[?&]open=1(&|$)/.test(location.hash)) queueMicrotask(() => resumeBtn.click());\n\n  newBtn.addEventListener('click', () => {\n",
+          "    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n  });\n  // A tap on a push message names the room already, so it does not ask again. The message of another room asks.\n  if (flag('v2Push') && location.hash === partyTapRoute(active.roomId)) queueMicrotask(() => resumeBtn.click());\n\n  newBtn.addEventListener('click', () => {\n",
           "    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n  });\n\n  newBtn.addEventListener('click', () => {\n"
         ],
         [
-          "    setActiveParty(res.roomId, res.code); // W7-1 ④: 재진입 [이어하기]\n    trackRoomJoin('app'); // 호스트 방 생성 1회\n    pushForRoom(res.roomId, '#/party?open=1');\n    formHost.hidden = true; // 중복 생성 방지(호스트는 이미 member #1)\n    if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume\n",
+          "    setActiveParty(res.roomId, res.code); // W7-1 ④: 재진입 [이어하기]\n    trackRoomJoin('app'); // 호스트 방 생성 1회\n    pushForRoom(res.roomId, partyTapRoute(res.roomId));\n    formHost.hidden = true; // 중복 생성 방지(호스트는 이미 member #1)\n    if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume\n",
           "    setActiveParty(res.roomId, res.code); // W7-1 ④: 재진입 [이어하기]\n    trackRoomJoin('app'); // 호스트 방 생성 1회\n    pushForRoom(res.roomId);\n    formHost.hidden = true; // 중복 생성 방지(호스트는 이미 member #1)\n    if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume\n"
         ],
         [
-          "    // 호스트가 인앱에서 방 생성 → room_join('app') 1회(게스트 web join 은 join.js 가 'web').\n    trackRoomJoin('app');\n    pushForRoom(res.roomId, '#/party?open=1');\n\n    // 방 생성 후 입력·CTA·합류 진입점 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).\n",
+          "    // 호스트가 인앱에서 방 생성 → room_join('app') 1회(게스트 web join 은 join.js 가 'web').\n    trackRoomJoin('app');\n    pushForRoom(res.roomId, partyTapRoute(res.roomId));\n\n    // 방 생성 후 입력·CTA·합류 진입점 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).\n",
           "    // 호스트가 인앱에서 방 생성 → room_join('app') 1회(게스트 web join 은 join.js 가 'web').\n    trackRoomJoin('app');\n    pushForRoom(res.roomId);\n\n    // 방 생성 후 입력·CTA·합류 진입점 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).\n"
         ],
         [
@@ -90,6 +90,10 @@
         ],
         [
           "    case 'move':\n      return () => (flag('v2Move') === true ? renderMovePhone() : renderNotFound());\n",
+          ""
+        ],
+        [
+          "/** The page a tap on a group room's push message opens. A number of the room, so the address does not hold its id. */\nconst partyTapRoute = (roomId) => `#/party?open=${hashSeed(roomId)}`;\n\n",
           ""
         ]
       ]
