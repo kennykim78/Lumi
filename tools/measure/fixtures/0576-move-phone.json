@@ -173,6 +173,16 @@
           ""
         ]
       ]
+    },
+    "web/rc39RoomState.test.js": {
+      "before": "48ce6e2b7f642c7f166e358d6e2a7a9d9d6881831fca5c53c7c4fa4584394254",
+      "after": "529f397676e0400788c0a916f2bbe70d54a3fa6a4e48fb7a47c3fab2bb01a32d",
+      "reverse": [
+        [
+          "pushForRoom: () => {}, partyTapRoute: () => {}, ",
+          "pushForRoom: () => {}, "
+        ]
+      ]
     }
   }
 }
