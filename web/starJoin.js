@@ -53,7 +53,9 @@ export function createStarJoin(t, people, memoryKey) {
       p.y = y;
     });
   }
-  const lineBox = crowded ? ' preserveAspectRatio="none"' : '';
+  // From six people on, large text makes the sky taller; the line follows the stretched places.
+  const tall = total > 5;
+  const lineBox = tall ? ' preserveAspectRatio="none"' : '';
   const lineStroke = crowded ? 'stroke-width="3.5" vector-effect="non-scaling-stroke"' : 'stroke-width="1.2"';
   const known = new Set(people.map((p) => p.id));
   let chain = ((memoryKey != null && chains.get(memoryKey)) || []).filter((id) => known.has(id));
@@ -63,7 +65,7 @@ export function createStarJoin(t, people, memoryKey) {
   const say = mk('p', 'board-star__say');
   say.setAttribute('aria-live', 'polite');
   el.appendChild(say);
-  const sky = mk('div', crowded ? 'board-star__sky board-star__sky--crowded' : 'board-star__sky');
+  const sky = mk('div', `board-star__sky${tall ? ' board-star__sky--tall' : ''}${crowded ? ' board-star__sky--crowded' : ''}`);
   const lines = mk('div', 'board-star__lines');
   sky.appendChild(lines);
   const stars = people.map((person, i) => {

@@ -266,5 +266,7 @@ test('group parts css: names wrap, panel side padding 12, queue title line heigh
   // 9 to 12 people: long names wrap too, on the same star width as eight.
   assert.doesNotMatch(rule('.board-star__sky--crowded .board-star__name'), /nowrap|ellipsis|overflow: hidden/);
   assert.doesNotMatch(css, /\.board-star__sky--crowded \.board-star__star \{/);
-  assert.match(rule('.board-star__sky--crowded'), /font-size: 14px; aspect-ratio: 5 \/ 8; min-height: calc\(480px \+ \(1em - 14px\) \* 38\);/);
+  assert.match(rule('.board-star__sky--crowded'), /min-height: 480px;/);
+  // The Android app enlarges letters but not 1em: no height of the sky may be counted in em.
+  assert.doesNotMatch(css, /\.board-star__sky[^{]*\{[^}]*\dem\b/);
 });
