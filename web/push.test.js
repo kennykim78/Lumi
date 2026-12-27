@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { flag, _setFlagsForTest, _resetFlags } from './flags.js';
 import { pushForRoom, pushForPerson, pushForget } from './push.js';
+import { hashSeed } from '../engine/seed.js';
 import { handleMockApi, _stores } from '../tools/mock-api.mjs';
 
 const TOKEN = 'token:' + 'a'.repeat(40);
@@ -137,6 +138,16 @@ test('app.js names the page of each room that has one, and a tap skips the resum
   assert.equal(count('pushForRoom(res.roomId, roomHashOf(res.roomId))'), 1);
   const resume = app.slice(app.indexOf('function renderPartyResume()'), app.indexOf('function renderPartyCreateComp()'));
   assert.ok(resume.includes('=== partyTapRoute(active.roomId)') && resume.includes('resumeBtn.click()'));
+});
+
+test('the tap address differs per room and does not hold the room id', () => {
+  const app = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
+  const lines = app.split('\n').filter((line) => line.startsWith('const partyTapRoute = '));
+  assert.equal(lines.length, 1);
+  const route = new Function('hashSeed', `${lines[0]}\nreturn partyTapRoute;`)(hashSeed);
+  const ids = ['room-a', 'room-b', '0b7c1f52-8d1e-4a55-9a53-1f0f3f6c2a10', '0b7c1f52-8d1e-4a55-9a53-1f0f3f6c2a11'];
+  assert.equal(new Set(ids.map(route)).size, ids.length);
+  for (const id of ids) assert.match(route(id), /^#\/party\?open=[0-9]+$/);
 });
 
 test('app.js asks after each room it makes and after an invite link, nowhere else', () => {
