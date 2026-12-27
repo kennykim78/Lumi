@@ -38,8 +38,16 @@
     },
     "web/app.js": {
       "before": "2945e547107b7fc41470e7720bd117aa219b97e653d1f9c79e9d8f07685c1158",
-      "after": "35f070705dfee23d99914d617385b7504717ae1ed7a08706c324330b5181f4d2",
+      "after": "4384d721a4dbcbbcd90495bbf654ec6acb68c4f76e922704d93559355cfa65d2",
       "reverse": [
+        [
+          "savedRelationOf, isPeopleUnsaved, installBirthClearRetry } from",
+          "savedRelationOf, isPeopleUnsaved } from"
+        ],
+        [
+          "    installBirthClearRetry(window);\n    installHomeDayRefresh();\n",
+          "    installHomeDayRefresh();\n"
+        ],
         [
           "    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n  });\n  // A tap on a push message names the room already, so it does not ask again. The message of another room asks.\n  if (flag('v2Push') && location.hash === partyTapRoute(active.roomId)) queueMicrotask(() => resumeBtn.click());\n\n  newBtn.addEventListener('click', () => {\n",
           "    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n  });\n\n  newBtn.addEventListener('click', () => {\n"
@@ -181,6 +189,20 @@
         [
           "pushForRoom: () => {}, partyTapRoute: () => {}, ",
           "pushForRoom: () => {}, "
+        ]
+      ]
+    },
+    "web/savedPeople.js": {
+      "before": "187d02bbeea7bdf7a68c67ce1168356a9a369e396a296f24d846001377a8f198",
+      "after": "95dc6650799bdb0b569cf4a2ee8e0df08a530e6f21d5eb1b272571746975eeac",
+      "reverse": [
+        [
+          "/** 지운 생일이 서버에 남아 있으면(오프라인 실패·늦게 닿은 create·옛 id 의 행) 한 번 더 비운다. */\nfunction clearAgain(local, serverById) {\n  const dropped = local.droppedBirths || [];\n  if (!hasFullBirth(local.birth)\n    && [local.id, ...(local.serverIds || [])].some((id) => dropped.includes(serverById.get(id)?.birth))) {\n    syncClear(local);\n  }\n}\n\n/** Sends a waiting clear again. Clears only: nothing on this phone changes. */\nasync function retryBirthClears() {\n  // A phone that made a move code shares its owner number with the new phone: it sends nothing by itself.\n  try {\n    if (safeStorage()?.getItem('lumi:moveCodes')) return;\n  } catch {\n    return;\n  }\n  if (!readAll().some((p) => p?.droppedBirths?.length && !hasFullBirth(p.birth))) return;\n  const data = await postAction('list', { ownerId: getAnonId() });\n  if (!data || data.error || !Array.isArray(data.people)) return;\n  const serverById = new Map(data.people.map((s) => [s?.id, s]));\n  for (const local of readAll()) if (local?.id) clearAgain(local, serverById);\n}\n\n/**\n * Retries waiting birth clears now (app start) and whenever the connection returns.\n * @param {EventTarget} target\n */\nexport function installBirthClearRetry(target) {\n  retryBirthClears();\n  target.addEventListener('online', retryBirthClears);\n}\n\n/**\n * ③ 소유자 pull-merge",
+          "/**\n * ③ 소유자 pull-merge"
+        ],
+        [
+          "    clearAgain(local, serverById);\n",
+          "    // 지운 생일이 서버에 남아 있으면(오프라인 실패·늦게 닿은 create·옛 id 의 행) 한 번 더 비운다.\n    const dropped = local.droppedBirths || [];\n    if (!hasFullBirth(local.birth)\n      && [local.id, ...(local.serverIds || [])].some((id) => dropped.includes(serverById.get(id)?.birth))) {\n      syncClear(local);\n    }\n"
         ]
       ]
     }

@@ -181,3 +181,62 @@ test('pull-merge: a person missing from the server list stays on the device', as
   assert.equal(await pullMergeBirths(), 0);
   assert.equal(JSON.stringify(listPeople()), before);
 });
+
+/* B10: a clear still waiting is sent again at app start and on reconnect, without opening the people screens. */
+const settle = () => new Promise((r) => setImmediate(r));
+
+test('app start and reconnect: a clear lost behind a slow create is sent again, other dates untouched', async () => {
+  const answer = globalThis.fetch;
+  globalThis.fetch = (url, init) => { answer(url, init); return new Promise(() => {}); }; // create unanswered
+  const a = add('A', '1990-01-01');
+  savePerson({ nickname: 'A2', birth: '1990-02-02' }, { local: false });
+  const slow = savePerson({ nickname: 'S', birth: '1991-01-01' });
+  updatePerson(slow.id, { birth: '' });
+  assert.equal(sent('clear').length, 0, 'the clear waits for the create');
+
+  const reopened = await import('./savedPeople.js?reopen'); // closed: the waiting clear is gone
+  const net = new EventTarget();
+  calls = [];
+  globalThis.fetch = () => Promise.reject(new TypeError('offline'));
+  reopened.installBirthClearRetry(net);
+  await settle();
+  const stored = localStorage.getItem('lumi:people');
+
+  globalThis.fetch = answer;
+  serverPeople = [
+    { id: slow.id, birth: '1991-01-01' }, // the create landed late
+    { id: a.id, birth: '1993-03-03' },
+  ];
+  net.dispatchEvent(new Event('online'));
+  await settle();
+  assert.deepEqual(sent('clear').map((c) => c.body.id), [slow.id]);
+  assert.deepEqual(calls.map((c) => c.action), ['list', 'clear']);
+  assert.equal(localStorage.getItem('lumi:people'), stored, 'nothing on the phone changes');
+});
+
+test('no retry request without a waiting clear, or on a phone that has made a move code', async () => {
+  const { installBirthClearRetry } = await import('./savedPeople.js');
+  add('B', '');
+  add('C', '1990-01-01');
+  calls = [];
+  installBirthClearRetry(new EventTarget());
+  await settle();
+  assert.equal(calls.length, 0);
+
+  const a = add('A', '1990-01-01');
+  updatePerson(a.id, { birth: '' });
+  await settle();
+  localStorage.setItem('lumi:moveCodes', JSON.stringify([{ id: 'x', at: 0 }]));
+  serverPeople = [{ id: a.id, birth: '1990-01-01' }];
+  calls = [];
+  const net = new EventTarget();
+  installBirthClearRetry(net);
+  net.dispatchEvent(new Event('online'));
+  await settle();
+  assert.equal(calls.length, 0);
+});
+
+test('the app installs the retry when routing starts', () => {
+  const app = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
+  assert.match(app, /const proceed = \(\) => \{[\s\S]*?installBirthClearRetry\(window\);[\s\S]*?mount\(\);\r?\n  \};/);
+});
