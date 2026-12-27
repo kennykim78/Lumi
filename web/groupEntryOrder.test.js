@@ -269,4 +269,9 @@ test('group parts css: names wrap, panel side padding 12, queue title line heigh
   assert.match(rule('.board-star__sky--crowded'), /min-height: 480px;/);
   // The Android app enlarges letters but not 1em: no height of the sky may be counted in em.
   assert.doesNotMatch(css, /\.board-star__sky[^{]*\{[^}]*\dem\b/);
+  // A wrapped name's backing must not cut off the next star (8 people at 320): the art sits above it, and a transform
+  // or z-index on the button would shut the art inside its own layer.
+  assert.match(rule('.board-star__art'), /position: relative; z-index: 1;/);
+  assert.doesNotMatch(rule('.board-star__star'), /transform|z-index/);
+  assert.match(rule('.board-star__star'), /width: 64px;.*margin: -26px 0 0 -32px;/);
 });

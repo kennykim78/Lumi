@@ -2532,8 +2532,16 @@
     },
     "public/assets/base.css": {
       "before": "8113ef8884d85099b44fa1a10cb7785f43c22d67e857198178c57b427aa37219",
-      "after": "190835f9fb78089c8e9061e4e95776d6590541cde2b8fb5377bd21f46f74be42",
+      "after": "4de777febe90bc4f1784e615c2a077e41e6fd5f387fe8e29190b0b36e3d92147",
       "reverse": [
+        [
+          "padding: 0; margin: -26px 0 0 -32px; border: 0;",
+          "padding: 0; transform: translate(-50%, -26px); border: 0;"
+        ],
+        [
+          "/* A star is drawn over the next name's backing, so a wrapped name never cuts off an arm. The star button therefore takes no transform. */\n.board-star__art { display: block; position: relative; z-index: 1; }\n",
+          ".board-star__art { display: block; }\n"
+        ],
         [
           "/* Six people or more: the sky gets taller with large text, so names on several lines do not cover the next star. The Android app enlarges\n   letters but not 1em, so the height comes from a real empty line (::before); at normal text it is no taller than the drawn shape (::after). */\n.board-star__sky--tall { display: grid; aspect-ratio: auto; font-size: 14px; }\n.board-star__sky--tall::before { content: '\\200b'; grid-area: 1 / 1; line-height: 40; margin-top: -310px; visibility: hidden; }\n.board-star__sky--tall::after { content: ''; grid-area: 1 / 1; padding-top: 100%; }\n.board-star__sky--crowded { min-height: 480px; }\n.board-star__sky--crowded::before { line-height: 38; margin-top: -52px; }\n.board-star__sky--crowded::after { padding-top: 160%; }\n",
           "/* 480px at normal text, taller with large text so names on several lines do not cover each other (1em = the 14px of the names). */\n.board-star__sky--crowded { font-size: 14px; aspect-ratio: 5 / 8; min-height: calc(480px + (1em - 14px) * 38); }\n"
