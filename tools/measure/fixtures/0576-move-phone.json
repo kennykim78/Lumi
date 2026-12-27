@@ -194,10 +194,18 @@
     },
     "web/savedPeople.js": {
       "before": "187d02bbeea7bdf7a68c67ce1168356a9a369e396a296f24d846001377a8f198",
-      "after": "95dc6650799bdb0b569cf4a2ee8e0df08a530e6f21d5eb1b272571746975eeac",
+      "after": "fe98ce623bf4ff9b30ba81cccc73017df122e58f9e5f645e6a22a16fd0ad5915",
       "reverse": [
         [
-          "/** 지운 생일이 서버에 남아 있으면(오프라인 실패·늦게 닿은 create·옛 id 의 행) 한 번 더 비운다. */\nfunction clearAgain(local, serverById) {\n  const dropped = local.droppedBirths || [];\n  if (!hasFullBirth(local.birth)\n    && [local.id, ...(local.serverIds || [])].some((id) => dropped.includes(serverById.get(id)?.birth))) {\n    syncClear(local);\n  }\n}\n\n/** Sends a waiting clear again. Clears only: nothing on this phone changes. */\nasync function retryBirthClears() {\n  // A phone that made a move code shares its owner number with the new phone: it sends nothing by itself.\n  try {\n    if (safeStorage()?.getItem('lumi:moveCodes')) return;\n  } catch {\n    return;\n  }\n  if (!readAll().some((p) => p?.droppedBirths?.length && !hasFullBirth(p.birth))) return;\n  const data = await postAction('list', { ownerId: getAnonId() });\n  if (!data || data.error || !Array.isArray(data.people)) return;\n  const serverById = new Map(data.people.map((s) => [s?.id, s]));\n  for (const local of readAll()) if (local?.id) clearAgain(local, serverById);\n}\n\n/**\n * Retries waiting birth clears now (app start) and whenever the connection returns.\n * @param {EventTarget} target\n */\nexport function installBirthClearRetry(target) {\n  retryBirthClears();\n  target.addEventListener('online', retryBirthClears);\n}\n\n/**\n * ③ 소유자 pull-merge",
+          "function syncClear(person, blocked = () => false) {",
+          "function syncClear(person) {"
+        ],
+        [
+          "  inOrder(person.id, () => {\n    if (blocked()) return Promise.resolve();\n",
+          "  inOrder(person.id, () => {\n"
+        ],
+        [
+          "/** 지운 생일이 서버에 남아 있으면(오프라인 실패·늦게 닿은 create·옛 id 의 행) 한 번 더 비운다. */\nfunction clearAgain(local, serverById, blocked) {\n  const dropped = local.droppedBirths || [];\n  if (!hasFullBirth(local.birth)\n    && [local.id, ...(local.serverIds || [])].some((id) => dropped.includes(serverById.get(id)?.birth))) {\n    syncClear(local, blocked);\n  }\n}\n\n/** A phone that made a move code shares its owner number with the new phone. Unreadable storage counts as one. */\nfunction madeMoveCode() {\n  try {\n    return !!safeStorage()?.getItem('lumi:moveCodes');\n  } catch {\n    return true;\n  }\n}\n\n/** Sends a waiting clear again. Clears only: nothing on this phone changes. A moved phone sends nothing by itself. */\nasync function retryBirthClears() {\n  if (madeMoveCode()) return;\n  if (!readAll().some((p) => p?.droppedBirths?.length && !hasFullBirth(p.birth))) return;\n  const data = await postAction('list', { ownerId: getAnonId() });\n  // Asked again here and at send time: the records can move while a reply or an earlier request is out.\n  if (madeMoveCode() || !data || data.error || !Array.isArray(data.people)) return;\n  const serverById = new Map(data.people.map((s) => [s?.id, s]));\n  for (const local of readAll()) if (local?.id) clearAgain(local, serverById, madeMoveCode);\n}\n\n/**\n * Retries waiting birth clears now (app start) and whenever the connection returns.\n * @param {EventTarget} target\n */\nexport function installBirthClearRetry(target) {\n  retryBirthClears();\n  target.addEventListener('online', retryBirthClears);\n}\n\n/**\n * ③ 소유자 pull-merge",
           "/**\n * ③ 소유자 pull-merge"
         ],
         [

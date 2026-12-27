@@ -236,6 +236,55 @@ test('no retry request without a waiting clear, or on a phone that has made a mo
   assert.equal(calls.length, 0);
 });
 
+test('app start while online: list then clear, with no online event', async () => {
+  const { installBirthClearRetry } = await import('./savedPeople.js');
+  const a = add('A', '1990-01-01');
+  updatePerson(a.id, { birth: '' });
+  await settle();
+  calls = [];
+  serverPeople = [{ id: a.id, birth: '1990-01-01' }];
+  installBirthClearRetry(new EventTarget());
+  await settle();
+  assert.deepEqual(calls.map((c) => c.action), ['list', 'clear']);
+});
+
+test('the phone moves its records while a retry is on its way: no clear is sent', async () => {
+  const { installBirthClearRetry } = await import('./savedPeople.js');
+  const answer = globalThis.fetch;
+  const held = {};
+  globalThis.fetch = (url, init) => {
+    const reply = answer(url, init);
+    const action = new URL(String(url)).searchParams.get('action');
+    if (action !== 'list' && action !== 'create') return reply;
+    return new Promise((done) => { held[action] = () => done(reply); });
+  };
+  const move = () => localStorage.setItem('lumi:moveCodes', JSON.stringify([{ id: 'x', at: 0 }]));
+  const a = add('A', '1990-01-01');
+  updatePerson(a.id, { birth: '' });
+  await settle();
+  serverPeople = [{ id: a.id, birth: '1990-01-01' }];
+
+  calls = [];
+  installBirthClearRetry(new EventTarget());
+  move(); // the list reply is still out
+  held.list();
+  await settle();
+  assert.equal(sent('clear').length, 0, 'moved before the list reply');
+
+  localStorage.removeItem('lumi:moveCodes');
+  const b = savePerson({ nickname: 'B', birth: '1991-01-01' });
+  updatePerson(b.id, { birth: '' }); // the person's own clear waits behind the create
+  serverPeople = [{ id: b.id, birth: '1991-01-01' }];
+  calls = [];
+  installBirthClearRetry(new EventTarget());
+  held.list();
+  await settle(); // the retry is queued behind the same create
+  move();
+  held.create();
+  await settle();
+  assert.equal(sent('clear').length, 1, 'only the clear the person asked for, not the retry');
+});
+
 test('the app installs the retry when routing starts', () => {
   const app = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
   assert.match(app, /const proceed = \(\) => \{[\s\S]*?installBirthClearRetry\(window\);[\s\S]*?mount\(\);\r?\n  \};/);
