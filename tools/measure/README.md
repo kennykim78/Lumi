@@ -613,6 +613,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0579-move-delete-hold.test.mjs` | Exact reversal and rejection of unregistered edits | current sources | source checks | |
 | `0580-seat-ring.mjs` | 12/28 group board seat ring, 7+ seats (drawing 3d with 5 seats unchanged), reversed inside 0569; no new digests | fixtures/0580-seat-ring.json | exact registered blocks | no screen check |
 | `0580-seat-ring.test.mjs` | Exact reversal and rejection of unregistered edits | current sources | source checks | |
+| `0581-preload-yut-baseline.mjs` | 12/28 move-delete preload line, parsed copy baseline keys of the yut sentences, seat ring for other chains; reversed inside 0577; no new digests | fixtures/0581-preload-yut-baseline.json | exact registered blocks | no screen check |
+| `0581-preload-yut-baseline.test.mjs` | Exact reversal and rejection of unregistered edits | current sources | source checks | |
 | `0558-lane-results-1224.mjs` | 12/24 merge of the school, friend, lover, collaboration and coworker results, reversed before 0557 | fixtures/0558-lane-results-1224.json | exact registered blocks | no screen check |
 | `0558-lane-results-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0559-chart-motion.mjs` | 12/24 chart motion marks and hooks, reversed before 0558 | fixtures/0559-chart-motion.json | exact registered blocks | no screen check |

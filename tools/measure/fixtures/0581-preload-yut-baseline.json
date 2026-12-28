@@ -1,0 +1,20 @@
+{
+  "rows": {
+    "public/index.html": {
+      "reverse": [
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/moveDeleteHold.js\" />\n    <link rel=\"modulepreload\" href=\"../web/savedPeople.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/savedPeople.js\" />\n"
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "addedAt": ["files", "content/ko/_talk/today-talk.json"],
+      "added": {
+        "/yut.nobirth.opening": "sentence",
+        "/yut.nobirth.fine": "sentence",
+        "/yut.filled.hello": "sentence"
+      }
+    }
+  }
+}
