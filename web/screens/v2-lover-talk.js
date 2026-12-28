@@ -467,12 +467,14 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
       toneRows = [text(frame.toneQuestion, 'talk-lover-res__tonelab'), group];
     }
 
-    return animateCharts(styled(el('talk-lover-res', [
+    const result = animateCharts(styled(el('talk-lover-res', [
       chosen, ...toneRows, scene, rest ? text(rest, 'talk-lover-res__soft') : null,
       // Quarrel result only (APPROVED_DESIGNS 12/24, counselling phone lines). Plain text, no link.
       answers.want === 'quarrel' ? text(copy('help.quarrel'), 'talk-lover-res__help') : null,
       ...charts, pair, why, todo, fold, last, text(copy('fixed'), 'talk-lover-res__note talk-lover-res__fixed'), again,
     ])));
+    result.shareSentence = theirs.meaning;
+    return result;
   }
 
   const result = (answers, pick, controls) => ({ node: resultView(answers, pick, controls) });

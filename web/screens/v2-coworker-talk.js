@@ -207,8 +207,8 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
   const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
 
   // How the other person is named in a sentence; without a saved name the placeholder wording stands.
-  function whoWords() {
-    const named = !!labels.them && labels.them !== t('v2steps.namePlaceholder');
+  function whoWords(anonymous = false) {
+    const named = !anonymous && !!labels.them && labels.them !== t('v2steps.namePlaceholder');
     return { named, ...Object.fromEntries(['topic', 'subject', 'to', 'of']
       .map(part => [part, named ? copy(`who.${part}`, { them: labels.them }) : copy(`who.${part}.none`)])) };
   }
@@ -305,6 +305,8 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
     const card = workResultCard({ say: words, day: null, whyFirst: true, art, topic: stack,
       todo: { title: rel && say(`result.todo.title.${rel}`), tag: say('result.todo.tag'), job },
       fold: { title: say('result.fold.read.title'), lines: [read] } });
+    // Use the existing unnamed wording; no partner name enters the share path.
+    card.shareSentence = big ? (say(`big.${basis}.${cls}.${alt}`, whoWords(true)) ?? say(`big.${basis}.${cls}.0`, whoWords(true))) : daily;
     // The second drawn title of the fold goes under the first.
     const fold = [...card.children].find(node => node.className.includes('talk-res__fold'));
     const more = resultSection(say('result.fold.do.title'), [text(tip)]);

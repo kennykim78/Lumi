@@ -40,6 +40,24 @@ const DEFAULT_DEPS = Object.freeze({
 });
 let deps = DEFAULT_DEPS;
 
+/** Chat results share their first sentence, never the conversation or a result object. */
+export function chatShareSentence(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  const sentence = trimmed.match(/^(.+?[.!?。！？]+[”’"'」』)]*)(?:\s|$)/su)?.[1] || trimmed;
+  // A missing substitution or a date is not a shareable result sentence.
+  if (/[{}]/u.test(sentence) || /\d{4}\s*(?:[-./년])\s*\d{1,2}\s*(?:[-./월])\s*\d{1,2}/u.test(sentence)) return '';
+  return sentence;
+}
+
+export function chatShareButton(kind, resultSentence, date) {
+  const sentence = chatShareSentence(resultSentence);
+  if (!sentence) return null;
+  const btn = v2ShareButton(kind, sentence, date);
+  if (btn) btn.setAttribute('data-act', 'share');
+  return btn;
+}
+
 /** 시험 전용 — 손 바꿔 끼우기(스파이). 인자 없이 부르면 원래대로. */
 export function _setV2ShareDepsForTest(over) {
   deps = over ? Object.freeze({ ...DEFAULT_DEPS, ...over }) : DEFAULT_DEPS;

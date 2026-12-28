@@ -199,7 +199,7 @@ export function schoolResult({ person = {}, when, words, chartPack, own = {} }) 
   // One block, so the to-do and the fold stay together wherever the tone places the to-do.
   if (rest.length) blocks.push({ k: 'todo', title: '', parts: rest });
 
-  return { why: '', fixed: '', blocks };
+  return { why: '', fixed: '', blocks, shareSentence: said0 };
 }
 
 /** Styles of the shared blocks for one school game; append them to the screen the frame returns. */

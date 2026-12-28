@@ -212,6 +212,7 @@ export function workResultCard({ say, day, art, topic, todo, fold, side, whyFirs
     // Seven days take turns. Caution's first day is the line without a number.
     const answer = say(`result.answer.${face}.${dayTurn(day.when).seven}`) ?? say(`result.answer.${face}`);
     const head = say('result.head');
+    if (answer && head) card.shareSentence = answer;
     if (answer && head) scene.appendChild(add(box(''), text(head, '', 'small'), text(answer, '', 'h3')));
     card.appendChild(scene);
   }

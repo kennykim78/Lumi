@@ -1,4 +1,5 @@
 import { t, getLanguage } from '../i18nClient.js';
+import { chatShareButton } from './v2-share-button.js';
 import { loadGroupTalkPack } from '../v2Pack.js';
 import { MOODS, groupPackReady, kindOrder, nextQuestion, sajuAnswer, sameGuess, tally } from '../groupTalk.js';
 import { flag } from '../flags.js';
@@ -112,7 +113,7 @@ export async function mountGroupTalk({ host, members, onBack, pack, when }) {
   const roster = members.map(m => ({ id: m.id, birth: m.birth, element: m.element,
     name: m.name || m.nickname?.trim() || t('party.anonymousMember') }));
   const pairEnabled = flag('v2GroupPair') === true && pairPackReady(pack);
-  if (pairEnabled && when === undefined) {
+  if (when === undefined) {
     const date = new Date(), pad = n => String(n).padStart(2, '0');
     when = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   }
@@ -245,6 +246,8 @@ export async function mountGroupTalk({ host, members, onBack, pack, when }) {
       body.appendChild(button(copy('pair.another'), pickPair, 'pair-another', 'btn btn--primary'));
       body.appendChild(button(copy('pair.kinds'), () => go('kind'), 'pair-kinds'));
       body.appendChild(button(copy('pair.board'), leave, 'pair-board'));
+      const share = chatShareButton('couple', copy(closingKey(a.element, b.element)), when);
+      if (share) body.appendChild(share);
     }
   }
   function ask(kind = state.kind) {
@@ -375,6 +378,8 @@ export async function mountGroupTalk({ host, members, onBack, pack, when }) {
       widget.appendChild(button(again, () => { me(again); ask(); }, 'again', 'btn btn--primary'));
       widget.appendChild(button(change, () => { me(change); go('kind'); }, 'changeKind'));
       widget.appendChild(softButton(onward, () => { if (pairAvailable) pickPair(); else { me(onward); go('next'); } }, 'nextGame'));
+      const share = chatShareButton('couple', copy(same ? result.match ? 'sameMatch' : 'sameMiss' : result.match ? 'match' : 'miss'), when);
+      if (share) widget.appendChild(share);
     }
   }
   function paint(focus = false) {
