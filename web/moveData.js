@@ -7,16 +7,15 @@
 import { apiUrl } from './apiBase.js';
 import { collectLocalData } from './dataExport.js';
 import { listPeople, retryDeleteSync } from './savedPeople.js';
+import { confirmedMovedAway, holdPeopleDelete, rememberMoveCode, resetReceivedMove } from './moveDeleteHold.js';
 
 const TIMEOUT_MS = 18000;
-const STATE_TIMEOUT_MS = 5000; // someone is waiting for the deletion
 const MADE = 'lumi:moveCodes'; // row ids of the codes this phone made, newest last
-const MADE_MS = 30 * 86400000; // the server remembers a used row as long
 const ROUNDS = 600000;
 const SALT = 'yeona-move-v1';
 
 // Things of this browser, not of the person: downloaded packs, test switches, the install hint and its visit count.
-const STAYS = /^lumi:(pack:|packver:|packchecked:|flagOverrides$|installSnoozeUntil$|visits$|moveCodes$)/;
+const STAYS = /^lumi:(pack:|packver:|packchecked:|flagOverrides$|installSnoozeUntil$|visits$|moveCodes$|moveDeleteHold$)/;
 // Present without anything worth keeping: with only these on the new phone, nobody is asked before replacing.
 const NOT_A_RECORD = /^lumi:(anonId|ageConfirmed|introSeen|lang|soundOff|musicOff|spicyOptOut|lastVisitDate|talk:tone)$/;
 
@@ -79,19 +78,20 @@ let _lastId = null; // the row of the code shown before: a new code removes it
 
 function madeCodes() {
   try {
-    return JSON.parse(localStorage.getItem(MADE) || '[]').filter((row) => row.at > Date.now() - MADE_MS);
+    const rows = JSON.parse(localStorage.getItem(MADE) || '[]');
+    if (!Array.isArray(rows)) throw new Error('move history');
+    return rows; // never forget a possible move just because the server's receipt expired
   } catch {
-    return [];
+    return [{ id: '', at: 0 }]; // preserve uncertainty if older history is unreadable
   }
 }
 
 /**
  * True when a code of this phone was used. The new phone then has the same owner number, so deleting the saved people
- * on the server from here would delete those of the new phone. No answer counts as not used: a deletion goes through.
+ * on the server from here would delete those of the new phone. Unknown is held separately by syncDelete.
  */
 export async function movedAway() {
-  const answers = await Promise.all(madeCodes().map(({ id }) => ask('state', { id }, STATE_TIMEOUT_MS)));
-  return answers.some(({ status, body }) => status === 200 && body.taken === true);
+  return confirmedMovedAway();
 }
 
 /**
@@ -108,13 +108,13 @@ export async function makeMoveCode() {
       const locked = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
       const data = toBase64(Uint8Array.from([...iv, ...locked]));
       const asked = Date.now(); // the shown time never outlives the row
+      // Persist before upload: a lost reply may still have created a usable code. If this fails, do not upload.
+      localStorage.setItem(MADE, JSON.stringify([...madeCodes(), { id, at: asked }]));
+      rememberMoveCode(localStorage.getItem('lumi:anonId'), { id, at: asked });
       const { status, body } = await ask('put', { id, data, ...(_lastId ? { old: _lastId } : {}) });
       if (status === 409) continue; // someone else's code: draw again
       if (status !== 200 || !(body.seconds > 0)) return failure(status);
       _lastId = id;
-      try {
-        localStorage.setItem(MADE, JSON.stringify([...madeCodes(), { id, at: asked }].slice(-5)));
-      } catch { /* full storage: movedAway() answers no */ }
       return { code, until: asked + body.seconds * 1000 };
     }
   } catch { /* no secure random or no crypto on this page */ }
@@ -168,7 +168,15 @@ export async function takeMoveCode(code) {
   try {
     for (const key of Object.keys(sessionStorage)) if (key.startsWith('lumi:')) sessionStorage.removeItem(key);
   } catch { /* no session storage */ }
+  // Record the replaced owner's protection before dropping its code history.
+  for (const p of people) for (const id of new Set([p.id, ...(p.serverIds || [])])) {
+    if (now['lumi:anonId'] && now['lumi:anonId'] !== next['lumi:anonId']) {
+      holdPeopleDelete({ ownerId: now['lumi:anonId'], id }, true);
+    }
+  }
   localStorage.removeItem(MADE); // codes of the replaced records
+  resetReceivedMove(next['lumi:anonId']);
+  _lastId = null;
   // The replaced people leave the server too, unless both phones already share one owner.
   const ownerId = now['lumi:anonId'];
   if (ownerId && ownerId !== next['lumi:anonId']) {

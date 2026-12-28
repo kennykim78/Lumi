@@ -2,10 +2,12 @@
 // Reverse exact registered blocks before 0577; existing digests are never replaced.
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeMoveDeleteHold } from './0579-move-delete-hold.mjs';
 
 export const yutReleaseLayer = JSON.parse(readFileSync(new URL('./fixtures/0578-yut-release.json', import.meta.url), 'utf8'));
 
 export function beforeYutRelease(file, source) {
+  source = beforeMoveDeleteHold(file, source);
   const row = yutReleaseLayer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {

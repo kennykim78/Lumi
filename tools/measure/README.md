@@ -609,6 +609,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0577-chat-share.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0578-yut-release.mjs` | 12/28 yut on in Korea (three approved sentences, two possible birth dates keep the previous screen, flag), reversed inside 0577 | fixtures/0578-yut-release.json | exact registered blocks | no screen check |
 | `0578-yut-release.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0579-move-delete-hold.mjs` | 12/28 A/B: uncertain phone moves hold server people deletion; reverse before 0578; no new digests | fixtures/0579-move-delete-hold.json | exact registered blocks | no screen/server check |
+| `0579-move-delete-hold.test.mjs` | Exact reversal and rejection of unregistered edits | current sources | source checks | |
 | `0558-lane-results-1224.mjs` | 12/24 merge of the school, friend, lover, collaboration and coworker results, reversed before 0557 | fixtures/0558-lane-results-1224.json | exact registered blocks | no screen check |
 | `0558-lane-results-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0559-chart-motion.mjs` | 12/24 chart motion marks and hooks, reversed before 0558 | fixtures/0559-chart-motion.json | exact registered blocks | no screen check |
