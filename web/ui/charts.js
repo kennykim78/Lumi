@@ -348,8 +348,10 @@ export function seatingRing({ seats, ariaLabel, size = 240, highlight = null } =
   }
 
   const nSeat = list.length;
-  const rBadge = 18;
-  const R = SIZE / 2 - rBadge - 30; // 라벨 여백 포함 반경(하단 표시명 오버플로 방지)
+  // 7석부터는 이름이 이웃 원에 겹쳐 원을 줄이고 반경을 넓힌다(시안 3d 는 5석 — 그대로).
+  const crowded = nSeat >= 7;
+  const rBadge = crowded ? 15 : 18;
+  const R = SIZE / 2 - rBadge - (crowded ? 20 : 30); // 라벨 여백 포함 반경(하단 표시명 오버플로 방지)
 
   // 등각 좌표(12시 시작·시계방향 = polar 0°=위). 결정론(rng0).
   const pts = list.map((_, i) => {

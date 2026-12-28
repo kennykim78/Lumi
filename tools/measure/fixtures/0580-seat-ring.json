@@ -1,0 +1,12 @@
+{
+  "rows": {
+    "web/ui/charts.js": {
+      "reverse": [
+        [
+          "  // 7석부터는 이름이 이웃 원에 겹쳐 원을 줄이고 반경을 넓힌다(시안 3d 는 5석 — 그대로).\n  const crowded = nSeat >= 7;\n  const rBadge = crowded ? 15 : 18;\n  const R = SIZE / 2 - rBadge - (crowded ? 20 : 30); // 라벨 여백 포함 반경(하단 표시명 오버플로 방지)\n",
+          "  const rBadge = 18;\n  const R = SIZE / 2 - rBadge - 30; // 라벨 여백 포함 반경(하단 표시명 오버플로 방지)\n"
+        ]
+      ]
+    }
+  }
+}
