@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ondoran.yeona",
+      "sha256_cert_fingerprints": [
+        "7F:F5:D6:D2:16:5B:A6:CC:31:2F:16:47:25:0B:6F:35:A3:D5:EC:DF:12:1B:2E:F9:A4:12:2C:31:13:1A:F7:59",
+        "B1:4E:7C:47:AF:5C:95:7D:5B:91:05:4D:19:F1:F1:74:4E:63:D7:75:01:50:A2:44:C5:36:71:D2:EA:14:D2:34"
+      ]
+    }
+  }
+]
