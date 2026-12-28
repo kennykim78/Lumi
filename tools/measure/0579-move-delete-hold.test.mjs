@@ -2,11 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeMoveDeleteHold, moveDeleteHoldLayer } from './0579-move-delete-hold.mjs';
+import { beforeCiStatic } from './0583-ci-static.mjs';
 
 test('0579 reverses exact blocks, rejects unregistered edits and adds no digests', () => {
   for (const [file, row] of Object.entries(moveDeleteHoldLayer.rows)) {
     assert.deepEqual(Object.keys(row), ['reverse']);
-    const source = readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+    const source = beforeCiStatic(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8')); // 0583 (newer) first.
     assert.ok(!source.includes('\r'), file);
     const old = beforeMoveDeleteHold(file, source);
     assert.notEqual(old, source, file);

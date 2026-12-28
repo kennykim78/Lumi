@@ -12,6 +12,16 @@ import { toMatrix as qrToMatrix } from './qr.js';
 import { memo } from './engineCache.js';
 import { bestChemistryType } from '../engine/summon.js';
 
+/** Chat results share their first sentence, never the conversation or a result object. */
+export function chatShareSentence(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  const sentence = trimmed.match(/^(.+?[.!?。！？]+[”’"'」』)]*)(?:\s|$)/su)?.[1] || trimmed;
+  // A missing substitution or a date is not a shareable result sentence.
+  if (/[{}]/u.test(sentence) || /\d{4}\s*(?:[-./년])\s*\d{1,2}\s*(?:[-./월])\s*\d{1,2}/u.test(sentence)) return '';
+  return sentence;
+}
+
 /** score → band(캡처 색 매핑용). 엔진 score.js 와 동일 경계(good 67+·caution 33-). */
 function bandOf(score) {
   if (score >= 67) return 'good';

@@ -110,6 +110,26 @@ test('after 10 minutes the code is gone, and a new code removes the one before',
   assert.equal(_stores.moves.size, 0);
 });
 
+test('the old phone learns that its code was used, for 30 days: only the mark stays', async (t) => {
+  use(oldPhone());
+  const { code } = await makeMoveCode();
+  const { id } = JSON.parse(sent[0].body);
+  use(storage());
+  const before = Date.now();
+  assert.deepEqual(await takeMoveCode(code), { ok: true });
+  const after = Date.now();
+  const rows = [..._stores.moves.values()];
+  assert.deepEqual(rows.map((r) => r.data), [null], 'the records are gone, the mark stays');
+  const days = 30 * 86400000;
+  assert.ok(rows[0].until >= before + days && rows[0].until <= after + days);
+  const used = async () => (await (await fetch('http://mock/api/move.php?action=state', { method: 'POST', body: JSON.stringify({ id }) })).json()).taken;
+  t.mock.timers.enable({ apis: ['Date'], now: rows[0].until - 1000 });
+  assert.equal(await used(), true);
+  t.mock.timers.setTime(rows[0].until + 1000);
+  assert.equal(await used(), false);
+  assert.equal(_stores.moves.size, 0);
+});
+
 test('the old phone keeps confirmed move proof beyond offline and 30 days', async (t) => {
   const old = oldPhone();
   use(old);

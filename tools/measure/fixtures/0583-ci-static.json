@@ -1,0 +1,32 @@
+{
+  "rows": {
+    "web/screens/v2-share-button.js": {
+      "reverse": [
+        [
+          "export { chatShareSentence };\n\n",
+          "/** Chat results share their first sentence, never the conversation or a result object. */\nexport function chatShareSentence(value) {\n  if (typeof value !== 'string') return '';\n  const trimmed = value.trim();\n  const sentence = trimmed.match(/^(.+?[.!?。！？]+[”’\"'」』)]*)(?:\\s|$)/su)?.[1] || trimmed;\n  // A missing substitution or a date is not a shareable result sentence.\n  if (/[{}]/u.test(sentence) || /\\d{4}\\s*(?:[-./년])\\s*\\d{1,2}\\s*(?:[-./월])\\s*\\d{1,2}/u.test(sentence)) return '';\n  return sentence;\n}\n\n"
+        ],
+        [
+          "import { shareOrDownload, chatShareSentence } from '../share.js';\n",
+          "import { shareOrDownload } from '../share.js';\n"
+        ]
+      ]
+    },
+    "web/moveData.test.js": {
+      "reverse": [
+        [
+          "test('the old phone learns that its code was used, for 30 days: only the mark stays', async (t) => {\n  use(oldPhone());\n  const { code } = await makeMoveCode();\n  const { id } = JSON.parse(sent[0].body);\n  use(storage());\n  const before = Date.now();\n  assert.deepEqual(await takeMoveCode(code), { ok: true });\n  const after = Date.now();\n  const rows = [..._stores.moves.values()];\n  assert.deepEqual(rows.map((r) => r.data), [null], 'the records are gone, the mark stays');\n  const days = 30 * 86400000;\n  assert.ok(rows[0].until >= before + days && rows[0].until <= after + days);\n  const used = async () => (await (await fetch('http://mock/api/move.php?action=state', { method: 'POST', body: JSON.stringify({ id }) })).json()).taken;\n  t.mock.timers.enable({ apis: ['Date'], now: rows[0].until - 1000 });\n  assert.equal(await used(), true);\n  t.mock.timers.setTime(rows[0].until + 1000);\n  assert.equal(await used(), false);\n  assert.equal(_stores.moves.size, 0);\n});\n\ntest('the old phone keeps confirmed move proof beyond offline and 30 days'",
+          "test('the old phone keeps confirmed move proof beyond offline and 30 days'"
+        ]
+      ]
+    },
+    "web/movePhone.test.js": {
+      "reverse": [
+        [
+          "      // After a move the held request names nobody, so no later retry can delete the people the new phone now owns.\n      assert.deepEqual(held[0].ids, moved ? [] : ['p_one'], 'people leave the server before a move, not after it');\n",
+          "      assert.deepEqual(held[0].ids, moved ? [] : ['p_one']);\n"
+        ]
+      ]
+    }
+  }
+}

@@ -16,7 +16,7 @@ import { t, getLanguage, LOCALE_TAG } from '../i18nClient.js';
 import { flag } from '../flags.js';
 import { buildV2TodayShare, buildV2CoupleShare } from '../v2Share.js';
 import { renderV2ShareCard, shareDateLabel } from '../v2ShareCard.js';
-import { shareOrDownload } from '../share.js';
+import { shareOrDownload, chatShareSentence } from '../share.js';
 import { toast } from '../ui/feedback/toast.js';
 
 /** 플래그 이름 하나 — 읽는 쪽(시험)이 이 상수를 수입한다. */
@@ -40,15 +40,7 @@ const DEFAULT_DEPS = Object.freeze({
 });
 let deps = DEFAULT_DEPS;
 
-/** Chat results share their first sentence, never the conversation or a result object. */
-export function chatShareSentence(value) {
-  if (typeof value !== 'string') return '';
-  const trimmed = value.trim();
-  const sentence = trimmed.match(/^(.+?[.!?。！？]+[”’"'」』)]*)(?:\s|$)/su)?.[1] || trimmed;
-  // A missing substitution or a date is not a shareable result sentence.
-  if (/[{}]/u.test(sentence) || /\d{4}\s*(?:[-./년])\s*\d{1,2}\s*(?:[-./월])\s*\d{1,2}/u.test(sentence)) return '';
-  return sentence;
-}
+export { chatShareSentence };
 
 export function chatShareButton(kind, resultSentence, date) {
   const sentence = chatShareSentence(resultSentence);
