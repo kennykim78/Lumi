@@ -1,0 +1,16 @@
+{
+  "rows": {
+    "tools/silent-read.test.mjs": {
+      "reverse": [
+        [
+          "import { keyIndexReads, dynamicIndexReads, fakeInterpolation, quotedStrings, audit, judgeSilent, SILENT_JUDGED, SILENT_NOTES, FAKE_INTERP_KNOWN } from './silent-read.mjs';\n\ntest('S10 판독 목록 — 건수·파일·키·수신자가 하나라도 다르면 위험으로 남는다', () => {\n  const [j] = SILENT_JUDGED;\n  const row = { file: j.at, key: j.key, recv: j.recv, line: 1 };\n  const many = (count, over = {}) => Array.from({ length: count }, () => ({ ...row, ...over }));\n  const run = (rows) => judgeSilent(rows, [j]);\n  assert.deepEqual([run(many(j.n)).risk.length, run(many(j.n)).judged.length], [0, j.n]);\n  assert.equal(run(many(j.n + 1)).risk.length, j.n + 1);\n  assert.equal(run(many(j.n - 1)).risk.length, j.n - 1);\n  assert.equal(run([]).risk.length, 1, '낡은 등재');\n  for (const over of [{ key: 'other' }, { recv: 'other' }, { file: 'web/other.js' }]) {\n    assert.equal(run([...many(j.n), ...many(1, over)]).risk.length, 1);\n  }\n});\n",
+          "import { keyIndexReads, dynamicIndexReads, fakeInterpolation, quotedStrings, audit, SILENT_NOTES, FAKE_INTERP_KNOWN } from './silent-read.mjs';\n"
+        ],
+        [
+          "      'web/yutTool.test.js',\n      // 12/28 move-delete: storage snapshot reads of the owner id, counted in SILENT_JUDGED.\n      'web/moveData.js', 'tools/real-php-move.mjs'].sort(),\n",
+          "      'web/yutTool.test.js'].sort(),\n"
+        ]
+      ]
+    }
+  }
+}

@@ -3,11 +3,12 @@
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { beforeMoveDeleteHold } from './0579-move-delete-hold.mjs';
+import { beforeSilentJudged } from './0582-silent-judged.mjs';
 
 export const yutReleaseLayer = JSON.parse(readFileSync(new URL('./fixtures/0578-yut-release.json', import.meta.url), 'utf8'));
 
 export function beforeYutRelease(file, source) {
-  source = beforeMoveDeleteHold(file, source);
+  source = beforeSilentJudged(file, beforeMoveDeleteHold(file, source)); // 0579 and 0582 (newer) come first.
   const row = yutReleaseLayer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {
