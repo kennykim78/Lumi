@@ -1,0 +1,26 @@
+// Kenny 12/28: three approved yut sentences, ambiguous birth fallback, KR release.
+// Reverse exact registered blocks before 0577; existing digests are never replaced.
+import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
+
+export const yutReleaseLayer = JSON.parse(readFileSync(new URL('./fixtures/0578-yut-release.json', import.meta.url), 'utf8'));
+
+export function beforeYutRelease(file, source) {
+  const row = yutReleaseLayer.rows[file];
+  if (!row) return source;
+  if (typeof source !== 'string') {
+    if (!source || typeof source !== 'object' || Array.isArray(source)) return source;
+    const result = structuredClone(source);
+    const target = row.addedFeatures ? result.features : result;
+    for (const [key, value] of Object.entries(row.addedFeatures || row.added || {})) {
+      if (target && isDeepStrictEqual(target[key], value)) delete target[key];
+    }
+    return result;
+  }
+  let text = source.replaceAll('\r\n', '\n');
+  for (const [now, old] of row.reverse) {
+    if (text.split(now).length !== 2) return source;
+    text = text.replace(now, () => old);
+  }
+  return text;
+}

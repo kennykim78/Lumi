@@ -48,6 +48,7 @@
     "v2PlayInvite": true,
     "v2TodayExtras": true,
     "v2SeasonTool": true,
+    "v2Yut": true,
     "v2Revisit": true,
     "boardQueue": true,
     "boardEvent": true,

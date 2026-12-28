@@ -52,7 +52,7 @@ async function env(flags = {}) {
   proto.removeAttribute = function removeAttribute(name) { delete this.attrs[name]; };
   const map = new Map();
   globalThis.localStorage = { get length() { return map.size; }, key: i => [...map.keys()][i] ?? null, getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)), removeItem: k => map.delete(k) };
-  _resetMemory(); _resetV2Cache(); _resetFlags(); _setFlagsForTest({ v2TodayTalk: true, v2P1Tools: true, ...flags });
+  _resetMemory(); _resetV2Cache(); _resetFlags(); _setFlagsForTest({ v2TodayTalk: true, v2P1Tools: true, v2Yut: false, ...flags });
   await initI18n('ko');
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));

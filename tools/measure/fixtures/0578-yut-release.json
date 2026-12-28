@@ -1,0 +1,96 @@
+{
+  "rows": {
+    "web/yutTool.js": {
+      "reverse": [
+        [
+          "  return {\n    copyKey: key => ['nobirth.opening', 'nobirth.fine', 'filled.hello'].includes(key) ? `yut.${key}` : null,\n    ask: () => t(`yut.ask.${reaction.day}`),\n",
+          "  return {\n    ask: () => t(`yut.ask.${reaction.day}`),\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-talk.js": {
+      "reverse": [
+        [
+          "  const copy = (key, values = {}, asApproved = false) => {\n    const toolKey = tool.words?.copyKey?.(key);\n    const sentence = toolKey ? approvedPack?.[toolKey]\n      : (asApproved ? approvedPack?.[key] : pack?.[dayWording(key, when)]) ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n",
+          "  const copy = (key, values = {}, asApproved = false) => {\n    const sentence = (asApproved ? approvedPack?.[key] : pack?.[dayWording(key, when)]) ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-steps.js": {
+      "reverse": [
+        [
+          "    const season = !kept && toolReaction.band && flag('v2SeasonTool') === true ? seasonToolFor(when, getCountry()) : null;\n    // Two possible birth dates keep the previous flow; never choose one for yut.\n    const yutDay = !person.birthCandidates && !kept && flag('v2Yut') === true ? yutDayFor(when, getCountry()) : null;\n    const yut = yutDay ? yutReaction({ when, day: yutDay, band: toolReaction.band, interp: toolReaction.interp,\n",
+          "    const season = !kept && toolReaction.band && flag('v2SeasonTool') === true ? seasonToolFor(when, getCountry()) : null;\n    // Yut also shows without the day's fortune, shaped by the date.\n    const yutDay = !kept && flag('v2Yut') === true ? yutDayFor(when, getCountry()) : null;\n    const yut = yutDay ? yutReaction({ when, day: yutDay, band: toolReaction.band, interp: toolReaction.interp,\n"
+        ]
+      ]
+    },
+    "content/ko/_talk/today-talk.json": {
+      "reverse": [
+        [
+          "{\n  \"yut.nobirth.opening\": \"안녕하세요, 연아예요. 먼저 걱정되는 일을 고르고 윷을 던진 뒤에 카드 세 장을 뽑을 거예요. 생년월일을 넣으시면 오늘 점수도 알려 드려요.\",\n  \"yut.nobirth.fine\": \"넣지 않아도 카드와 윷 결과는 그대로 볼 수 있어요.\",\n  \"yut.filled.hello\": \"생년월일을 넣어 주셔서 고마워요. 비어 있던 점수를 채웠어요. 카드 세 장과 윷 결과는 그대로예요.\",\n  \"card.intro\": \"좋아요. 처음 고른 세 장은 오늘 하루 그대로예요. 한 장씩 열어 볼게요.\",\n",
+          "{\n  \"card.intro\": \"좋아요. 처음 고른 세 장은 오늘 하루 그대로예요. 한 장씩 열어 볼게요.\",\n"
+        ]
+      ],
+      "added": {
+        "yut.nobirth.opening": "안녕하세요, 연아예요. 먼저 걱정되는 일을 고르고 윷을 던진 뒤에 카드 세 장을 뽑을 거예요. 생년월일을 넣으시면 오늘 점수도 알려 드려요.",
+        "yut.nobirth.fine": "넣지 않아도 카드와 윷 결과는 그대로 볼 수 있어요.",
+        "yut.filled.hello": "생년월일을 넣어 주셔서 고마워요. 비어 있던 점수를 채웠어요. 카드 세 장과 윷 결과는 그대로예요."
+      }
+    },
+    "locale/kr/config.json": {
+      "reverse": [
+        [
+          "    \"v2SeasonTool\": true,\n    \"v2Yut\": true,\n    \"v2Revisit\": true,\n",
+          "    \"v2SeasonTool\": true,\n    \"v2Revisit\": true,\n"
+        ]
+      ],
+      "addedFeatures": {
+        "v2Yut": true
+      }
+    },
+    "web/v2TodayTalk.test.js": {
+      "reverse": [
+        [
+          "  if(enabled) _setFlagsForTest({v2Yut:false,v2TodayTalk:true});\n",
+          "  if(enabled) _setFlagsForTest({v2TodayTalk:true});\n"
+        ],
+        [
+          "  _setFlagsForTest({v2Yut:false,v2TodayTalk:false}); root=await mount();\n",
+          "  _setFlagsForTest({v2TodayTalk:false}); root=await mount();\n"
+        ],
+        [
+          "  _setFlagsForTest({v2Yut:false,v2TodayTalk:true}); setScene('today',when,{talk:{step:'tool'}},null,self);\n",
+          "  _setFlagsForTest({v2TodayTalk:true}); setScene('today',when,{talk:{step:'tool'}},null,self);\n"
+        ],
+        [
+          "  _setFlagsForTest({v2Yut:false,v2Category4:true,v2EntryScreens:true});\n",
+          "  _setFlagsForTest({v2Category4:true,v2EntryScreens:true});\n"
+        ],
+        [
+          "  _setFlagsForTest({v2Yut:false,v2TodayTalk:true,v2Share:true,v2Calendar:true}); root=await mount(); assert.equal(step(root),'result');\n",
+          "  _setFlagsForTest({v2TodayTalk:true,v2Share:true,v2Calendar:true}); root=await mount(); assert.equal(step(root),'result');\n"
+        ],
+        [
+          "  await env(); _setFlagsForTest({v2Yut:false,v2TodayTalk:true,v2Revisit:true});\n",
+          "  await env(); _setFlagsForTest({v2TodayTalk:true,v2Revisit:true});\n"
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "reverse": [
+        [
+          "    \"content/ko/_talk/today-talk.json\": {\n      \"/yut.nobirth.opening\": \"sentence\",\n      \"/yut.nobirth.fine\": \"sentence\",\n      \"/yut.filled.hello\": \"sentence\",\n      \"/chart.saju.say.care\": \"sentence\",\n",
+          "    \"content/ko/_talk/today-talk.json\": {\n      \"/chart.saju.say.care\": \"sentence\",\n"
+        ]
+      ]
+    },
+    "tools/silent-read.test.mjs": {
+      "reverse": [
+        [
+          "      'web/screens/v2-lover-talk.js',\n      // 12/28 yut days: the today pack is wrapped in strictKeys, so a missing sentence throws.\n      'web/yutTool.test.js'].sort(),\n",
+          "      'web/screens/v2-lover-talk.js'].sort(),\n"
+        ]
+      ]
+    }
+  }
+}

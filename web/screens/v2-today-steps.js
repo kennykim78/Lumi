@@ -1073,8 +1073,8 @@ export function renderV2TodaySteps(person, when, query = '') {
     const kept = rolled?.opened === true && rolled.birthless ? rolled.birthless : null;
     // A season day replaces the tool only when the day's fortune is set; otherwise the current tool stays.
     const season = !kept && toolReaction.band && flag('v2SeasonTool') === true ? seasonToolFor(when, getCountry()) : null;
-    // Yut also shows without the day's fortune, shaped by the date.
-    const yutDay = !kept && flag('v2Yut') === true ? yutDayFor(when, getCountry()) : null;
+    // Two possible birth dates keep the previous flow; never choose one for yut.
+    const yutDay = !person.birthCandidates && !kept && flag('v2Yut') === true ? yutDayFor(when, getCountry()) : null;
     const yut = yutDay ? yutReaction({ when, day: yutDay, band: toolReaction.band, interp: toolReaction.interp,
       flow: pack[FLOW_BY_BRANCH[toolReaction.branch]] }) : kept?.instrument === YUT ? kept : null;
     const dayTool = yut ? YUT : season;

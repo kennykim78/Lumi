@@ -42,6 +42,7 @@ export function yutReaction({ when, day, band, interp, flow }) {
 export function yutWords(reaction) {
   const came = () => t(`yut.came.${reaction.face}`);
   return {
+    copyKey: key => ['nobirth.opening', 'nobirth.fine', 'filled.hello'].includes(key) ? `yut.${key}` : null,
     ask: () => t(`yut.ask.${reaction.day}`),
     reply: (birthless, copy) => (reaction.byDate
       ? [`${came()} ${t('yut.fixedByDate')}`, `${t('yut.try')} ${reaction.interp}`, ...(birthless ? [copy('nobirth.toolLater')] : [])]

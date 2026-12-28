@@ -3,13 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { yutDayFor, yutReaction, yutWords } from './yutTool.js';
-import { flag, _resetFlags, _setFlagsForTest } from './flags.js';
+import { flag, loadFlags, _resetFlags, _setFlagsForTest } from './flags.js';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
 import { initI18n } from './i18nClient.js';
 import { _resetV2Cache } from './v2Pack.js';
 import { renderV2TodaySteps } from './screens/v2-today-steps.js';
-import { readAction, setScene, _resetMemory } from './actionStore.js';
+import { appendTodayPick, readAction, setScene, _resetMemory } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 
 test('every Saturday, and 설 and 추석 for three days, Korea only', () => {
   assert.equal(yutDayFor('2027-01-02', 'KR'), 'saturday');
@@ -63,6 +64,7 @@ test('one bubble with a fortune; by date two, and the birth date line only witho
 });
 
 test('the flag is off by default and both languages carry every word', () => {
+  _resetFlags();
   assert.equal(flag('v2Yut'), false);
   const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v, `${p}${k}.`) : [p + k]));
   const [ko, vi] = ['ko', 'vi'].map(l => JSON.parse(readFileSync(new URL(`../i18n/${l}.json`, import.meta.url), 'utf8')).yut);
@@ -72,6 +74,12 @@ test('the flag is off by default and both languages carry every word', () => {
 // The talk on a yut day, with real handlers over the mini DOM.
 async function talkEnv(flags = {}) {
   installEnv();
+  // The result's birth invitation uses classList; the walk harness only models className.
+  const proto = Object.getPrototypeOf(document.createElement('div'));
+  Object.defineProperty(proto, 'classList', { configurable: true, get() {
+    const node = this;
+    return { add: name => { node.className = [...new Set([...node.className.split(' ').filter(Boolean), name])].join(' '); } };
+  } });
   const map = new Map();
   globalThis.localStorage = { get length() { return map.size; }, key: i => [...map.keys()][i] ?? null, getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)), removeItem: k => map.delete(k) };
   _resetMemory(); _resetV2Cache(); _resetFlags(); _setFlagsForTest({ v2TodayTalk: true, v2Yut: true, ...flags });
@@ -83,6 +91,86 @@ const one = (root, cls) => root.find(node => node.className?.split(' ').includes
 const talk = root => one(root, 'v2-talk');
 const reaction = root =>root.find(node => node.getAttribute('data-tool-reaction') === 'yut');
 const SAT = '2027-01-02', person = { birth: '1990-05-17', hour: 10 };
+const talkCopy = JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json', import.meta.url), 'utf8'));
+const copy = strictKeys(talkCopy, Object.keys(talkCopy), 'yutTool: today-talk');
+
+test('released country configuration enables yut only in Korea; fallback stays off', async () => {
+  installEnv(); // fetch reads local files only.
+  for (const [country, enabled] of [['KR', true], ['VN', false]]) {
+    _resetFlags();
+    await loadFlags(country);
+    assert.equal(flag('v2Yut'), enabled, country);
+  }
+  _resetFlags();
+  assert.equal(flag('v2Yut'), false);
+});
+
+test('yut uses the three approved JSON sentences, including after adding a birth date', async () => {
+  for (const when of [SAT, '2027-02-07', '2027-09-15']) {
+    await talkEnv({ ageOneTap: true });
+    const nobody = { birth: null }, stamp = stampOf(nobody, nobody.cal);
+    let root = await mount(nobody, when);
+    assert.ok(talk(root).textContent.includes(copy['yut.nobirth.opening']), when);
+    for (const slot of [0, 2, 4]) appendTodayPick(nobody, when, slot);
+    const r = yutReaction({ when, day: yutDayFor(when, 'KR'), flow: 'F' });
+    setScene('today', when, { talk: { step: 'result', scoreless: true }, tool: { id: 'yut', opened: true, birthless: r } }, null, stamp);
+    root = await mount(nobody, when);
+    assert.ok(talk(root).textContent.includes(copy['yut.nobirth.fine']), when);
+    const picks = readAction('today', when, null, stamp).picks;
+    root = await mount(person, when);
+    assert.ok(talk(root).textContent.includes(copy['yut.filled.hello']), when);
+    assert.deepEqual(readAction('today', when, null, stampOf(person, person.cal)).picks, picks);
+    assert.doesNotMatch(talk(root).textContent, /주사위/, when);
+  }
+});
+
+const snapshot = node => ({ tag: node.tag, text: node._text, className: node.className,
+  attrs: node.attrs, hidden: node.hidden, children: node.children.map(snapshot) });
+
+test('dice day keeps the entire talk and all three original sentences byte for byte', async () => {
+  const when = '2027-01-03', outputs = [];
+  for (const enabled of [false, true]) {
+    await talkEnv({ ageOneTap: true, v2Yut: enabled });
+    const nobody = { birth: null }, stamp = stampOf(nobody, nobody.cal);
+    let root = await mount(nobody, when);
+    const opening = snapshot(talk(root));
+    assert.ok(talk(root).textContent.includes(copy['nobirth.opening']));
+    for (const slot of [0, 2, 4]) appendTodayPick(nobody, when, slot);
+    setScene('today', when, { talk: { step: 'result', scoreless: true }, tool: { id: 'dice', opened: true,
+      birthless: { instrument: 'dice', branch: 0, signal: 'F', interp: 'F', band: null } } }, null, stamp);
+    root = await mount(nobody, when);
+    assert.ok(talk(root).textContent.includes(copy['nobirth.fine']));
+    const result = snapshot(talk(root));
+    root = await mount(person, when);
+    assert.ok(talk(root).textContent.includes(copy['filled.hello']));
+    outputs.push([opening, result, snapshot(talk(root))]);
+  }
+  assert.equal(JSON.stringify(outputs[1]), JSON.stringify(outputs[0]));
+});
+
+test('two possible birth dates retain the complete previous screen on yut days', async () => {
+  const ambiguous = { birth: '1995-09-09', calendar: 'lunar', leapMonth: null,
+    lunarDate: '1995-08-15', birthCandidates: ['1995-09-09', '1995-10-09'] };
+  for (const when of [SAT, '2027-02-07', '2027-09-15']) {
+    const outputs = [];
+    for (const enabled of [false, true]) {
+      await talkEnv({ v2Yut: enabled });
+      const root = await mount(ambiguous, when);
+      assert.equal(talk(root), null);
+      assert.equal(one(root, 'yut-scene'), null);
+      outputs.push(snapshot(root));
+    }
+    assert.deepEqual(outputs[1], outputs[0], when);
+  }
+});
+
+test('Vietnam keeps its previous screen even with a local yut override', async () => {
+  await talkEnv();
+  await initI18n('vi', 'VN');
+  const root = await mount(person, SAT);
+  assert.equal(one(root, 'yut-scene'), null);
+  assert.doesNotMatch(root.textContent, /윷/);
+});
 
 test('talk with a birth date: Saturday line, throw, one fixed result, restored after a reload', async ctx => {
   await talkEnv();

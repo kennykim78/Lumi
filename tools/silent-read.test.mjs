@@ -111,7 +111,9 @@ test('S6 전수 — 위험군은 **수입 동반 교차 파일**뿐이다(잣대
       'web/presentTalk.test.js', 'web/v2ClassTalk.test.js', 'web/v2CoworkerTalk.test.js', 'web/v2DecideTalk.test.js',
       'web/v2FocusTalk.test.js', 'web/v2ProjectTalk.test.js', 'web/v2SchoolmateTalk.test.js',
       // 12/24 — the lover result reads two optional friend-pack words through strictKeys: an unlisted name throws.
-      'web/screens/v2-lover-talk.js'].sort(),
+      'web/screens/v2-lover-talk.js',
+      // 12/28 yut days: the today pack is wrapped in strictKeys, so a missing sentence throws.
+      'web/yutTool.test.js'].sort(),
     '★교차 색인을 하는 파일이 늘었다 — 늘어난 것 자체는 결함이 아니지만 **보이게** 두고 껍데기를 확인해라');
   // 수입 없는 교차는 위험군에서 뺐다 — 뺀 수를 센다.
   assert.ok(a.cross.length >= a.crossImported.length);
