@@ -39,7 +39,7 @@ function storage() {
 async function env({enabled=true,blocked=false,locale='ko'}={}) {
   installEnv(); globalThis.localStorage=blocked ? {setItem(){throw Error('blocked');},getItem(){throw Error('blocked');}} : storage();
   _resetMemory(); _resetV2Cache(); _resetFlags();
-  if(enabled) _setFlagsForTest({v2TodayTalk:true});
+  if(enabled) _setFlagsForTest({v2Yut:false,v2TodayTalk:true});
   await initI18n(locale);
 }
 async function mount(date=when, who=person) {
@@ -111,7 +111,7 @@ test('opened tool has its own result line, survives another worry and crosses bo
   attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
   assert.equal(step(root),'result'); assert.equal(attr(talk(root),'data-block','tool').textContent,result);
   root=await mount(); assert.equal(attr(talk(root),'data-block','tool').textContent,result);
-  _setFlagsForTest({v2TodayTalk:false}); root=await mount();
+  _setFlagsForTest({v2Yut:false,v2TodayTalk:false}); root=await mount();
   assert.equal(one(root,'v2-step__act').hidden,true); assert.equal(one(root,'v2-step__to3').hidden,false);
   // A skipped tool contributes no line and cannot change the reading direction.
   await env(); setScene('today',when,{talk:{step:'tool',topic:'work'}},null,self);
@@ -135,7 +135,7 @@ test('opening on the earlier screen is restored in talk; stale animation cannot 
   await env({enabled:false}); let root=await mount();
   ctx.mock.timers.enable({apis:['setTimeout']}); one(root,'v2-step__act').click(); ctx.mock.timers.tick(3000); ctx.mock.timers.reset();
   assert.deepEqual(scene().tool,{id:'dice',opened:true});
-  _setFlagsForTest({v2TodayTalk:true}); setScene('today',when,{talk:{step:'tool'}},null,self);
+  _setFlagsForTest({v2Yut:false,v2TodayTalk:true}); setScene('today',when,{talk:{step:'tool'}},null,self);
   root=await mount(); assert.equal(one(talk(root),'v2-talk__tool-next').hidden,false);
   assert.ok(attr(talk(root),'data-tool-reaction','dice'));
   await env(); setScene('today',when,{talk:{step:'tool'}},null,self); root=await mount();
@@ -180,7 +180,7 @@ test('flag defaults off: no talk DOM, talk fetch or talk storage; original entry
   const original=fetch, urls=[]; globalThis.fetch=async(...args)=>{urls.push(String(args[0]));return original(...args);};
   const root=await mount(); assert.equal(talk(root),null); assert.equal(scene().talk,undefined);
   assert.equal(urls.some(url=>url.includes('/talk.json')),false);
-  _setFlagsForTest({v2Category4:true,v2EntryScreens:true});
+  _setFlagsForTest({v2Yut:false,v2Category4:true,v2EntryScreens:true});
   assert.ok(one(await mount(),'entry-today'));
 });
 
@@ -406,12 +406,12 @@ test('the same answer reads differently on three days in a row, and the same on 
 test('the talk result shows share, tomorrow and calendar parts behind their flags',async ctx=>{
   await env(); let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx); ctx.mock.timers.reset();
   assert.equal(one(talk(root),'v2-share-btn') ?? null,null); assert.ok(attr(talk(root),'data-role','tomorrow'));
-  _setFlagsForTest({v2TodayTalk:true,v2Share:true,v2Calendar:true}); root=await mount(); assert.equal(step(root),'result');
+  _setFlagsForTest({v2Yut:false,v2TodayTalk:true,v2Share:true,v2Calendar:true}); root=await mount(); assert.equal(step(root),'result');
   assert.ok(one(talk(root),'v2-share-btn')); assert.ok(one(talk(root),'v2-cal-btn'));
 });
 
 test('a reopened talk result asks whether it was right',async ctx=>{
-  await env(); _setFlagsForTest({v2TodayTalk:true,v2Revisit:true});
+  await env(); _setFlagsForTest({v2Yut:false,v2TodayTalk:true,v2Revisit:true});
   let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx);
   ctx.mock.timers.reset();
   assert.equal(one(talk(root),'v2-revisit') ?? null,null);

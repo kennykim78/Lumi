@@ -15,7 +15,7 @@ export function beforeMovePhone(file, source) {
   if (!row) return source;
   if (typeof source !== 'string') {
     if (!file.endsWith('.json')) return source;
-    const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    const current = beforeChatShare(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
     if (movePhoneHash(current) !== row.after) return source;
     return dropAdded(source, JSON.parse(current), JSON.parse(beforeMovePhone(file, current)));
   }

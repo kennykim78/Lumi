@@ -22264,6 +22264,9 @@
       "/term.23": "label"
     },
     "content/ko/_talk/today-talk.json": {
+      "/yut.nobirth.opening": "sentence",
+      "/yut.nobirth.fine": "sentence",
+      "/yut.filled.hello": "sentence",
       "/chart.saju.say.care": "sentence",
       "/chart.week.say.care": "sentence",
       "/chart.span.say.care": "sentence",

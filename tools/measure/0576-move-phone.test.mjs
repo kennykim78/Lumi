@@ -2,8 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { movePhoneLayer, movePhoneHash, beforeMovePhone } from './0576-move-phone.mjs';
+import { beforeChatShare } from './0577-chat-share.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+// Newer layers come off first.
+const read = file => beforeChatShare(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
 
 test('0576 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, { before, after, reverse }] of Object.entries(movePhoneLayer.rows)) {

@@ -18,7 +18,7 @@ test('while the die rolls Skip is off, and leaving stops the sound and vibration
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { vibrate: ms => buzzed.push(ms) } });
   _resetMemory(); _resetV2Cache();
   await initI18n('ko', 'KR');
-  _setFlagsForTest({ v2TodayTalk: true, v2Sound: true });
+  _setFlagsForTest({ v2TodayTalk: true, v2Sound: true, v2Yut: false });
   const person = { birth: '1990-05-17', hour: 10 }, stamp = stampOf(person, person.cal);
   // The day's tool follows the day's numbers: take the first day that gets the die.
   let when, talk, host;

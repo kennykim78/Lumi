@@ -35,7 +35,9 @@ test('talk content keys and placeholders match in Korean and Vietnamese', () => 
     'chart.star.air', 'chart.star.earth', 'chart.star.fire', 'chart.star.title', 'chart.star.water',
     'chart.week.say', 'chart.week.title', 'noVerdict', 'why.saju',
     'chart.saju.say.care', 'chart.span.say.care', 'chart.week.say.care',
-    'todo.tag.check', 'todo.tag.keep', 'todo.tag.less', 'todo.tag.start'];
+    'todo.tag.check', 'todo.tag.keep', 'todo.tag.less', 'todo.tag.start',
+    // Yut days are Korea only.
+    'yut.filled.hello', 'yut.nobirth.fine', 'yut.nobirth.opening'];
   for (const key of KO_ONLY) assert.ok(key in pack && !(key in vi), `${key}: listed as ko only`);
   const bases = Object.keys(pack).filter(key => !KO_ONLY.includes(key) && !/\.w[23]$|^(sizeSay|sizeEcho|sizeDay|auto|fold)\./.test(key));
   assert.deepEqual(bases.sort(),Object.keys(vi).filter(key => !/\.w[23]$/.test(key)).sort());

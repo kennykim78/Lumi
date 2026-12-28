@@ -295,7 +295,9 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   const persist = () => setScene('today', when, { talk: { ...state } }, null, self);
   // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.
   const copy = (key, values = {}, asApproved = false) => {
-    const sentence = (asApproved ? approvedPack?.[key] : pack?.[dayWording(key, when)]) ?? pack?.[key];
+    const toolKey = tool.words?.copyKey?.(key);
+    const sentence = toolKey ? approvedPack?.[toolKey]
+      : (asApproved ? approvedPack?.[key] : pack?.[dayWording(key, when)]) ?? pack?.[key];
     if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);
     return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), sentence);
   };
