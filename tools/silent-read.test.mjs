@@ -4,7 +4,21 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { keyIndexReads, dynamicIndexReads, fakeInterpolation, quotedStrings, audit, SILENT_NOTES, FAKE_INTERP_KNOWN } from './silent-read.mjs';
+import { keyIndexReads, dynamicIndexReads, fakeInterpolation, quotedStrings, audit, judgeSilent, SILENT_JUDGED, SILENT_NOTES, FAKE_INTERP_KNOWN } from './silent-read.mjs';
+
+test('S10 판독 목록 — 건수·파일·키·수신자가 하나라도 다르면 위험으로 남는다', () => {
+  const [j] = SILENT_JUDGED;
+  const row = { file: j.at, key: j.key, recv: j.recv, line: 1 };
+  const many = (count, over = {}) => Array.from({ length: count }, () => ({ ...row, ...over }));
+  const run = (rows) => judgeSilent(rows, [j]);
+  assert.deepEqual([run(many(j.n)).risk.length, run(many(j.n)).judged.length], [0, j.n]);
+  assert.equal(run(many(j.n + 1)).risk.length, j.n + 1);
+  assert.equal(run(many(j.n - 1)).risk.length, j.n - 1);
+  assert.equal(run([]).risk.length, 1, '낡은 등재');
+  for (const over of [{ key: 'other' }, { recv: 'other' }, { file: 'web/other.js' }]) {
+    assert.equal(run([...many(j.n), ...many(1, over)]).risk.length, 1);
+  }
+});
 
 test('S1 ★원래 결함 — 키 색인을 잡는다(조용히 undefined 가 되는 유일한 문법)', () => {
   const stale = 'covLine = `아트보드 ${n} · 구현됨 ${c["구현됨"]} · 미이식 ${c["미이식"]}`;';
@@ -113,7 +127,9 @@ test('S6 전수 — 위험군은 **수입 동반 교차 파일**뿐이다(잣대
       // 12/24 — the lover result reads two optional friend-pack words through strictKeys: an unlisted name throws.
       'web/screens/v2-lover-talk.js',
       // 12/28 yut days: the today pack is wrapped in strictKeys, so a missing sentence throws.
-      'web/yutTool.test.js'].sort(),
+      'web/yutTool.test.js',
+      // 12/28 move-delete: storage snapshot reads of the owner id, counted in SILENT_JUDGED.
+      'web/moveData.js', 'tools/real-php-move.mjs'].sort(),
     '★교차 색인을 하는 파일이 늘었다 — 늘어난 것 자체는 결함이 아니지만 **보이게** 두고 껍데기를 확인해라');
   // 수입 없는 교차는 위험군에서 뺐다 — 뺀 수를 센다.
   assert.ok(a.cross.length >= a.crossImported.length);

@@ -1132,7 +1132,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
     const s = silentReadAudit();
     add(s.risk.length ? "FAIL" : "PASS", "silent read",
       `키 색인 ${s.keyReads.length} · 교차 ${s.cross.length} · 수입 동반 ${s.crossImported.length}`
-      + ` · **껍데기 ${s.guarded.length}(없는 키면 터진다)** · ★**남은 조용함 ${s.risk.length}**`
+      + ` · **껍데기 ${s.guarded.length}(없는 키면 터진다)** · ★**남은 조용함 ${s.risk.length}** · 판독 목록 ${s.judged.length}`
       + ` · 가짜 보간 ${s.fake.length}(판독 ${s.fake.filter((r) => FAKE_INTERP_KNOWN.some((k) => k.at === r.file)).length})`
       + ` · 동적 키 ${s.dynamic.length}·외부 스키마 ${s.external.length} **원리적으로 못 본다**`
       // ★2026-08-23(지시 0080 조건 2ⓐ) — 범위를 넷으로 넓혔다. 앞엔 `.mjs` 만 봐서

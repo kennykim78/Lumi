@@ -329,8 +329,35 @@ export function audit(globs = SCAN_GLOBS) {
   const cross = keyReads.filter((r) => r.crossFile);
   const crossImported = cross.filter((r) => r.imported);   // 형태상 위험군(껍데기 이전)
   const guardedRows = crossImported.filter((r) => r.guarded);
-  const risk = crossImported.filter((r) => !r.guarded);    // ★**남은 조용함** — 이게 0 이어야 한다
-  return { files: files.length, keyReads, cross, crossImported, guarded: guardedRows, risk, dynamic, external, fake };
+  const unguarded = crossImported.filter((r) => !r.guarded);
+  // 판독 목록은 전체 스캔에만 댄다 — 좁힌 스캔에서는 「0 건」이 낡았다는 뜻이 아니다.
+  const { risk, judged } = globs === SCAN_GLOBS     // ★**남은 조용함** — risk 가 0 이어야 한다
+    ? judgeSilent(unguarded)
+    : { risk: unguarded, judged: [] };
+  return { files: files.length, keyReads, cross, crossImported, guarded: guardedRows, risk, judged, dynamic, external, fake };
+}
+
+/** 판독 목록 — 파일·키·수신자가 같고 **건수까지 맞을 때만** 위험군에서 옮긴다. */
+export const SILENT_JUDGED = Object.freeze([
+  { at: 'web/moveData.js', key: 'lumi:anonId', recv: 'now', n: 4, why: '저장소 스냅숏 — 값이 없는 것이 정상이고 읽는 자리에서 가른다' },
+  { at: 'web/moveData.js', key: 'lumi:anonId', recv: 'next', n: 3, why: '받은 스냅숏 — 값이 없는 것이 정상이고 읽는 자리에서 가른다' },
+  { at: 'tools/real-php-move.mjs', key: 'lumi:anonId', recv: 'fresh', n: 1, why: '기대값과 대조한다 — 없으면 크게 실패한다' },
+].map(Object.freeze));
+
+export function judgeSilent(rows, list = SILENT_JUDGED) {
+  let risk = [...rows];
+  const judged = [];
+  for (const j of list) {
+    const hit = risk.filter((r) => r.file === j.at && r.key === j.key && r.recv === j.recv);
+    if (hit.length === j.n) {
+      judged.push(...hit);
+      risk = risk.filter((r) => !hit.includes(r));
+    } else if (!hit.length) {
+      // 낡은 등재도 남은 조용함으로 센다.
+      risk.push({ file: j.at, line: 0, recv: j.recv, key: j.key, declFiles: ['SILENT_JUDGED (0건 — 낡은 등재)'] });
+    }
+  }
+  return { risk, judged };
 }
 
 if (isMain(import.meta.url)) {
@@ -341,6 +368,7 @@ if (isMain(import.meta.url)) {
     + ` · 외부 스키마 ${a.external.length}(**우리가 못 바꾼다**)`
     + ` · 동적 키 ${a.dynamic.length}(**원리적으로 못 본다**)`
     + ` · **가짜 보간 ${a.fake.length}건**`);
+  for (const r of a.judged) console.log(`    · ${r.file}:${r.line}  ${r.recv}["${r.key}"]  [판독 목록]`);
   for (const r of a.risk) {
     console.log(`    ⛔ ${r.file}:${r.line}  ${r.recv}["${r.key}"]  — 선언은 ${r.declFiles.join(', ')}`
       + `  ★이름이 바뀌면 **조용히 undefined** 가 된다`);
@@ -353,7 +381,7 @@ if (isMain(import.meta.url)) {
   const unread = a.fake.filter((r) => !FAKE_INTERP_KNOWN.some((k) => k.at === r.file)).length;
   console.log(`  ★가짜 보간 ${a.fake.length}건 중 **판독됨 ${a.fake.length - unread} · 미판독 ${unread}** — **결함 0**(전부 의도·자료).`);
   if (!a.risk.length) {
-    console.log(`  ★**남은 조용함 0** — 형태상 위험군 ${a.crossImported.length}건은 전부 \`strictKeys\` 껍데기 아래다(없는 키를 읽으면 터진다).`);
+    console.log(`  ★**남은 조용함 0** — 형태상 위험군 ${a.crossImported.length}건은 \`strictKeys\` 껍데기 ${a.guarded.length}건 + 판독 목록 ${a.judged.length}건이다.`);
   }
   console.log(`  ⚠️ 수입 없는 교차 ${a.cross.length - a.crossImported.length}건은 **같은 낱말을 우연히 쓴 것**일 수 있다 — 위험군에서 뺐다(잣대를 적는다).`);
   console.log('  ⚠️ 동적 키는 못 본다 — **존재 검사를 붙일 수 있나**를 등재에 한 줄로 적는다(`SILENT_NOTES`).');
