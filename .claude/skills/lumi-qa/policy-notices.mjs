@@ -412,9 +412,18 @@ export const PROMISE_INSTRUMENTS = [
     claim: 'a birth date typed by an invited person is saved under the inviter and shown to the inviter',
     instrument: 'tools/mock-save-share-parity.test.mjs', measurable: true,
     note: 'measures the mock that follows api/save.php (invite, upgrade, list), not the live server' },
-  { id: 'ga-visitor-region', needle: 'Google Analytics가 임의의 방문자 번호를 만들고, 접속 주소로 대략적인 지역을 추정합니다',
+  { id: 'ga-visitor-region', needle: 'Google Analytics는 임의의 방문자 번호를 만들고, 접속 주소로 대략적인 지역을 추정합니다',
     claim: 'Google Analytics makes a random visitor number and guesses a rough region from the address',
     instrument: null, measurable: false, note: 'happens inside Google Analytics; no test here can see it' },
+  { id: 'ga-usage-events', needle: '어떤 화면과 기능을 이용했는지(예: 저장한 사람 수 구간 등)를 Google Analytics로 보냅니다',
+    claim: 'which screens and features were used (for example a saved-person count bucket) is sent to Google Analytics',
+    instrument: 'web/analytics.test.js', measurable: true, note: 'measures the count bucket only, not the list of events' },
+  { id: 'error-report-fields', needle: '오류 내용, 오류가 난 파일 이름과 줄 번호, 보고 있던 화면의 이름도 Google Analytics로 보냅니다',
+    claim: 'an error report sends the message, file name, line number and screen name to Google Analytics',
+    instrument: 'web/errorReport.test.js', measurable: true, note: 'measured in node, not against Google Analytics' },
+  { id: 'error-report-scrubbed', needle: '오류 내용은 숫자와 한글을 지우고 보냅니다',
+    claim: 'digits and Hangul are removed from the error message before it is sent',
+    instrument: 'web/errorReport.test.js', measurable: true },
   { id: 'no-exact-location', needle: '정확한 위치는 수집하지 않습니다', claim: 'the exact location is not collected',
     instrument: 'web/policyClaims.test.js', measurable: true, note: 'web source text only, not the Android shell' },
   { id: 'move-locked', needle: '기록을 휴대폰에서 먼저 잠근 뒤 서비스 서버에 잠시 보관합니다',
@@ -464,6 +473,9 @@ export const PROMISE_INSTRUMENTS = [
  */
 export const PROMISE_PROBES = Object.freeze({
   'birth-use': /birth/,
+  'ga-usage-events': /bucketSavedCount/,
+  'error-report-fields': /sent\.route/,
+  'error-report-scrubbed': /sanitize/,
   'anon-generated': /getAnonId/,
   'nickname-optional': /nickname/,
   'no-account': /password|tel|email/,
@@ -528,7 +540,8 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 55;
+export const PROMISE_SENTENCE_BASELINE = 58;
+// 55 to 58 (2026-12-28, Kenny approved the three privacy sentences): usage events and error reports. Registered: ga-usage-events, error-report-fields, error-report-scrubbed.
 // 52 to 55 (2026-12-27, Kenny approved sentence 13): the room record on the phone. Registered: the three room-record-* rows.
 // 43 to 52 (2026-12-26, Kenny turned the transfer on): the approved transfer text. Registered: the seven move-* rows.
 // 41 to 43 (2026-12-26, Kenny's answer 3): the Google Analytics text. Registered: ga-visitor-region, no-exact-location.

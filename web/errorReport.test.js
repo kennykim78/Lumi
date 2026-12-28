@@ -78,3 +78,21 @@ test('ER7 ★새 제3자 수집기를 안 붙였다 — 이미 있는 GA4 안에
     assert.ok(!src.includes(bad), `★${bad} 가 들어왔다 — 제3자 축을 건드린다`);
   }
 });
+
+test('ER8 sends message, file name, line number and screen name (privacy sentence)', () => {
+  const calls = [];
+  const prev = { window: globalThis.window, location: globalThis.location };
+  globalThis.window = { gtag: (...a) => calls.push(a) };
+  Object.defineProperty(globalThis, 'location', { value: { hash: '#/today?room=abc123' }, configurable: true, writable: true });
+  try {
+    reportError({ message: 'boom', source: 'http://x.test/web/app.js?v=3', line: 42 });
+  } finally {
+    globalThis.window = prev.window;
+    globalThis.location = prev.location;
+  }
+  const sent = calls[0][2];
+  assert.equal(sent.message, 'boom');
+  assert.match(sent.source, /app\.js/);
+  assert.equal(sent.line, 42);
+  assert.equal(sent.route, '#/today');
+});
