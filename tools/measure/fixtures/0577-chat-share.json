@@ -1,0 +1,148 @@
+{
+  "rows": {
+    "web/schoolResult.js": {
+      "before": "2d9f30f60bff82bf4675fe0574fc73564ed83f5c04a3f6af48ebbce9c0bcfd38",
+      "after": "43d6773b0c929165b49619abbef1fe173df9e0946f58f8b21a45828641252863",
+      "reverse": [
+        [
+          "  return { why: '', fixed: '', blocks, shareSentence: said0 };\n",
+          "  return { why: '', fixed: '', blocks };\n"
+        ]
+      ]
+    },
+    "web/screens/v2-couple-steps.js": {
+      "before": "1cc7bb68e28a09dde44aab55070ed52543bc547bf07f98a2326427a367c29b0e",
+      "after": "829f083a0910699d629d53bfc8ea244203eea3224d70f89b803a1b75c911bb2b",
+      "reverse": [
+        [
+          "                return [tomorrowNoteFor({ pack: discoveryPack, date: when })].filter(Boolean);\n",
+          "                const story = rows.find(row => row.step === 'understand')?.story;\n                return [story ? v2ShareButton('couple', story, when) : null,\n                  tomorrowNoteFor({ pack: discoveryPack, date: when })].filter(Boolean);\n"
+        ]
+      ]
+    },
+    "web/screens/v2-coworker-talk.js": {
+      "before": "dbd32d879e93a9630eb6f7f421fe8cf0fdccc8ea3d40584ccc8014d462fd0528",
+      "after": "c3d094c3969ba7145b5a74925dfbd414044267fa7d1dc4eccb700ec25aebf563",
+      "reverse": [
+        [
+          "    // Use the existing unnamed wording; no partner name enters the share path.\n    card.shareSentence = big ? (say(`big.${basis}.${cls}.${alt}`, whoWords(true)) ?? say(`big.${basis}.${cls}.0`, whoWords(true))) : daily;\n",
+          ""
+        ],
+        [
+          "  function whoWords(anonymous = false) {\n    const named = !anonymous && !!labels.them && labels.them !== t('v2steps.namePlaceholder');\n",
+          "  function whoWords() {\n    const named = !!labels.them && labels.them !== t('v2steps.namePlaceholder');\n"
+        ]
+      ]
+    },
+    "web/screens/v2-friend-talk.js": {
+      "before": "876cffa259169f7e737d39512d43eb420c20b553f7c43fd2c90b62acd28b4155",
+      "after": "f8130e86f4301af998e63745b7927461faff8b96c521bc10d3afb3bd2f4b9fab",
+      "reverse": [
+        [
+          "    const share = chatShareButton('couple', big || dayCopy(model.meaning), when);\n    if (share) active.appendChild(share);\n",
+          ""
+        ],
+        [
+          "    const big = basis === 'elements' && words('result.big') && halfOrMore() ? copy('result.big') : null;\n    if (big) scene.appendChild(text(big, '', 'h3'));\n",
+          "    if (basis === 'elements' && words('result.big') && halfOrMore()) scene.appendChild(text(copy('result.big'), '', 'h3'));\n"
+        ],
+        [
+          "import { chatShareButton } from './v2-share-button.js';\n",
+          ""
+        ]
+      ]
+    },
+    "web/screens/v2-group-talk.js": {
+      "before": "cea3c8d2199c6a0bbf05887b895d358df8f618490051227a5e81b26025fbe450",
+      "after": "39ce9047f694b999138b8ec02d445e62db26af7a13234dc420d3e9098533b161",
+      "reverse": [
+        [
+          "      const share = chatShareButton('couple', copy(same ? result.match ? 'sameMatch' : 'sameMiss' : result.match ? 'match' : 'miss'), when);\n      if (share) widget.appendChild(share);\n",
+          ""
+        ],
+        [
+          "      const share = chatShareButton('couple', copy(closingKey(a.element, b.element)), when);\n      if (share) body.appendChild(share);\n",
+          ""
+        ],
+        [
+          "  if (when === undefined) {\n",
+          "  if (pairEnabled && when === undefined) {\n"
+        ],
+        [
+          "import { chatShareButton } from './v2-share-button.js';\n",
+          ""
+        ]
+      ]
+    },
+    "web/screens/v2-lover-talk.js": {
+      "before": "64b225850214b91ac585ca3b211a45ebf48a8950f3b75c0ee0b4fd018939de0f",
+      "after": "27ef68499809c6ed8831641b715d848ac9075155525438d3f42d66512268048e",
+      "reverse": [
+        [
+          "    result.shareSentence = theirs.meaning;\n    return result;\n",
+          ""
+        ],
+        [
+          "    const result = animateCharts(styled(el('talk-lover-res', [\n",
+          "    return animateCharts(styled(el('talk-lover-res', [\n"
+        ]
+      ]
+    },
+    "web/screens/v2-present-talk.js": {
+      "before": "9e3d4ae2492a0a5379db865cef585ac25ac45ba32b05383e20ab274bdfc39186",
+      "after": "43e7b8aca40af7ccadb1d1c1da5b044454040f7ea726dbd8de1be047ffef3b9c",
+      "reverse": [
+        [
+          "    if (noFace) card.shareSentence = answer(null);\n",
+          ""
+        ]
+      ]
+    },
+    "web/screens/v2-share-button.js": {
+      "before": "6d1eeebb59872b0699e9572db2084862ebb560b2d7308d53084913f69a151da0",
+      "after": "db9298455d040a00cfc68abd88b6933285d6a12e36609029b2796619c26cf4f1",
+      "reverse": [
+        [
+          "/** Chat results share their first sentence, never the conversation or a result object. */\nexport function chatShareSentence(value) {\n  if (typeof value !== 'string') return '';\n  const trimmed = value.trim();\n  const sentence = trimmed.match(/^(.+?[.!?。！？]+[”’\"'」』)]*)(?:\\s|$)/su)?.[1] || trimmed;\n  // A missing substitution or a date is not a shareable result sentence.\n  if (/[{}]/u.test(sentence) || /\\d{4}\\s*(?:[-./년])\\s*\\d{1,2}\\s*(?:[-./월])\\s*\\d{1,2}/u.test(sentence)) return '';\n  return sentence;\n}\n\nexport function chatShareButton(kind, resultSentence, date) {\n  const sentence = chatShareSentence(resultSentence);\n  if (!sentence) return null;\n  const btn = v2ShareButton(kind, sentence, date);\n  if (btn) btn.setAttribute('data-act', 'share');\n  return btn;\n}\n\n",
+          ""
+        ]
+      ]
+    },
+    "web/talkFrame.js": {
+      "before": "23a140ebf4c0d04034c92ded31946b1bb06a478160dd9b348f00509e88ef6eaa",
+      "after": "9c1e89dae5549f46a842f9bd482a7d41c015bde25f979ac13e15ccfc5e508003",
+      "reverse": [
+        [
+          "    act.append(will, again, text(model.fixed, 'talk__note'));\n    share();\n  }\n",
+          "    act.append(will, again, text(model.fixed, 'talk__note'));\n  }\n"
+        ],
+        [
+          "      share();\n",
+          ""
+        ],
+        [
+          "      if (!model.controls) { act.appendChild(model.node); share(); return; }\n",
+          "      if (!model.controls) { act.appendChild(model.node); return; }\n"
+        ],
+        [
+          "    const share = () => {\n      const btn = chatShareButton(face === 'couple' ? 'couple' : 'today', model.shareSentence ?? model.node?.shareSentence, when);\n      if (btn) act.appendChild(btn);\n    };\n",
+          ""
+        ],
+        [
+          "import { chatShareButton } from './screens/v2-share-button.js';\n",
+          ""
+        ]
+      ]
+    },
+    "web/ui/workResultBlocks.js": {
+      "before": "22750baf54e7ae332ec4bcd286ce33b7520facc4c2f39331343b4d976f7975c3",
+      "after": "70aac727bf8e78dff8afe2714de323adc0aa5afbd12155d15aa2c2f9f434cfac",
+      "reverse": [
+        [
+          "    if (answer && head) card.shareSentence = answer;\n",
+          ""
+        ]
+      ]
+    }
+  }
+}

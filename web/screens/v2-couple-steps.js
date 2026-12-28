@@ -799,9 +799,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
             mountFriendTalk({ body: steps, steps: rows, paired, labels, pairId, when,
               self: stampOf(person, person.cal), scene, onLegacy, pack: friendPack,
               resultExtras: () => {
-                const story = rows.find(row => row.step === 'understand')?.story;
-                return [story ? v2ShareButton('couple', story, when) : null,
-                  tomorrowNoteFor({ pack: discoveryPack, date: when })].filter(Boolean);
+                return [tomorrowNoteFor({ pack: discoveryPack, date: when })].filter(Boolean);
               } });
           });
         } else if (face === 'lover' && !room && flag('v2LoverTalk') === true && getLanguage() === 'ko') {

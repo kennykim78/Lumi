@@ -1,0 +1,20 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { chatShareLayer, chatShareHash, beforeChatShare } from './0577-chat-share.mjs';
+
+const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+
+test('0577 restores exact prior bytes and rejects unregistered edits', () => {
+  for (const [file, { before, after, reverse }] of Object.entries(chatShareLayer.rows)) {
+    const source = read(file), old = beforeChatShare(file, source);
+    assert.equal(chatShareHash(source), after, file);
+    assert.equal(chatShareHash(old), before, file);
+    assert.equal(beforeChatShare(file, old), old, file);
+    assert.notEqual(chatShareHash(beforeChatShare(file, source + ' ')), before, file);
+    const edited = source.replace(reverse[0][0], () => 'unregistered\n');
+    assert.equal(beforeChatShare(file, edited), edited, file);
+    assert.equal(beforeChatShare(file, 'unrelated'), 'unrelated', file);
+  }
+  assert.equal(beforeChatShare('engine/seed.js', 'untouched'), 'untouched');
+});

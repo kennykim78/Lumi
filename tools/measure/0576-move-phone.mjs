@@ -1,14 +1,16 @@
 // Move to a new phone behind v2Move (Kenny 12/26, build as drawn): route, settings row, first page button, flag, copy.
-// Newest layer: reversed inside 0575, before every older ledger, so their digests stay unchanged.
+// Reversed after 0577 (newest) and inside 0575, before every older ledger, so their digests stay unchanged.
 // Exact registered blocks only. No screen check.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dropAdded } from './0571-music.mjs';
+import { beforeChatShare } from './0577-chat-share.mjs';
 
 export const movePhoneHash = source => createHash('sha256').update(source).digest('hex');
 export const movePhoneLayer = JSON.parse(readFileSync(new URL('./fixtures/0576-move-phone.json', import.meta.url), 'utf8'));
 
 export function beforeMovePhone(file, source) {
+  source = beforeChatShare(file, source); // 0577 comes first, also for files without a row here.
   const row = movePhoneLayer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {

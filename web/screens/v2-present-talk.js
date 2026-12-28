@@ -210,6 +210,7 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
     const card = workResultCard({ say: words, day, side: todoSide(SLIP_TAGS[n]), art: styledArt(n), topic: noFace || prep,
       todo: { title: copy('head.todo'), tag: say(`tag.${todo}`), job: copy(todo) },
       fold: { title: copy('head.use'), lines: [copy(`slip.${n}.${model.use}`)] } });
+    if (noFace) card.shareSentence = answer(null);
     const block = name => [...card.children].find(node => node.getAttribute('data-talk-block') === name);
     // There the answer box takes the topic place, so the steps and what follows them are put after it.
     if (noFace && prep) for (const node of [prep, block('why'), block('todo'), block('fold')]) if (node) card.appendChild(node);

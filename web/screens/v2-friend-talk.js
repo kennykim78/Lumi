@@ -3,6 +3,7 @@ import { FLOW_BAND_ORDER } from '../../engine/relation-judgment.js';
 import { personalDayNumber } from '../../engine/numerology.js';
 import { signElement, starSign } from '../../engine/starsign.js';
 import { resultBasis } from '../resultBasis.js';
+import { chatShareButton } from './v2-share-button.js';
 import { SELF_SLOT, fillSelfSlot, resolveParticles } from '../../locale/ko/particles.js';
 import { elementWheel, givingArrows, needCells, nineCells, starCells, stepStair, valueBars } from '../ui/charts.js';
 import { animateCharts } from '../ui/chartMotion.js';
@@ -432,7 +433,8 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     clouds.append(...[0, 1].map(() => Mascot({ kind: 'cloud', size: 58, face: cloudFace }))); scene.appendChild(clouds);
     // The mock's answer belongs to the elements day and to a pair who each hold half or more of what the other needs.
     const basis = resultBasis(when, 'friend');
-    if (basis === 'elements' && words('result.big') && halfOrMore()) scene.appendChild(text(copy('result.big'), '', 'h3'));
+    const big = basis === 'elements' && words('result.big') && halfOrMore() ? copy('result.big') : null;
+    if (big) scene.appendChild(text(big, '', 'h3'));
     result.append(pair, scene);
     if (state.kind === null || state.talk === null || state.guess === null) {
       const nudge = block('nudge');
@@ -531,6 +533,8 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const group = text(t('v2friendtalk.toGroup'), 'btn btn--line', 'a'); group.setAttribute('href', '#/party'); result.appendChild(group);
     active.appendChild(animateCharts(result));
     for (const extra of resultExtras?.() || []) if (extra) active.appendChild(extra);
+    const share = chatShareButton('couple', big || dayCopy(model.meaning), when);
+    if (share) active.appendChild(share);
   }
   function paint(focus = false, motion = 'none') {
     root.setAttribute('data-friend-motion', motion);

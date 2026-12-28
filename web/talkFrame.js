@@ -24,6 +24,7 @@ import { TALK_TONES } from './todayTalk.js';
 import { playSound } from './sound.js';
 import { ensureV2Styles, backButton } from './screens/v2-skeleton-bits.js';
 import { TALK_STYLES, text, button, bubble, mine, questionControls } from './ui/talkQuestions.js';
+import { chatShareButton } from './screens/v2-share-button.js';
 
 /** Plays exist in Korean only; Vietnamese screens offer none. */
 export const talkOffered = (lang = getLanguage()) => lang === 'ko';
@@ -258,6 +259,10 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     // A play that draws the whole result can put these rows where its design has them.
     const model = play.result(state.answers, state.pick, { will: state.will,
       keep: () => { state = { ...state, will: true }; save(); }, again: () => update({ view: 'again' }) });
+    const share = () => {
+      const btn = chatShareButton(face === 'couple' ? 'couple' : 'today', model.shareSentence ?? model.node?.shareSentence, when);
+      if (btn) act.appendChild(btn);
+    };
     // A result drawn whole (model.node) holds its own picture; the frame adds tone and "again" rows only
     // when the play asks (model.controls), and never a "will" row.
     if (!model.node) act.appendChild(top(state.pick));
@@ -266,9 +271,10 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
       act.appendChild(button(t('v2friendtalk.talkNow'), () => update({ view: 'chat', cut: undefined }), 'talkNow'));
     }
     if (model.node) {
-      if (!model.controls) { act.appendChild(model.node); return; }
+      if (!model.controls) { act.appendChild(model.node); share(); return; }
       toneChoice(arrange(model.node), model.node);
       act.append(model.node, ...(play.reread === false ? [] : [readAgain()]));
+      share();
       return;
     }
     const blocks = text('', 'talk__act', 'div');
@@ -283,6 +289,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     will.disabled = state.will;
     const again = readAgain();
     act.append(will, again, text(model.fixed, 'talk__note'));
+    share();
   }
   // A fresh page has had no touch or key, so the browser rings a script focus. No mock draws that ring.
   function take(target) {
