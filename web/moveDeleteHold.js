@@ -4,13 +4,12 @@ import { apiUrl } from './apiBase.js';
 export const MOVE_DELETE_HOLD = 'lumi:moveDeleteHold';
 const CODES = 'lumi:moveCodes';
 const TIMEOUT_MS = 5000;
-const MOVE_MS = 600_000; // api/move.php MOVE_SECONDS
 const RECEIPT_MS = 30 * 86400_000; // MOVE_TAKEN_DAYS, measured conservatively from put
-const MARGIN_MS = 30_000;
+const CLOCK_MARGIN_MS = 86400_000; // Allow 24 hours for an inexact client clock at both proof boundaries.
 const LIVE_AT = Date.parse('2026-12-28T09:12:00+09:00');
 let sendDelete;
 let sendClear;
-const permits = new WeakSet(); // one synchronous send after a fresh check, never a saved permission
+const permits = new WeakSet(); // one synchronous send after checking all current code evidence
 // Use the existing guarded save.php deletion path and its result reporting.
 export function setMoveDeleteSender(sender) { sendDelete = sender; }
 export function setMoveClearSender(sender) { sendClear = sender; }
@@ -152,21 +151,16 @@ function captureCurrent(ctx) {
   if (ownerId && raw !== null) merge(ctx.state, { ownerId, ...readCodes(raw), ids: [] });
 }
 
-function receiptEnded(code) {
-  const latest = Object.hasOwn(code, 'at') ? code.at : code.seenAt;
-  return latest > 0 && Date.now() >= latest + RECEIPT_MS;
-}
-
-function allUnused(row, fresh = new Set()) {
+function allUnused(row) {
   return !row.retired && !row.moved && !row.uncertain && row.codes.length > 0
-    && row.codes.every(c => c.checked && (receiptEnded(c) || fresh.has(c)));
+    && row.codes.every(c => c.checked);
 }
 
 function falseProvesUnused(code, asked, answered) {
   const earliest = Object.hasOwn(code, 'at') ? code.at : LIVE_AT;
   const latest = Object.hasOwn(code, 'at') ? code.at : code.seenAt;
-  return earliest > 0 && latest >= earliest && asked >= latest + MOVE_MS + MARGIN_MS
-    && answered >= asked && answered < earliest + RECEIPT_MS - MARGIN_MS;
+  return earliest > 0 && latest >= earliest && asked >= latest + CLOCK_MARGIN_MS
+    && answered >= asked && answered < earliest + RECEIPT_MS - CLOCK_MARGIN_MS;
 }
 
 /** Synchronous guard for ALL delete sends, including late create replies and manual retries. */
@@ -209,7 +203,7 @@ export async function confirmedMovedAway() {
     if (!row || row.moved) return !!row?.moved;
     // Keep the confirmation's original five-code / five-second bound. Older evidence is
     // retained and checked by the background retry; an unchecked code never permits deletion.
-    await Promise.all(row.codes.filter(c => !c.checked || !receiptEnded(c)).slice(-5).map(code => checkCode(ctx, row, code)));
+    await Promise.all(row.codes.filter(c => !c.checked).slice(-5).map(code => checkCode(ctx, row, code)));
     persist(ctx);
     return row.moved;
   } catch { /* the destructive send guard handles uncertainty independently */ }
@@ -248,7 +242,7 @@ async function checkCode(ctx, row, code) {
   const unused = answer === false && !row.moved && falseProvesUnused(code, asked, Date.now());
   if (unused) code.checked = true;
   persist(ctx);
-  return unused;
+  return answer;
 }
 
 /** App start / reconnect: resolve every code, even before a deletion is requested.
@@ -260,6 +254,7 @@ export function retryMoveDeleteHolds() {
   try { ctx = session(); captureCurrent(ctx); } catch { return Promise.resolve(); }
   if (ctx.state.running) return ctx.state.running;
   const run = async () => {
+    const asked = new Set();
     for (const row of ctx.state.rows) {
       if (row.moved || row.retired) continue;
       const attempted = new Set();
@@ -275,15 +270,20 @@ export function retryMoveDeleteHolds() {
         if (request) attempted.add(`${request.action}:${request.id}`);
         session();
         captureCurrent(ctx);
-        const fresh = new Set();
-        for (const code of [...row.codes]) {
-          if ((!code.checked || !receiptEnded(code)) && await checkCode(ctx, row, code)) fresh.add(code);
+        while (!row.moved && !row.retired) {
+          const code = row.codes.find(c => !c.checked && !asked.has(c));
+          if (!code) break;
+          asked.add(code);
+          if (await checkCode(ctx, row, code) === null) return;
           if (row.moved || row.retired) break;
+          // Include codes made during an awaited reply before allowing any further send.
+          session();
+          captureCurrent(ctx);
         }
         // Re-read after awaits: a new code or a successful receive invalidates this check.
         session();
         captureCurrent(ctx);
-        if (!allUnused(row, fresh)) break;
+        if (!allUnused(row)) break;
         if (!request) continue;
         const sender = request.action === 'clear' ? sendClear : sendDelete;
         if (!sender) break;

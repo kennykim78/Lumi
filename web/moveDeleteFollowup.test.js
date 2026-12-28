@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 const HOLD = 'lumi:moveDeleteHold', CODES = 'lumi:moveCodes';
 const A = 'a'.repeat(32), B = 'b'.repeat(32);
 const LIVE = Date.parse('2026-12-28T09:12:00+09:00');
+const DAY = 86400_000;
 const PERSON = { id: 'p_one', serverIds: ['alias'], nickname: 'PRIVATE', birth: '1990-01-01' };
 let serial = 0;
 function storage(entries = {}) {
@@ -66,15 +67,80 @@ async function setup(t, codes = [{ id: A, at: LIVE }]) {
     deletes: () => calls.filter(c => c.action === 'delete'), clears: () => calls.filter(c => c.action === 'clear') };
 }
 
+test('repro2 case 7: correcting a slow phone clock cannot delete before a server-valid take', async t => {
+  const h = await setup(t, null);
+  let serverNow = LIVE;
+  const moves = new Map(), fetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const action = new URL(url).searchParams.get('action'), body = JSON.parse(init.body);
+    if (action === 'put') moves.set(body.id, { expires: serverNow + 600_000, data: body.data });
+    if (action === 'take') {
+      const row = moves.get(body.id);
+      assert.ok(row && row.expires > serverNow, 'the independent server clock still accepts this code');
+    }
+    return fetch(url, init);
+  };
+  h.time(LIVE - 20 * 60_000);
+  const made = await h.move.makeMoveCode();
+  assert.ok(made.code);
+  serverNow = LIVE + 60_000;
+  h.time(serverNow);
+  h.people.deletePerson(PERSON.id);
+  await h.drain();
+  const sentBeforeTake = h.deletes().length;
+  const original = localStorage;
+  serverNow = LIVE + 120_000;
+  h.time(serverNow);
+  globalThis.localStorage = storage();
+  assert.deepEqual(await h.move.takeMoveCode(made.code), { ok: true });
+  assert.equal(h.people.listPeople().length, 1);
+  globalThis.localStorage = original;
+  assert.equal(sentBeforeTake, 0, 'no server delete before the still-valid code is received');
+  await h.drain();
+  assert.deepEqual(h.deletes(), []);
+  assert.equal(JSON.parse(localStorage.getItem(HOLD))[0].moved, true);
+});
+
+for (const limit of [Infinity, 60]) test(`repro2 case 8: 15 people and 5 codes need only 5 state calls (limit ${limit})`, async t => {
+  const h = await setup(t, null);
+  const people = Array.from({ length: 15 }, (_, i) => ({ ...PERSON, id: `p_${i}`, serverIds: [] }));
+  localStorage.setItem('lumi:people', JSON.stringify(people));
+  for (let i = 0; i < 5; i++) {
+    h.time(LIVE + i * 1000);
+    assert.ok((await h.move.makeMoveCode()).code);
+  }
+  h.time(LIVE + 5000 + DAY);
+  const fetch = globalThis.fetch;
+  let states = 0;
+  globalThis.fetch = (url, init) => {
+    if (new URL(url).searchParams.get('action') === 'state' && ++states > limit) {
+      return Promise.resolve({ status: 429, ok: false, json: async () => ({ error: 'rate_limited' }) });
+    }
+    return fetch(url, init);
+  };
+  for (const person of people) h.people.deletePerson(person.id);
+  await h.drain();
+  assert.equal(states, 5);
+  assert.equal(h.deletes().length, 15);
+  const row = JSON.parse(localStorage.getItem(HOLD))[0];
+  assert.deepEqual(row.ids, []);
+  assert.ok(row.codes.every(code => code.checked));
+  h.people.deletePerson('later');
+  await h.drain();
+  assert.equal(await h.move.movedAway(), false);
+  assert.equal(states, 5, 'later deletion and confirmation reuse the final proof');
+  assert.equal(h.deletes().length, 16);
+});
+
 for (const whole of [false, true]) for (const answer of [true, new Error('offline')]) {
-  test(`corrected slow clock: saved unused is rechecked on ${whole ? 'all' : 'single'} delete (${answer === true ? 'taken' : 'no answer'})`, async t => {
+  test(`corrected slow clock: false is not final on ${whole ? 'all' : 'single'} delete (${answer === true ? 'taken' : 'no answer'})`, async t => {
     const h = await setup(t, null);
     const made = await h.move.makeMoveCode();
     assert.ok(made.code);
     const code = JSON.parse(localStorage.getItem(CODES))[0];
     h.time(LIVE + 3600_000); // correcting the phone clock did not expire the server's ten-minute code
     await h.drain();
-    assert.equal(JSON.parse(localStorage.getItem(HOLD))[0].codes[0].checked, true);
+    assert.notEqual(JSON.parse(localStorage.getItem(HOLD))[0].codes[0].checked, true);
     localStorage.setItem(CODES, JSON.stringify([code, { id: B, at: LIVE }]));
     h.answers.set(code.id, answer);
     h.people.deletePerson(PERSON.id);
@@ -150,7 +216,7 @@ for (const moved of [true, false]) test(`birthday clear and merged retry share t
   assert.deepEqual(h.clears(), []);
   assert.deepEqual(h.deletes(), []);
   if (!moved) {
-    h.time(LIVE + 700_000);
+    h.time(LIVE + DAY);
     h.answers.set(A, false);
     await h.drain();
     assert.deepEqual(h.clears().map(c => c.body.id), [PERSON.id, 'alias']);
@@ -169,9 +235,9 @@ for (const moved of [true, false]) test(`merged birthday retry alone obeys the g
   assert.deepEqual(h.deletes(), []);
 });
 
-test('each alias send rechecks every code while the window is open', async t => {
+test('each alias and later delete reuse final unused proofs while the window is open', async t => {
   const h = await setup(t, [{ id: A, at: LIVE }, { id: B, at: LIVE }]);
-  h.time(LIVE + 700_000);
+  h.time(LIVE + DAY);
   const fetch = globalThis.fetch;
   globalThis.fetch = (url, init) => {
     const result = fetch(url, init);
@@ -180,7 +246,9 @@ test('each alias send rechecks every code while the window is open', async t => 
   };
   h.people.deletePerson(PERSON.id);
   await h.drain();
-  assert.deepEqual(h.deletes().map(c => c.body.id), [PERSON.id]);
-  assert.equal(h.calls.filter(c => c.action === 'state' && c.body.id === A).length, 2);
-  assert.equal(h.calls.filter(c => c.action === 'state' && c.body.id === B).length, 2);
+  h.people.deletePerson('later');
+  await h.drain();
+  assert.deepEqual(h.deletes().map(c => c.body.id), [PERSON.id, 'alias', 'later']);
+  assert.equal(h.calls.filter(c => c.action === 'state' && c.body.id === A).length, 1);
+  assert.equal(h.calls.filter(c => c.action === 'state' && c.body.id === B).length, 1);
 });

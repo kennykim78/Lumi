@@ -7,7 +7,7 @@ const HOLD = 'lumi:moveDeleteHold';
 const CODES = 'lumi:moveCodes';
 const A = 'a'.repeat(32), B = 'b'.repeat(32);
 const LIVE = Date.parse('2026-12-28T09:12:00+09:00');
-const LIFE = 600_000, MARGIN = 30_000, DAYS = 30 * 86400_000;
+const LIFE = 600_000, MARGIN = 86400_000, DAYS = 30 * 86400_000;
 const PERSON = { id: 'p_one', serverIds: ['alias'], nickname: 'PRIVATE', birth: '1990-01-01' };
 let serial = 0;
 function storage(entries) {
@@ -26,7 +26,7 @@ function moduleUrl(file, overrides = {}) {
   return 'data:text/javascript;base64,' + Buffer.from(code + `\n// ${serial++}`).toString('base64');
 }
 async function setup(t, codes = [{ id: A, at: LIVE }], entries) {
-  let now = LIVE + LIFE + MARGIN;
+  let now = LIVE + MARGIN;
   t.mock.method(Date, 'now', () => now);
   globalThis.localStorage = storage(entries ?? {
     'lumi:anonId': 'old-owner', 'lumi:people': JSON.stringify([PERSON]), [CODES]: JSON.stringify(codes),
@@ -82,13 +82,26 @@ test('expired unused code resumes single deletion and aliases, proof survives re
   assert.equal(next.states().length, 0);
 });
 
+test('saved unused proof survives reload inside the receipt window, including moved confirmation', async t => {
+  const h = await setup(t);
+  await h.drain();
+  assert.equal(h.queue()[0].codes[0].checked, true);
+  const next = await setup(t, [], localStorage.entries());
+  next.responses.set(A, new Error('must not ask again'));
+  next.people.deletePerson(PERSON.id);
+  await next.drain();
+  assert.equal(await next.guard.confirmedMovedAway(), false);
+  assert.equal(next.deletes().length, 2);
+  assert.equal(next.states().length, 0);
+});
+
 test('still usable / safety margin holds; false asked before expiry is not reused afterwards', async t => {
   const h = await setup(t);
-  h.time(LIVE + LIFE + MARGIN - 1);
+  h.time(LIVE + MARGIN - 1);
   h.people.deletePerson(PERSON.id);
   await h.drain();
   assert.equal(h.deletes().length, 0);
-  h.time(LIVE + LIFE + MARGIN);
+  h.time(LIVE + MARGIN);
   await h.drain();
   assert.equal(h.deletes().length, 2);
 });
@@ -127,15 +140,15 @@ test('boot and reconnect confirm codes before deletion; saved unused is sufficie
   assert.equal(h.deletes().length, 2);
 });
 
-test('every code must be freshly confirmed while the receipt window is open', async t => {
+test('every code needs final proof; an already confirmed code is never rechecked', async t => {
   const h = await setup(t, [{ id: A, at: LIVE }, { id: B, at: LIVE + LIFE }]);
   h.people.deletePerson(PERSON.id);
   await h.drain();
   assert.equal(h.deletes().length, 0);
   const aCount = h.states().filter(c => c.body.id === A).length;
-  h.time(LIVE + 2 * LIFE + MARGIN);
+  h.time(LIVE + LIFE + MARGIN);
   await h.drain();
-  assert.ok(h.states().filter(c => c.body.id === A).length > aCount);
+  assert.equal(h.states().filter(c => c.body.id === A).length, aCount);
   assert.equal(h.deletes().length, 2);
 });
 
@@ -168,14 +181,14 @@ test('unconfirmed 30-day expiry and malformed/empty histories stay held permanen
   }
 });
 
-test('legacy no-time codes: observe then wait 10m+margin, using launch as receipt lower bound', async t => {
+test('legacy no-time codes: observe then wait 24 hours, using launch as receipt lower bound', async t => {
   const h = await setup(t, [{ id: A }]);
   h.time(LIVE + 3600_000);
   h.people.deletePerson(PERSON.id);
   await h.drain();
   assert.equal(h.deletes().length, 0);
   const next = await setup(t, [], localStorage.entries());
-  next.time(LIVE + 3600_000 + LIFE + MARGIN);
+  next.time(LIVE + 3600_000 + MARGIN);
   await next.drain();
   assert.equal(next.deletes().length, 2);
 });
@@ -185,7 +198,7 @@ test('legacy no-time code first seen too late cannot prove non-use', async t => 
   h.time(LIVE + DAYS);
   h.people.deletePerson(PERSON.id);
   await h.drain();
-  h.time(LIVE + DAYS + LIFE + MARGIN);
+  h.time(LIVE + DAYS + MARGIN);
   await h.drain();
   assert.equal(h.deletes().length, 0);
 });
@@ -198,7 +211,7 @@ test('old string-only holds recover times from surviving history, or observe leg
     await h.drain();
     if (!history) {
       assert.equal(h.deletes().length, 0);
-      h.time(LIVE + 2 * (LIFE + MARGIN));
+      h.time(LIVE + 2 * MARGIN);
       await h.drain();
     }
     assert.equal(h.deletes().length, 1);
@@ -220,7 +233,7 @@ test('any taken true is permanent local-only, including after another code was c
   assert.equal(h.deletes().length, 0);
 });
 
-test('failed resumed server deletion keeps ids and rechecks codes on retry', async t => {
+test('failed resumed server deletion keeps ids and reuses final code proofs on retry', async t => {
   const h = await setup(t);
   h.failDelete(500);
   h.people.deletePerson(PERSON.id);
@@ -229,7 +242,7 @@ test('failed resumed server deletion keeps ids and rechecks codes on retry', asy
   const count = h.states().length;
   h.failDelete(200);
   await h.drain();
-  assert.ok(h.states().length > count);
+  assert.equal(h.states().length, count);
   assert.deepEqual(h.queue()[0].ids, []);
 });
 
@@ -240,19 +253,19 @@ test('a newly issued code, including reuse of an id, invalidates permission befo
   h.people.deletePerson(PERSON.id);
   await h.drain();
   assert.equal(h.deletes().length, 0);
-  h.time(LIVE + 2 * (LIFE + MARGIN));
+  h.time(LIVE + 2 * MARGIN);
   await h.drain();
   assert.equal(h.deletes().length, 2);
 });
 
 test('false must be asked after expiry, even when the answer arrives after expiry', async t => {
   const h = await setup(t);
-  h.time(LIVE + LIFE + MARGIN - 1);
+  h.time(LIVE + MARGIN - 1);
   let release;
   h.responses.set(A, () => new Promise(resolve => { release = resolve; }));
   h.people.deletePerson(PERSON.id);
   const pending = h.guard.retryMoveDeleteHolds();
-  h.time(LIVE + LIFE + MARGIN);
+  h.time(LIVE + MARGIN);
   release({ status: 200, json: async () => ({ taken: false }) });
   await pending;
   assert.equal(h.deletes().length, 0);
@@ -288,9 +301,49 @@ test('new code while a state check is pending prevents resumed deletion', async 
   release({ status: 200, json: async () => ({ taken: false }) });
   await pending;
   assert.equal(h.deletes().length, 0);
-  h.responses.delete(A); // subsequent sends require a fresh answer as well
-  h.time(LIVE + 2 * (LIFE + MARGIN));
+  assert.deepEqual(h.states().map(c => c.body.id), [A, B], 'new code is asked in the same pass');
+  h.responses.delete(A); // only the newly made code still needs proof
+  h.time(LIVE + 2 * MARGIN);
   await h.drain();
+  assert.equal(h.deletes().length, 2);
+});
+
+test('a code made during a delete send is checked before the next send', async t => {
+  const h = await setup(t);
+  const fetch = globalThis.fetch;
+  globalThis.fetch = (url, init) => {
+    const result = fetch(url, init);
+    if (new URL(url).searchParams.get('action') === 'delete') {
+      h.guard.rememberMoveCode('old-owner', { id: B, at: Date.now() });
+    }
+    return result;
+  };
+  h.people.deletePerson(PERSON.id);
+  await h.guard.retryMoveDeleteHolds();
+  assert.deepEqual(h.deletes().map(c => c.body.id), [PERSON.id]);
+  assert.deepEqual(h.states().map(c => c.body.id), [A, B]);
+  assert.deepEqual(h.queue()[0].ids, ['alias']);
+});
+
+for (const failure of ['429', 'offline', 'timeout']) test(`${failure} ends state asking for the whole retry pass`, async t => {
+  const h = await setup(t, [{ id: A, at: LIVE }, { id: B, at: LIVE }]);
+  const third = 'c'.repeat(32);
+  h.guard.rememberMoveCode('another-owner', { id: third, at: LIVE });
+  if (failure === '429') h.responses.set(A, () => ({ status: 429, json: async () => ({ taken: false }) }));
+  if (failure === 'offline') h.responses.set(A, new Error('offline'));
+  if (failure === 'timeout') {
+    h.responses.set(A, () => new Promise(() => {}));
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+  }
+  h.people.deletePerson(PERSON.id);
+  const pending = h.guard.retryMoveDeleteHolds();
+  if (failure === 'timeout') t.mock.timers.tick(5001);
+  await pending;
+  assert.deepEqual(h.states().map(c => c.body.id), [A]);
+  assert.equal(h.deletes().length, 0);
+  h.responses.delete(A);
+  await h.drain();
+  assert.deepEqual(h.states().map(c => c.body.id), [A, A, B, third]);
   assert.equal(h.deletes().length, 2);
 });
 
@@ -318,8 +371,9 @@ test('more than five codes all resolve and a revoked earlier code still needs fi
   h.people.deletePerson(PERSON.id);
   await h.drain();
   assert.equal(h.deletes().length, 0);
-  assert.equal(new Set(h.states().map(c => c.body.id)).size, 8);
+  assert.equal(new Set(h.states().map(c => c.body.id)).size, 1);
   h.responses.clear();
   await h.drain();
+  assert.equal(new Set(h.states().map(c => c.body.id)).size, 8);
   assert.equal(h.deletes().length, 2);
 });
