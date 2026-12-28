@@ -215,11 +215,12 @@ function bestEffortSync(body) {
  * 실패는 무음 — 다음 pullMergeBirths 가 서버에 남은 옛 생일을 보고 다시 보낸다.
  * @param {SavedPerson} person
  */
-function syncClear(person) {
+function syncClear(person, blocked = () => false) {
   if (typeof fetch !== 'function') return;
   const ownerId = getAnonId();
   const { nickname, relation } = person;
   inOrder(person.id, () => {
+    if (blocked()) return Promise.resolve();
     // Read the ids at send time: the create waited for may have named an older row.
     const later = readAll().find((p) => p.id === person.id)?.serverIds || [];
     const ids = new Set([person.id, ...(person.serverIds || []), ...later]);
@@ -630,6 +631,44 @@ export function upgradePersonBirth({ personId, token, birth } = {}) {
   return postAction('upgrade', { personId, token, birth });
 }
 
+/** 지운 생일이 서버에 남아 있으면(오프라인 실패·늦게 닿은 create·옛 id 의 행) 한 번 더 비운다. */
+function clearAgain(local, serverById, blocked) {
+  const dropped = local.droppedBirths || [];
+  if (!hasFullBirth(local.birth)
+    && [local.id, ...(local.serverIds || [])].some((id) => dropped.includes(serverById.get(id)?.birth))) {
+    syncClear(local, blocked);
+  }
+}
+
+/** A phone that made a move code shares its owner number with the new phone. Unreadable storage counts as one. */
+function madeMoveCode() {
+  try {
+    return !!safeStorage()?.getItem('lumi:moveCodes');
+  } catch {
+    return true;
+  }
+}
+
+/** Sends a waiting clear again. Clears only: nothing on this phone changes. A moved phone sends nothing by itself. */
+async function retryBirthClears() {
+  if (madeMoveCode()) return;
+  if (!readAll().some((p) => p?.droppedBirths?.length && !hasFullBirth(p.birth))) return;
+  const data = await postAction('list', { ownerId: getAnonId() });
+  // Asked again here and at send time: the records can move while a reply or an earlier request is out.
+  if (madeMoveCode() || !data || data.error || !Array.isArray(data.people)) return;
+  const serverById = new Map(data.people.map((s) => [s?.id, s]));
+  for (const local of readAll()) if (local?.id) clearAgain(local, serverById, madeMoveCode);
+}
+
+/**
+ * Retries waiting birth clears now (app start) and whenever the connection returns.
+ * @param {EventTarget} target
+ */
+export function installBirthClearRetry(target) {
+  retryBirthClears();
+  target.addEventListener('online', retryBirthClears);
+}
+
 /**
  * ③ 소유자 pull-merge — 서버(save.php list)의 birth 가 로컬보다 완전하면(로컬 L1/L2 → 서버 full)
  * 로컬 savedPeople 의 **birth 만** 갱신한다. 태그·birthHour·relation·nickname 등 로컬 필드는 보존
@@ -652,12 +691,7 @@ export async function pullMergeBirths() {
   for (let i = 0; i < list.length; i++) {
     const local = list[i];
     if (!local || !local.id) continue;
-    // 지운 생일이 서버에 남아 있으면(오프라인 실패·늦게 닿은 create·옛 id 의 행) 한 번 더 비운다.
-    const dropped = local.droppedBirths || [];
-    if (!hasFullBirth(local.birth)
-      && [local.id, ...(local.serverIds || [])].some((id) => dropped.includes(serverById.get(id)?.birth))) {
-      syncClear(local);
-    }
+    clearAgain(local, serverById);
     const server = serverById.get(local.id);
     if (!server) continue;
     // birth 해상도 상승만: 로컬 부분(L1/L2) → 서버 완전 생일. birth 외 필드는 로컬 보존.

@@ -142,7 +142,7 @@ import { starSign } from '../engine/starsign.js';
 import { zodiacIndex } from '../engine/zodiac.js';
 import { zodiacHarmony } from '../engine/zodiacHarmony.js';
 import { drawTarot } from '../engine/tarot.js';
-import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf, isPeopleUnsaved } from './savedPeople.js';
+import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf, isPeopleUnsaved, installBirthClearRetry } from './savedPeople.js';
 import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
 import { pushForRoom, pushForPerson, pushForget } from './push.js';
@@ -9847,6 +9847,7 @@ export async function boot() {
     leaveIntro(); // v2Music: title piece -> background piece.
     mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)
     pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only
+    installBirthClearRetry(window);
     installHomeDayRefresh();
     mount();
   };
