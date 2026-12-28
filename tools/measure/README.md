@@ -303,6 +303,7 @@ tools/measure/<회차>-<이름>.mjs
 
 | 잠금 | 무엇을 든다 | 회차 |
 |---|---|---|
+| `0584-privacy-sentences.test.mjs` | exact reversal of the 12/28 privacy sentences; unregistered edits rejected | `0584` |
 | `0583-ci-static.test.mjs` | exact reversal of the 12/28 CI static check edits; unregistered edits rejected | `0583` |
 | `0488-vi-fill-copy.test.mjs` | i18n/vi.json 번역 칸·자리표시자·범위 밖 값 보존 | `0488` |
 | `0489-vi-content-copy.test.mjs` | content/vi 번역 17팩 · 법률 칸과 범위 밖 값 보존 | `0489` |
@@ -620,6 +621,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0582-silent-judged.test.mjs` | Exact reversal and rejection of unregistered edits | current sources | source checks | |
 | `0583-ci-static.mjs` | 12/28 CI static checks (share sentence parser moved to web/share.js, two move promise assertions); reversed inside 0578; no new digests | fixtures/0583-ci-static.json | exact registered blocks | no screen check |
 | `0583-ci-static.test.mjs` | Exact reversal and rejection of unregistered edits | current sources | source checks | |
+| `0584-privacy-sentences.mjs` | 12/28 three approved privacy sentences, the date and their copy exception; reversed inside 0578; no new digests | fixtures/0584-privacy-sentences.json | exact registered blocks with their count | no screen check |
+| `0584-privacy-sentences.test.mjs` | Exact reversal and rejection of unregistered edits | current sources | source checks | |
 | `0558-lane-results-1224.mjs` | 12/24 merge of the school, friend, lover, collaboration and coworker results, reversed before 0557 | fixtures/0558-lane-results-1224.json | exact registered blocks | no screen check |
 | `0558-lane-results-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0559-chart-motion.mjs` | 12/24 chart motion marks and hooks, reversed before 0558 | fixtures/0559-chart-motion.json | exact registered blocks | no screen check |

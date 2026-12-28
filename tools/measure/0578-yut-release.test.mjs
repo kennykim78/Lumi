@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeYutRelease, yutReleaseLayer } from './0578-yut-release.mjs';
 import { beforeSilentJudged } from './0582-silent-judged.mjs';
+import { beforePrivacySentences } from './0584-privacy-sentences.mjs';
 
 test('0578 reverses only the registered changes without introducing new digests', () => {
   for (const [file, row] of Object.entries(yutReleaseLayer.rows)) {
     const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
     assert.ok(!current.includes('\r'), file);
-    const source = beforeSilentJudged(file, current); // 0582 (newer layer) is reversed first.
+    const source = beforeSilentJudged(file, beforePrivacySentences(file, current)); // 0584 and 0582 (newer layers) are reversed first.
     const old = beforeYutRelease(file, source);
     assert.notEqual(old, source, file);
     assert.equal(beforeYutRelease(file, old), old, file);

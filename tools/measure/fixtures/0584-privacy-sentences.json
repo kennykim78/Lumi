@@ -1,0 +1,51 @@
+{
+  "rows": {
+    "content/ko/legal.json": {
+      "reverse": [
+        [
+          "  \"privacy\": {\n    \"updatedAt\": \"2026-12-28\",",
+          "  \"privacy\": {\n    \"updatedAt\": \"2026-12-26\",",
+          1
+        ],
+        [
+          "(6) 사용통계와 오류 기록 — 서비스를 개선하기 위해 어떤 화면과 기능을 이용했는지(예: 저장한 사람 수 구간 등)를 Google Analytics로 보냅니다. Google Analytics는 임의의 방문자 번호를 만들고, 접속 주소로 대략적인 지역을 추정합니다. 정확한 위치는 수집하지 않습니다. 화면에 오류가 나면 원인을 찾아 고칠 수 있도록 오류 내용, 오류가 난 파일 이름과 줄 번호, 보고 있던 화면의 이름도 Google Analytics로 보냅니다. 오류 내용은 숫자와 한글을 지우고 보냅니다. (7)",
+          "(6) 익명 사용통계 — 서비스 개선을 위한 익명 집계 지표(예: 저장한 사람 수 구간 등). 사용통계를 위해 Google Analytics가 임의의 방문자 번호를 만들고, 접속 주소로 대략적인 지역을 추정합니다. 정확한 위치는 수집하지 않습니다. (7)",
+          1
+        ],
+        [
+          "(3) 사용통계 분석과 오류 확인을 통한 서비스 품질 개선, (4) 지나치게 많은 요청을 막아 서비스를 안전하게 운영하기 위한 목적으로만 이용됩니다.",
+          "(3) 서비스 품질 개선을 위한 익명 사용통계 목적으로만 이용됩니다.",
+          1
+        ],
+        [
+          "Google(Google Analytics를 통한 사용통계와 오류 기록 분석)",
+          "Google(GA4를 통한 익명 사용통계 분석)",
+          1
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "reverse": [
+        [
+          "(6) 사용통계와 오류 기록 — 서비스를 개선하기 위해 어떤 화면과 기능을 이용했는지(예: 저장한 사람 수 구간 등)를 Google Analytics로 보냅니다. Google Analytics는 임의의 방문자 번호를 만들고, 접속 주소로 대략적인 지역을 추정합니다. 정확한 위치는 수집하지 않습니다. 화면에 오류가 나면 원인을 찾아 고칠 수 있도록 오류 내용, 오류가 난 파일 이름과 줄 번호, 보고 있던 화면의 이름도 Google Analytics로 보냅니다. 오류 내용은 숫자와 한글을 지우고 보냅니다. (7)",
+          "(6) 익명 사용통계 — 서비스 개선을 위한 익명 집계 지표(예: 저장한 사람 수 구간 등). 사용통계를 위해 Google Analytics가 임의의 방문자 번호를 만들고, 접속 주소로 대략적인 지역을 추정합니다. 정확한 위치는 수집하지 않습니다. (7)",
+          2
+        ],
+        [
+          "(room record on the phone) + 12/28 choice dialog (usage and error records): privacy text approved as written\"",
+          "(room record on the phone): privacy text approved as written\"",
+          2
+        ]
+      ]
+    },
+    "web/presentTalk.test.js": {
+      "reverse": [
+        [
+          "(room record on the phone) + 12/28 choice dialog (usage and error records): privacy text approved as written\"",
+          "(room record on the phone): privacy text approved as written\"",
+          1
+        ]
+      ]
+    }
+  }
+}
