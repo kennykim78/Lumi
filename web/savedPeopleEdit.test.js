@@ -282,7 +282,7 @@ test('the phone moves its records while a retry is on its way: no clear is sent'
   move();
   held.create();
   await settle();
-  assert.equal(sent('clear').length, 1, 'only the clear the person asked for, not the retry');
+  assert.equal(sent('clear').length, 0, 'both the requested clear and its retry obey the move gate');
 });
 
 test('the app installs the retry when routing starts', () => {

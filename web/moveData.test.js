@@ -110,7 +110,7 @@ test('after 10 minutes the code is gone, and a new code removes the one before',
   assert.equal(_stores.moves.size, 0);
 });
 
-test('the old phone learns that its code was used, for 30 days', async (t) => {
+test('the old phone keeps confirmed move proof beyond offline and 30 days', async (t) => {
   const old = oldPhone();
   use(old);
   assert.equal(await movedAway(), false);
@@ -126,11 +126,11 @@ test('the old phone learns that its code was used, for 30 days', async (t) => {
   await makeMoveCode();
   assert.equal(await movedAway(), true, 'a later code does not hide the used one');
   offline = true;
-  assert.equal(await movedAway(), false);
+  assert.equal(await movedAway(), true);
   offline = false;
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 31 * 86400000 });
   sent.length = 0;
-  assert.equal(await movedAway(), false);
+  assert.equal(await movedAway(), true);
   assert.deepEqual(sent, []);
 });
 

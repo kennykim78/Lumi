@@ -19,6 +19,9 @@
 
 import { getAnonId } from './identity.js';
 import { apiUrl } from './apiBase.js';
+import { holdPeopleDelete, setMoveDeleteSender, setMoveClearSender } from './moveDeleteHold.js';
+setMoveDeleteSender(syncDelete);
+setMoveClearSender(retryHeldClear);
 import { hasFullBirth } from './resolution.js';
 
 /** localStorage 사람 목록 키. */
@@ -224,8 +227,25 @@ function syncClear(person, blocked = () => false) {
     // Read the ids at send time: the create waited for may have named an older row.
     const later = readAll().find((p) => p.id === person.id)?.serverIds || [];
     const ids = new Set([person.id, ...(person.serverIds || []), ...later]);
-    return Promise.all([...ids].map((id) => sendInTurn('clear', { ownerId, id, nickname, relation }, () => {})));
+    return Promise.all([...ids].map((id) => sendClear({ ownerId, id, nickname, relation })));
   });
+}
+
+function sendClear(body) {
+  if (holdPeopleDelete(body, false, 'clear')) return Promise.resolve({ ok: false });
+  let ok = false;
+  return sendInTurn('clear', body, res => { ok = res?.ok === true || (res?.status >= 200 && res.status < 300); })
+    .then(() => ({ ok }));
+}
+
+// The hold ledger keeps identifiers only. Re-read the current person before resuming a clear.
+function retryHeldClear(body) {
+  const person = readAll().find(p => p.id === body.id || p.serverIds?.includes(body.id));
+  if (getAnonId() !== body.ownerId || !person || hasFullBirth(person.birth)) return Promise.resolve({ ok: true });
+  if (_queues.has(person.id)) return Promise.resolve({ ok: false });
+  body.nickname = person.nickname;
+  body.relation = person.relation;
+  return sendClear(body);
 }
 
 /**
@@ -271,6 +291,7 @@ export const DELETE_SYNC_TIMEOUT_MS = 8000;
  * @param {{ownerId:string, id:string}} body
  */
 function syncDelete(body) {
+  if (holdPeopleDelete(body)) return;
   if (typeof fetch !== 'function') {
     _deleteSyncs.push(Promise.resolve({ ok: false, reason: 'nofetch', body }));
     return;
@@ -304,6 +325,7 @@ function syncDelete(body) {
       }
     );
     _deleteSyncs.push(p);
+    return p; // held move deletions retain failed ids until a later retry succeeds
   } catch {
     if (timer) clearTimeout(timer);
     _deleteSyncs.push(Promise.resolve({ ok: false, reason: 'network', body }));

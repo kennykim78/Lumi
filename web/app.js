@@ -142,6 +142,7 @@ import { starSign } from '../engine/starsign.js';
 import { zodiacIndex } from '../engine/zodiac.js';
 import { zodiacHarmony } from '../engine/zodiacHarmony.js';
 import { drawTarot } from '../engine/tarot.js';
+import { MOVE_DELETE_HOLD, preserveMoveDeleteHolds, installMoveDeleteRetry } from './moveDeleteHold.js';
 import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf, isPeopleUnsaved, installBirthClearRetry } from './savedPeople.js';
 import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
@@ -8368,8 +8369,12 @@ async function confirmSettingsDeletion() {
   if (_deletionAsked) return; // a second tap while the server is asked
   // After a move the new phone has the same owner number, so its people stay on the server.
   // A phone that never made a code opens the window at once, without the extra file.
-  const movedAway = async () => flag('v2Move') === true && !!localStorage.getItem('lumi:moveCodes')
-    && await import('./moveData.js').then((m) => m.movedAway()).catch(() => false);
+  const movedAway = async () => {
+    try {
+      return !!localStorage.getItem('lumi:moveCodes')
+        && await import('./moveData.js').then((m) => m.movedAway());
+    } catch { return false; } // syncDelete separately holds every uncertain deletion
+  };
   const from = location.hash;
   _deletionAsked = true;
   let moved = await movedAway();
@@ -8385,7 +8390,7 @@ async function confirmSettingsDeletion() {
   });
   if (!ok) return;                  // 취소·ESC·백·딤 — 아무것도 안 지운다
   moved ||= await movedAway(); // the code may have been used while the window was open
-  for (const p of moved ? [] : listPeople()) {
+  for (const p of listPeople()) { // syncDelete protects both confirmed and uncertain moves
     if (p && p.id) deletePerson(p.id);
   }
   pushForget(); // rooms, and people kept after a move, still hold this phone's token
@@ -8535,10 +8540,11 @@ function clearAllLocal() {
       const k = store.key(i);
       if (k && k.indexOf('lumi:') === 0) keys.push(k);
     }
-    for (const k of keys) store.removeItem(k);
+    for (const k of keys) if (k !== MOVE_DELETE_HOLD) store.removeItem(k);
   } catch {
     cleared = false;
   }
+  preserveMoveDeleteHolds(); // the wipe may have freed space for a previously full queue
   /* ★★2026-08-28(지시 `0114` 조건 2) — **세션 저장소도 지운다.**
    *   실측: 「내 데이터 삭제」 뒤 `localStorage` 는 8키 → **0** 인데
    *   `sessionStorage` 의 `lumi:activeParty` 가 **남아 있었다**(방 id·참여 코드).
@@ -9801,6 +9807,7 @@ function mountViewportNotice() {
 }
 
 export async function boot() {
+  installMoveDeleteRetry(window); // also before onboarding after a local wipe
   enableDeferredFonts(document); // C-1b: fonts.css 는 media=print 로 비차단 적재 — 실리면 켠다(인라인 onload 0 · CSP)
   /* (205b) 설정 읽기를 i18n 과 나란히 시작한다(판정 `0402 §3-2` ②) — 빈 화면 = 둘 중 늦은 쪽(합이 아니다).
    *   이 순서가 맞는 이유: getCountry() 는 initI18n 의 첫 await 전 동기 구간에서 정해진다(i18nClient.js · configReadOnce.test.js B1 이 문다). */

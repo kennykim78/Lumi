@@ -1,0 +1,104 @@
+{
+  "rows": {
+    "web/savedPeople.js": {
+      "reverse": [
+        [
+          "\nimport { getAnonId } from './identity.js';\nimport { apiUrl } from './apiBase.js';\nimport { holdPeopleDelete, setMoveDeleteSender, setMoveClearSender } from './moveDeleteHold.js';\nsetMoveDeleteSender(syncDelete);\nsetMoveClearSender(retryHeldClear);\nimport { hasFullBirth } from './resolution.js';\n\n/** localStorage 사람 목록 키. */\n",
+          "\nimport { getAnonId } from './identity.js';\nimport { apiUrl } from './apiBase.js';\nimport { hasFullBirth } from './resolution.js';\n\n/** localStorage 사람 목록 키. */\n"
+        ],
+        [
+          "    // Read the ids at send time: the create waited for may have named an older row.\n    const later = readAll().find((p) => p.id === person.id)?.serverIds || [];\n    const ids = new Set([person.id, ...(person.serverIds || []), ...later]);\n    return Promise.all([...ids].map((id) => sendClear({ ownerId, id, nickname, relation })));\n  });\n}\n\nfunction sendClear(body) {\n  if (holdPeopleDelete(body, false, 'clear')) return Promise.resolve({ ok: false });\n  let ok = false;\n  return sendInTurn('clear', body, res => { ok = res?.ok === true || (res?.status >= 200 && res.status < 300); })\n    .then(() => ({ ok }));\n}\n\n// The hold ledger keeps identifiers only. Re-read the current person before resuming a clear.\nfunction retryHeldClear(body) {\n  const person = readAll().find(p => p.id === body.id || p.serverIds?.includes(body.id));\n  if (getAnonId() !== body.ownerId || !person || hasFullBirth(person.birth)) return Promise.resolve({ ok: true });\n  if (_queues.has(person.id)) return Promise.resolve({ ok: false });\n  body.nickname = person.nickname;\n  body.relation = person.relation;\n  return sendClear(body);\n}\n\n/**\n",
+          "    // Read the ids at send time: the create waited for may have named an older row.\n    const later = readAll().find((p) => p.id === person.id)?.serverIds || [];\n    const ids = new Set([person.id, ...(person.serverIds || []), ...later]);\n    return Promise.all([...ids].map((id) => sendInTurn('clear', { ownerId, id, nickname, relation }, () => {})));\n  });\n}\n\n/**\n"
+        ],
+        [
+          " * @param {{ownerId:string, id:string}} body\n */\nfunction syncDelete(body) {\n  if (holdPeopleDelete(body)) return;\n  if (typeof fetch !== 'function') {\n    _deleteSyncs.push(Promise.resolve({ ok: false, reason: 'nofetch', body }));\n    return;\n",
+          " * @param {{ownerId:string, id:string}} body\n */\nfunction syncDelete(body) {\n  if (typeof fetch !== 'function') {\n    _deleteSyncs.push(Promise.resolve({ ok: false, reason: 'nofetch', body }));\n    return;\n"
+        ],
+        [
+          "      }\n    );\n    _deleteSyncs.push(p);\n    return p; // held move deletions retain failed ids until a later retry succeeds\n  } catch {\n    if (timer) clearTimeout(timer);\n    _deleteSyncs.push(Promise.resolve({ ok: false, reason: 'network', body }));\n",
+          "      }\n    );\n    _deleteSyncs.push(p);\n  } catch {\n    if (timer) clearTimeout(timer);\n    _deleteSyncs.push(Promise.resolve({ ok: false, reason: 'network', body }));\n"
+        ]
+      ]
+    },
+    "web/app.js": {
+      "reverse": [
+        [
+          "import { zodiacIndex } from '../engine/zodiac.js';\nimport { zodiacHarmony } from '../engine/zodiacHarmony.js';\nimport { drawTarot } from '../engine/tarot.js';\nimport { MOVE_DELETE_HOLD, preserveMoveDeleteHolds, installMoveDeleteRetry } from './moveDeleteHold.js';\nimport { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf, isPeopleUnsaved, installBirthClearRetry } from './savedPeople.js';\nimport { resolutionOf, levelRank } from './resolution.js';\nimport { applyLocaleText, resolveSlots } from './localeText.js';\n",
+          "import { zodiacIndex } from '../engine/zodiac.js';\nimport { zodiacHarmony } from '../engine/zodiacHarmony.js';\nimport { drawTarot } from '../engine/tarot.js';\nimport { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf, isPeopleUnsaved, installBirthClearRetry } from './savedPeople.js';\nimport { resolutionOf, levelRank } from './resolution.js';\nimport { applyLocaleText, resolveSlots } from './localeText.js';\n"
+        ],
+        [
+          "  if (_deletionAsked) return; // a second tap while the server is asked\n  // After a move the new phone has the same owner number, so its people stay on the server.\n  // A phone that never made a code opens the window at once, without the extra file.\n  const movedAway = async () => {\n    try {\n      return !!localStorage.getItem('lumi:moveCodes')\n        && await import('./moveData.js').then((m) => m.movedAway());\n    } catch { return false; } // syncDelete separately holds every uncertain deletion\n  };\n  const from = location.hash;\n  _deletionAsked = true;\n  let moved = await movedAway();\n",
+          "  if (_deletionAsked) return; // a second tap while the server is asked\n  // After a move the new phone has the same owner number, so its people stay on the server.\n  // A phone that never made a code opens the window at once, without the extra file.\n  const movedAway = async () => flag('v2Move') === true && !!localStorage.getItem('lumi:moveCodes')\n    && await import('./moveData.js').then((m) => m.movedAway()).catch(() => false);\n  const from = location.hash;\n  _deletionAsked = true;\n  let moved = await movedAway();\n"
+        ],
+        [
+          "  });\n  if (!ok) return;                  // 취소·ESC·백·딤 — 아무것도 안 지운다\n  moved ||= await movedAway(); // the code may have been used while the window was open\n  for (const p of listPeople()) { // syncDelete protects both confirmed and uncertain moves\n    if (p && p.id) deletePerson(p.id);\n  }\n  pushForget(); // rooms, and people kept after a move, still hold this phone's token\n",
+          "  });\n  if (!ok) return;                  // 취소·ESC·백·딤 — 아무것도 안 지운다\n  moved ||= await movedAway(); // the code may have been used while the window was open\n  for (const p of moved ? [] : listPeople()) {\n    if (p && p.id) deletePerson(p.id);\n  }\n  pushForget(); // rooms, and people kept after a move, still hold this phone's token\n"
+        ],
+        [
+          "      const k = store.key(i);\n      if (k && k.indexOf('lumi:') === 0) keys.push(k);\n    }\n    for (const k of keys) if (k !== MOVE_DELETE_HOLD) store.removeItem(k);\n  } catch {\n    cleared = false;\n  }\n  preserveMoveDeleteHolds(); // the wipe may have freed space for a previously full queue\n  /* ★★2026-08-28(지시 `0114` 조건 2) — **세션 저장소도 지운다.**\n   *   실측: 「내 데이터 삭제」 뒤 `localStorage` 는 8키 → **0** 인데\n   *   `sessionStorage` 의 `lumi:activeParty` 가 **남아 있었다**(방 id·참여 코드).\n",
+          "      const k = store.key(i);\n      if (k && k.indexOf('lumi:') === 0) keys.push(k);\n    }\n    for (const k of keys) store.removeItem(k);\n  } catch {\n    cleared = false;\n  }\n  /* ★★2026-08-28(지시 `0114` 조건 2) — **세션 저장소도 지운다.**\n   *   실측: 「내 데이터 삭제」 뒤 `localStorage` 는 8키 → **0** 인데\n   *   `sessionStorage` 의 `lumi:activeParty` 가 **남아 있었다**(방 id·참여 코드).\n"
+        ],
+        [
+          "}\n\nexport async function boot() {\n  installMoveDeleteRetry(window); // also before onboarding after a local wipe\n  enableDeferredFonts(document); // C-1b: fonts.css 는 media=print 로 비차단 적재 — 실리면 켠다(인라인 onload 0 · CSP)\n  /* (205b) 설정 읽기를 i18n 과 나란히 시작한다(판정 `0402 §3-2` ②) — 빈 화면 = 둘 중 늦은 쪽(합이 아니다).\n   *   이 순서가 맞는 이유: getCountry() 는 initI18n 의 첫 await 전 동기 구간에서 정해진다(i18nClient.js · configReadOnce.test.js B1 이 문다). */\n",
+          "}\n\nexport async function boot() {\n  enableDeferredFonts(document); // C-1b: fonts.css 는 media=print 로 비차단 적재 — 실리면 켠다(인라인 onload 0 · CSP)\n  /* (205b) 설정 읽기를 i18n 과 나란히 시작한다(판정 `0402 §3-2` ②) — 빈 화면 = 둘 중 늦은 쪽(합이 아니다).\n   *   이 순서가 맞는 이유: getCountry() 는 initI18n 의 첫 await 전 동기 구간에서 정해진다(i18nClient.js · configReadOnce.test.js B1 이 문다). */\n"
+        ]
+      ]
+    },
+    "web/moveData.js": {
+      "reverse": [
+        [
+          "import { apiUrl } from './apiBase.js';\nimport { collectLocalData } from './dataExport.js';\nimport { listPeople, retryDeleteSync } from './savedPeople.js';\nimport { confirmedMovedAway, holdPeopleDelete, rememberMoveCode, resetReceivedMove } from './moveDeleteHold.js';\n\nconst TIMEOUT_MS = 18000;\nconst MADE = 'lumi:moveCodes'; // row ids of the codes this phone made, newest last\nconst ROUNDS = 600000;\nconst SALT = 'yeona-move-v1';\n\n// Things of this browser, not of the person: downloaded packs, test switches, the install hint and its visit count.\nconst STAYS = /^lumi:(pack:|packver:|packchecked:|flagOverrides$|installSnoozeUntil$|visits$|moveCodes$|moveDeleteHold$)/;\n// Present without anything worth keeping: with only these on the new phone, nobody is asked before replacing.\nconst NOT_A_RECORD = /^lumi:(anonId|ageConfirmed|introSeen|lang|soundOff|musicOff|spicyOptOut|lastVisitDate|talk:tone)$/;\n\n",
+          "import { apiUrl } from './apiBase.js';\nimport { collectLocalData } from './dataExport.js';\nimport { listPeople, retryDeleteSync } from './savedPeople.js';\n\nconst TIMEOUT_MS = 18000;\nconst STATE_TIMEOUT_MS = 5000; // someone is waiting for the deletion\nconst MADE = 'lumi:moveCodes'; // row ids of the codes this phone made, newest last\nconst MADE_MS = 30 * 86400000; // the server remembers a used row as long\nconst ROUNDS = 600000;\nconst SALT = 'yeona-move-v1';\n\n// Things of this browser, not of the person: downloaded packs, test switches, the install hint and its visit count.\nconst STAYS = /^lumi:(pack:|packver:|packchecked:|flagOverrides$|installSnoozeUntil$|visits$|moveCodes$)/;\n// Present without anything worth keeping: with only these on the new phone, nobody is asked before replacing.\nconst NOT_A_RECORD = /^lumi:(anonId|ageConfirmed|introSeen|lang|soundOff|musicOff|spicyOptOut|lastVisitDate|talk:tone)$/;\n\n"
+        ],
+        [
+          "\nfunction madeCodes() {\n  try {\n    const rows = JSON.parse(localStorage.getItem(MADE) || '[]');\n    if (!Array.isArray(rows)) throw new Error('move history');\n    return rows; // never forget a possible move just because the server's receipt expired\n  } catch {\n    return [{ id: '', at: 0 }]; // preserve uncertainty if older history is unreadable\n  }\n}\n\n/**\n * True when a code of this phone was used. The new phone then has the same owner number, so deleting the saved people\n * on the server from here would delete those of the new phone. Unknown is held separately by syncDelete.\n */\nexport async function movedAway() {\n  return confirmedMovedAway();\n}\n\n/**\n",
+          "\nfunction madeCodes() {\n  try {\n    return JSON.parse(localStorage.getItem(MADE) || '[]').filter((row) => row.at > Date.now() - MADE_MS);\n  } catch {\n    return [];\n  }\n}\n\n/**\n * True when a code of this phone was used. The new phone then has the same owner number, so deleting the saved people\n * on the server from here would delete those of the new phone. No answer counts as not used: a deletion goes through.\n */\nexport async function movedAway() {\n  const answers = await Promise.all(madeCodes().map(({ id }) => ask('state', { id }, STATE_TIMEOUT_MS)));\n  return answers.some(({ status, body }) => status === 200 && body.taken === true);\n}\n\n/**\n"
+        ],
+        [
+          "      const locked = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));\n      const data = toBase64(Uint8Array.from([...iv, ...locked]));\n      const asked = Date.now(); // the shown time never outlives the row\n      // Persist before upload: a lost reply may still have created a usable code. If this fails, do not upload.\n      localStorage.setItem(MADE, JSON.stringify([...madeCodes(), { id, at: asked }]));\n      rememberMoveCode(localStorage.getItem('lumi:anonId'), { id, at: asked });\n      const { status, body } = await ask('put', { id, data, ...(_lastId ? { old: _lastId } : {}) });\n      if (status === 409) continue; // someone else's code: draw again\n      if (status !== 200 || !(body.seconds > 0)) return failure(status);\n      _lastId = id;\n      return { code, until: asked + body.seconds * 1000 };\n    }\n  } catch { /* no secure random or no crypto on this page */ }\n",
+          "      const locked = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));\n      const data = toBase64(Uint8Array.from([...iv, ...locked]));\n      const asked = Date.now(); // the shown time never outlives the row\n      const { status, body } = await ask('put', { id, data, ...(_lastId ? { old: _lastId } : {}) });\n      if (status === 409) continue; // someone else's code: draw again\n      if (status !== 200 || !(body.seconds > 0)) return failure(status);\n      _lastId = id;\n      try {\n        localStorage.setItem(MADE, JSON.stringify([...madeCodes(), { id, at: asked }].slice(-5)));\n      } catch { /* full storage: movedAway() answers no */ }\n      return { code, until: asked + body.seconds * 1000 };\n    }\n  } catch { /* no secure random or no crypto on this page */ }\n"
+        ],
+        [
+          "  try {\n    for (const key of Object.keys(sessionStorage)) if (key.startsWith('lumi:')) sessionStorage.removeItem(key);\n  } catch { /* no session storage */ }\n  // Record the replaced owner's protection before dropping its code history.\n  for (const p of people) for (const id of new Set([p.id, ...(p.serverIds || [])])) {\n    if (now['lumi:anonId'] && now['lumi:anonId'] !== next['lumi:anonId']) {\n      holdPeopleDelete({ ownerId: now['lumi:anonId'], id }, true);\n    }\n  }\n  localStorage.removeItem(MADE); // codes of the replaced records\n  resetReceivedMove(next['lumi:anonId']);\n  _lastId = null;\n  // The replaced people leave the server too, unless both phones already share one owner.\n  const ownerId = now['lumi:anonId'];\n  if (ownerId && ownerId !== next['lumi:anonId']) {\n",
+          "  try {\n    for (const key of Object.keys(sessionStorage)) if (key.startsWith('lumi:')) sessionStorage.removeItem(key);\n  } catch { /* no session storage */ }\n  localStorage.removeItem(MADE); // codes of the replaced records\n  // The replaced people leave the server too, unless both phones already share one owner.\n  const ownerId = now['lumi:anonId'];\n  if (ownerId && ownerId !== next['lumi:anonId']) {\n"
+        ]
+      ]
+    },
+    "web/moveData.test.js": {
+      "reverse": [
+        [
+          "  sent.length = 0;\n  assert.equal(await movedAway(), true);\n  assert.deepEqual(sent, []);",
+          "  sent.length = 0;\n  assert.equal(await movedAway(), false);\n  assert.deepEqual(sent, []);"
+        ],
+        [
+          "  offline = true;\n  assert.equal(await movedAway(), true);",
+          "  offline = true;\n  assert.equal(await movedAway(), false);"
+        ],
+        [
+          "test('the old phone keeps confirmed move proof beyond offline and 30 days'",
+          "test('the old phone learns that its code was used, for 30 days'"
+        ]
+      ]
+    },
+    "web/movePhone.test.js": {
+      "reverse": [
+        [
+          "      assert.deepEqual(deletes, []);\n      const held = await old.evaluate(() => JSON.parse(localStorage.getItem('lumi:moveDeleteHold')));\n      assert.deepEqual(held[0].ids, moved ? [] : ['p_one']);",
+          "      assert.deepEqual(deletes, moved ? [] : ['p_one']);"
+        ],
+        [
+          "test('\"delete my data\" on the old phone: usable codes hold deletion; taken codes keep it local'",
+          "test('\"delete my data\" on the old phone: people leave the server before a move, not after it'"
+        ]
+      ]
+    },
+    "web/savedPeopleEdit.test.js": {
+      "reverse": [
+        [
+          "  move();\n  held.create();\n  await settle();\n  assert.equal(sent('clear').length, 0, 'both the requested clear and its retry obey the move gate');\n});\n\ntest('the app installs the retry when routing starts', () => {\n",
+          "  move();\n  held.create();\n  await settle();\n  assert.equal(sent('clear').length, 1, 'only the clear the person asked for, not the retry');\n});\n\ntest('the app installs the retry when routing starts', () => {\n"
+        ]
+      ]
+    }
+  }
+}

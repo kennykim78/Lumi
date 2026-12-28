@@ -141,7 +141,7 @@ test('first start: the phone Back on the code page returns to the age question, 
   }
 });
 
-test('"delete my data" on the old phone: people leave the server before a move, not after it', async () => {
+test('"delete my data" on the old phone: usable codes hold deletion; taken codes keep it local', async () => {
   const browser = await chromium.launch();
   try {
     for (const moved of [false, true]) {
@@ -169,7 +169,9 @@ test('"delete my data" on the old phone: people leave the server before a move, 
       await old.click('.feedback-dialog__confirm');
       await at(old, 'age-one').waitFor();
       assert.equal(await old.evaluate(() => localStorage.getItem('lumi:people')), null);
-      assert.deepEqual(deletes, moved ? [] : ['p_one']);
+      assert.deepEqual(deletes, []);
+      const held = await old.evaluate(() => JSON.parse(localStorage.getItem('lumi:moveDeleteHold')));
+      assert.deepEqual(held[0].ids, moved ? [] : ['p_one']);
       assert.deepEqual(old.errors, []);
     }
   } finally {
