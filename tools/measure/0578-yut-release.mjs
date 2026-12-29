@@ -8,11 +8,13 @@ import { beforeCiStatic } from './0583-ci-static.mjs';
 import { beforePrivacySentences } from './0584-privacy-sentences.mjs';
 import { beforeLongNames } from './0585-long-names.mjs';
 import { beforeAlmanacOn } from './0586-almanac-on.mjs';
+import { beforeSeatTen } from './0587-seat10-ring.mjs';
 
 export const yutReleaseLayer = JSON.parse(readFileSync(new URL('./fixtures/0578-yut-release.json', import.meta.url), 'utf8'));
 
 export function beforeYutRelease(file, source) {
-  source = beforeAlmanacOn(file, source); // 0586 (newest layer) comes first.
+  source = beforeSeatTen(file, source); // 0587 (newest layer) comes first.
+  source = beforeAlmanacOn(file, source); // 0586 comes next.
   source = beforeLongNames(file, source); // 0585 (newest layer) comes first.
   source = beforePrivacySentences(file, source); // 0584 (newer) comes next.
   source = beforeSilentJudged(file, beforeMoveDeleteHold(file, beforeCiStatic(file, source))); // 0583, 0579 and 0582 (newer) come first.

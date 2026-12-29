@@ -347,6 +347,8 @@ export function seatingRing({ seats, ariaLabel, size = 240, highlight = null } =
     return svgRoot({ w: SIZE, h: SIZE, ariaLabel, body: '' });
   }
 
+  if (list.length >= 8 && list.length <= 10) return wideSeatingRing(list, ariaLabel, highlight);
+
   const nSeat = list.length;
   // 7석부터는 이름이 이웃 원에 겹쳐 원을 줄이고 반경을 넓힌다(시안 3d 는 5석 — 그대로).
   const crowded = nSeat >= 7;
@@ -416,6 +418,64 @@ export function seatingRing({ seats, ariaLabel, size = 240, highlight = null } =
   }).join('');
 
   return svgRoot({ w: SIZE, h: height, ariaLabel, body: ring + edge + nodes });
+}
+
+/* 8~10석(승인 시안 2026-12-29_seat10-ring): 위아래로 조금 긴 원, 옆자리 이름은 원의 바깥 옆,
+ * 맨 위·맨 아래 이름은 원 아래, 네 글자씩 줄바꿈(줄 간격 15). */
+function wideSeatingRing(list, ariaLabel, highlight) {
+  const W = 280;
+  const cx = W / 2;
+  const cy = 129;
+  const ry = 110;
+  const rBadge = 15;
+  const turns = list.map((_, i) => (i * 2 * Math.PI) / list.length);
+  // 가장 바깥 좌석이 가운데에서 75 떨어지게(네 글자 줄이 그림 폭 안에 남는다).
+  const rx = Math.round(75 / Math.max(...turns.map((a) => Math.abs(Math.sin(a)))));
+  const pts = turns.map((a) => ({
+    x: Number(n(cx + rx * Math.sin(a))),
+    y: Number(n(cy - ry * Math.cos(a))),
+  }));
+
+  const ring = `<polygon points="${pts.map((p) => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="var(--color-border)" stroke-width="1.5"/>`;
+  const hi = highlight && Array.isArray(highlight.seats) && highlight.seats.length === 2
+    ? highlight.seats
+    : [];
+  const a = pts[hi[0]];
+  const b = pts[hi[1]];
+  const edge = a && b
+    ? `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--token-good-fg)" stroke-width="2.5"/>`
+    : '';
+
+  let height = 0;
+  const nodes = list.map((s, i) => {
+    const { x, y } = pts[i];
+    const on = hi.includes(i);
+    const letters = Array.from(String(s.label || '').normalize('NFC'));
+    const lines = [];
+    for (let k = 0; k < letters.length; k += 4) {
+      const line = letters.slice(k, k + 4).join('').trim();
+      if (line) lines.push(line);
+    }
+    const side = Math.sign(Number(Math.sin(turns[i]).toFixed(6)));
+    const tx = n(x + side * (rBadge + 4));
+    const firstY = side ? y - ((lines.length - 1) * 15) / 2 : y + rBadge + 11.5;
+    height = Math.max(height, y + rBadge + 4, lines.length ? firstY + (lines.length - 1) * 15 + 11.5 : 0);
+    const anchor = side > 0 ? 'start' : side < 0 ? 'end' : 'middle';
+    const badge = `<circle cx="${x}" cy="${y}" r="${rBadge}" fill="var(${on ? '--token-good-bg' : '--color-surface-alt'})"/>`;
+    const glyph = letters.length
+      ? `<text x="${x}" y="${y}" font-size="14" text-anchor="middle" dominant-baseline="central" `
+        + `fill="var(${on ? '--token-good-fg' : '--color-text-muted'})" font-weight="600">${esc(letters[0])}</text>`
+      : '';
+    const name = lines.length
+      ? `<text class="seating-ring__label" font-size="11" text-anchor="${anchor}" dominant-baseline="central" fill="var(--color-text-muted)">`
+        + lines.map((line, k) => `<tspan x="${tx}" y="${n(firstY + k * 15)}">${esc(line)}</tspan>`).join('')
+        + '</text>'
+      : '';
+    return badge + glyph + name;
+  }).join('');
+
+  return svgRoot({ w: W, h: Math.ceil(height), ariaLabel, body: ring + edge + nodes })
+    .replace('class="lumi-chart"', 'class="lumi-chart" style="max-width:280px"');
 }
 
 /* ────────────────────────────────────────────────────────────────────────

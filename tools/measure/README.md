@@ -303,6 +303,7 @@ tools/measure/<회차>-<이름>.mjs
 
 | 잠금 | 무엇을 든다 | 회차 |
 |---|---|---|
+| `0587-seat10-ring.test.mjs` | exact reversal of the 12/29 8-10 seat ring; 2-7 and 11+ seats byte-identical | `0587` |
 | `0586-almanac-on.test.mjs` | exact reversal of the 12/29 almanac switch-on; unregistered edits rejected | `0586` |
 | `0585-long-names.test.mjs` | exact reversal of the 12/29 long-name changes; unregistered edits rejected | `0585` |
 | `0584-privacy-sentences.test.mjs` | exact reversal of the 12/28 privacy sentences; unregistered edits rejected | `0584` |
@@ -629,6 +630,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0585-long-names.test.mjs` | Exact reversal and rejection of unregistered edits | current sources | source checks | |
 | `0586-almanac-on.mjs` | 12/29 old almanac on in kr; reversed inside 0578; no new digests | fixtures/0586-almanac-on.json | exact registered blocks | no screen check |
 | `0586-almanac-on.test.mjs` | Exact reversal and rejection of unregistered edits | current sources | source checks | |
+| `0587-seat10-ring.mjs` | 12/29 8-10 seat ring; reversed inside 0578; no new digests | fixtures/0587-seat10-ring.json | exact registered blocks | no screen check |
+| `0587-seat10-ring.test.mjs` | Exact reversal, rejection of unregistered edits, other seat counts byte-identical | current sources | source checks | |
 | `0558-lane-results-1224.mjs` | 12/24 merge of the school, friend, lover, collaboration and coworker results, reversed before 0557 | fixtures/0558-lane-results-1224.json | exact registered blocks | no screen check |
 | `0558-lane-results-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0559-chart-motion.mjs` | 12/24 chart motion marks and hooks, reversed before 0558 | fixtures/0559-chart-motion.json | exact registered blocks | no screen check |
