@@ -306,10 +306,10 @@
       { "id": "shoes", "topic": "body", "name": "운동화", "act": "바깥에 나가는 일", "does": "바깥에 나가기", "start": "10분만 걷고 오기", "ready": "걸을 길만 먼저 찾아보기" }
     ],
     "book": {
-      "move": "---a--a-gaga",
-      "letter": "a-ga--a--aga",
-      "purse": "a-ga--a-gxga",
-      "shoes": "ggaa--a-gaga"
+      "move": "aaxaaaa-gagx",
+      "letter": "xgxaagaggaga",
+      "purse": "axgaxxaggxgx",
+      "shoes": "gggaaxaggaga"
     }
   }
 }

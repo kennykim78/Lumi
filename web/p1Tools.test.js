@@ -238,10 +238,10 @@ test('almanac: the officer of a day, the whole term day in the new month', () =>
 
 test('almanac: the book says good, avoid, nothing, or both', () => {
   const said = when => Object.fromEntries(pack.almanac.things.map(thing => [thing.id, bookSays(pack.almanac.book[thing.id], when)]));
-  assert.deepEqual(said('2026-12-24'), { move: 'good', letter: 'silent', purse: 'good', shoes: 'good' });
+  assert.deepEqual(said('2026-12-24'), { move: 'good', letter: 'good', purse: 'good', shoes: 'good' });
   assert.deepEqual(said('2026-12-07'), { move: 'avoid', letter: 'avoid', purse: 'avoid', shoes: 'avoid' });
-  assert.deepEqual(said('2027-01-05'), { move: 'silent', letter: 'silent', purse: 'silent', shoes: 'silent' });
-  assert.deepEqual(said('2027-02-03'), { move: 'silent', letter: 'avoid', purse: 'avoid', shoes: 'good' });
+  assert.deepEqual(said('2027-01-05'), { move: 'silent', letter: 'good', purse: 'good', shoes: 'good' });
+  assert.deepEqual(said('2027-02-03'), { move: 'avoid', letter: 'both', purse: 'avoid', shoes: 'good' });
   const receive = Array.from({ length: 30 }, (_, i) => shiftDate('2026-12-08', i)).find(when => officerOf(when) === 9);
   assert.equal(said(receive).purse, 'both');
 });
