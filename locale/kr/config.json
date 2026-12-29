@@ -57,6 +57,7 @@
     "v2PairReveal": true,
     "v2TodayTalk": true,
     "v2P1Tools": true,
+    "v2Almanac": true,
     "introCards": true
   }
 }

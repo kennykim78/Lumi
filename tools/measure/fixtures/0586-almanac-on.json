@@ -1,0 +1,12 @@
+{
+  "rows": {
+    "locale/kr/config.json": {
+      "reverse": [
+        [
+          "    \"v2P1Tools\": true,\n    \"v2Almanac\": true,\n",
+          "    \"v2P1Tools\": true,\n"
+        ]
+      ]
+    }
+  }
+}
