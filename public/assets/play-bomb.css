@@ -104,10 +104,10 @@
 /* Long nicknames (up to 20 letters) and narrow phones. */
 .play-root .bm-who { flex: 0 1 auto; min-width: 0; max-width: 60%; }
 .play-root .bm-who > span:first-child { flex: none; }
-.play-root .bm-who > span:last-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.play-root .bars.bm-bars > div { grid-template-columns: 34px 72px 1fr minmax(36px, max-content); }
+.play-root .bm-who > span:last-child { min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; line-height: 18px; text-wrap: balance; }
+.play-root .bars.bm-bars > div { grid-template-columns: 34px 98px 1fr minmax(36px, max-content); }
 .play-root .bm-bars em, .play-root .flow b { white-space: nowrap; }
-.play-root .bm-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.play-root .bm-bars b { min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; line-height: 18px; }
 @media (max-width: 300px) {
   .play-root .bm-who { max-width: 40%; }
   .play-root .bars.bm-bars > div { grid-template-columns: 34px 1fr auto; column-gap: 6px; row-gap: 2px; }

@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chatShareLayer, chatShareHash, beforeChatShare } from './0577-chat-share.mjs';
 import { beforeCiStatic } from './0583-ci-static.mjs';
+import { beforeLongNames } from './0585-long-names.mjs';
 
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 
 test('0577 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, { before, after, reverse }] of Object.entries(chatShareLayer.rows)) {
-    const source = beforeCiStatic(file, read(file)), old = beforeChatShare(file, source);
+    const source = beforeCiStatic(file, beforeLongNames(file, read(file))), old = beforeChatShare(file, source);
     assert.equal(chatShareHash(source), after, file);
     assert.equal(chatShareHash(old), before, file);
     assert.equal(beforeChatShare(file, old), old, file);

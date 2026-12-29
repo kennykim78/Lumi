@@ -22,7 +22,7 @@ import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-
  *      storageNote 글자 0 · ttlNotice 1 · R4 몸 키 · R6 리포트/공유 호출 0 · R5 액션 키 날 = 방의 날 · 두 기기 공유층(이해 밴드 · 카드 둘) 같음 ·
  *      PNG 19a · 19c(430).
  *   B2 ★19h 자정 넘은 방 — 게스트 기기 시계 = 다음 날: 「나의 오늘」 0 · 「그날의」 2 · 날짜 칩 1 · 공유층(이해 밴드) = 호스트(R3) · PNG 19h(430).
- *   B3 ★규칙 ⑧ — 360 · 7 자 이름(가나다라마바사) 머리 줄 높이 = 자리 표시 이름 · 「궁합」 한 줄 · 이름 칸만 말줄임.
+ *   B3 ★규칙 ⑧ — 360 · 7 자 이름(가나다라마바사) 머리 줄 높이 = 자리 표시 이름 · 「궁합」 한 줄 · 이름은 끝까지 보임(긴 이름 시안 2026-12-29).
  *   B4 19g — 사라짐(get 404) · 가득 참(join 409) · 열 수 없음(꼴 밖 cal · 옛 서버 키 없음) 각각 글자 · 손잡이 1 · 망 끊김 = 배너(「사라졌어요」 0).
  *   B5 플래그 꺼짐 = #/v2/room notFound(#/v2/nope 와 같은 화면) · 문 행 0(포인터가 있어도) · 켜짐 + 포인터 = 행 1(맨 위) ·
  *      ★DR2 ④ 7 시간 전 포인터 = 행 0 · 키 삭제.
@@ -600,10 +600,10 @@ test('B2★19h 자정 넘은 방 — 게스트 기기 시계 = 다음 날 · 라
   }
 }));
 
-test('B3 ★규칙 ⑧ — 360 · 7 자 이름 머리 줄 높이 = 자리 표시 이름 · 제목 한 줄 · 넘치면 이름만 말줄임', OPTS, (tc) => withEnv(async () => {
+test('B3 ★규칙 ⑧ — 360 · 7 자 이름 머리 줄 높이 = 자리 표시 이름 · 제목 한 줄 · 긴 이름은 칩 안에서 줄 바꿈', OPTS, (tc) => withEnv(async () => {
   const seven = await apiRoom(ENV.base, '가나다라마바사');
   const plain = await apiRoom(ENV.base, '');
-  /* 넘침 길을 실제로 지나게 하는 대조 — 7 자는 360 에서 칸이 남을 수 있다(그러면 말줄임 단언이 공허) ⇒ 열두 자 이름 하나 더(목 = 길이 제한 0). */
+  /* 7 자는 360 에서 한 줄에 들 수 있다 ⇒ 줄 바꿈 길을 지나는 열두 자 이름 하나 더. */
   const twelve = await apiRoom(ENV.base, '가나다라마바사아자차카타');
   const measure = async (roomId) => {
     const H = await device(hostSeed(roomId), { width: 360, height: 800 });
@@ -641,7 +641,7 @@ test('B3 ★규칙 ⑧ — 360 · 7 자 이름 머리 줄 높이 = 자리 표시
     }
   }
   assert.equal(a.pick.name, '가나다라마바사', '★이름 글자 노드가 이름 전체를 안 든다');
-  assert.ok(c.step.clipped, '★12 자 이름이 360 걸음 머리에서 말줄임되지 않았다 — 넘침 길이 안 지났다');
+  for (const s of [c.pick, c.step]) assert.equal(s.clipped, false, '★12 자 이름이 잘렸다');
   assert.deepEqual([...a.errors, ...b.errors, ...c.errors], []);
 }));
 

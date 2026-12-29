@@ -355,7 +355,7 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
       return raw.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(all, name) ? String(all[name]) : match);
     };
     const sections = pairCharts({ say: words, paired, labels, basis, when, withNeed: basis === 'elements', needBoth: true,
-      starCellsDay: turn === 1, cutNames: true, namesNameless: false, wheelLabel: 16 });
+      starCellsDay: turn === 1, namesNameless: false, wheelLabel: 16 });
     const under = (kind, lines) => {
       const node = sections.find(section => section.getAttribute('data-chart') === kind);
       node?.append(...lines.filter(Boolean).map(line => text(line)));

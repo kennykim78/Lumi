@@ -299,11 +299,11 @@ test('the words pass the copy rules; no words in the module; styles use tokens o
   }
 });
 
-test('long nicknames: the score bars cut with an ellipsis, narrow phones stack the pair row', () => {
+test('long nicknames: the score bars wrap, narrow phones stack the pair row', () => {
   assert.match(read('./nunchi.js'), /'bars nc-bars'/);
   assert.match(read('./nunchi.js'), /'rows nc-rows'/);
   const css = read('../../../public/assets/play-nunchi.css');
-  assert.match(css, /\.nc-bars b \{[^}]*text-overflow: ellipsis/);
+  assert.match(css, /\.nc-bars b \{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere/);
   assert.match(css.slice(css.indexOf('@media (max-width: 300px)')), /\.rows\.nc-rows li \{ grid-template-columns: 1fr auto; \}/);
 });
 

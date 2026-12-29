@@ -1,0 +1,304 @@
+{
+  "rows": {
+    "i18n/ko.json": {
+      "reverse": [
+        [
+          "    \"boardNameHelp\": \"이름은 12자까지 입력해요. 이 기기에만 저장해요. 비워두면 번호로 표시해요.\",\n",
+          "    \"boardNameHelp\": \"이름은 6자까지 입력해요. 이 기기에만 저장해요. 비워두면 번호로 표시해요.\",\n"
+        ],
+        [
+          "    \"nameHelp\": \"이름은 12자까지 입력할 수 있어요.\",\n",
+          "    \"nameHelp\": \"이름은 6자까지 입력할 수 있어요.\",\n"
+        ]
+      ]
+    },
+    "i18n/vi.json": {
+      "reverse": [
+        [
+          "    \"boardNameHelp\": \"Nhập tên tối đa 12 ký tự. Tên chỉ lưu trên thiết bị này. Nếu để trống, mỗi người sẽ được hiển thị bằng số.\",\n",
+          "    \"boardNameHelp\": \"Nhập tên tối đa 6 ký tự. Tên chỉ lưu trên thiết bị này. Nếu để trống, mỗi người sẽ được hiển thị bằng số.\",\n"
+        ],
+        [
+          "    \"nameHelp\": \"Tối đa 12 ký tự\",\n",
+          "    \"nameHelp\": \"Tối đa 6 ký tự\",\n"
+        ]
+      ]
+    },
+    "public/assets/play-bomb.css": {
+      "reverse": [
+        [
+          ".play-root .bm-bars b { min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; line-height: 18px; }\n",
+          ".play-root .bm-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n"
+        ],
+        [
+          ".play-root .bm-who > span:last-child { min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; line-height: 18px; text-wrap: balance; }\n.play-root .bars.bm-bars > div { grid-template-columns: 34px 98px 1fr minmax(36px, max-content); }\n",
+          ".play-root .bm-who > span:last-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n.play-root .bars.bm-bars > div { grid-template-columns: 34px 72px 1fr minmax(36px, max-content); }\n"
+        ]
+      ]
+    },
+    "public/assets/play-gauge.css": {
+      "reverse": [
+        [
+          ".play-root .gg-tally small { max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; line-height: 17px; text-align: center; }\n.play-root .gg-tally b { margin-top: auto; }\n",
+          ".play-root .gg-tally small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n"
+        ],
+        [
+          ".play-root .bars.gg-bars > div { grid-template-columns: 34px 98px 1fr minmax(40px, max-content); }\n.play-root .gg-bars b { min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; line-height: 18px; }\n",
+          ".play-root .bars.gg-bars > div { grid-template-columns: 34px 72px 1fr minmax(40px, max-content); }\n.play-root .gg-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n"
+        ]
+      ]
+    },
+    "public/assets/play-nunchi.css": {
+      "reverse": [
+        [
+          ".play-root .nc-tally small { max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; line-height: 17px; text-align: center; }\n.play-root .nc-tally b { margin-top: auto; }\n",
+          ".play-root .nc-tally small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n"
+        ],
+        [
+          ".play-root .bars.nc-bars > div { grid-template-columns: 34px 98px 1fr minmax(36px, max-content); }\n.play-root .nc-bars b { min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; line-height: 18px; }\n",
+          ".play-root .bars.nc-bars > div { grid-template-columns: 34px 72px 1fr minmax(36px, max-content); }\n.play-root .nc-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n"
+        ]
+      ]
+    },
+    "public/assets/v2-room.css": {
+      "reverse": [
+        [
+          ".v2-room__chip-pre { flex: none; white-space: pre-wrap; }   /* 글자 칸의 끝 빈칸(「· 」)을 플렉스가 접지 않게 */\n.v2-room__chip-name { min-width: 0; overflow: visible; }\n",
+          ".v2-room__chip-pre { flex: none; white-space: pre; }   /* 글자 칸의 끝 빈칸(「· 」)을 플렉스가 접지 않게 */\n.v2-room__chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }\n"
+        ],
+        [
+          "  border: 1px solid var(--v2-line-default); /* comp-literal RC26-P 19c */\n  border-radius: 14px; /* long-names mock 2026-12-29 */\n  padding: 2px 9px; /* comp-literal RC26-P 19c */\n",
+          "  border: 1px solid var(--v2-line-default); /* comp-literal RC26-P 19c */\n  border-radius: var(--v2-radius-pill);\n  padding: 2px 9px; /* comp-literal RC26-P 19c */\n"
+        ],
+        [
+          "  box-sizing: border-box;\n  white-space: normal;\n  word-break: keep-all;\n  overflow-wrap: anywhere;\n  font-size: var(--v2-text-badge-size);\n",
+          "  box-sizing: border-box;\n  white-space: nowrap;\n  font-size: var(--v2-text-badge-size);\n"
+        ],
+        [
+          ".v2-room__chip {\n  display: block;\n  min-width: 0;\n",
+          ".v2-room__chip {\n  display: flex;\n  min-width: 0;\n"
+        ]
+      ]
+    },
+    "web/callName.js": {
+      "reverse": [
+        [
+          " * ★**다듬는다** — 앞뒤 공백을 떼고 **12자까지**. 빈 것은 `null`(= 안 부른다).\n * ⚠️★글자 수는 **코드 포인트**로 센다 — 이모지 하나가 두 칸으로 세어지면 「12자」가 거짓이 된다.\n",
+          " * ★**다듬는다** — 앞뒤 공백을 떼고 **6자까지**. 빈 것은 `null`(= 안 부른다).\n * ⚠️★글자 수는 **코드 포인트**로 센다 — 이모지 하나가 두 칸으로 세어지면 「6자」가 거짓이 된다.\n"
+        ],
+        [
+          "/** ★한도 12자 — Kenny 12/29 (7판 7g 의 6자를 바꿈). ⛔두 곳에 안 적는다(화면은 이 상수를 쓴다). */\nexport const NAME_MAX = 12;\n",
+          "/** ★한도 — 7판 7g 「부르는 이름 6자」. ⛔두 곳에 안 적는다(화면은 이 상수를 쓴다). */\nexport const NAME_MAX = 6;\n"
+        ],
+        [
+          " * ★**한 줄**: 상대·구성원을 **화면에서 부르는 말**. 선택 · **12자** · **이 기기에만** ·\n",
+          " * ★**한 줄**: 상대·구성원을 **화면에서 부르는 말**. 선택 · **6자** · **이 기기에만** ·\n"
+        ]
+      ]
+    },
+    "web/callName.test.js": {
+      "reverse": [
+        [
+          "  /* ★12자까지 — **코드 포인트**로 센다(이모지 하나가 두 칸이면 「12자」가 거짓이 된다). */\n  assert.equal(NAME_MAX, 12);\n  assert.equal(trimName('열세글자짜리이름입니다요'.padEnd(13, '가')).length, 12);\n  assert.equal([...trimName('🙂'.repeat(13))].length, 12);\n",
+          "  /* ★6자까지 — **코드 포인트**로 센다(이모지 하나가 두 칸이면 「6자」가 거짓이 된다). */\n  assert.equal(NAME_MAX, 6);\n  assert.equal(trimName('일곱글자입니다'), '일곱글자입니');\n  assert.equal([...trimName('🙂🙂🙂🙂🙂🙂🙂')].length, 6);\n"
+        ],
+        [
+          "test('N1 ★키 꼴 · 12자 · 빈 것은 안 남는다', () => {\n",
+          "test('N1 ★키 꼴 · 6자 · 빈 것은 안 남는다', () => {\n"
+        ]
+      ]
+    },
+    "web/capture.js": {
+      "reverse": [
+        [
+          "      seatNameLines(ctx, names[i], 240).forEach((ln, j) => ctx.fillText(ln, p.x, p.y + rB + 34 + j * 36));\n",
+          "      ctx.fillText(truncateToWidth(ctx, names[i], 240), p.x, p.y + rB + 34);\n"
+        ],
+        [
+          "      // 표시명(배지 아래 · 길면 두 줄 · 둘째 줄도 넘치면 말줄임).\n",
+          "      // 표시명(배지 아래 · 길면 말줄임).\n"
+        ],
+        [
+          "\n/** A seat name that does not fit on one line goes on two, split in half. */\nfunction seatNameLines(ctx, text, maxW) {\n  const chars = [...String(text)];\n  if (ctx.measureText(chars.join('')).width <= maxW) return [chars.join('')];\n  const half = Math.ceil(chars.length / 2);\n  return [chars.slice(0, half), chars.slice(half)].map((part) => truncateToWidth(ctx, part.join(''), maxW));\n}\n\n/** 폭 maxW 를 넘으면 말줄임(…) — 좌석 표시명 truncate(원형 노드 라벨). */\n",
+          "\n/** 폭 maxW 를 넘으면 말줄임(…) — 좌석 표시명 truncate(원형 노드 라벨). */\n"
+        ]
+      ]
+    },
+    "web/play/screens/bomb.test.js": {
+      "reverse": [
+        [
+          "  assert.match(css, /\\.bm-who > span:last-child \\{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere/);\n  assert.match(css, /\\.bm-bars b \\{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere/);\n",
+          "  assert.match(css, /\\.bm-who > span:last-child \\{[^}]*text-overflow: ellipsis/);\n  assert.match(css, /\\.bm-bars b \\{[^}]*text-overflow: ellipsis/);\n"
+        ],
+        [
+          "test('long nicknames: the header tag and the bars wrap, narrow phones get fewer columns', t => {\n",
+          "test('long nicknames: the header tag and the bars cut with an ellipsis, narrow phones get fewer columns', t => {\n"
+        ]
+      ]
+    },
+    "web/play/screens/gauge.test.js": {
+      "reverse": [
+        [
+          "  assert.match(css, /\\.gg-bars b \\{[^}]*min-width: 0;[^}]*white-space: normal;[^}]*overflow-wrap: anywhere/);\n",
+          "  assert.match(css, /\\.gg-bars b \\{[^}]*min-width: 0;[^}]*text-overflow: ellipsis/);\n"
+        ],
+        [
+          "test('long nicknames: the score bars wrap', () => {\n",
+          "test('long nicknames: the score bars cut with an ellipsis', () => {\n"
+        ]
+      ]
+    },
+    "web/play/screens/nunchi.test.js": {
+      "reverse": [
+        [
+          "  assert.match(css, /\\.nc-bars b \\{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere/);\n",
+          "  assert.match(css, /\\.nc-bars b \\{[^}]*text-overflow: ellipsis/);\n"
+        ],
+        [
+          "test('long nicknames: the score bars wrap, narrow phones stack the pair row', () => {\n",
+          "test('long nicknames: the score bars cut with an ellipsis, narrow phones stack the pair row', () => {\n"
+        ]
+      ]
+    },
+    "web/screens/v2-lover-talk.js": {
+      "reverse": [
+        [
+          "      starCellsDay: turn === 1, namesNameless: false, wheelLabel: 16 });\n",
+          "      starCellsDay: turn === 1, cutNames: true, namesNameless: false, wheelLabel: 16 });\n"
+        ]
+      ]
+    },
+    "web/screens/v2-skeleton-bits.js": {
+      "reverse": [
+        [
+          "export const NAME_MAX = 12;\n",
+          "export const NAME_MAX = 6;\n"
+        ],
+        [
+          "  /* ★**부르는 이름**(7e · 03장 한 줄): 선택 · 12자 · **기기 안에만** · ⛔계산 입력이 아니다. */\n",
+          "  /* ★**부르는 이름**(7e · 03장 한 줄): 선택 · 6자 · **기기 안에만** · ⛔계산 입력이 아니다. */\n"
+        ]
+      ]
+    },
+    "web/ui/charts.js": {
+      "reverse": [
+        [
+          "    + lines.map((line, i) => giveText(x + 27, n(top + 15 * i), line)).join('');\n",
+          "    + giveText(x + 27, 63, shown);\n"
+        ],
+        [
+          "  const lines = giveName(name);\n  const top = lines.length > 1 ? 62.5 - (lines.length - 1) * 7.5 : 63;\n",
+          "  const shown = giveName(name);\n"
+        ],
+        [
+          "  const max = GIVE_LINE * GIVE_LINES;\n  const kept = chars.length > max ? [...chars.slice(0, max - 1), '…'] : chars;\n  const lines = [];\n  for (let i = 0; i < kept.length; i += GIVE_LINE) lines.push(kept.slice(i, i + GIVE_LINE).join(''));\n  return lines.length ? lines : [''];\n",
+          "  return chars.length > GIVE_NAME_MAX ? `${chars.slice(0, GIVE_NAME_MAX - 1).join('')}…` : chars.join('');\n"
+        ],
+        [
+          "/** A name as the arrows chart shows it: four letters a line, three lines; only past that an ellipsis. */\n",
+          "/** A name as the arrows chart shows it: a long one is cut with an ellipsis. */\n"
+        ],
+        [
+          "const GIVE_LINE = 4; // 이름 칸 폭 54 의 한 줄 글자 수\nconst GIVE_LINES = 3; // 칸 높이 56 에 드는 줄 수\n",
+          "const GIVE_NAME_MAX = 4; // 이름 칸 폭 54 에 드는 글자 수\n"
+        ]
+      ]
+    },
+    "web/ui/charts.test.js": {
+      "reverse": [
+        [
+          "  const long = give(1, 1, ['세상에서제일착한우리언니', 'ab']);\n  assert.match(long, />세상에서<\\/text>[\\s\\S]*>제일착한<\\/text>[\\s\\S]*>우리언니<\\/text>/);\n  assert.match(give(1, 1, ['가나다라마바사아자차카타파', 'ab']), />자차카…<\\/text>/);\n",
+          "  assert.match(give(1, 1, ['김수한무거북이', 'ab']), /김수한…/);\n"
+        ]
+      ]
+    },
+    "web/ui/pairBasisCharts.js": {
+      "reverse": [
+        [
+          "      [figure(givingArrows({ left, right, ariaLabel: [left.label, right.label].filter(Boolean).join(', ') }))]);\n",
+          "      [figure(givingArrows({ left, right, ariaLabel: [left.spoken, right.spoken].filter(Boolean).join(', ') }))]);\n"
+        ],
+        [
+          "      const label = favor ? say('arrows.label', { from: subject(name, mine), to, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '';\n      return { name, value: favor ? favor.value : null, label };\n",
+          "      const label = (from, target) => favor ? say('arrows.label', { from, to: target, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '';\n      return { name, value: favor ? favor.value : null, label: label(drawn(name, mine), cutNames ? giveName(to) : to),\n        spoken: label(subject(name, mine), to) };\n"
+        ],
+        [
+          "    // The mock's sides: the other person on the left. `directional.aToB` is what they give me.\n    const side = (name, to, favor, mine) => {\n",
+          "    // The mock's sides: the other person on the left. `directional.aToB` is what they give me.\n    // cutNames: the drawn label cuts long names as the name boxes do; the spoken label keeps the whole name.\n    const drawn = (name, mine) => {\n      const whole = subject(name, mine);\n      return cutNames && !(mine && name === t('me')) ? giveName(name) + whole.slice(name.length) : whole;\n    };\n    const side = (name, to, favor, mine) => {\n"
+        ],
+        [
+          "  starCellsDay = starTurn(when), namesNameless = true, wheelLabel = 18.5 }) {\n",
+          "  starCellsDay = starTurn(when), cutNames = false, namesNameless = true, wheelLabel = 18.5 }) {\n"
+        ],
+        [
+          "import { elementWheel, givingArrows, needCells, nineCells, starCells, valueBars } from './charts.js';\n",
+          "import { elementWheel, givingArrows, needCells, nineCells, starCells, valueBars, giveName } from './charts.js';\n"
+        ]
+      ]
+    },
+    "web/v2CompGlyphs.test.js": {
+      "reverse": [
+        [
+          "// The comp says 6 letters; Kenny 12/29 made it 12, reversed here so the comp comparison stays.\nconst I18N = beforeLongNames('i18n/ko.json', JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'))).v2steps;\n",
+          "const I18N = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8')).v2steps;\n"
+        ],
+        [
+          "import { afterW6Copy } from '../tools/measure/0451-w6-copy.mjs';\nimport { beforeLongNames } from '../tools/measure/0585-long-names.mjs';\nimport { afterCopy21 } from '../tools/measure/0456-copy21-copy.mjs';\n",
+          "import { afterW6Copy } from '../tools/measure/0451-w6-copy.mjs';\nimport { afterCopy21 } from '../tools/measure/0456-copy21-copy.mjs';\n"
+        ]
+      ]
+    },
+    "web/v2Entries.test.js": {
+      "reverse": [
+        [
+          "    assert.notEqual(samples[0].want, samples[0].saved.nickname.trim().slice(0, NAME_LIMIT), '대조군 — pp3 에서 닉네임 앞 12자와 호칭이 달라야 줄 이름 = 닉네임 고장을 가른다');\n",
+          "    assert.notEqual(samples[0].want, samples[0].saved.nickname.trim().slice(0, NAME_LIMIT), '대조군 — pp3 에서 닉네임 앞 6자와 호칭이 달라야 줄 이름 = 닉네임 고장을 가른다');\n"
+        ],
+        [
+          "      assert.ok([...arrive.name].length <= NAME_LIMIT, `${s.label}: 12자 한도 초과`);\n",
+          "      assert.ok([...arrive.name].length <= NAME_LIMIT, `${s.label}: 6자 한도 초과`);\n"
+        ],
+        [
+          "      /* 정의대로 다시 계산 — 부르는 이름 먼저, 없으면 닉네임을 앞 12자(구현 함수를 베끼지 않고 시험 안에서). */\n",
+          "      /* 정의대로 다시 계산 — 부르는 이름 먼저, 없으면 닉네임을 앞 6자(구현 함수를 베끼지 않고 시험 안에서). */\n"
+        ],
+        [
+          "    assert.equal([...samples[1].saved.nickname].length, 14, 'pp2 표본이 14자가 아니다');\n",
+          "    assert.equal([...samples[1].saved.nickname].length, 9, 'pp2 표본이 9자가 아니다');\n"
+        ],
+        [
+          "      { label: 'pp2 닉네임 14자 · 호칭 없음', saved: { birth: '1994-11-23', nickname: '열네글자짜리긴닉네임입니다요' }, call: null, want: '열네글자짜리긴닉네임입니' },\n",
+          "      { label: 'pp2 닉네임 9자 · 호칭 없음', saved: { birth: '1994-11-23', nickname: '아홉글자닉네임이다' }, call: null, want: '아홉글자닉네' },\n"
+        ],
+        [
+          "    const NAME_LIMIT = 12;\n",
+          "    const NAME_LIMIT = 6;\n"
+        ],
+        [
+          "test('EN21c-name ★21c 줄 이름 == 도착 면 머리 이름 — 같은 손(partnerFromSaved) · pp3(호칭 ≠ 닉네임) · pp2(14자) (죽이는 뮤턴트 MU-21C: 줄 이름 = 닉네임)', async () => {\n",
+          "test('EN21c-name ★21c 줄 이름 == 도착 면 머리 이름 — 같은 손(partnerFromSaved) · pp3(호칭 ≠ 닉네임) · pp2(9자) (죽이는 뮤턴트 MU-21C: 줄 이름 = 닉네임)', async () => {\n"
+        ]
+      ]
+    },
+    "web/v2Room.test.js": {
+      "reverse": [
+        [
+          "  for (const s of [c.pick, c.step]) assert.equal(s.clipped, false, '★12 자 이름이 잘렸다');\n",
+          "  assert.ok(c.step.clipped, '★12 자 이름이 360 걸음 머리에서 말줄임되지 않았다 — 넘침 길이 안 지났다');\n"
+        ],
+        [
+          "  /* 7 자는 360 에서 한 줄에 들 수 있다 ⇒ 줄 바꿈 길을 지나는 열두 자 이름 하나 더. */\n",
+          "  /* 넘침 길을 실제로 지나게 하는 대조 — 7 자는 360 에서 칸이 남을 수 있다(그러면 말줄임 단언이 공허) ⇒ 열두 자 이름 하나 더(목 = 길이 제한 0). */\n"
+        ],
+        [
+          "test('B3 ★규칙 ⑧ — 360 · 7 자 이름 머리 줄 높이 = 자리 표시 이름 · 제목 한 줄 · 긴 이름은 칩 안에서 줄 바꿈', OPTS, (tc) => withEnv(async () => {\n",
+          "test('B3 ★규칙 ⑧ — 360 · 7 자 이름 머리 줄 높이 = 자리 표시 이름 · 제목 한 줄 · 넘치면 이름만 말줄임', OPTS, (tc) => withEnv(async () => {\n"
+        ],
+        [
+          " *   B3 ★규칙 ⑧ — 360 · 7 자 이름(가나다라마바사) 머리 줄 높이 = 자리 표시 이름 · 「궁합」 한 줄 · 이름은 끝까지 보임(긴 이름 시안 2026-12-29).\n",
+          " *   B3 ★규칙 ⑧ — 360 · 7 자 이름(가나다라마바사) 머리 줄 높이 = 자리 표시 이름 · 「궁합」 한 줄 · 이름 칸만 말줄임.\n"
+        ]
+      ]
+    }
+  }
+}

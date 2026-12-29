@@ -1,6 +1,7 @@
 import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import { afterCoupleCopy as afterW2Copy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 import { afterW6Copy } from '../tools/measure/0451-w6-copy.mjs';
+import { beforeLongNames } from '../tools/measure/0585-long-names.mjs';
 import { afterCopy21 } from '../tools/measure/0456-copy21-copy.mjs';
 const afterCoupleCopy = (key, value) => afterW6Copy(key, afterW2Copy(key, value));
 import { afterTodayCopy } from '../tools/measure/0451-today-copy-expectations.mjs';
@@ -27,7 +28,8 @@ import { dirname, join, normalize } from 'node:path';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const COMP = join(ROOT, '_comp-import', 'live-Lumi-v2.dc.html');
-const I18N = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8')).v2steps;
+// The comp says 6 letters; Kenny 12/29 made it 12, reversed here so the comp comparison stays.
+const I18N = beforeLongNames('i18n/ko.json', JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'))).v2steps;
 
 /** 컴프의 `7h` 블록 — ⛔요약이 아니라 **파일**에서 뜬다. */
 function sevenH() {

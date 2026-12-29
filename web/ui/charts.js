@@ -493,7 +493,8 @@ export function elementDiagram({ aToB, bToA, labels = {}, ariaLabel } = {}) {
  * 아직 어느 화면에도 놓지 않았다. 카드 제목·설명 문장은 놓는 화면이 pack 에서 넣는다. */
 
 const GIVE_FILL = { good: 'var(--token-good-fg)', caution: 'var(--token-caution-fg)' };
-const GIVE_NAME_MAX = 4; // 이름 칸 폭 54 에 드는 글자 수
+const GIVE_LINE = 4; // 이름 칸 폭 54 의 한 줄 글자 수
+const GIVE_LINES = 3; // 칸 높이 56 에 드는 줄 수
 
 /** Marks a piece for ui/chartMotion.js; the drawing itself is the end state. */
 const motion = (kind, step, body) => (body ? `<g data-motion="${kind}" data-step="${step}">${body}</g>` : '');
@@ -513,16 +514,21 @@ function giveText(x, y, text) {
     + `fill="var(--v2-ink-primary)">${esc(text)}</text>`;
 }
 
-/** A name as the arrows chart shows it: a long one is cut with an ellipsis. */
+/** A name as the arrows chart shows it: four letters a line, three lines; only past that an ellipsis. */
 export function giveName(name) {
   const chars = [...String(name == null ? '' : name)];
-  return chars.length > GIVE_NAME_MAX ? `${chars.slice(0, GIVE_NAME_MAX - 1).join('')}…` : chars.join('');
+  const max = GIVE_LINE * GIVE_LINES;
+  const kept = chars.length > max ? [...chars.slice(0, max - 1), '…'] : chars;
+  const lines = [];
+  for (let i = 0; i < kept.length; i += GIVE_LINE) lines.push(kept.slice(i, i + GIVE_LINE).join(''));
+  return lines.length ? lines : [''];
 }
 
 function givePerson(x, name) {
-  const shown = giveName(name);
+  const lines = giveName(name);
+  const top = lines.length > 1 ? 62.5 - (lines.length - 1) * 7.5 : 63;
   return `<rect x="${x}" y="30" width="54" height="56" rx="14" fill="var(--v2-accent-soft)" stroke="var(--v2-accent-line)"/>`
-    + giveText(x + 27, 63, shown);
+    + lines.map((line, i) => giveText(x + 27, n(top + 15 * i), line)).join('');
 }
 
 /**

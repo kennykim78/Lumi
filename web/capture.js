@@ -195,6 +195,14 @@ export function renderShareCard(canvas, data = {}) {
   return canvas;
 }
 
+/** A seat name that does not fit on one line goes on two, split in half. */
+function seatNameLines(ctx, text, maxW) {
+  const chars = [...String(text)];
+  if (ctx.measureText(chars.join('')).width <= maxW) return [chars.join('')];
+  const half = Math.ceil(chars.length / 2);
+  return [chars.slice(0, half), chars.slice(half)].map((part) => truncateToWidth(ctx, part.join(''), maxW));
+}
+
 /** 폭 maxW 를 넘으면 말줄임(…) — 좌석 표시명 truncate(원형 노드 라벨). */
 function truncateToWidth(ctx, text, maxW) {
   const s = String(text);
@@ -288,10 +296,10 @@ export function renderSeatingCard(canvas, data = {}) {
       ctx.fillStyle = tk.onPrimary || tk.surface;
       ctx.font = `600 40px ${tk.fontFamily}`;
       ctx.fillText(String(i + 1), p.x, p.y);
-      // 표시명(배지 아래 · 길면 말줄임).
+      // 표시명(배지 아래 · 길면 두 줄 · 둘째 줄도 넘치면 말줄임).
       ctx.fillStyle = tk.text;
       ctx.font = `400 30px ${tk.fontFamily}`;
-      ctx.fillText(truncateToWidth(ctx, names[i], 240), p.x, p.y + rB + 34);
+      seatNameLines(ctx, names[i], 240).forEach((ln, j) => ctx.fillText(ln, p.x, p.y + rB + 34 + j * 36));
     }
     ctx.textBaseline = 'alphabetic';
   }

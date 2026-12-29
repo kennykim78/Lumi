@@ -73,10 +73,11 @@
 .play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }
 
 /* Long nicknames (up to 20 letters) and narrow phones. */
-.play-root .bars.nc-bars > div { grid-template-columns: 34px 72px 1fr minmax(36px, max-content); }
-.play-root .nc-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.play-root .bars.nc-bars > div { grid-template-columns: 34px 98px 1fr minmax(36px, max-content); }
+.play-root .nc-bars b { min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; line-height: 18px; }
 .play-root .nc-tally { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-.play-root .nc-tally small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.play-root .nc-tally small { max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; line-height: 17px; text-align: center; }
+.play-root .nc-tally b { margin-top: auto; }
 @media (max-width: 300px) {
   .play-root .bars.nc-bars > div { grid-template-columns: 34px 1fr auto; column-gap: 6px; row-gap: 2px; }
   .play-root .bars.nc-bars i { grid-row: 2; grid-column: 2 / -1; }

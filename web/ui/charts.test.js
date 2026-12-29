@@ -419,7 +419,9 @@ test('givingArrows: shell, and the two arrows of the approved mock (+3 good, -1 
 
 test('givingArrows: no arrow for zero or a missing value; long names are cut; labels are escaped', () => {
   assert.doesNotMatch(give(0, null), /<path/);
-  assert.match(give(1, 1, ['김수한무거북이', 'ab']), /김수한…/);
+  const long = give(1, 1, ['세상에서제일착한우리언니', 'ab']);
+  assert.match(long, />세상에서<\/text>[\s\S]*>제일착한<\/text>[\s\S]*>우리언니<\/text>/);
+  assert.match(give(1, 1, ['가나다라마바사아자차카타파', 'ab']), />자차카…<\/text>/);
   assert.match(givingArrows({ left: { name: '<a', value: 1, label: '"' }, ariaLabel: 'A' }), /&lt;a[\s\S]*&quot;/);
 });
 

@@ -112,7 +112,7 @@ export function targetForm(inputId, onGo, readBirth, helpKey) {
   });
   form.appendChild(input);
 
-  /* ★**부르는 이름**(7e · 03장 한 줄): 선택 · 6자 · **기기 안에만** · ⛔계산 입력이 아니다. */
+  /* ★**부르는 이름**(7e · 03장 한 줄): 선택 · 12자 · **기기 안에만** · ⛔계산 입력이 아니다. */
   form.appendChild(line('t-caption v2-skeleton__name-label', t('v2steps.nameLabel')));
   const name = document.createElement('input');
   name.id = `${inputId}-name`;
@@ -174,7 +174,7 @@ export function backButton() {
 }
 
 /** ★부르는 이름 한도 — 7판 7g 「부르는 이름 6자」(⛔수를 두 곳에 안 적는다). */
-export const NAME_MAX = 6;
+export const NAME_MAX = 12;
 
 /**
  * ★★v2 면의 옷을 **v2 면에서만** 읽힌다(0299 1-ⓐ · 0303 2-1).

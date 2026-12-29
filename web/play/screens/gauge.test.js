@@ -402,10 +402,10 @@ test('no words or colours in the code; the style uses known tokens', () => {
   assert.match(css, /\.ends[^}]*flex-wrap: wrap/);
 });
 
-test('long nicknames: the score bars cut with an ellipsis', () => {
+test('long nicknames: the score bars wrap', () => {
   assert.match(read('./gauge.js'), /'bars gg-bars'/);
   const css = read('../../../public/assets/play-gauge.css');
-  assert.match(css, /\.gg-bars b \{[^}]*min-width: 0;[^}]*text-overflow: ellipsis/);
+  assert.match(css, /\.gg-bars b \{[^}]*min-width: 0;[^}]*white-space: normal;[^}]*overflow-wrap: anywhere/);
 });
 
 test('frames 108-113: the two ends are 15px pills, 14px only inside a result box', () => {

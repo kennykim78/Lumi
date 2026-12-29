@@ -14,22 +14,24 @@
 .v2-steps__head--room .v2-steps__title { flex: none; white-space: nowrap; }
 .v2-room__chip-wrap { position: relative; display: flex; flex: 0 1 auto; min-width: 0; }
 .v2-room__chip {
-  display: flex;
+  display: block;
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   font-size: var(--v2-text-badge-size);
   line-height: 15px; /* comp-literal RC26-P 19c */
   font-weight: var(--v2-weight-600);
   color: var(--v2-ink-secondary);
   background: var(--v2-surface-card);
   border: 1px solid var(--v2-line-default); /* comp-literal RC26-P 19c */
-  border-radius: var(--v2-radius-pill);
+  border-radius: 14px; /* long-names mock 2026-12-29 */
   padding: 2px 9px; /* comp-literal RC26-P 19c */
 }
-.v2-room__chip-pre { flex: none; white-space: pre; }   /* 글자 칸의 끝 빈칸(「· 」)을 플렉스가 접지 않게 */
-.v2-room__chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.v2-room__chip-pre { flex: none; white-space: pre-wrap; }   /* 글자 칸의 끝 빈칸(「· 」)을 플렉스가 접지 않게 */
+.v2-room__chip-name { min-width: 0; overflow: visible; }
 .v2-steps__head--room .v2-step__face-chip { flex: none; }
 
 /* ── 구분선 위 날짜 칩 — 판 19h .dvw · .dc(선 높이 1 그대로 · 칩은 선 위로 떠 있다 · 머리 줄 아님) ── */

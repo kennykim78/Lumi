@@ -47,15 +47,15 @@ function withStorage(store, fn) {
   }
 }
 
-test('N1 ★키 꼴 · 6자 · 빈 것은 안 남는다', () => {
+test('N1 ★키 꼴 · 12자 · 빈 것은 안 남는다', () => {
   assert.equal(callNameKey('1985-12-24'), 'lumi:v2name:1985-12-24');
   assert.equal(KEY_PREFIX, 'lumi:v2name');
   assert.ok(callNameKey('1985-12-24').startsWith('lumi:'), '★삭제가 훑는 접두를 벗어났다');
   assert.throws(() => callNameKey('19851224'), /YYYY-MM-DD/);
-  /* ★6자까지 — **코드 포인트**로 센다(이모지 하나가 두 칸이면 「6자」가 거짓이 된다). */
-  assert.equal(NAME_MAX, 6);
-  assert.equal(trimName('일곱글자입니다'), '일곱글자입니');
-  assert.equal([...trimName('🙂🙂🙂🙂🙂🙂🙂')].length, 6);
+  /* ★12자까지 — **코드 포인트**로 센다(이모지 하나가 두 칸이면 「12자」가 거짓이 된다). */
+  assert.equal(NAME_MAX, 12);
+  assert.equal(trimName('열세글자짜리이름입니다요'.padEnd(13, '가')).length, 12);
+  assert.equal([...trimName('🙂'.repeat(13))].length, 12);
   assert.equal(trimName('  민준  '), '민준');
   assert.equal(trimName('   '), null, '★공백만 있는 것을 이름으로 남겼다');
   assert.equal(trimName(null), null);

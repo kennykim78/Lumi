@@ -469,7 +469,7 @@ test('EN19 ★(QX4) 성별 저장은 **고른 칩 값**을 쓴다 — 여성/남
 
 /* ── EN21c-name — 21c 줄 이름 == 도착 면 머리 이름(판정 0397 §2-4 · D-EN21c · T-N ⑦) ───────────────────────── */
 
-test('EN21c-name ★21c 줄 이름 == 도착 면 머리 이름 — 같은 손(partnerFromSaved) · pp3(호칭 ≠ 닉네임) · pp2(9자) (죽이는 뮤턴트 MU-21C: 줄 이름 = 닉네임)', async () => {
+test('EN21c-name ★21c 줄 이름 == 도착 면 머리 이름 — 같은 손(partnerFromSaved) · pp3(호칭 ≠ 닉네임) · pp2(14자) (죽이는 뮤턴트 MU-21C: 줄 이름 = 닉네임)', async () => {
   const { partnerFromSaved } = await import('./screens/v2-couple-steps.js');
   const { saveCallName, callNameOf, _resetMemory: resetNames } = await import('./callName.js');
   const { holdCoupleScene, heldPartner, takeCoupleScene } = await import('./v2CoupleHold.js');
@@ -477,15 +477,15 @@ test('EN21c-name ★21c 줄 이름 == 도착 면 머리 이름 — 같은 손(pa
   globalThis.localStorage = { get length() { return store.size; }, key: (i) => [...store.keys()][i] ?? null, getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
   resetNames();
   try {
-    const NAME_LIMIT = 6;
+    const NAME_LIMIT = 12;
     const samples = [
       { label: 'pp3 호칭 ≠ 닉네임', saved: { birth: '1996-03-04', nickname: '친구닉네임' }, call: '하늘', want: '하늘' },
-      { label: 'pp2 닉네임 9자 · 호칭 없음', saved: { birth: '1994-11-23', nickname: '아홉글자닉네임이다' }, call: null, want: '아홉글자닉네' },
+      { label: 'pp2 닉네임 14자 · 호칭 없음', saved: { birth: '1994-11-23', nickname: '열네글자짜리긴닉네임입니다요' }, call: null, want: '열네글자짜리긴닉네임입니' },
     ];
-    assert.equal([...samples[1].saved.nickname].length, 9, 'pp2 표본이 9자가 아니다');
+    assert.equal([...samples[1].saved.nickname].length, 14, 'pp2 표본이 14자가 아니다');
     for (const s of samples) {
       if (s.call) saveCallName(s.saved.birth, s.call);
-      /* 정의대로 다시 계산 — 부르는 이름 먼저, 없으면 닉네임을 앞 6자(구현 함수를 베끼지 않고 시험 안에서). */
+      /* 정의대로 다시 계산 — 부르는 이름 먼저, 없으면 닉네임을 앞 12자(구현 함수를 베끼지 않고 시험 안에서). */
       const expected = (s.call || s.saved.nickname.trim().slice(0, NAME_LIMIT));
       assert.equal(expected, s.want, `${s.label}: 표본의 기대 이름이 정의와 어긋난다`);
       /* 줄 이름: 4d 가 하는 대로 partnerFromSaved → personCuriousHold → 줄 글자(curiousEntryLabel). */
@@ -499,9 +499,9 @@ test('EN21c-name ★21c 줄 이름 == 도착 면 머리 이름 — 같은 손(pa
       takeCoupleScene('person:fv');
       assert.equal(arrive.name, expected, `${s.label}: 도착 면 머리 이름 ≠ 기대 ${expected}`);
       assert.equal(arrive.name, hold.name, `${s.label}: 줄 이름과 도착 면 머리 이름이 다른 손에서 나왔다`);
-      assert.ok([...arrive.name].length <= NAME_LIMIT, `${s.label}: 6자 한도 초과`);
+      assert.ok([...arrive.name].length <= NAME_LIMIT, `${s.label}: 12자 한도 초과`);
     }
-    assert.notEqual(samples[0].want, samples[0].saved.nickname.trim().slice(0, NAME_LIMIT), '대조군 — pp3 에서 닉네임 앞 6자와 호칭이 달라야 줄 이름 = 닉네임 고장을 가른다');
+    assert.notEqual(samples[0].want, samples[0].saved.nickname.trim().slice(0, NAME_LIMIT), '대조군 — pp3 에서 닉네임 앞 12자와 호칭이 달라야 줄 이름 = 닉네임 고장을 가른다');
     /* 호출부 — 줄 이름은 curiousHold.name 에서만 나오고(닉네임 직접 아님) · 도착 면은 held.name 을 먼저 쓴다. */
     assert.match(APP, /curiousEntryLabel\(curiousHold\.name, t\)/, '★MU-21C — 21c 줄 이름이 curiousHold.name(partnerFromSaved 와 같은 손)에서 안 나온다');
     assert.match(code(read('web/screens/v2-curious-steps.js')), /typeof held\.name === 'string' && held\.name \? held\.name :/, '★도착 면 머리가 held.name 을 먼저 안 쓴다');
