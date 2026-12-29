@@ -60,6 +60,18 @@ function cleanup_expired_shares(): int
  */
 function cleanup_old_saved_people(): int
 {
+    // Unanswered invites live 30 days. Ones issued before invited_at existed start counting now.
+    q('UPDATE saved_people SET invited_at = NOW() WHERE upgrade_token IS NOT NULL AND invited_at IS NULL');
+    q(
+        "DELETE FROM saved_people
+          WHERE upgrade_token IS NOT NULL AND invited_at < NOW() - INTERVAL 30 DAY
+            AND birth = '' AND nickname IS NULL"
+    );
+    q(
+        'UPDATE saved_people SET upgrade_token = NULL, push_token = NULL
+          WHERE upgrade_token IS NOT NULL AND invited_at < NOW() - INTERVAL 30 DAY'
+    );
+
     $stmt = q(
         'DELETE FROM saved_people
           WHERE updated_at < NOW() - INTERVAL 1 YEAR

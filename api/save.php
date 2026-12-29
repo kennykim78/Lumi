@@ -26,6 +26,7 @@ require_once __DIR__ . '/push.php';
 
 // relation 화이트리스트 = analytics.js trackPersonSave / schema.sql ENUM 과 일치.
 const RELATION_WHITELIST = ['friend', 'partner', 'work', 'group'];
+const INVITE_OPEN_MAX = 30; // unanswered invites per owner
 
 $action = $_GET['action'] ?? '';
 
@@ -343,12 +344,22 @@ function save_invite(): void
     // ★ 레이트리밋: 검증 후 · 토큰 발급/UPDATE 이전(기본 20/시간). 초대 스팸 완화.
     rate_limit('save_invite', 20, 3600);
 
+    cleanup_old_saved_people(); // closes invites older than 30 days before counting
+    $open = q(
+        'SELECT COUNT(*) AS n FROM saved_people WHERE owner_id = ? AND upgrade_token IS NOT NULL AND id <> ?',
+        [$ownerId, $personId]
+    )->fetch();
+    if ((int) $open['n'] >= INVITE_OPEN_MAX) {
+        // cut the oldest open invite(s) so the new one fits (Kenny 12/29)
+        q('UPDATE saved_people SET upgrade_token = NULL, push_token = NULL WHERE owner_id = ? AND upgrade_token IS NOT NULL AND id <> ? ORDER BY invited_at LIMIT ' . ((int) $open['n'] - INVITE_OPEN_MAX + 1), [$ownerId, $personId]);
+    }
+
     $token = bin2hex(random_bytes(16)); // 128-bit 엔트로피, hex 32자(소문자)
 
     // owner 스코프 UPDATE — 자기 소유 person 행에만 토큰 저장(prepared, 보간 0).
-    // 다른 컬럼(birth/nickname/relation) 불변 — upgrade_token 만 세팅.
+    // 다른 컬럼(birth/nickname/relation) 불변 — upgrade_token 과 발급 시각만 세팅.
     $stmt = q(
-        'UPDATE saved_people SET upgrade_token = ? WHERE id = ? AND owner_id = ?',
+        'UPDATE saved_people SET upgrade_token = ?, invited_at = NOW() WHERE id = ? AND owner_id = ?',
         [$token, $personId, $ownerId]
     );
 
@@ -357,7 +368,7 @@ function save_invite(): void
         // Make a blank one (no name, no birth; same blank birth as save_clear) to hold the token.
         // IGNORE: when the id belongs to another owner nothing is written, and the answer stays 404.
         $stmt = q(
-            "INSERT IGNORE INTO saved_people (id, owner_id, birth, upgrade_token) VALUES (?, ?, '', ?)",
+            "INSERT IGNORE INTO saved_people (id, owner_id, birth, upgrade_token, invited_at) VALUES (?, ?, '', ?, NOW())",
             [$personId, $ownerId, $token]
         );
         if ($stmt->rowCount() < 1) {
@@ -407,7 +418,8 @@ function save_upgrade(): void
     $stmt = q(
         'UPDATE saved_people
             SET birth = ?, upgrade_token = NULL, updated_at = NOW()
-          WHERE id = ? AND upgrade_token = ?',
+          WHERE id = ? AND upgrade_token = ?
+            AND (invited_at IS NULL OR invited_at >= NOW() - INTERVAL 30 DAY)',
         [$birth, $personId, $token]
     );
 

@@ -99,3 +99,6 @@ CREATE TABLE IF NOT EXISTS lumi_moves (
   PRIMARY KEY (id),
   KEY idx_move_expires (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 2026-12-29: unanswered invites are kept 30 days (api/save.php). One column is added only, existing rows stay NULL.
+ALTER TABLE saved_people ADD COLUMN IF NOT EXISTS invited_at DATETIME DEFAULT NULL;

@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS saved_people (
   --   토큰 NULL 무효화(단발성·재사용 차단). NULL = 초대 없음/이미 소진.
   --   ★ 프라이버시: 토큰은 응답 외 로그 금지, upgrade 응답에 birth/nickname 에코 금지.
   upgrade_token VARCHAR(64)  DEFAULT NULL,
+  invited_at  DATETIME      DEFAULT NULL,          -- when the open invite was issued; unanswered ones end after 30 days
   created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   -- 마지막 저장·수정 시각. NULL = 이 칸이 생기기 전 행(그때는 created_at 으로 센다). 1년 지나면 삭제.
   updated_at  DATETIME      DEFAULT NULL,

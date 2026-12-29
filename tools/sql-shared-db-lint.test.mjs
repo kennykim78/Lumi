@@ -39,7 +39,8 @@ test('Y ★연아 집합 = {rooms, members, saved_people, reports} ∪ lumi_* (s
   assert.ok(YS.size > plain.length, 'schema 에 lumi_ 표가 하나도 안 잡혔다(lex 가 CREATE 를 놓쳤다)');
 });
 
-test('C ★현행 sql/*.sql 은 그대로 통과 — FAIL 0 · 파일 3 · 문장 17..27(실측 27)', () => {
+/* 2026-12-29: invite cap adds one ADD COLUMN ALTER (saved_people.invited_at) -> 17..28. */
+test('C ★현행 sql/*.sql 은 그대로 통과 — FAIL 0 · 파일 3 · 문장 17..28(실측 28)', () => {
   const rep = lintRoot(ROOT);
   const want = readdirSync(join(ROOT, 'sql')).filter((f) => f.endsWith('.sql')).length;
   assert.equal(rep.files.length, want, '훑은 파일 수 ≠ sql/*.sql 수');
@@ -49,7 +50,7 @@ test('C ★현행 sql/*.sql 은 그대로 통과 — FAIL 0 · 파일 3 · 문�
   /* 2026-12-25: api/play.php (Kenny decision 7) adds two one-column ALTERs (rooms.play, members.play_key) → 17..21. */
   /* 2026-12-26: push messages add two one-column ALTERs (members, saved_people push_token) and lumi_push_access in both files → 17..25. */
   /* 2026-12-26: lumi_moves (api/move.php) in both files → 17..27. */
-  assert.ok(rep.nStmts >= 17 && rep.nStmts <= 27, '문장 ' + rep.nStmts + ' 이 예상 폭 17..27 밖');
+  assert.ok(rep.nStmts >= 17 && rep.nStmts <= 28, '문장 ' + rep.nStmts + ' 이 예상 폭 17..28 밖');
   const per = Object.fromEntries(rep.files.map((f) => [f.file, f.statements.length]));
   assert.ok(per['sql/schema.sql'] >= 6 && per['sql/schema.sql'] <= 10, 'schema 문장 ' + per['sql/schema.sql']);
   const creates = rep.files.find((f) => f.file === 'sql/schema.sql').statements.filter((s) => s.verb === 'CREATE').length;

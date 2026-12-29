@@ -458,6 +458,9 @@ function saveHandle(action, inp, res) {
       if (!validPersonId(personId)) return fail(400, 'invalid_id');
       let row = savedPeople.get(personId);
       if (row && row.ownerId !== ownerId) return fail(404, 'not_found');
+      const open = [...savedPeople.values()].filter((p) => p.ownerId === ownerId && p.token && p.id !== personId).length;
+      // Map keeps insertion order: a simple stand-in for "oldest first"
+      if (open >= 30) [...savedPeople.values()].find((p) => p.ownerId === ownerId && p.token && p.id !== personId).token = null;
       if (!row) {
         row = { id: personId, ownerId, birth: '', nickname: null, relation: 'friend', token: null };
         savedPeople.set(personId, row);
