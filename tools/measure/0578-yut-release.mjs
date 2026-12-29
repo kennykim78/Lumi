@@ -9,11 +9,13 @@ import { beforePrivacySentences } from './0584-privacy-sentences.mjs';
 import { beforeLongNames } from './0585-long-names.mjs';
 import { beforeAlmanacOn } from './0586-almanac-on.mjs';
 import { beforeSeatTen } from './0587-seat10-ring.mjs';
+import { beforeSeatSeven } from './0588-seat7-ring.mjs';
 
 export const yutReleaseLayer = JSON.parse(readFileSync(new URL('./fixtures/0578-yut-release.json', import.meta.url), 'utf8'));
 
 export function beforeYutRelease(file, source) {
-  source = beforeSeatTen(file, source); // 0587 (newest layer) comes first.
+  source = beforeSeatSeven(file, source); // 0588 (newest layer) comes first.
+  source = beforeSeatTen(file, source); // 0587 comes next.
   source = beforeAlmanacOn(file, source); // 0586 comes next.
   source = beforeLongNames(file, source); // 0585 (newest layer) comes first.
   source = beforePrivacySentences(file, source); // 0584 (newer) comes next.

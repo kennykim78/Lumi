@@ -1,0 +1,16 @@
+{
+  "rows": {
+    "web/ui/charts.js": {
+      "reverse": [
+        [
+          "  if (list.length >= 7 && list.length <= 10) return wideSeatingRing(list, ariaLabel, highlight);\n",
+          "  if (list.length >= 8 && list.length <= 10) return wideSeatingRing(list, ariaLabel, highlight);\n"
+        ],
+        [
+          "/* 7~10석(승인",
+          "/* 8~10석(승인"
+        ]
+      ]
+    }
+  }
+}

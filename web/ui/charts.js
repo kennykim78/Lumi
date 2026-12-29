@@ -347,7 +347,7 @@ export function seatingRing({ seats, ariaLabel, size = 240, highlight = null } =
     return svgRoot({ w: SIZE, h: SIZE, ariaLabel, body: '' });
   }
 
-  if (list.length >= 8 && list.length <= 10) return wideSeatingRing(list, ariaLabel, highlight);
+  if (list.length >= 7 && list.length <= 10) return wideSeatingRing(list, ariaLabel, highlight);
 
   const nSeat = list.length;
   // 7석부터는 이름이 이웃 원에 겹쳐 원을 줄이고 반경을 넓힌다(시안 3d 는 5석 — 그대로).
@@ -420,7 +420,7 @@ export function seatingRing({ seats, ariaLabel, size = 240, highlight = null } =
   return svgRoot({ w: SIZE, h: height, ariaLabel, body: ring + edge + nodes });
 }
 
-/* 8~10석(승인 시안 2026-12-29_seat10-ring): 위아래로 조금 긴 원, 옆자리 이름은 원의 바깥 옆,
+/* 7~10석(승인 시안 2026-12-29_seat10-ring): 위아래로 조금 긴 원, 옆자리 이름은 원의 바깥 옆,
  * 맨 위·맨 아래 이름은 원 아래, 네 글자씩 줄바꿈(줄 간격 15). */
 function wideSeatingRing(list, ariaLabel, highlight) {
   const W = 280;
