@@ -12,11 +12,13 @@ import { beforeSeatTen } from './0587-seat10-ring.mjs';
 import { beforeSeatSeven } from './0588-seat7-ring.mjs';
 import { beforeLocaleList } from './0589-locale-list.mjs';
 import { beforeEmptyCells } from './0590-empty-cells.mjs';
+import { beforeDeviceCountry } from './0591-device-country.mjs';
 
 export const yutReleaseLayer = JSON.parse(readFileSync(new URL('./fixtures/0578-yut-release.json', import.meta.url), 'utf8'));
 
 export function beforeYutRelease(file, source) {
-  source = beforeEmptyCells(file, source); // 0590 (newest layer) comes first.
+  source = beforeDeviceCountry(file, source); // 0591 (newest layer) comes first.
+  source = beforeEmptyCells(file, source); // 0590 comes next.
   source = beforeLocaleList(file, source); // 0589 comes next.
   source = beforeSeatSeven(file, source); // 0588 comes next.
   source = beforeSeatTen(file, source); // 0587 comes next.

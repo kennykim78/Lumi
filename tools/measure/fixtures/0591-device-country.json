@@ -1,0 +1,24 @@
+{
+  "rows": {
+    "web/i18nClient.js": {
+      "reverse": [
+        [
+          "  _country = countryFor(_language);\n",
+          "  _country = LOCALE_COUNTRY[_language] || LOCALE_COUNTRY[FALLBACK_LOCALE];\n"
+        ],
+        [
+          "/**\n * Language is not country. With more than one language in the release list, the country is VN only\n * for a VN device region, else KR. With one language or no list it follows the language.\n */\nfunction countryFor(language) {\n  const listed = typeof window !== 'undefined' && Array.isArray(window.LUMI_CONFIG?.languages);\n  if (!listed || releaseLocales().length < 2) {\n    return LOCALE_COUNTRY[language] || LOCALE_COUNTRY[FALLBACK_LOCALE];\n  }\n  const tag = typeof navigator === 'undefined' ? '' : navigator.language || navigator.languages?.[0] || '';\n  return /-VN(?![a-z])/i.test(tag) ? 'VN' : 'KR';\n}\n\n",
+          ""
+        ]
+      ]
+    },
+    "web/roomClient.js": {
+      "reverse": [
+        [
+          "    // The server keeps 5 characters of the locale, so zh-Hans goes as zh.\n    locale: opts.locale === 'zh-Hans' ? 'zh' : opts.locale,\n",
+          "    locale: opts.locale,\n"
+        ]
+      ]
+    }
+  }
+}

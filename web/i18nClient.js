@@ -78,6 +78,19 @@ export function detectLanguage() {
   return releaseLocales().includes(base) ? base : FALLBACK_LOCALE;
 }
 
+/**
+ * Language is not country. With more than one language in the release list, the country is VN only
+ * for a VN device region, else KR. With one language or no list it follows the language.
+ */
+function countryFor(language) {
+  const listed = typeof window !== 'undefined' && Array.isArray(window.LUMI_CONFIG?.languages);
+  if (!listed || releaseLocales().length < 2) {
+    return LOCALE_COUNTRY[language] || LOCALE_COUNTRY[FALLBACK_LOCALE];
+  }
+  const tag = typeof navigator === 'undefined' ? '' : navigator.language || navigator.languages?.[0] || '';
+  return /-VN(?![a-z])/i.test(tag) ? 'VN' : 'KR';
+}
+
 /** language 와 별개로 추적되는 분석/규제용 country(ISO-2). */
 export function getCountry() {
   return _country;
@@ -125,7 +138,7 @@ export async function initI18n(language) {
   _language = LOCALES.includes(language)
     ? language
     : readSavedLanguage() || detectLanguage();
-  _country = LOCALE_COUNTRY[_language] || LOCALE_COUNTRY[FALLBACK_LOCALE];
+  _country = countryFor(_language);
 
   _fallbackDict =
     _language === FALLBACK_LOCALE ? null : await loadDict(FALLBACK_LOCALE).catch(() => ({}));

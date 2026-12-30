@@ -182,7 +182,8 @@ export function createRoom(opts = {}) {
 export function createBody(opts = {}) {
   const body = {
     country: opts.country,
-    locale: opts.locale,
+    // The server keeps 5 characters of the locale, so zh-Hans goes as zh.
+    locale: opts.locale === 'zh-Hans' ? 'zh' : opts.locale,
     birth: opts.birth,
     nickname: opts.nickname,
     kind: opts.kind,
