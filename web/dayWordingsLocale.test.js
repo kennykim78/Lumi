@@ -13,7 +13,13 @@ const FILES = {
 };
 
 /** Rows allowed to stay unmatched, per language: `<group>#<row index>`, or the key of a whole-leaf row. */
-const UNMATCHED = { en: [], ja: [], ru: [], 'zh-Hans': [], vi: [] };
+const UNMATCHED = {
+  en: ['today#51'], // ask.question: sentenceStarts does not accept the preceding ASCII closing quote.
+  ja: [],
+  ru: ['focus#3', 'focus#4'], // time.25.reply combines the two Korean sentences.
+  'zh-Hans': ['today#39', 'today#40', 'today#41', 'today#42', 'today#61', 'today#62'], // size.none, why, shuffle.enough combine sentence pairs.
+  vi: ['today#41', 'today#42'], // why combines the topic and time sentences.
+};
 
 const korean = read('../content/ko/_talk/wordings.json');
 

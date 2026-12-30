@@ -4,7 +4,7 @@
     {
       "e": 1,
       "s": [
-        "So it's due today.",
+        "By today, then.",
         "You have until today.",
         "You need to decide before today is over.",
         "Today is the day to decide.",
@@ -16,7 +16,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look only at what you can check right now.",
+        "I'll only look at things you can check right now.",
         "I'll explore only what you can find out right away.",
         "I'll choose only what can be confirmed immediately.",
         "I'll go over only the points you can learn about right away.",
@@ -27,7 +27,7 @@
     {
       "e": 1,
       "s": [
-        "Then tell me why you're hesitating, too.",
+        "Please also tell me what is making you hesitate.",
         "Please also choose what's making you hesitate.",
         "Then share why you're hesitating, too.",
         "Now tell me what's making this a difficult decision.",
@@ -39,7 +39,7 @@
     {
       "e": 1,
       "s": [
-        "So it's due this week.",
+        "By the end of this week, then.",
         "You need to decide this week.",
         "You have until this week ends to decide.",
         "So it's due before the end of this week.",
@@ -51,7 +51,7 @@
     {
       "e": 1,
       "s": [
-        "Today, I'll first look at what to consider when deciding.",
+        "Today, I'll start with what to consider when deciding.",
         "Today, I'll start by exploring what to look at as you decide.",
         "Today, I'll first look at which points to consider in your decision.",
         "Today, I'll start by looking at your criteria for choosing.",
@@ -63,7 +63,7 @@
     {
       "e": 1,
       "s": [
-        "You still have some time.",
+        "You still have time.",
         "You don't have to rush.",
         "You have more time left to decide.",
         "You can take your time deciding.",
@@ -99,7 +99,7 @@
     {
       "e": 1,
       "s": [
-        "I'll put what would be good to look at about money in the envelope.",
+        "I'll put something to consider about money in an envelope.",
         "I'll put some points to look at about money in the envelope.",
         "I'll put what to check about the money issue in the envelope.",
         "I'll put what to look at when spending money in the envelope.",
@@ -110,7 +110,7 @@
     {
       "e": 1,
       "s": [
-        "Then let's open the envelope together.",
+        "Let's open the envelope together.",
         "Then shall we open an envelope together?",
         "Now try opening an envelope.",
         "Then we'll open the envelope together.",
@@ -134,7 +134,7 @@
     {
       "e": 1,
       "s": [
-        "I'll put what would be good to look at about time in the envelope.",
+        "I'll put something to consider about time in an envelope.",
         "I'll put some points to look at about time in the envelope.",
         "I'll put what to check about the time issue in the envelope.",
         "I'll put what to look at when making time in the envelope.",
@@ -145,7 +145,7 @@
     {
       "e": 1,
       "s": [
-        "Someone is making you hesitate.",
+        "People are making you hesitate.",
         "You're concerned about someone.",
         "An issue with someone is making it hard to decide.",
         "Thinking about someone makes you hesitate.",
@@ -157,7 +157,7 @@
     {
       "e": 1,
       "s": [
-        "I'll put what would be good to look at about this person in the envelope.",
+        "I'll put something to consider about people in an envelope.",
         "I'll put some points to look at about this person in the envelope.",
         "I'll put what to check about the issue with this person in the envelope.",
         "I'll put what to check because of this person in the envelope.",
@@ -168,7 +168,7 @@
     {
       "e": 1,
       "s": [
-        "Write down the upcoming costs on a monthly basis.",
+        "Write down the ongoing cost per month.",
         "Write down how much money you'll need each month.",
         "Write down how much you'll spend each month from now on.",
         "Calculate the monthly cost and write it down.",
@@ -179,7 +179,7 @@
     {
       "e": 1,
       "s": [
-        "Five minutes is all you need.",
+        "Five minutes is enough.",
         "You'll be done in five minutes.",
         "About five minutes is enough.",
         "It takes around five minutes.",
@@ -191,7 +191,7 @@
     {
       "e": 1,
       "s": [
-        "Write one line about what would be inconvenient if you didn't spend this money.",
+        "Write one line about what would be inconvenient if you did not spend this money.",
         "Write one line about the inconvenience of not spending this money.",
         "Write one line about whether saving this money would cause any problems.",
         "Briefly write down the inconvenience that would come from not spending the money.",
@@ -202,7 +202,7 @@
     {
       "e": 1,
       "s": [
-        "Look in the information provided to see whether you'll get your money back if you cancel.",
+        "Look in the information provided to see whether you can get a refund if you cancel.",
         "Check the information provided to see whether refunds are available.",
         "Read the information to see whether you'll get any money back if you cancel.",
         "Find and read the cancellation and refund section in the information provided.",
@@ -225,7 +225,7 @@
     {
       "e": 1,
       "s": [
-        "Write down, in order, what you need to do by the finish date.",
+        "Write down, in order, what you need to do before the deadline.",
         "List what you need to do by the deadline in order.",
         "Write down what to do first and next before the finish date.",
         "List the remaining tasks in the order you'll do them before the finish date.",
@@ -237,7 +237,7 @@
     {
       "e": 1,
       "s": [
-        "Check your calendar for things you won't be able to do if you take this on.",
+        "Check your calendar for anything you would not be able to do if you did this.",
         "Check your calendar for commitments that would conflict with this.",
         "Look at your calendar for things you'd have to postpone because of this.",
         "Check your calendar for anything you'd have to give up if you did this.",
@@ -248,7 +248,7 @@
     {
       "e": 1,
       "s": [
-        "Write one line about why you need to do this.",
+        "Write one line about why you need this.",
         "Write one line about your reason for doing this.",
         "Briefly write down why this is necessary for you.",
         "Write one line about how doing this would benefit you.",
@@ -270,7 +270,7 @@
     {
       "e": 1,
       "s": [
-        "Write just one sentence about what you'd say if you declined.",
+        "Write just one sentence about how you would say no.",
         "Write one sentence to say you won't do it.",
         "Write one sentence about what you'd say to tell them you can't do it.",
         "Prepare one sentence for saying no and write it down.",
@@ -283,7 +283,7 @@
     {
       "e": 1,
       "s": [
-        "So it's 10 minutes.",
+        "You have 10 minutes.",
         "You have 10 minutes.",
         "You can spare 10 minutes.",
         "You have 10 minutes available to use.",
@@ -294,7 +294,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look only at tasks that take 10 minutes or less.",
+        "I'll only look at tasks you can finish within 10 minutes.",
         "I'll choose only tasks you can finish in 10 minutes.",
         "I'll explore only what you can do within 10 minutes.",
         "I'll show you only tasks you can wrap up within 10 minutes.",
@@ -305,7 +305,7 @@
     {
       "e": 1,
       "s": [
-        "Then tell me what's distracting you, too.",
+        "Please also tell me what is distracting you.",
         "Please also choose what's keeping you from focusing.",
         "Then share what's bothering you, too.",
         "Now tell me what's distracting you.",
@@ -317,7 +317,7 @@
     {
       "e": 1,
       "s": [
-        "So it's 25 minutes.",
+        "You have 25 minutes.",
         "You have 25 minutes.",
         "You can spare 25 minutes.",
         "You have 25 minutes available to use.",
@@ -328,7 +328,7 @@
     {
       "e": 1,
       "s": [
-        "That's a good amount of time to do one task.",
+        "That is a good amount of time for one task.",
         "That's a suitable amount of time for one task.",
         "That's a reasonable amount of time to focus on one thing.",
         "It would be good to do just one task during this time.",
@@ -338,7 +338,7 @@
     {
       "e": 1,
       "s": [
-        "So it's one hour.",
+        "You have one hour.",
         "You have one hour.",
         "You can spare one hour.",
         "You have one hour available to use.",
@@ -349,7 +349,7 @@
     {
       "e": 1,
       "s": [
-        "I'll include time to rest as we look at this.",
+        "I'll include time for a break.",
         "I'll also include a break along the way.",
         "I'll explore this with break times in mind.",
         "I'll make sure to consider rest time, too.",
@@ -371,7 +371,7 @@
     {
       "e": 1,
       "s": [
-        "Putting it somewhere out of sight could help.",
+        "Putting it out of sight may help.",
         "Putting it away where you won't notice it could make things better.",
         "Keeping it out of sight for a while could be one option.",
         "It could bother you less if you can't see it.",
@@ -383,7 +383,7 @@
     {
       "e": 1,
       "s": [
-        "Then let's turn over the hourglass together.",
+        "Let's turn the hourglass over together.",
         "Then shall we turn over the hourglass together?",
         "Now try turning over the hourglass.",
         "Then we'll turn over the hourglass together.",
@@ -395,7 +395,7 @@
     {
       "e": 1,
       "s": [
-        "The pile of papers is distracting you.",
+        "Piles of paper are distracting you.",
         "The pile of papers is on your mind.",
         "The pile of papers is your biggest distraction.",
         "The papers you've piled up are making it hard to focus.",
@@ -407,7 +407,7 @@
     {
       "e": 1,
       "s": [
-        "Leaving just one sheet out could help.",
+        "Leaving just one sheet out may help.",
         "Keeping just one sheet of paper out could make things better.",
         "Taking out just the one sheet you need to look at could be one option.",
         "Putting the rest away and leaving one sheet out could make things easier.",
@@ -430,7 +430,7 @@
     {
       "e": 1,
       "s": [
-        "Leaving just one window open could help.",
+        "Leaving just one window open may help.",
         "Having just one window on your screen could make things better.",
         "Keeping only the window you're using could be one option.",
         "Closing other windows could be less distracting.",
@@ -442,7 +442,7 @@
     {
       "e": 1,
       "s": [
-        "Turn your phone face down and put it out of reach.",
+        "Put your phone face down and out of reach.",
         "Put your phone farther away with its screen facing down.",
         "Turn your phone over and put it beyond arm's reach.",
         "Put your phone face down somewhere you'd have to get up to reach.",
@@ -453,7 +453,7 @@
     {
       "e": 1,
       "s": [
-        "Keep only the sheet you need to look at now and gather the rest to one side.",
+        "Leave out just the sheet of paper you need now and put the rest together to one side.",
         "Keep the one sheet you need in front of you and stack the others beside you.",
         "Move everything to one side except the one sheet you need to look at.",
         "Put just one sheet in front of you and gather the remaining papers in a corner.",
@@ -465,7 +465,7 @@
     {
       "e": 1,
       "s": [
-        "Keep only the window you're using now and minimize the rest.",
+        "Keep only the window you are using open and minimize the rest.",
         "Show just the one window you need and minimize the other windows.",
         "Minimize every window except the one you're using.",
         "Keep just one window on your screen and hide the others.",
@@ -478,7 +478,7 @@
     {
       "e": 1,
       "s": [
-        "You're close with each other.",
+        "You're close.",
         "You have a close relationship.",
         "You've been close lately.",
         "You said you're close.",
@@ -489,7 +489,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at ways you can speak comfortably.",
+        "I'll look at ways to speak comfortably.",
         "I'll focus on talking in a relaxed way.",
         "I'll look for something you can say comfortably.",
         "I'll look at how to speak comfortably without pressure.",
@@ -500,7 +500,7 @@
     {
       "e": 1,
       "s": [
-        "Then tell me what's bothering you, too.",
+        "Tell me what's bothering you, too.",
         "Please also choose which part concerns you.",
         "Then share what's on your mind, too.",
         "Now tell me what's making you uncomfortable.",
@@ -512,7 +512,7 @@
     {
       "e": 1,
       "s": [
-        "You feel the relationship is somewhere in the middle.",
+        "You feel neither close nor distant.",
         "You see it as an average relationship.",
         "You feel neither close nor distant.",
         "You said it's about average.",
@@ -522,7 +522,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at ways you can speak without pressure.",
+        "I'll look at ways to talk without pressure.",
         "I'll focus on a casual way to bring it up.",
         "I'll look for words that won't put pressure on either of you.",
         "I'll look at how to make it easy to say.",
@@ -532,7 +532,7 @@
     {
       "e": 1,
       "s": [
-        "You feel distant from them.",
+        "You feel distant.",
         "You see the relationship as a little distant.",
         "You feel there's still some distance between you.",
         "You said you're distant.",
@@ -543,7 +543,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at ways to keep it brief and polite.",
+        "I'll look at ways to keep things brief and polite.",
         "I'll focus on speaking briefly and respectfully.",
         "I'll look for simple, courteous words.",
         "I'll look at how to speak politely without going on too long.",
@@ -554,7 +554,7 @@
     {
       "e": 1,
       "s": [
-        "Their tone is bothering you.",
+        "Their tone bothers you.",
         "You're concerned about their tone.",
         "The way they speak is on your mind.",
         "Their tone is worrying you.",
@@ -566,7 +566,7 @@
     {
       "e": 1,
       "s": [
-        "Simply changing the order of what you say could help.",
+        "Just changing the order of what you say may help.",
         "Changing the order in which you bring things up could make things better.",
         "Changing what you say first could be one option.",
         "Switching what you say first and what you say later could make things easier.",
@@ -577,7 +577,7 @@
     {
       "e": 1,
       "s": [
-        "Then let's roll the dice together.",
+        "Let's roll the dice together.",
         "Then shall we toss the dice together?",
         "Now try rolling the dice.",
         "Then we'll roll the dice together.",
@@ -589,7 +589,7 @@
     {
       "e": 1,
       "s": [
-        "You're worried because your paces differ.",
+        "You're worried about your different work speeds.",
         "You're concerned because you work at different speeds.",
         "You're troubled because your paces don't match.",
         "The difference in pace is weighing on you.",
@@ -600,7 +600,7 @@
     {
       "e": 1,
       "s": [
-        "Deciding together on a finish time could help.",
+        "Agreeing on a finish time may help.",
         "Agreeing on when to finish could make things better.",
         "The two of you agreeing on a deadline could be one option.",
         "Agreeing ahead of time on when to finish could make things easier.",
@@ -612,7 +612,7 @@
     {
       "e": 1,
       "s": [
-        "You're finding it hard to divide up the work.",
+        "Dividing the work is difficult for you.",
         "Dividing up the work is troubling you.",
         "You're finding it hard to decide who does what.",
         "You're worried about how to divide up the work.",
@@ -624,7 +624,7 @@
     {
       "e": 1,
       "s": [
-        "Writing down the tasks could help.",
+        "Writing down the tasks may help.",
         "Writing down what needs to be done could make things better.",
         "Making a task list could be one option.",
         "Writing the tasks where you can see them could make things easier.",
@@ -637,7 +637,7 @@
     {
       "e": 1,
       "s": [
-        "So it's your boss.",
+        "They're your supervisor.",
         "The person you work with is your boss.",
         "They're above you at work.",
         "This is about your boss.",
@@ -648,7 +648,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at good ways to talk to your boss.",
+        "I'll look at good ways to speak with a supervisor.",
         "I'll focus on a good way to speak respectfully to your boss.",
         "I'll look for suitable words to use with your boss.",
         "I'll look at approaches to use when talking with your boss.",
@@ -659,7 +659,7 @@
     {
       "e": 1,
       "s": [
-        "Then tell me about your working styles, too.",
+        "Tell me about your work styles, too.",
         "Please also choose how the two of you work.",
         "Then share how differently you handle work, too.",
         "Now tell me whether the two of you have similar working styles.",
@@ -670,7 +670,7 @@
     {
       "e": 1,
       "s": [
-        "So it's a coworker.",
+        "They're your coworker.",
         "The person you work with is a fellow coworker.",
         "This is about a coworker.",
         "You said it's a coworker.",
@@ -680,7 +680,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at ways for you to work comfortably together.",
+        "I'll look at ways to work comfortably together.",
         "I'll focus on ways both of you can work comfortably.",
         "I'll look for ways to work without making each other uncomfortable.",
         "I'll look at how to make working together comfortable.",
@@ -691,7 +691,7 @@
     {
       "e": 1,
       "s": [
-        "So it's a less experienced coworker.",
+        "They're a junior coworker.",
         "The person you work with is a less experienced coworker.",
         "This is about a less experienced coworker.",
         "You said it's a less experienced coworker.",
@@ -701,7 +701,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at good ways to explain things to a less experienced coworker.",
+        "I'll look at good ways to explain things to a junior coworker.",
         "I'll focus on good ways to explain the work to a less experienced coworker.",
         "I'll look for words that make things easy to explain to a less experienced coworker.",
         "I'll look at approaches to use when explaining things to a less experienced coworker.",
@@ -712,7 +712,7 @@
     {
       "e": 1,
       "s": [
-        "Your working styles are similar.",
+        "Your work styles are similar.",
         "The way the two of you work is alike.",
         "You have similar work habits.",
         "You feel your approaches are fairly similar.",
@@ -723,7 +723,7 @@
     {
       "e": 1,
       "s": [
-        "I'll also look at things you might easily miss because you're similar.",
+        "We'll also look at things you might overlook because you're alike.",
         "I'll also explore points you might easily leave out because you're alike.",
         "I'll also tell you about things you might easily pass over because you're similar.",
         "I'll look at things two similar people might miss, too.",
@@ -734,7 +734,7 @@
     {
       "e": 1,
       "s": [
-        "Then let's join the threads together.",
+        "Let's connect the threads together.",
         "Then shall we join the threads together?",
         "Now try joining the threads.",
         "Then we'll join the threads together.",
@@ -746,7 +746,7 @@
     {
       "e": 1,
       "s": [
-        "You feel you're about half different.",
+        "You feel your work styles are about half different.",
         "You see half of your approaches as different.",
         "You feel you're as different as you are alike.",
         "You're half alike and half different.",
@@ -757,7 +757,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at both your similarities and differences.",
+        "We'll look at both your similarities and differences.",
         "I'll explore what you share and where you differ together.",
         "I'll look at both what works well together and what's different.",
         "I'll take account of both your shared traits and your differences.",
@@ -768,7 +768,7 @@
     {
       "e": 1,
       "s": [
-        "You feel your working styles are different.",
+        "You feel your work styles are different.",
         "You see the two of you as working differently.",
         "You feel your work habits differ from each other's.",
         "You feel there's a difference in your approaches.",
@@ -779,7 +779,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at what would be good to agree on before starting.",
+        "We'll look at what would be good to agree on before starting.",
         "I'll explore what to coordinate before doing the work.",
         "I'll look for things that would be easier if you agreed on them first.",
         "I'll look at what to decide before working together.",
@@ -804,7 +804,7 @@
     {
       "e": 1,
       "s": [
-        "Deciding on your first sentence ahead of time could help.",
+        "Preparing your first sentence may help.",
         "Choosing your opening words first could make things better.",
         "Writing down what you'll say first could be one option.",
         "Preparing your first words could make things easier.",
@@ -816,7 +816,7 @@
     {
       "e": 1,
       "s": [
-        "Then tell me just one more thing.",
+        "Tell me one more thing.",
         "Then choose just one more thing.",
         "Now share just one more thing.",
         "Next, I'll ask just one more thing.",
@@ -839,7 +839,7 @@
     {
       "e": 1,
       "s": [
-        "Deciding on one small task could help.",
+        "Choosing one small task in advance may help.",
         "Choosing one simple task could make things better.",
         "Deciding on something to do with your hands could be one option.",
         "Having one small thing to try could make things easier.",
@@ -850,7 +850,7 @@
     {
       "e": 1,
       "s": [
-        "You're finding the material difficult.",
+        "The material is hard for you.",
         "The class material feels difficult to you.",
         "You're having trouble keeping up with what you're learning.",
         "You're worried about the class material.",
@@ -873,7 +873,7 @@
     {
       "e": 1,
       "s": [
-        "You're comfortable listening.",
+        "Listening feels easier.",
         "You're more comfortable listening.",
         "Learning by listening suits you.",
         "You're comfortable learning through listening.",
@@ -885,7 +885,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at approaches you can use while listening.",
+        "I'll look at something you can do while listening.",
         "I'll explore things to try as you listen.",
         "I'll look for good things to do while listening.",
         "I'll look at an approach suited to listening.",
@@ -896,7 +896,7 @@
     {
       "e": 1,
       "s": [
-        "Then let's open the book together.",
+        "Let's open the book together.",
         "Then shall we open the book together?",
         "Now try opening the book.",
         "Then we'll open the book together.",
@@ -908,7 +908,7 @@
     {
       "e": 1,
       "s": [
-        "You're comfortable writing things down.",
+        "Writing feels easier.",
         "You're more comfortable writing things down.",
         "Writing by hand suits you.",
         "You're comfortable learning through writing.",
@@ -920,7 +920,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at approaches you can use while writing things down.",
+        "I'll look at something you can do while writing.",
         "I'll explore things to try as you write by hand.",
         "I'll look for good things to do while writing things down.",
         "I'll look at an approach suited to writing things down.",
@@ -943,7 +943,7 @@
     {
       "e": 1,
       "s": [
-        "Before your turn comes, write your first sentence in your notebook.",
+        "Before your turn, write your first sentence in your notebook.",
         "Before presenting, write your opening words in your notebook.",
         "Before your turn, write one line with your opening words.",
         "While waiting your turn, write down what you'll say first.",
@@ -977,7 +977,7 @@
     {
       "e": 1,
       "s": [
-        "You're at the point before starting.",
+        "You haven't started yet.",
         "You haven't started yet.",
         "You're about to start the assignment.",
         "You're in the stage before starting.",
@@ -987,7 +987,7 @@
     {
       "e": 1,
       "s": [
-        "I'll start by looking at what you can do first.",
+        "Let's look at what you can do first.",
         "I'll explore what you can get done ahead of time.",
         "I'll look for something you can do right away at the start.",
         "I'll first choose something you can do now.",
@@ -998,7 +998,7 @@
     {
       "e": 1,
       "s": [
-        "Then tell me what's difficult, too.",
+        "Now tell me what is difficult.",
         "Please also choose what's holding you up.",
         "Then share the hard part, too.",
         "Now tell me what you're finding difficult.",
@@ -1021,7 +1021,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at tasks that would be good for you to take on.",
+        "Let's look at a task that would suit you.",
         "I'll explore roles that suit you.",
         "I'll choose a task that would work well as your part.",
         "I'll look at tasks you could try.",
@@ -1031,7 +1031,7 @@
     {
       "e": 1,
       "s": [
-        "You're right before the deadline.",
+        "You're just before the deadline.",
         "The deadline is coming soon.",
         "The finish date is close.",
         "It's nearly time to turn it in.",
@@ -1043,7 +1043,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look only at tasks you can finish in a short time.",
+        "Let's look only at tasks you can finish quickly.",
         "I'll explore only what you can finish quickly.",
         "I'll choose only tasks that won't take long.",
         "I'll look for tasks that are quick to finish.",
@@ -1054,7 +1054,7 @@
     {
       "e": 1,
       "s": [
-        "You're finding it hard to share your opinion.",
+        "Sharing your opinion is hard for you.",
         "You're having trouble saying what you think.",
         "Sharing your opinion feels like a lot of pressure.",
         "You're finding it hard to speak up.",
@@ -1077,7 +1077,7 @@
     {
       "e": 1,
       "s": [
-        "Then let's play the ladder game together.",
+        "Now let's try the ladder game together.",
         "Then shall we play the ladder game together?",
         "Now try the ladder game.",
         "Then we'll play the ladder game together.",
@@ -1089,7 +1089,7 @@
     {
       "e": 1,
       "s": [
-        "You're finding it hard to divide up the tasks.",
+        "Dividing up tasks is hard for you.",
         "You're having trouble deciding who will do them.",
         "Assigning roles is bothering you.",
         "You're finding it hard to divide the work evenly.",
@@ -1100,7 +1100,7 @@
     {
       "e": 1,
       "s": [
-        "Starting by deciding on one task for yourself could help.",
+        "Choosing one task for yourself first may help.",
         "Choosing one task for yourself first could make things better.",
         "Saying what you'll take on first could be one option.",
         "Making one task your responsibility could make the work easier to divide.",
@@ -1112,7 +1112,7 @@
     {
       "e": 1,
       "s": [
-        "You're finding it hard to coordinate schedules.",
+        "Finding a time that works is hard for you.",
         "You're having trouble finding a time to meet.",
         "It's bothering you that your schedules don't line up.",
         "You're finding it hard to agree on a meeting time.",
@@ -1124,7 +1124,7 @@
     {
       "e": 1,
       "s": [
-        "Starting with tasks you can do separately could help.",
+        "Starting with tasks you can do separately may help.",
         "Doing your individual tasks first could make things better.",
         "Starting with tasks that don't require meeting up could be one option.",
         "Starting with what you can do alone could make things easier.",
@@ -1146,7 +1146,7 @@
     {
       "e": 1,
       "s": [
-        "\"I'll find some sources first and send them to you.\"",
+        "\"I'll start by finding some information and sending it to you.\"",
         "\"I'll handle finding and sending some sources first.\"",
         "\"I'll gather some sources. I'll send them as soon as I find them.\"",
         "\"I'll find a few sources for us to start with.\"",
@@ -1157,7 +1157,7 @@
     {
       "e": 1,
       "s": [
-        "\"I'll write down what needs to be done and the dates.\"",
+        "\"I'll write down what we need to do and the dates.\"",
         "\"I'll handle writing down the tasks and dates.\"",
         "\"I'll write down what to do and when.\"",
         "\"I'll organize the task list and dates.\"",
@@ -1169,7 +1169,7 @@
     {
       "e": 1,
       "s": [
-        "\"I'll ask when we can get together.\"",
+        "\"I'll ask when we can all get together.\"",
         "\"I'll handle asking which days we can meet.\"",
         "\"I'll find out when everyone is free.\"",
         "\"I'll ask everyone about a time to meet.\"",
@@ -1181,7 +1181,7 @@
     {
       "e": 1,
       "s": [
-        "\"I'll find the sources we need and send them to you.\"",
+        "\"I'll find the information we need and send it to you.\"",
         "\"I'll handle finding and sending the sources we need.\"",
         "\"I'll gather the sources we'll use and send them to you.\"",
         "\"Tell me if you need any sources. I'll find them for you.\"",
@@ -1192,7 +1192,7 @@
     {
       "e": 1,
       "s": [
-        "\"I'll write something short first, so take a look at it with me.\"",
+        "\"I'll write a short draft first. Can you look it over with me?\"",
         "\"I'll write a short draft. Take a look at it with me.\"",
         "\"I'll write a few lines first and post them. Will you take a look?\"",
         "\"I'll write something simple, so please read it.\"",
@@ -1204,7 +1204,7 @@
     {
       "e": 1,
       "s": [
-        "\"I'll find some pictures and try adding them.\"",
+        "\"I'll find some pictures and add them.\"",
         "\"I'll handle finding and adding the pictures.\"",
         "\"I'll pick suitable pictures and add them.\"",
         "\"I'll look for pictures to include.\"",
@@ -1215,7 +1215,7 @@
     {
       "e": 1,
       "s": [
-        "\"I'll try taking on the presentation.\"",
+        "\"I'll take on the presentation.\"",
         "\"I'll give presenting a try.\"",
         "\"I'll give the presentation this time.\"",
         "\"I'll try going up front and speaking.\"",
@@ -1225,7 +1225,7 @@
     {
       "e": 1,
       "s": [
-        "\"I'll read through it for typos.\"",
+        "\"I'll read it through for typos.\"",
         "\"I'll look for the typos.\"",
         "\"I'll check whether there are any typos.\"",
         "\"I'll read through it and check the spelling.\"",
@@ -1237,7 +1237,7 @@
     {
       "e": 1,
       "s": [
-        "\"I'll check from the beginning to see whether the order is right.\"",
+        "\"I'll check the order from the beginning.\"",
         "\"I'll look through the order from the start.\"",
         "\"I'll work from the beginning to see whether the sequence is right.\"",
         "\"I'll check the order of the content starting with the first page.\"",
@@ -1249,7 +1249,7 @@
     {
       "e": 1,
       "s": [
-        "\"Will you practice the presentation with me once?\"",
+        "\"Can you practice the presentation with me once?\"",
         "\"Will you practice with me just once before the presentation?\"",
         "\"Will you listen to me practice my presentation once?\"",
         "\"Want to run through our presentation together once?\"",
@@ -1261,7 +1261,7 @@
     {
       "e": 1,
       "s": [
-        "\"I'll collect the files, so send me the ones you've finished.\"",
+        "\"I'll gather the files, so send me anything that's finished.\"",
         "\"I'll handle collecting the files. Send me what you've finished.\"",
         "\"Send me your finished files. I'll collect them.\"",
         "\"I'll gather everything in one place, so give me the final versions.\"",
@@ -1275,7 +1275,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at words you can say comfortably.",
+        "Let's look at something you can say comfortably.",
         "I'll explore things you can comfortably say to them.",
         "I'll choose something you can bring up comfortably.",
         "I'll look for something you can say comfortably without pressure.",
@@ -1286,7 +1286,7 @@
     {
       "e": 1,
       "s": [
-        "Then tell me how you'd like to handle it, too.",
+        "Now tell me what you would like to do.",
         "Now also choose what you'd like to do.",
         "Then share which option you'd prefer, too.",
         "Next, choose the option you're drawn to.",
@@ -1297,7 +1297,7 @@
     {
       "e": 1,
       "s": [
-        "I'll look at words you can say without pressure.",
+        "Let's look at something you can say without pressure.",
         "I'll explore things you can bring up casually.",
         "I'll choose words that won't put pressure on either of you.",
         "I'll look for something that isn't hard to say."
@@ -1306,7 +1306,7 @@
     {
       "e": 1,
       "s": [
-        "I'll start with a short greeting.",
+        "Let's start with a short greeting.",
         "I'll start by exploring simple greetings.",
         "I'll first choose a greeting that isn't long.",
         "I'll start by looking for a very short greeting.",
@@ -1317,7 +1317,7 @@
     {
       "e": 1,
       "s": [
-        "You want to start talking to them first.",
+        "You want to speak first.",
         "You want to approach them first.",
         "You want to be the one to speak first.",
         "You want to start the conversation.",
@@ -1329,7 +1329,7 @@
     {
       "e": 1,
       "s": [
-        "Starting with a few words feels less pressured.",
+        "Starting with something short feels less daunting.",
         "Starting with something simple could feel less pressured.",
         "Keeping your first words brief is less difficult.",
         "Starting with a short greeting could feel a little easier.",
@@ -1341,7 +1341,7 @@
     {
       "e": 1,
       "s": [
-        "Then let's choose a cookie together.",
+        "Now let's choose a cookie together.",
         "Then shall we choose a cookie together?",
         "Now try choosing a cookie.",
         "Then we'll choose a cookie together.",
@@ -1353,7 +1353,7 @@
     {
       "e": 1,
       "s": [
-        "You'd like to wait a little.",
+        "You want to wait a little.",
         "You'd like to wait and see for a bit.",
         "You'd like to wait rather than speak right away.",
         "You'd like to give it a little time.",
@@ -1377,7 +1377,7 @@
     {
       "e": 1,
       "s": [
-        "Try saying the words from the cookie to your friend just once.",
+        "Try saying the message from your cookie to your friend just once.",
         "Try saying what's written on the note to your friend once.",
         "Try saying the words that were inside the cookie to your friend just one time.",
         "Try sending the words on the note to your friend just once.",
@@ -1389,9 +1389,9 @@
     {
       "e": 3,
       "s": [
-        "Today's overall score is fairly good.",
-        "Today's overall score came out fairly good.",
-        "Looking at today's score, it's fairly good overall.",
+        "Your overall score for today is on the good side.",
+        "Today's overall score came out on the good side.",
+        "Looking at today's score, it's good overall.",
         "Today's overall score is on the good side.",
         "Today's score falls in the fairly good range.",
         "Based on the overall score, today came out good.",
@@ -1401,7 +1401,7 @@
     {
       "e": 3,
       "s": [
-        "Today's overall score is average.",
+        "Your overall score for today is average.",
         "Today's overall score came out average.",
         "Looking at today's score, it's average overall.",
         "Today's overall score is about in the middle.",
@@ -1413,9 +1413,9 @@
     {
       "e": 3,
       "s": [
-        "Today's overall score is fairly low.",
-        "Today's overall score came out fairly low.",
-        "Looking at today's score, it's fairly low overall.",
+        "Your overall score for today is on the low side.",
+        "Today's overall score came out on the low side.",
+        "Looking at today's score, it's low overall.",
         "Today's overall score is on the low side.",
         "Today's score falls in the fairly low range.",
         "Based on the overall score, today came out low.",
@@ -1425,9 +1425,9 @@
     {
       "e": 3,
       "s": [
-        "I'll look at what's on your mind with you.",
-        "If something is bothering you, let's look at it together.",
-        "Let's talk about what's been worrying you lately.",
+        "Let's look at what's on your mind together.",
+        "If something concerns you, let's look at it together.",
+        "Let's talk about what has been worrying you lately.",
         "If something is troubling you, let's think it through together.",
         "I'll look with you at what's bothering you.",
         "If you have a concern, let's look at it together.",
@@ -1437,7 +1437,7 @@
     {
       "e": 3,
       "s": [
-        "I'll explore ways to reduce the pressure with you.",
+        "Let's look at ways to make things less burdensome.",
         "Let's find ways to ease the pressure together.",
         "Let's talk about how to make things less difficult.",
         "I'll explore ways to make things take less effort with you.",
@@ -1451,7 +1451,7 @@
     {
       "e": 3,
       "s": [
-        "When you meet people today, calmly bring up what you want to say.",
+        "When you meet people today, try calmly saying what you want to say.",
         "If you meet someone today, take your time saying what you've wanted to tell them.",
         "Today, it would be good to calmly tell the other person what you planned to say.",
         "Try calmly saying what you want to tell the person you meet today.",
@@ -1475,7 +1475,7 @@
     {
       "e": 3,
       "s": [
-        "When you meet people today, ask directly instead of guessing what they mean.",
+        "When you meet people today, ask what the other person means directly instead of guessing.",
         "If you meet someone today, ask what they think instead of guessing on your own.",
         "Today, if you're wondering how the other person feels, it would be good to ask directly and listen to their answer.",
         "When you meet today, ask the other person instead of making assumptions.",
@@ -1487,7 +1487,7 @@
     {
       "e": 3,
       "s": [
-        "For work or studying today, start with what you've prepared for.",
+        "For work or study today, start with what you have prepared.",
         "Today, start with work or studying you've already prepared for.",
         "For today's work or studying, it would be good to choose something you're ready for and start there.",
         "Today, first start on the work or studying you've prepared in advance.",
@@ -1499,7 +1499,7 @@
     {
       "e": 3,
       "s": [
-        "For work or studying today, try finishing one thing at a time.",
+        "For work or study today, try finishing one thing at a time.",
         "Today, try finishing one work or study task before starting another.",
         "For today's work or studying, it would be good to decide on an order and finish things one at a time.",
         "Today, whether you're working or studying, finish one thing before moving to the next.",
@@ -1511,7 +1511,7 @@
     {
       "e": 3,
       "s": [
-        "For work or studying today, first decide what's essential.",
+        "For work or study today, decide on the essentials first.",
         "Today, first choose the work or studying you really need to do.",
         "For today's work or studying, it would be good to start with what's most necessary.",
         "Today, whether it's work or studying, first choose what can't be left out.",
@@ -1523,7 +1523,7 @@
     {
       "e": 3,
       "s": [
-        "As you finish, check that nothing is missing.",
+        "When finishing up, check that nothing is missing.",
         "Before finishing, check whether you've left anything out.",
         "After you're done, check once more for anything you missed.",
         "As you wrap up, look for anything you overlooked.",
@@ -1535,7 +1535,7 @@
     {
       "e": 3,
       "s": [
-        "If you'll be spending money today, check whether it fits within your planned budget.",
+        "If you need to spend money today, check whether it fits within your planned budget.",
         "Before spending money today, check whether it's within the amount you set in advance.",
         "If you need to buy something today, it would be good to see whether it fits the amount you originally planned.",
         "When you spend money today, check that you aren't going over your set limit.",
@@ -1547,7 +1547,7 @@
     {
       "e": 3,
       "s": [
-        "If you'll be spending money today, take another look at whether the expense is necessary.",
+        "If you need to spend money today, take another look at whether the expense is necessary.",
         "Before spending money today, think again about whether you really need it.",
         "If there's something you want to buy today, it would be good to check once more whether you really need it.",
         "When you spend money today, think again about whether you really have to.",
@@ -1559,7 +1559,7 @@
     {
       "e": 3,
       "s": [
-        "If you'll be spending money today, carefully check the cost and terms.",
+        "If you need to spend money today, check the amount and terms carefully.",
         "Before spending money today, look closely at how much it costs and what terms apply.",
         "If you need to buy something today, it would be good to check the cost and terms one by one before deciding.",
         "When you spend money today, read how much it costs and which terms you need to follow.",
@@ -1571,7 +1571,7 @@
     {
       "e": 3,
       "s": [
-        "If you're feeling okay physically today, try continuing your usual activities that don't strain you.",
+        "If you feel physically okay today, try continuing activities you normally do without strain.",
         "If you're not feeling any physical discomfort today, try your usual activities without overdoing it.",
         "If you're feeling okay physically today, it would be good to continue the activities you usually find comfortable.",
         "If your body feels okay today, try being as active as you usually find comfortable.",
@@ -1583,7 +1583,7 @@
     {
       "e": 3,
       "s": [
-        "Today, try dividing your time between activity and rest while paying attention to your body.",
+        "Today, pay attention to how your body feels and set separate times for activity and rest.",
         "Today, notice how your body feels and take time to rest after being active.",
         "Today, it would be good to set aside separate times for activity and rest while checking how your body feels.",
         "Today, be active while paying attention to your body, and take breaks along the way.",
@@ -1863,8 +1863,8 @@
       "e": 3,
       "s": [
         "You're very concerned, but the score for your chosen time is fairly good.",
-        "You're worried, but the score for the time you chose is fairly good.",
-        "You said you're very worried, but the score for that time is fairly good.",
+        "You're very worried, but the score for your chosen time is fairly good.",
+        "You said you're extremely worried, but the score for that time is fairly good.",
         "You're very worried, but the score for the time you selected is good.",
         "Even though it's weighing on you, the score for the time you mentioned is on the good side.",
         "You must be worried, but the score for that time came out well.",
@@ -1874,9 +1874,9 @@
     {
       "e": 3,
       "s": [
-        "Don't judge the outcome in advance. Try doing one thing you can do to prepare now.",
-        "Don't guess the outcome in advance. Start with one thing you can prepare now.",
-        "You can't know the outcome in advance, so please do just one thing you can do to prepare now.",
+        "Try one thing you can do to prepare now without judging the outcome ahead of time.",
+        "Instead of guessing the outcome, first try one thing you can do to prepare now.",
+        "You can't know the outcome in advance, so do just one thing you can do to prepare now.",
         "Don't decide in advance how it will turn out. Just get one thing ready.",
         "Instead of worrying about the outcome, try taking care of one thing now.",
         "Even if you're worried about how it will go, try doing one thing you can do to prepare.",
@@ -1886,9 +1886,9 @@
     {
       "e": 3,
       "s": [
-        "It's weighing heavily on you, and the score for the time you chose is average.",
-        "You're worried, and the score for the time you chose is average.",
-        "You said you're very worried, and the score for that time is average.",
+        "You're very concerned, and the score for your chosen time is average.",
+        "You're very worried, and the score for your chosen time is average.",
+        "You said you're extremely worried, and the score for that time is average.",
         "You're very worried, and the score for the time you selected is average.",
         "It's weighing on you, and the score for the time you mentioned is around the middle.",
         "You're worried, and the score for that time came out average.",
@@ -1898,9 +1898,9 @@
     {
       "e": 3,
       "s": [
-        "Starting by deciding on one thing you must do now can ease the pressure.",
-        "Choosing just one essential task first may ease the pressure.",
-        "Deciding on the one thing you need most can ease your worries.",
+        "Choosing just one thing you really need to do now could ease the pressure.",
+        "Choosing just one essential task first could ease the pressure.",
+        "Choosing one thing that's most necessary could ease your worries.",
         "Choosing one thing you can't leave out right now may make things feel less overwhelming.",
         "Deciding on just one thing to do first may help you feel more at ease.",
         "Doing one urgent thing first may ease the pressure."
@@ -1909,8 +1909,8 @@
     {
       "e": 3,
       "s": [
-        "You didn't select how much it's weighing on you.",
-        "You skipped selecting how worried you are.",
+        "You didn't choose how much this is bothering you.",
+        "You skipped choosing how worried you are.",
         "You didn't tell me how worried you are.",
         "You didn't select your level of worry.",
         "You didn't make a separate selection for how much it's bothering you.",
@@ -1922,7 +1922,7 @@
       "e": 3,
       "s": [
         "So I based the explanation only on today's score and the meanings of the cards.",
-        "So I looked only at today's score and the meanings of the cards when explaining.",
+        "So I based what I said only on today's score and the meanings of the cards.",
         "So this explanation includes only today's score and the meanings of the cards.",
         "So I used only the score and the meanings of the cards to explain.",
         "So I used only the score and card meanings in this explanation.",
@@ -1932,9 +1932,9 @@
     {
       "e": 3,
       "s": [
-        "I tailored the explanation to the topic of {topic}.",
+        "I tailored the explanation to {topic}.",
         "I focused the explanation on your chosen topic, {topic}.",
-        "You chose {topic}, so I tailored the explanation to that.",
+        "You chose {topic}, so I tailored what I said to it.",
         "This time, I talked with you about {topic}.",
         "This is what I shared about {topic}.",
         "I tailored the explanation to your concerns about {topic}."
@@ -1943,7 +1943,7 @@
     {
       "e": 3,
       "s": [
-        "I used {slot} as the time for this reading.",
+        "I used {slot} as the time for the reading.",
         "The time used is {slot}.",
         "I looked at the score for {slot}.",
         "I based the explanation on the score for {slot}.",
@@ -1965,9 +1965,9 @@
     {
       "e": 3,
       "s": [
-        "The first three cards you chose also stay the same today.",
-        "The first three cards you chose also won't change for the rest of today.",
-        "Today, I'll keep showing you the first three cards you chose.",
+        "Your first three cards also stay the same today.",
+        "Your first three cards also won't change throughout today.",
+        "Today, I'll keep showing the first three cards you chose.",
         "The three cards you drew at the very beginning won't change today.",
         "The three cards you chose will stay the same all day today.",
         "The three cards won't change today either.",
@@ -1977,9 +1977,9 @@
     {
       "e": 3,
       "s": [
-        "It's okay not to try to do everything well all at once.",
-        "It's okay if you don't do every task well at the same time.",
-        "It's okay if you don't get everything done today.",
+        "It's okay not to try to do everything well at once.",
+        "It's okay not to do everything well at once.",
+        "It's okay if you can't get everything done today.",
         "You don't have to try to get everything done at once.",
         "It's okay not to feel that you have to do everything well.",
         "You don't have to do several things well at the same time.",
@@ -1989,9 +1989,9 @@
     {
       "e": 3,
       "s": [
-        "Try starting with one thing you can do now.",
-        "Try choosing one thing that's easy to do now.",
-        "Try starting slowly with just one thing you can do.",
+        "Start with one thing you can do now.",
+        "Choose one thing that's easy to do now.",
+        "Take your time starting just one thing you can do.",
         "Try starting with one thing that's possible right now.",
         "Choose one manageable thing and try doing it first.",
         "Try doing one small thing you can do right away."
@@ -2000,7 +2000,7 @@
     {
       "e": 3,
       "s": [
-        "Sounds good.",
+        "Okay.",
         "Okay, I'll remember that.",
         "Good choice.",
         "Yes, that sounds good.",
@@ -2013,8 +2013,8 @@
       "e": 3,
       "s": [
         "Next time you visit, I'll ask just once whether you tried this.",
-        "Next time you visit, I'll ask once whether you tried this.",
-        "On the day you come back, I'll ask just once whether you tried it.",
+        "Next time you visit, I'll ask once whether you tried it.",
+        "The next day you visit, I'll ask just once whether you tried it.",
         "Next time you open the app, I'll ask exactly once whether you tried it.",
         "When you come back later, I'll ask once how this went.",
         "Next time we meet, I'll ask once, just to see whether you tried it.",
@@ -2024,9 +2024,9 @@
     {
       "e": 3,
       "s": [
-        "I'll keep the three cards you chose earlier and read them again for a different concern.",
+        "I'll keep the same three cards you chose earlier and read them again with a different concern in mind.",
         "I'll use the same three cards you chose earlier and give you a new explanation.",
-        "I won't choose new cards. I'll look at the same three you chose earlier.",
+        "We'll look at the same three cards you chose earlier without picking new ones.",
         "I'll keep the three cards and interpret them again for your new concern.",
         "I'll take another look at this concern using the three cards from earlier.",
         "The cards you drew stay the same. I'll read them again with a different concern in mind.",
@@ -2036,8 +2036,8 @@
     {
       "e": 3,
       "s": [
-        "Last time, you chose this task: \"{todo}.\"",
-        "Last time, the task you chose to try was \"{todo}.\"",
+        "Last time, you chose \"{todo}.\"",
+        "Last time, you chose \"{todo}\" as something to try.",
         "Last time, you chose \"{todo}.\"",
         "The task you selected last time was \"{todo}.\"",
         "What you decided to try last time was \"{todo}.\"",
@@ -2050,7 +2050,7 @@
       "s": [
         "Did you try it?",
         "Have you tried it since then?",
-        "I'm wondering whether you tried that task.",
+        "I'm wondering whether you've tried it.",
         "May I ask whether you tried it?",
         "Did you happen to do it?",
         "Have you tried it yourself?",
@@ -2061,7 +2061,7 @@
       "e": 3,
       "s": [
         "Well done.",
-        "You gave it a try.",
+        "You tried it.",
         "You did really well.",
         "You did a very good job.",
         "You did it.",
@@ -2071,9 +2071,9 @@
     {
       "e": 3,
       "s": [
-        "Getting even one small thing done is a good thing.",
-        "Even if it was something small, trying it yourself was a very good thing to do.",
-        "Getting one task you chose done is good enough.",
+        "Accomplishing even one small thing is something good.",
+        "Even if it was something small, you did well to give it a try yourself.",
+        "Following through on even one thing you decided to do is good enough.",
         "You finished one thing, and that's enough.",
         "I'm glad you got it done, even if it wasn't a big task.",
         "Finishing even one thing means you did well."
@@ -2083,8 +2083,8 @@
       "e": 3,
       "s": [
         "That's okay.",
-        "It's okay if you haven't done it yet.",
-        "It's okay. You don't have to rush.",
+        "It's okay if you haven't managed it yet.",
+        "It's okay, so there's no need to rush.",
         "It's okay if you couldn't do it.",
         "That happens.",
         "You don't have to worry about it.",
@@ -2096,7 +2096,7 @@
       "s": [
         "You can take your time and try it when you have a chance.",
         "You can try it at a time that works for you.",
-        "Try it when you have some time to spare.",
+        "Try it when you have some time.",
         "It's okay to try it when you find a free moment.",
         "There's no rush, so you can try it later.",
         "It's fine to try it when you feel like it.",
@@ -2106,9 +2106,9 @@
     {
       "e": 3,
       "s": [
-        "Think of a concern about {topic}.",
-        "Think of one thing that worries you about {topic}.",
-        "Take a moment to think about your concerns about {topic}.",
+        "Think about your concern related to {topic}.",
+        "Think of one thing worrying you about {topic}.",
+        "Take a moment to think about your concern related to {topic}.",
         "Think about what's weighing on you about {topic}.",
         "Think about something involving {topic} that's bothering you.",
         "Choose one thing you're concerned about regarding {topic}."
@@ -2117,9 +2117,9 @@
     {
       "e": 3,
       "s": [
-        "Think of something that's on your mind today.",
-        "Think of one thing that's worrying you today.",
-        "Take a moment to think about something that's bothering you today.",
+        "Think about what's on your mind today.",
+        "Think of one thing worrying you today.",
+        "Take a moment to think about what's bothering you today.",
         "Think to yourself about something you're concerned about today.",
         "Think for a moment about what you're worried about today.",
         "Choose one thing that's stayed on your mind today."
@@ -2129,8 +2129,8 @@
       "e": 3,
       "s": [
         "This time, the result was \"{signal}.\"",
-        "The result from your try leaned toward \"{signal}.\"",
-        "Using the tool gave the result \"{signal}.\"",
+        "Your result leaned toward \"{signal}.\"",
+        "Using the tool gave you the result \"{signal}.\"",
         "The result just now is \"{signal}.\"",
         "The result that just came up leans toward \"{signal}.\"",
         "The tool gave the result \"{signal}.\""
@@ -2139,9 +2139,9 @@
     {
       "e": 3,
       "s": [
-        "The \"{tool}\" tool you tried today gave the result \"{signal}.\"",
-        "You tried the \"{tool}\" tool today, and the result was \"{signal}.\"",
-        "The result from the \"{tool}\" tool you used today leaned toward \"{signal}.\"",
+        "The \"{tool}\" tool you tried today gave you the result \"{signal}.\"",
+        "You tried the \"{tool}\" tool today and got the result \"{signal}.\"",
+        "The result from today's \"{tool}\" tool leaned toward \"{signal}.\"",
         "Today's result from the \"{tool}\" tool leans toward \"{signal}.\"",
         "The result from the \"{tool}\" tool earlier was \"{signal}.\""
       ]
@@ -2149,9 +2149,9 @@
     {
       "e": 3,
       "s": [
-        "While shuffling, think of a concern about {topic}.",
-        "As you shuffle the cards, think about what worries you about {topic}.",
-        "While the cards are being shuffled, think of one concern about {topic}.",
+        "While shuffling, think about your concern related to {topic}.",
+        "As you shuffle the cards, think about what's worrying you about {topic}.",
+        "While the cards are being shuffled, think of one concern related to {topic}.",
         "As you shuffle the cards, think about what's weighing on you about {topic}.",
         "As you shuffle, think about something involving {topic} that concerns you.",
         "While shuffling the cards, choose just one concern about {topic}."
@@ -2160,9 +2160,9 @@
     {
       "e": 3,
       "s": [
-        "They've been shuffled enough.",
+        "The cards are shuffled enough.",
         "The cards are well shuffled.",
-        "This much shuffling is enough.",
+        "That's enough shuffling.",
         "They're well shuffled now.",
         "That's enough shuffling.",
         "The cards are evenly mixed."
@@ -2173,7 +2173,7 @@
       "s": [
         "You can stop shuffling now.",
         "It's okay to stop now.",
-        "You can move on to the next step.",
+        "You can move on.",
         "You can stop here.",
         "It's okay not to shuffle any more.",
         "It's okay to finish up here."
@@ -2185,9 +2185,9 @@
       "key": "opening.good",
       "e": 3,
       "s": [
-        "Today's overall score is fairly good, and {slot} has the highest score of all the time periods. Let's look at what's on your mind together.",
-        "Today's overall score came out fairly good. The highest score of the day is for {slot}. If something is bothering you, let's look at it together.",
-        "Looking at today's scores, the overall score is fairly good. The highest-scoring time is {slot}. Let's talk about what's been worrying you lately.",
+        "Your overall score for today is on the good side, and {slot} has the highest score of any time of day. Let's look at what's on your mind together.",
+        "Today's overall score came out fairly good. {slot} has the highest score of the day. If something is bothering you, let's look at it together.",
+        "Looking at today's score, it's fairly good overall. The highest-scoring time is {slot}. Let's talk about what's been worrying you lately.",
         "The overall score came out good, and {slot} has the highest score. Let's think through what's concerning you together.",
         "Today's score is fairly good. Of the time periods, {slot} has the highest score. Look at what's bothering you with me.",
         "Today is fairly good overall, and the highest score came up for {slot}. Let's look at what's worrying you together.",
@@ -2198,9 +2198,9 @@
       "key": "opening.mid",
       "e": 3,
       "s": [
-        "Today's overall score is average, and {slot} has the highest score of all the time periods. Let's look at what's on your mind together.",
-        "Today's overall score came out average. The highest score of the day is for {slot}. If something is bothering you, let's look at it together.",
-        "Looking at today's scores, the overall score is average. The highest-scoring time is {slot}. Let's talk about what's been worrying you lately.",
+        "Your overall score for today is average, and {slot} has the highest score of any time of day. Let's look at what's on your mind together.",
+        "Today's overall score came out average. {slot} has the highest score of the day. If something is bothering you, let's look at it together.",
+        "Looking at today's score, it's average overall. The highest-scoring time is {slot}. Let's talk about what's been worrying you lately.",
         "The overall score came out average, and {slot} has the highest score. Let's think through what's concerning you together.",
         "Today's score is average. Of the time periods, {slot} has the highest score. Look at what's bothering you with me.",
         "Today is average overall, and the highest score came up for {slot}. Let's look at what's worrying you together.",
@@ -2211,9 +2211,9 @@
       "key": "opening.caution",
       "e": 3,
       "s": [
-        "Today's overall score is fairly low, and {slot} has the highest score of all the time periods. Let's look at ways to ease the pressure together.",
-        "Today's overall score came out fairly low. The highest score of the day is for {slot}. Let's find ways to ease the pressure together.",
-        "Looking at today's scores, the overall score is fairly low. The highest-scoring time is {slot}. Let's talk about how to make things less difficult.",
+        "Your overall score for today is on the low side, and {slot} has the highest score of any time of day. Let's look at ways to make things less burdensome.",
+        "Today's overall score came out fairly low. {slot} has the highest score of the day. Let's find ways to ease the pressure together.",
+        "Looking at today's score, it's fairly low overall. The highest-scoring time is {slot}. Let's talk about how to make things less difficult.",
         "The overall score came out low, and {slot} has the highest score among them. Let's look at ways to make things take less effort.",
         "Today's score is fairly low. Still, {slot} has the highest score. Find ways to put less strain on yourself with me.",
         "Today is fairly low overall, and the highest score came up for {slot}. Let's look at ways to make today less difficult.",
@@ -2224,9 +2224,9 @@
       "key": "answer.body.caution",
       "e": 3,
       "s": [
-        "Today, cut back on things that strain your body, and take breaks based on how you actually feel physically.",
-        "Try doing fewer physically tiring things today. Rest according to how your body feels now.",
-        "It would be good to do fewer physically demanding things today. Rest if your body feels tired.",
+        "Today, cut back on physically demanding tasks and take breaks based on how your body actually feels.",
+        "Today, try cutting back on things that tire your body. Rest according to how you're feeling now.",
+        "Today, it would be good to do fewer things that strain your body. Rest if you feel physically tired.",
         "Cut back on strenuous activities today, and rest if your body feels tired.",
         "Cut back on things that strain you today, and rest according to how your body feels now.",
         "Do fewer things that are physically hard on you today, and try resting when you need to."
@@ -2236,9 +2236,9 @@
       "key": "answer.rest.mid",
       "e": 3,
       "s": [
-        "Plan a break ahead of time today, even if it's short.",
-        "Decide when you'll rest today first. A short break is fine.",
-        "It would be good to set aside some time to rest today, even briefly.",
+        "Set aside time to rest today, even if it's just a short break.",
+        "Today, decide when you'll rest first. It's okay if it's only a short time.",
+        "Today, it would be good to set aside some time to rest, even briefly.",
         "Set a time to rest today first, even if it's only for a little while.",
         "Decide when you'll rest today first, even if it's only a few minutes.",
         "Put a short break on your schedule first today."
@@ -2248,9 +2248,9 @@
       "key": "slot.good",
       "e": 3,
       "s": [
-        "The score for your chosen time, {slot}, is fairly good.",
-        "The time you picked, {slot}, has a fairly good score.",
-        "You chose {slot}. The score for that time is fairly good.",
+        "The score for {slot}, which you chose, is fairly good.",
+        "Your chosen time, {slot}, has a fairly good score.",
+        "You chose {slot}. The score for this time is fairly good.",
         "The score for {slot} came out good.",
         "Looking at the score for the time you mentioned, {slot}, it's on the good side.",
         "I've looked at the score for {slot}, and it's fairly good."
@@ -2260,9 +2260,9 @@
       "key": "slot.mid",
       "e": 3,
       "s": [
-        "The score for your chosen time, {slot}, is average.",
-        "The time you picked, {slot}, has an average score.",
-        "You chose {slot}. The score for that time is average.",
+        "The score for {slot}, which you chose, is average.",
+        "Your chosen time, {slot}, has an average score.",
+        "You chose {slot}. The score for this time is average.",
         "The score for {slot} came out average.",
         "Looking at the score for the time you mentioned, {slot}, it's around the middle.",
         "I've looked at the score for {slot}, and it's average."
@@ -2272,9 +2272,9 @@
       "key": "slot.caution",
       "e": 3,
       "s": [
-        "The score for your chosen time, {slot}, is fairly low.",
-        "The time you picked, {slot}, has a fairly low score.",
-        "You chose {slot}. The score for that time is fairly low.",
+        "The score for {slot}, which you chose, is fairly low.",
+        "Your chosen time, {slot}, has a fairly low score.",
+        "You chose {slot}. The score for this time is fairly low.",
         "The score for {slot} came out low.",
         "Looking at the score for the time you mentioned, {slot}, it's on the low side.",
         "I've looked at the score for {slot}, and it's fairly low."
@@ -2284,9 +2284,9 @@
       "key": "size.large.caution",
       "e": 3,
       "s": [
-        "It's weighing heavily on you, and the score for the time you chose is also fairly low. Decide what you must do first, and try asking for help if it's hard to handle alone.",
-        "You're worried, and the score for the time you chose is also fairly low. Choose the essential tasks first, and try asking people around you for help if it's hard to do alone.",
-        "You said you're very worried, and the score for that time is also fairly low. Decide on the most necessary tasks first. Try asking someone else for help if it's hard to do alone.",
+        "You're very concerned, and the score for your chosen time is fairly low, too. Decide what you really need to do first, and ask for help if it's too hard to handle alone.",
+        "You're very worried, and the score for your chosen time is fairly low, too. Start by choosing what's essential, and ask someone around you for help if it's hard to do alone.",
+        "You said you're extremely worried, and the score for that time is fairly low, too. Decide on what's most necessary first. If it's hard to do alone, try asking someone else for help.",
         "You're very worried, and the score for the time you selected is also low. Choose the tasks you can't leave out first, and try asking for help if it's difficult.",
         "It's weighing on you, and the score for the time you mentioned is also on the low side. Do what needs doing first, and try asking for help if you're struggling alone.",
         "You're worried, and the score for that time came out low too. Decide on the urgent tasks first, and try telling someone if it's difficult.",
@@ -2297,9 +2297,9 @@
       "key": "why.none",
       "e": 3,
       "s": [
-        "You hadn't chosen a topic, so I showed today's overall explanation first.",
-        "Since you didn't choose a topic, I showed the explanation for the whole day first.",
-        "You hadn't chosen a specific topic. So I gave you today's overall explanation first.",
+        "You didn't choose a topic, so I showed the explanation for today as a whole first.",
+        "You didn't choose a topic, so I first showed an explanation for today as a whole.",
+        "You hadn't chosen a specific topic. So I gave you the explanation for today as a whole first.",
         "Since you didn't choose a topic, I started by talking about today as a whole.",
         "You hadn't settled on a specific topic, so I explained the whole day first.",
         "You skipped the topic, so I started with today's overall explanation."
@@ -2309,9 +2309,9 @@
       "key": "last.honest",
       "e": 3,
       "s": [
-        "Check the actual situation first, and try deciding on one thing you can do now.",
-        "First look at what the situation is actually like, and try choosing one thing you can do.",
-        "Please check what the actual situation is first. Then try deciding on one thing to do now.",
+        "Check the actual situation first, then choose one thing you can do now.",
+        "First, look at what the situation is actually like now, then choose one thing you can do.",
+        "First, check what the actual situation is. Then decide on one thing to do now.",
         "Look at the facts first, then try choosing one thing to do.",
         "Check the situation instead of guessing, and decide on one thing to do.",
         "Look at the situation as it is now, and try deciding on one task.",
@@ -2323,7 +2323,7 @@
       "e": 3,
       "s": [
         "I've prepared the \"{tool}\" tool for today. Try it before choosing your cards. It's okay to skip it.",
-        "Today, you can try the \"{tool}\" tool before choosing your cards. You can skip it if you don't want to use it.",
+        "Today, you can try the \"{tool}\" tool before choosing your cards. You can skip it if you don't want to.",
         "Today's tool to try is \"{tool}.\" Try it first, then choose your cards. It's okay to move on without using it.",
         "The tool for today is \"{tool}.\" Give it a try before drawing your cards. You can pass it by too.",
         "I've chosen \"{tool}\" as today's tool. Use the tool first, then choose your cards. It's fine to skip it too.",
@@ -2335,9 +2335,9 @@
       "key": "tool.diceFixed",
       "e": 3,
       "s": [
-        "The die's face is set by today's date, so rolling again gives the same face.",
-        "The die has one fixed face each day. So rolling again today gives the same face.",
-        "The die's face for today is set by the date. No matter how many times you roll today, the face won't change.",
+        "The die's result is set by today's date, so rolling again will give you the same face.",
+        "The die has just one set result each day. So today, rolling again will give you the same face.",
+        "Today's die face is determined by the date. No matter how many times you roll, it won't change today.",
         "The die's face is set by the date, so it's always the same today.",
         "Today's face is already set, so another roll won't change it.",
         "Even if you roll again, the same face will come up today.",
