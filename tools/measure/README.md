@@ -307,6 +307,7 @@ tools/measure/<회차>-<이름>.mjs
 | `0591-device-country.test.mjs` | exact reversal of the device-region country and the zh room value; rejects unregistered edits | `0591` |
 | `0592-invite-line.test.mjs` | exact reversal of the 12/29 invite-link privacy sentence; unregistered edits rejected | `0592` |
 | `0593-vi-gaps.test.mjs` | exact reversal of the filled vi today talk keys and the two removed vi loader returns; other shapes rejected | `0593` |
+| `0594-default-language.test.mjs` | exact reversal of the multi-language default and the boot text of the added locales; unregistered edits rejected | `0594` |
 | `0589-locale-list.test.mjs` | exact reversal of the one locale list; rejects unregistered edits | `0589` |
 | `0588-seat7-ring.test.mjs` | exact reversal of the 12/29 wide ring at 7 seats; other seat counts byte-identical | `0588` |
 | `0587-seat10-ring.test.mjs` | exact reversal of the 12/29 8-10 seat ring; 2-7 and 11+ seats byte-identical | `0587` |
@@ -641,6 +642,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0592-invite-line.test.mjs` | Exact reversal and rejection of unregistered edits | current sources | source checks | |
 | `0593-vi-gaps.mjs` | 12/30 plan step 2: filled vi today talk keys, vi loader returns, parity test; reversed inside 0578 before 0592; no new digests | none | exact blocks and appended line range | translation wording |
 | `0593-vi-gaps.test.mjs` | Exact reversal and rejection of other shapes | current sources | source checks | |
+| `0594-default-language.mjs` | 12/30 plan step 6: default language when more than one is released, boot text for every locale; reversed inside 0578 before 0593; no new digests | none | exact blocks | no screen check |
+| `0594-default-language.test.mjs` | Exact reversal and rejection of unregistered edits | current sources, eb67b6e1 | source checks | |
 | `0591-device-country.mjs` | 12/30 plan step 5: country follows the device region when more than one language is released; zh-Hans is sent as zh; reversed inside 0578 before 0590; no new digests | fixtures/0591-device-country.json | exact registered blocks | no screen check |
 | `0589-locale-list.mjs` | 12/30 plan step 3: one locale list and Korean fallback; reversed inside 0578 before 0588; no new digests | fixtures/0589-locale-list.json | exact registered blocks | no screen check |
 | `0588-seat7-ring.mjs` | 12/29 the 8-10 seat ring also at 7 seats; reversed inside 0578 before 0587; no new digests | fixtures/0588-seat7-ring.json | exact registered blocks | no screen check |

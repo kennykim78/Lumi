@@ -8,6 +8,9 @@ import { readFileSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { runInNewContext } from 'node:vm';
+import { generate } from '../tools/boot-guard-gen.mjs';
+import { initI18n } from './i18nClient.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const json = (p) => JSON.parse(readFileSync(resolve(ROOT, p), 'utf8'));
@@ -40,6 +43,63 @@ async function appLanguage(page) {
   await page.waitForFunction(() => document.querySelector('#app')?.innerText.trim() && !document.querySelector('#boot-guard'));
   return page.evaluate(async () => (await import('/web/i18nClient.js')).getLanguage());
 }
+
+// Mapping (plan 12/30 step 6): app code and the generated boot script must pick the same language.
+const ALL = ['ko', 'vi', 'en', 'ja', 'ru', 'zh-Hans'];
+const BOOT = /<script id="boot-guard-script">([\s\S]*?)<\/script>/.exec(generate().head)[1];
+const store = (data) => {
+  const m = new Map(Object.entries(data));
+  return { get length() { return m.size; }, key: (i) => [...m.keys()][i], getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) };
+};
+
+function bootLanguage(languages, list, localStorage) {
+  const box = { setAttribute() {}, appendChild() {} };
+  const window = {
+    LUMI_CONFIG: list && { languages: list }, localStorage, navigator: { language: languages[0], languages },
+    addEventListener() {}, removeEventListener() {}, setTimeout: () => 0, clearTimeout() {},
+  };
+  const document = {
+    addEventListener() {}, removeEventListener() {}, getElementById: () => box,
+    createElement: () => ({ addEventListener() {} }), documentElement: { setAttribute() {} },
+  };
+  runInNewContext(BOOT, { window, document });
+  window.__boot.fail();
+  return box.lang;
+}
+
+test('default language: device languages, then region, then en; earlier users stay ko', async () => {
+  const before = ['window', 'navigator', 'localStorage'].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  const set = (k, value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  const run = async (languages, list, data = {}) => {
+    const storage = store(data);
+    set('window', { LUMI_CONFIG: list ? { languages: list } : {} });
+    set('navigator', { language: languages[0], languages });
+    set('localStorage', storage);
+    const boot = bootLanguage(languages, list, store(data));
+    const app = await initI18n();
+    assert.equal(boot, app, `boot and app: ${languages} ${list} ${Object.keys(data)}`);
+    return [app, storage.getItem('lumi:lang')];
+  };
+  try {
+    for (const [languages, want] of [
+      [['ko-KR'], 'ko'], [['vi-VN'], 'vi'], [['ja'], 'ja'], [['ru-RU'], 'ru'],
+      [['zh'], 'zh-Hans'], [['zh-CN'], 'zh-Hans'], [['zh-SG'], 'zh-Hans'], [['zh-Hans-HK'], 'zh-Hans'],
+      [['zh-TW'], 'en'], [['zh-HK'], 'en'], [['zh-Hant-CN'], 'en'], [['zh-TW', 'ja-JP'], 'ja'], [['fr-FR', 'ru'], 'ru'],
+      [['en-KR'], 'ko'], [['en-VN'], 'vi'], [['en-JP'], 'ja'], [['en-RU'], 'ru'], [['en-CN'], 'zh-Hans'],
+      [['en-US'], 'en'], [['fr-FR'], 'en'],
+    ]) assert.deepEqual(await run(languages, ALL), [want, want], String(languages));
+    assert.deepEqual(await run(['ja-JP'], ALL, { 'lumi:anonId': 'x' }), ['ko', 'ko'], 'earlier user');
+    assert.deepEqual(await run(['ja-JP'], ALL, { 'lumi:anonId': 'x', 'lumi:lang': 'ru' }), ['ru', 'ru'], 'saved pick');
+    assert.deepEqual(await run(['ja-JP'], ['ko', 'vi']), ['ko', 'ko'], 'only released languages');
+    // One language or no list: as before, nothing saved.
+    assert.deepEqual(await run(['ja-JP'], ['ko'], { 'lumi:anonId': 'x' }), ['ko', null]);
+    assert.deepEqual(await run(['en-VN'], ['ko']), ['ko', null]);
+    assert.deepEqual(await run(['ja-JP'], null), ['ko', null]);
+    assert.deepEqual(await run(['vi-VN'], null), ['vi', null]);
+  } finally {
+    for (const [k, d] of before) if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k];
+  }
+});
 
 test('배포 설정 목록 = 한국어 하나', () => {
   assert.deepEqual(found && JSON.parse(found[1].replaceAll("'", '"')), ['ko']);

@@ -28,7 +28,7 @@ function copy(dict, key) {
 }
 const escapeHtml = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-export function generate({ design = read('_workspace/design/RC39/src/RC39-boot-states.dc.html'), tokens = read('public/assets/tokens.css'), ko = JSON.parse(read('i18n/ko.json')), vi = JSON.parse(read('i18n/vi.json')) } = {}) {
+export function generate({ design = read('_workspace/design/RC39/src/RC39-boot-states.dc.html'), tokens = read('public/assets/tokens.css'), ko = JSON.parse(read('i18n/ko.json')), vi = JSON.parse(read('i18n/vi.json')), others = Object.fromEntries(['en', 'ja', 'ru', 'zh-Hans'].map(l => [l, JSON.parse(read(`i18n/${l}.json`))])) } = {}) {
   const headSource = fragment(design, 'frag-head');
   let body = fragment(design, 'frag-body').replace(/^<!--[\s\S]*?-->\s*/, '');
   let css = one(headSource, /<style id="boot-guard-style">([\s\S]*?)<\/style>/g, 'style')[1];
@@ -54,8 +54,9 @@ export function generate({ design = read('_workspace/design/RC39/src/RC39-boot-s
   if (darkEnd <= darkStart) throw new Error('dark rules: unexpected order');
   css = `${css.slice(0, darkStart)}@media not all{\n${css.slice(darkStart, darkEnd)}\n}${css.slice(darkEnd)}`;
   const table = {};
-  for (const [lang, dict] of Object.entries({ ko, vi })) {
+  for (const [lang, dict] of Object.entries({ ko, vi, ...others })) {
     table[lang] = { loading: copy(dict, 'common.loading'), retry: copy(dict, 'common.retry'), failed: copy(dict, 'boot.loadFailed') };
+    if (lang !== 'ko' && lang !== 'vi') continue; // the no-script lines stay ko and vi
     const p = one(body, new RegExp(`(<p class="bg-js" lang="${lang}">)[\\s\\S]*?(<\\/p>)`, 'g'), `noscript ${lang}`);
     body = body.replace(p[0], p[1] + escapeHtml(copy(dict, 'boot.jsRequired')) + p[2]);
   }

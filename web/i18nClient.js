@@ -68,8 +68,60 @@ let _country = LOCALE_COUNTRY[FALLBACK_LOCALE];
 let _dict = {};
 let _fallbackDict = {};
 
+/* Default language when more than one is released (plan 12/30 step 6). Same rule: web/bootGuard.js. */
+const REGION_LOCALE = { kr: 'ko', vn: 'vi', jp: 'ja', ru: 'ru', cn: 'zh-Hans' };
+
+function multiLanguage() {
+  return typeof window !== 'undefined' && Array.isArray(window.LUMI_CONFIG?.languages) && releaseLocales().length > 1;
+}
+
+/** Lower-cased subtags of one device tag → locale code, 'traditional' (Chinese) or ''. */
+function tagLanguage([base, ...rest]) {
+  if (base !== 'zh') return ['ko', 'vi', 'ja', 'ru'].includes(base) ? base : '';
+  if (rest.includes('hans')) return 'zh-Hans';
+  if (rest.some((p) => p === 'hant' || p === 'tw' || p === 'hk')) return 'traditional';
+  return !rest.length || rest[0] === 'cn' || rest[0] === 'sg' ? 'zh-Hans' : '';
+}
+
+/** Device languages in order, then the region of the first one, then en. */
+function deviceDefault() {
+  const on = releaseLocales();
+  const nav = typeof navigator === 'undefined' ? {} : navigator;
+  const tags = (nav.languages?.length ? [...nav.languages] : [nav.language || ''])
+    .map((tag) => String(tag).toLowerCase().split('-'));
+  const listed = tags.map(tagLanguage).find((l) => on.includes(l));
+  if (listed) return listed;
+  const region = tagLanguage(tags[0]) === 'traditional' ? '' : tags[0].slice(1).find((p) => p.length === 2);
+  if (on.includes(REGION_LOCALE[region])) return REGION_LOCALE[region];
+  return on.includes('en') ? 'en' : FALLBACK_LOCALE;
+}
+
+/** Any lumi: key besides the language itself = this device used the app before. */
+function hasUserData() {
+  const store = safeStorage();
+  try {
+    for (let i = 0; store && i < store.length; i += 1) {
+      const key = store.key(i);
+      if (key.startsWith('lumi:') && key !== LANG_KEY) return true;
+    }
+  } catch { /* blocked storage = no data */ }
+  return false;
+}
+
+/**
+ * No saved pick. With more than one language: earlier users keep ko, others get the device default.
+ * Both are saved, so a new user is not taken for an earlier one on the next visit.
+ */
+function firstPick() {
+  if (!multiLanguage()) return detectLanguage();
+  const lang = hasUserData() && releaseLocales().includes(FALLBACK_LOCALE) ? FALLBACK_LOCALE : detectLanguage();
+  setLanguage(lang);
+  return lang;
+}
+
 /** navigator.language(예: "vi-VN") → 지원 locale 또는 폴백. */
 export function detectLanguage() {
+  if (multiLanguage()) return deviceDefault();
   const raw =
     (typeof navigator !== 'undefined' &&
       (navigator.language || (navigator.languages && navigator.languages[0]))) ||
@@ -137,7 +189,7 @@ async function loadDict(locale) {
 export async function initI18n(language) {
   _language = LOCALES.includes(language)
     ? language
-    : readSavedLanguage() || detectLanguage();
+    : readSavedLanguage() || firstPick();
   _country = countryFor(_language);
 
   _fallbackDict =
