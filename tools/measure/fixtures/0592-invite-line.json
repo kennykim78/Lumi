@@ -1,0 +1,36 @@
+{
+  "rows": {
+    "content/ko/legal.json": {
+      "reverse": [
+        [
+          "그대로 남습니다. 답이 없는 초대 링크는 30일 뒤에 만료하고 지웁니다. 휴대폰을 바꾸려고",
+          "그대로 남습니다. 휴대폰을 바꾸려고",
+          1
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "reverse": [
+        [
+          "그대로 남습니다. 답이 없는 초대 링크는 30일 뒤에 만료하고 지웁니다. 휴대폰을 바꾸려고",
+          "그대로 남습니다. 휴대폰을 바꾸려고",
+          1
+        ],
+        [
+          "the 1-year sentence + 12/26 23:1x choice dialog (moving to a new phone) + 12/29 privacy line (unanswered invites): privacy text approved as written\"",
+          "the 1-year sentence + 12/26 23:1x choice dialog (moving to a new phone): privacy text approved as written\"",
+          1
+        ]
+      ]
+    },
+    "web/presentTalk.test.js": {
+      "reverse": [
+        [
+          "the 1-year sentence + 12/26 23:1x choice dialog (moving to a new phone) + 12/29 privacy line (unanswered invites): privacy text approved as written'",
+          "the 1-year sentence + 12/26 23:1x choice dialog (moving to a new phone): privacy text approved as written'",
+          1
+        ]
+      ]
+    }
+  }
+}
