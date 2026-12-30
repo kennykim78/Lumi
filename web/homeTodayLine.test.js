@@ -71,6 +71,6 @@ test('HT6 the home line and the answer of the today conversation never disagree 
 test('HT7 app.js leaves the score line only for the screens without the conversation', () => {
   const src = fs.readFileSync(new URL('./app.js', import.meta.url), 'utf8');
   const body = src.slice(src.indexOf('function homeTodayLine('), src.indexOf('function homeTodayLine(') + 1100);
-  assert.match(body, /const talk = flag\('v2TodayTalk'\) === true && \['ko', 'vi'\]\.includes\(getLanguage\(\)\);/);
+  assert.match(body, /const talk = flag\('v2TodayTalk'\) === true;\n/);
   assert.match(body, /flag\('v2Category4'\) === true && !talk\s*\? todayLineFromScore\(/);
 });

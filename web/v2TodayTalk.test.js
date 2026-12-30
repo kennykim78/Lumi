@@ -25,7 +25,7 @@ import { WORDING_GROUPS, rowsOf, withDayWordings } from './dayWordings.js';
 
 const person = {birth:'1990-05-17',hour:10}, when = '2026-01-02', self = stampOf(person,person.cal);
 // The day's wording of a sentence is picked from the wordings file (Kenny 12/25 item 3).
-const dayWords = (words,date=when) => withDayWordings(words,date,rowsOf(JSON.parse(readFileSync(new URL('../content/ko/_talk/wordings.json',import.meta.url),'utf8')),WORDING_GROUPS.today));
+const dayWords = (words,date=when,lang='ko') => withDayWordings(words,date,rowsOf(JSON.parse(readFileSync(new URL(`../content/${lang}/_talk/wordings.json`,import.meta.url),'utf8')),WORDING_GROUPS.today));
 const has = (node,cls) => node.className?.split(' ').includes(cls);
 const one = (root,cls) => root.find(node=>has(node,cls));
 const attr = (root,key,value) => root.find(node=>node.getAttribute(key)===value);
@@ -236,8 +236,9 @@ for (const lang of ['en','ja','ru','zh-Hans','vi']) test(`${lang} talk runs to t
   const text=talk(root).all(n=>!n.children.length).map(n=>n.textContent).join(' ');
   assert.doesNotMatch(text,/[가-힣]|\{[a-zA-Z]+\}/);
   const pack=JSON.parse(readFileSync(new URL(`../content/${lang}/_talk/today-talk.json`,import.meta.url),'utf8'));
-  // The day may show another wording of the answer, so only the vi pack (unrotated here) is matched word for word.
-  if(lang==='vi') assert.ok(text.includes(pack['answer.work.good'])||text.includes(pack['answer.work.mid'])||text.includes(pack['answer.work.caution']));
+  // The vi answer is matched word for word, in the wording of the day.
+  const today=dayWords(pack,when,lang);
+  if(lang==='vi') assert.ok(['good','mid','caution'].some(tone=>text.includes(today[`answer.work.${tone}`])));
 });
 
 test('every question, slider value and read index resumes; complete revisit shows result first',async ctx=>{
@@ -401,8 +402,8 @@ test('the same answer reads differently on three days in a row, and the same on 
     const text=await said('ko',date), shown=wordings.filter(sentence=>text.includes(sentence));
     assert.equal(shown.length,1,date); seen.push(shown[0]);
     assert.equal(await said('ko',date),text,date);
-    // Vietnamese has no wordings list: the screen picks the key, .w2 or .w3 by day.
-    assert.ok((await said('vi',date)).includes(file('vi')[dayWording('echo.work',date)]),date);
+    // Vietnamese has its own wordings list, applied over the key, .w2 or .w3 of the day.
+    assert.ok((await said('vi',date)).includes(dayWords(file('vi'),date,'vi')[dayWording('echo.work',date)]),date);
   }
   assert.equal(new Set(seen).size,3);
 });

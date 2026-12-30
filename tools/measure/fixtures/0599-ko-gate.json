@@ -347,6 +347,21 @@
     "web/v2TodayTalk.test.js": {
       "reverse": [
         [
+          "const dayWords = (words,date=when,lang='ko') => withDayWordings(words,date,rowsOf(JSON.parse(readFileSync(new URL(`../content/${lang}/_talk/wordings.json`,import.meta.url),'utf8')),WORDING_GROUPS.today));\n",
+          "const dayWords = (words,date=when) => withDayWordings(words,date,rowsOf(JSON.parse(readFileSync(new URL('../content/ko/_talk/wordings.json',import.meta.url),'utf8')),WORDING_GROUPS.today));\n",
+          1
+        ],
+        [
+          "  // The vi answer is matched word for word, in the wording of the day.\n  const today=dayWords(pack,when,lang);\n  if(lang==='vi') assert.ok(['good','mid','caution'].some(tone=>text.includes(today[`answer.work.${tone}`])));\n",
+          "  // The day may show another wording of the answer, so only the vi pack (unrotated here) is matched word for word.\n  if(lang==='vi') assert.ok(text.includes(pack['answer.work.good'])||text.includes(pack['answer.work.mid'])||text.includes(pack['answer.work.caution']));\n",
+          1
+        ],
+        [
+          "    // Vietnamese has its own wordings list, applied over the key, .w2 or .w3 of the day.\n    assert.ok((await said('vi',date)).includes(dayWords(file('vi'),date,'vi')[dayWording('echo.work',date)]),date);\n",
+          "    // Vietnamese has no wordings list: the screen picks the key, .w2 or .w3 by day.\n    assert.ok((await said('vi',date)).includes(file('vi')[dayWording('echo.work',date)]),date);\n",
+          1
+        ],
+        [
           "for (const lang of ['en','ja','ru','zh-Hans','vi']) test(`${lang} talk runs to the result with no Korean sentence left`,async ctx=>{\n  await env({locale:lang});\n  const root=await mount(); assert.equal(step(root),'topic');\n",
           "test('Vietnamese talk runs to the result with no Korean sentence left',async ctx=>{\n  await env({locale:'vi'}); const root=await mount(); assert.equal(step(root),'topic');\n",
           1
