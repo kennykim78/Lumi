@@ -1,0 +1,23 @@
+{
+  "good": [
+    "You understand each other's ways well. Today, you can speak honestly and still understand each other.",
+    "Conversation comes easily between you. When one person says something, the other naturally responds.",
+    "You feel comfortable together. Today can be enjoyable even if you meet without a plan.",
+    "You work very well together. If you start something together, the results go well.",
+    "You challenge each other in good ways. Today is a good day to bring up something new."
+  ],
+  "mid": [
+    "You get along reasonably well. Try starting with a light topic.",
+    "Your connection warms up slowly. Even if things feel unfamiliar at first, you become more comfortable over time.",
+    "A little space actually feels comfortable between you. You get along naturally without having to try too hard.",
+    "You bring different ways of being to the relationship. Find just one shared interest, and conversation flows easily.",
+    "You connect in a quiet way. You're an even better match in a peaceful setting."
+  ],
+  "caution": [
+    "Today, it helps to give a little extra thought to when you speak.",
+    "Your ways are a little different. Respecting each other's pace makes things much more comfortable.",
+    "Today, keeping your jokes a little gentler makes the mood more relaxed.",
+    "You move at different speeds. Waiting a moment for each other makes the relationship smoother.",
+    "Today, the person who listens first comes out ahead. Hear the other person out."
+  ]
+}

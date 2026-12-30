@@ -1,0 +1,365 @@
+{
+  "game": "together-screens",
+  "buckets": {
+    "label": {
+      "next": 52,
+      "items": [
+        {
+          "n": 33,
+          "key": "tie.split",
+          "text": "2人の考えが違います"
+        },
+        {
+          "n": 32,
+          "key": "noun.end",
+          "text": "気"
+        },
+        {
+          "n": 29,
+          "key": "vs",
+          "text": "VS"
+        },
+        {
+          "n": 30,
+          "key": "names.honored",
+          "text": "さん、"
+        },
+        {
+          "n": 34,
+          "key": "names.and.vowel",
+          "text": "{a}と{b}"
+        },
+        {
+          "n": 1,
+          "key": "title",
+          "text": "一緒にやることを決める"
+        },
+        {
+          "n": 2,
+          "key": "count",
+          "text": "{n}人"
+        },
+        {
+          "n": 3,
+          "key": "start.button",
+          "text": "4枚引きます！"
+        },
+        {
+          "n": 4,
+          "key": "how.button",
+          "text": "遊び方を見る"
+        },
+        {
+          "n": 5,
+          "key": "how",
+          "text": "遊び方"
+        },
+        {
+          "n": 6,
+          "key": "how.done",
+          "text": "わかりました"
+        },
+        {
+          "n": 7,
+          "key": "kind.do",
+          "text": "やること"
+        },
+        {
+          "n": 8,
+          "key": "kind.where",
+          "text": "場所"
+        },
+        {
+          "n": 9,
+          "key": "kind.how",
+          "text": "姿"
+        },
+        {
+          "n": 10,
+          "key": "kind.what",
+          "text": "行動"
+        },
+        {
+          "n": 11,
+          "key": "veto",
+          "text": "外そう！"
+        },
+        {
+          "n": 12,
+          "key": "pick.button",
+          "text": "こっそり出します！"
+        },
+        {
+          "n": 13,
+          "key": "final.go",
+          "text": "決勝へ進みます！"
+        },
+        {
+          "n": 14,
+          "key": "two",
+          "text": "2票"
+        },
+        {
+          "n": 15,
+          "key": "either",
+          "text": "どちらでもいいです"
+        },
+        {
+          "n": 16,
+          "key": "votes",
+          "text": "{n}票"
+        },
+        {
+          "n": 17,
+          "key": "roles.button",
+          "text": "役割を分けてください！"
+        },
+        {
+          "n": 18,
+          "key": "promise.button",
+          "text": "約束カードを見ます！"
+        },
+        {
+          "n": 19,
+          "key": "promise.small",
+          "text": "私たちの約束"
+        },
+        {
+          "n": 20,
+          "key": "role.guide",
+          "text": "道案内"
+        },
+        {
+          "n": 21,
+          "key": "role.mood",
+          "text": "ムード"
+        },
+        {
+          "n": 22,
+          "key": "role.seats",
+          "text": "席取り"
+        },
+        {
+          "n": 23,
+          "key": "pair.button",
+          "text": "私たちの相性を見ます！"
+        },
+        {
+          "n": 24,
+          "key": "sum.title",
+          "text": "ひと目で見る結果"
+        },
+        {
+          "n": 25,
+          "key": "sum.how",
+          "text": "どうやって決めましたか？"
+        },
+        {
+          "n": 26,
+          "key": "sum.turned",
+          "text": "決勝をひっくり返した人"
+        },
+        {
+          "n": 27,
+          "key": "sum.done",
+          "text": "この通り約束します！"
+        },
+        {
+          "n": 28,
+          "key": "sum.other",
+          "text": "ほかのことも決めてみます"
+        },
+        {
+          "n": 35,
+          "key": "names.and.consonant",
+          "text": "{a}と{b}"
+        },
+        {
+          "n": 36,
+          "key": "pick.head",
+          "text": "やりたいことを1つ、\n外したいことを1つ！"
+        },
+        {
+          "n": 37,
+          "key": "drop.head",
+          "text": "{card}、脱落！"
+        },
+        {
+          "n": 38,
+          "key": "drop.double",
+          "text": "{names}さん、決勝で2票！"
+        },
+        {
+          "n": 39,
+          "key": "num.1",
+          "text": "1"
+        },
+        {
+          "n": 40,
+          "key": "num.2",
+          "text": "2"
+        },
+        {
+          "n": 41,
+          "key": "num.3",
+          "text": "3"
+        },
+        {
+          "n": 42,
+          "key": "num.4",
+          "text": "4"
+        },
+        {
+          "n": 43,
+          "key": "num.5",
+          "text": "5"
+        },
+        {
+          "n": 44,
+          "key": "num.6",
+          "text": "6"
+        },
+        {
+          "n": 45,
+          "key": "num.7",
+          "text": "7"
+        },
+        {
+          "n": 46,
+          "key": "num.8",
+          "text": "8"
+        },
+        {
+          "n": 47,
+          "key": "roles.guide",
+          "text": "{name}さんは道案内"
+        },
+        {
+          "n": 48,
+          "key": "roles.mood",
+          "text": "{name}さんはムード担当"
+        },
+        {
+          "n": 49,
+          "key": "roles.seats",
+          "text": "一番相性が良い2人"
+        },
+        {
+          "n": 50,
+          "key": "promise.head",
+          "text": "{card}!"
+        },
+        {
+          "n": 51,
+          "key": "sum.two",
+          "text": "{names}さんの2票"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 29,
+      "items": [
+        {
+          "n": 1,
+          "key": "start.head",
+          "text": "次に何をしましょうか？"
+        },
+        {
+          "n": 2,
+          "key": "start.sub",
+          "text": "やること・場所・行動が混ざって出てきます。"
+        },
+        {
+          "n": 3,
+          "key": "how.pick",
+          "text": "やりたいこと1枚と外したいこと1枚をこっそり選びます。"
+        },
+        {
+          "n": 4,
+          "key": "how.drop",
+          "text": "「外そう」を一番多く集めたカードは脱落します。"
+        },
+        {
+          "n": 5,
+          "key": "how.final",
+          "text": "残った2枚が決勝へ進みます。"
+        },
+        {
+          "n": 6,
+          "key": "how.double",
+          "text": "自分のカードが脱落していたら決勝で2票持てます！"
+        },
+        {
+          "n": 9,
+          "key": "drop.sub",
+          "text": "{n}人が外そうと言いました。"
+        },
+        {
+          "n": 11,
+          "key": "final.head",
+          "text": "最後の選択です"
+        },
+        {
+          "n": 12,
+          "key": "reveal.turned",
+          "text": "{names}さんがひっくり返しました！"
+        },
+        {
+          "n": 13,
+          "key": "reveal.head",
+          "text": "決まりました！"
+        },
+        {
+          "n": 14,
+          "key": "reveal.pair",
+          "text": "2人が選びました！"
+        },
+        {
+          "n": 15,
+          "key": "reveal.wheel",
+          "text": "ルーレットが選びました！"
+        },
+        {
+          "n": 16,
+          "key": "reveal.noun",
+          "text": "{card}に決まりました。"
+        },
+        {
+          "n": 17,
+          "key": "reveal.said",
+          "text": "「{card}」これに決まりました。"
+        },
+        {
+          "n": 18,
+          "key": "tie.head",
+          "text": "同点で引き分けです！"
+        },
+        {
+          "n": 19,
+          "key": "tie.sub",
+          "text": "一番相性が良い2人が選んでください。"
+        },
+        {
+          "n": 20,
+          "key": "roles.head",
+          "text": "役割も決まりました！"
+        },
+        {
+          "n": 22,
+          "key": "roles.guide.sub",
+          "text": "道を探してください。"
+        },
+        {
+          "n": 24,
+          "key": "roles.mood.sub",
+          "text": "曲を選んでください。"
+        },
+        {
+          "n": 26,
+          "key": "roles.seats.sub",
+          "text": "先に行って席を取っておいてください。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "head": "和某人的合盘",
+  "title": "要和谁看合盘？",
+  "lead": "先选一下两个人是什么关系。我会按你们的关系来聊。",
+  "friend": {
+    "label": "朋友",
+    "desc": "看看和朋友的合盘。",
+    "resultTitle": "和朋友相处时可以留意的地方"
+  },
+  "lover": {
+    "label": "恋人或相亲对象",
+    "desc": "看看和喜欢的人的合盘。",
+    "resultTitle": "和喜欢的人相处时可以留意的地方"
+  },
+  "work": {
+    "label": "同事",
+    "desc": "看看和共事之人的合盘。",
+    "resultTitle": "和同事相处时可以留意的地方"
+  },
+  "partnerLine": "这次一起看的对象是{name}。",
+  "formLead": "用对方的生日来看两个人的合盘。你的生日已经保存好了。",
+  "birthLabel": "对方出生的日期",
+  "birthHelp": "请用八位数字写下出生年、月、日。比如1970年3月5日，就写19700305。",
+  "birthExample": "1974.03.15",
+  "calendarLabel": "历法类型",
+  "nameLabel": "称呼对方的名字",
+  "nameHelp": "不写名字也没关系。",
+  "hourLabel": "对方出生的时辰",
+  "hourUnknown": "不太清楚。",
+  "hourHelp": "不知道出生时间也能看合盘。",
+  "submit": "开始聊聊吧。"
+}

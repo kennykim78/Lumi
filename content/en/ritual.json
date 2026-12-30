@@ -1,0 +1,348 @@
+{
+  "_comment": [
+    "R2 오늘 리추얼 — 카드 덱(13a→13b). 22종 × 관찰문 8 = 176셀.",
+    "★이름은 **일상어 문장**이다(컴프 13b 주석: '카드 이름도 일상어'). 정통 타로명(광대·마법사)이 아니다.",
+    "  `orthodox` 는 대응 기록용이며 **화면에 안 나온다**(D-4 별건 고지의 근거 자료).",
+    "★관찰문은 **카드 이름을 부르지 않는다** — 이름이 13b 히어로 자리에 이미 크게 있다.",
+    "  근거: 배지가 엔진 이름을 말했으니 이유가 다시 안 부른다(W2 `(나)` 통일)와 같은 구조.",
+    "  층이 같다고 판정한 조건 = **이름이 정통명이 아니라 일상어 문장**이라 지시 기능이 이름에 흡수됐다.",
+    "★`13a`(3택)에서는 **이름이 안 보인다** — 뒷면 3장 동일. 그래서 이름이 좁아도 선택에 영향이 없다.",
+    "★`k=8` 은 **하한**이고 근거는 **실측 인접일 반복률**이다(`1/k` 유도가 아니다 · 2026-08-10 모델 반증).",
+    "★집필 규율: 셀마다 '앞의 것과 무엇이 다른가'를 정하고 쓴다. 영역 체크리스트(감정·행동·준비·노출·비교·관계·시간대·몸·돈)는",
+    "  **탐색 목록이지 채움표가 아니다** — 억지로 채우면 그 문장이 카드에 대해 참이 아니게 된다(`birthdayNear` 15 선례).",
+    "  차이 한 줄과 카드별 사용 영역은 `_workspace/70_ritual_review.md`.",
+    "★§5 금칙 — **이 주석에 금칙어를 나열하지 않는다. 목록은 brand-bible §5 한 곳에만 둔다**(단일 출처 · `_is-main`·`stripComments` 에서 한 그것). 나열했다가 골든 L1 이 `_comment` 를 셀로 스캔해 2 FAIL 이 났다(2026-08-11 실측) — **조항 등재만으로는 재발한다.** ★골든이 `_comment` 를 검사에서 제외하지 않는 것은 옳다 — 제외하면 주석 안에 진짜 위반이 숨는다."
+  ],
+  "cards": [
+    {
+      "id": "fool",
+      "orthodox": "The Fool",
+      "name": "You can start without knowing everything today.",
+      "lines": [
+        "Feeling unprepared is more of a sign today.",
+        "Asking about what you don't know actually helps the conversation move forward faster.",
+        "Having the first conversation is faster than polishing a plan.",
+        "Letting your inexperience show can sometimes bring help.",
+        "Even if it feels like everyone else already knows, they usually don't.",
+        "Some days, you feel more comfortable with someone you've just met.",
+        "Decisions made in the evening last longer than those made in the morning.",
+        "Even if you take an unfamiliar route today, you won't be late."
+      ]
+    },
+    {
+      "id": "magician",
+      "orthodox": "The Magician",
+      "name": "What you have is enough today.",
+      "lines": [
+        "Before buying something new, open a drawer and you'll find it.",
+        "One thing you already know how to do is enough for today's work.",
+        "Today, communicating well works better than making something well.",
+        "The urge to change tools usually comes just as you've gotten used to them.",
+        "Following your own steps is faster than borrowing someone else's method.",
+        "Today, you'll do better than you expect when someone asks for your help.",
+        "Things come easily in the morning, so put the difficult tasks first.",
+        "Movements your body remembers are more accurate than conscious thought."
+      ]
+    },
+    {
+      "id": "high_priestess",
+      "orthodox": "The High Priestess",
+      "name": "You know some things without being told today.",
+      "lines": [
+        "That uneasy feeling doesn't come without a reason.",
+        "Some things don't need to be checked.",
+        "The person who doesn't speak first gets to hear more.",
+        "The longer the explanation, the further it gets from the point.",
+        "Something everyone assumes they know may never have been checked.",
+        "On days when you talk less, listening comes more easily.",
+        "Just write down thoughts that come at night, and judge them in the morning.",
+        "Telling sleepiness from exhaustion changes your day."
+      ]
+    },
+    {
+      "id": "empress",
+      "orthodox": "The Empress",
+      "name": "Care comes back to you today.",
+      "lines": [
+        "Your urge to care for someone is usually right.",
+        "Asking how someone is doing first opens up the conversation.",
+        "Organizing one small space you've been putting off changes your day.",
+        "Saying aloud what someone did well stays with them.",
+        "Once you start counting who did more, the care begins to diminish.",
+        "Your long history together keeps you connected today without having to try hard.",
+        "The dinner you prepare turns out more generous than breakfast.",
+        "When you've eaten well, you're more generous in your judgments."
+      ]
+    },
+    {
+      "id": "emperor",
+      "orthodox": "The Emperor",
+      "name": "Setting some structure makes today easier.",
+      "lines": [
+        "You feel overwhelmed because there's no order to the tasks, not because the job is big.",
+        "Decide just one thing first, and the rest will follow.",
+        "You don't have to plan everything; just outlining the first step is enough.",
+        "Saying what you've decided not to do makes things easier for everyone.",
+        "Borrowing someone else's standards makes them harder to keep.",
+        "When roles are already divided, requests don't feel like favors.",
+        "The rules you set in the morning guide your day.",
+        "Clear one part of your desk, and you'll start working before you know it."
+      ]
+    },
+    {
+      "id": "hierophant",
+      "orthodox": "The Hierophant",
+      "name": "Your usual way is right for today.",
+      "lines": [
+        "Wanting a change isn't necessarily a sign that you need one.",
+        "Following your usual steps reduces mistakes.",
+        "Reading the instructions again reveals what you've missed.",
+        "Trying too hard to explain something that was working well can sometimes unsettle it.",
+        "The latest way isn't always better.",
+        "Asking someone who's done it before saves half a day.",
+        "A task you usually do at a certain time goes faster at that time.",
+        "Sitting in a familiar spot helps you focus right away."
+      ]
+    },
+    {
+      "id": "lovers",
+      "orthodox": "The Lovers",
+      "name": "You need to choose one of two options today.",
+      "lines": [
+        "Your reluctance to choose means you already know the answer.",
+        "Trying to have both will only use up your time here.",
+        "If you put it off, circumstances will choose for you.",
+        "Talking it through tells you which choice carries more weight.",
+        "Set aside what someone else would choose, and you'll see what's left.",
+        "When you ask the other person, your own answer comes out first.",
+        "If it still looks the same in the evening, it's the right choice.",
+        "What excites you and what feels comfortable may be different."
+      ]
+    },
+    {
+      "id": "chariot",
+      "orthodox": "The Chariot",
+      "name": "It's okay to push ahead today.",
+      "lines": [
+        "There's a reason you're hesitating less today.",
+        "Reaching out first moves things forward by half a day.",
+        "Today, it's okay to get started even if you're not fully prepared.",
+        "People notice when you pick up the pace, and that helps.",
+        "When everyone is waiting, acting first puts you ahead.",
+        "Choosing who will go with you lets you go further.",
+        "Some tasks can be finished today if you start in the morning.",
+        "Sometimes taking action helps you feel ready afterward."
+      ]
+    },
+    {
+      "id": "strength",
+      "orthodox": "Strength",
+      "name": "Today is about keeping going rather than pushing hard.",
+      "lines": [
+        "What makes you angry is usually something that matters.",
+        "Holding back once makes the next thing you say much easier.",
+        "Spreading the same amount of work over several days is faster than doing it all at once.",
+        "Speaking gently doesn't weaken your message.",
+        "This isn't a situation where the strongest person wins.",
+        "Leaving the other person room to back down helps resolve things faster.",
+        "Plan around knowing your energy will dip in the afternoon.",
+        "Your judgment can change in the time it takes to pause for a breath."
+      ]
+    },
+    {
+      "id": "hermit",
+      "orthodox": "The Hermit",
+      "name": "You need time alone to sort things out today.",
+      "lines": [
+        "It's not that you dislike people; there's too much noise.",
+        "Postponing one plan helps the rest fall into place.",
+        "When you write things down, there are fewer items than you expect.",
+        "You're more honest when there's no one you need to explain yourself to.",
+        "When everyone makes the decision, it ends up as if no one did.",
+        "Not getting in touch doesn't weaken the relationship.",
+        "There are the fewest interruptions early in the morning or late at night.",
+        "Some things become clearer while you walk."
+      ]
+    },
+    {
+      "id": "wheel",
+      "orthodox": "Wheel of Fortune",
+      "name": "Try adapting to change today.",
+      "lines": [
+        "If your mood has changed, take a short break. It's okay not to know why right away.",
+        "It's better to look toward the next round than hold on to this one.",
+        "Even when plans go wrong, the direction often stays the same.",
+        "When something that wasn't working suddenly works, that's the time to push ahead.",
+        "Comparing yourself with others makes you forget that your cycles are different.",
+        "This is a time when you'll hear from someone you haven't seen in a long while.",
+        "A message that arrives late today may be more important.",
+        "If the same path looks different, you're the one who's changed."
+      ]
+    },
+    {
+      "id": "justice",
+      "orthodox": "Justice",
+      "name": "Things add up today.",
+      "lines": [
+        "If you still feel wronged, it isn't over yet.",
+        "Writing down the numbers makes the discussion shorter.",
+        "Settling an overdue payment hurts less if you do it today.",
+        "The person who admits a mistake takes the lead in the conversation.",
+        "Comparing what someone else received with what you received makes things less clear.",
+        "Asking someone neutral quickly reveals who's right.",
+        "An apology in the afternoon is better received than one in the morning.",
+        "Waiting a day before spending money changes things."
+      ]
+    },
+    {
+      "id": "hanged_man",
+      "orthodox": "The Hanged Man",
+      "name": "Waiting doesn't put you at a disadvantage today.",
+      "lines": [
+        "Feeling frustrated and something being wrong are different things.",
+        "Deciding now means you'll have to do it again later.",
+        "Conditions sometimes improve while you wait.",
+        "Choosing not to do something is a decision, too.",
+        "Everyone else taking action isn't a reason for you to act, too.",
+        "It's too early to judge before you know the other person's circumstances.",
+        "Looking at it tomorrow instead of today changes how big it seems.",
+        "Changing your posture can sometimes make the same problem look different."
+      ]
+    },
+    {
+      "id": "death",
+      "orthodox": "Death",
+      "name": "One thing needs to end before the next can come today.",
+      "lines": [
+        "It's natural to still feel some regret.",
+        "Saying you'll bring things to a close helps you actually do it.",
+        "It's hardest to throw away something you haven't fully used.",
+        "Letting the other person know it's ending gives them time to prepare, too.",
+        "This isn't something you need to do at everyone else's pace.",
+        "Even longtime relationships change form.",
+        "Timing it for the end of the month or the weekend makes it less difficult.",
+        "Letting go of something you've been using first gives you space."
+      ]
+    },
+    {
+      "id": "temperance",
+      "orthodox": "Temperance",
+      "name": "Things take time to come together today.",
+      "lines": [
+        "Splitting your effort equally between two things leaves both unfinished today.",
+        "It takes some time to adjust to someone who moves at a different pace.",
+        "You won't lose out by leaving this undecided for now.",
+        "Things are still blending, so the flavor simply hasn't developed yet.",
+        "Some things become clearer when you reduce the amount.",
+        "Today, you don't shift as far to one side before coming back.",
+        "Finding where you can agree is faster than deciding who's right.",
+        "Taking a long time doesn't mean something is going wrong."
+      ]
+    },
+    {
+      "id": "devil",
+      "orthodox": "The Devil",
+      "name": "Today, you see what you can't let go of even though you know better.",
+      "lines": [
+        "You already know that part of you wants to stop.",
+        "If \"just one more time\" keeps repeating, that's where you're stuck.",
+        "Cutting back is more realistic than quitting today.",
+        "Sharing something you've kept quiet about with just one person makes you feel lighter.",
+        "\"Everyone else does it\" is the most dangerous thing to say.",
+        "Doing it together makes it harder to stop.",
+        "If you know when you're likely to give in, you can move somewhere else beforehand.",
+        "Looking at where you first start losing money reveals the answer."
+      ]
+    },
+    {
+      "id": "tower",
+      "orthodox": "The Tower",
+      "name": "Something goes against your expectations today.",
+      "lines": [
+        "Your judgment is unsteady until the shock settles.",
+        "Letting people know first makes sorting things out much quicker.",
+        "It's okay to set your plans aside for a while.",
+        "Hiding it means having to explain everything from the beginning later.",
+        "Even if you wonder whether it's only happening to you, it usually isn't.",
+        "Asking the person involved directly puts an end to rumors.",
+        "You don't have to try to sort everything out today.",
+        "A glass of water is a quick way to start calming your body after a shock."
+      ]
+    },
+    {
+      "id": "star",
+      "orthodox": "The Star",
+      "name": "You can see things gradually improving today.",
+      "lines": [
+        "Improvement is hardest to notice while it's happening.",
+        "Keeping a record gives you evidence next month.",
+        "This is a situation where you don't need to make big changes.",
+        "Today, accept it when someone says you seem to be doing well.",
+        "Comparing yourself with someone faster keeps you from seeing your own pace.",
+        "Someone you haven't seen in a long time notices the change first.",
+        "Looking back on your day in the evening makes it seem longer.",
+        "Sleeping more or less is also a sign."
+      ]
+    },
+    {
+      "id": "moon",
+      "orthodox": "The Moon",
+      "name": "Things aren't clear yet today.",
+      "lines": [
+        "First, check whether there's a reason for your anxiety.",
+        "Checking just one thing you can verify reduces the anxiety.",
+        "A decision based only on what you know now will change later.",
+        "Misunderstandings are forming around what's been left unsaid.",
+        "Judging how you're doing by the other person's expression can easily lead you astray.",
+        "The other person may not have decided yet, either.",
+        "Reassess thoughts that keep growing in the morning.",
+        "When you can't see clearly, slowing down is safer."
+      ]
+    },
+    {
+      "id": "sun",
+      "orthodox": "The Sun",
+      "name": "You have nothing to hide today.",
+      "lines": [
+        "You don't have to find a reason for feeling good.",
+        "The conversation follows the person who's smiling.",
+        "Some things work out today even with less preparation.",
+        "If there's something you'd like to brag about, it's okay to share it.",
+        "Seeing someone else succeed unsettles you less today.",
+        "Spending time with children or younger people feels especially comfortable.",
+        "Being active during the day keeps your energy going into the evening.",
+        "Going outside helps more things work out than you expect."
+      ]
+    },
+    {
+      "id": "judgement",
+      "orthodox": "Judgment",
+      "name": "Something from the past comes up again today.",
+      "lines": [
+        "If something comes to mind, you don't have to avoid it.",
+        "If you reach out, you may find they've been waiting, too.",
+        "It's also true that you did the best you could at the time.",
+        "Today, you can put a name to something you let pass without discussing it.",
+        "The reasons you had then matter more than how you judge it now.",
+        "This is a time when an answer comes from someone you've known a long time.",
+        "Sorting out last month's unfinished business today lets you move forward this month.",
+        "When you stand in the same place again, your body remembers first."
+      ]
+    },
+    {
+      "id": "world",
+      "orthodox": "The World",
+      "name": "A cycle comes to an end today.",
+      "lines": [
+        "It's normal for it not to feel real even after it's over.",
+        "Saying aloud that it's finished makes it truly feel complete.",
+        "You don't have to start the next thing right away.",
+        "Thanking someone today gets your appreciation across.",
+        "It doesn't have to count as finished by someone else's standards.",
+        "Looking back with someone who was there helps the memories last.",
+        "An ending is still an ending, even if it isn't the end of the year or month.",
+        "When you put down what you've been carrying, your shoulders notice first."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1250 @@
+[
+  {
+    "id": "c_bestMatch_pos_01",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}是这次聚会契合度第一名。坐对面聊聊天吧。"
+  },
+  {
+    "id": "c_bestMatch_pos_02",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}是这次聚会契合度第一名。先互相打个招呼吧。"
+  },
+  {
+    "id": "c_bestMatch_pos_03",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}说说你们想一起做的事吧。找找两个人都喜欢的东西。"
+  },
+  {
+    "id": "c_bestMatch_pos_04",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}是这次聚会契合度第一名。大家一人一次轮流聊聊吧。"
+  },
+  {
+    "id": "c_bestMatch_pos_05",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}放松地聊聊吧。把想说的话坦率地说出来。"
+  },
+  {
+    "id": "c_bestMatch_pos_06",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}问问{B}有没有需要帮忙的事吧。看看彼此能帮上什么忙。"
+  },
+  {
+    "id": "c_bestMatch_pos_07",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}分享一下最近开心的事吧。也请把对方的话听完。"
+  },
+  {
+    "id": "c_bestMatch_pos_08",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}问问{B}最近喜欢什么吧。找找两个人的共同点。"
+  },
+  {
+    "id": "c_bestMatch_pos_09",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}把想要的直接说出来吧。想知道对方的想法，就直接问。"
+  },
+  {
+    "id": "c_seating_pos_01",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}面对面坐吧。选个彼此都想聊的话题。"
+  },
+  {
+    "id": "c_seating_pos_02",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}旁边请{B}坐吧。也可以邀请其他人一起加入聊天。"
+  },
+  {
+    "id": "c_seating_pos_03",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "请坐在{A}和{B}附近吧。邀请这两个人一起聊聊天。"
+  },
+  {
+    "id": "c_seating_pos_04",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}坐中间的位置吧。也先跟两边的人打个招呼。"
+  },
+  {
+    "id": "c_seating_pos_05",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}并排坐吧。留点时间互相聊聊。"
+  },
+  {
+    "id": "c_seating_pos_06",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{B}坐在{A}左边吧。先确认一下两个人坐着是否舒服。"
+  },
+  {
+    "id": "c_seating_pos_07",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "如果有靠窗的位子，{A}和{B}就坐那里吧。别的位子更舒服的话，换一下也没关系。"
+  },
+  {
+    "id": "c_seating_pos_08",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}坐成能看到彼此脸的位置吧。放松地聊聊天。"
+  },
+  {
+    "id": "c_whoPays_pos_01",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}一起商量一下费用怎么分吧。"
+  },
+  {
+    "id": "c_whoPays_pos_02",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "选了{A}来负责结账。和{B}商量一下费用怎么分吧。"
+  },
+  {
+    "id": "c_whoPays_pos_03",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "选了{A}来负责结账。请{B}确认一下一起要付的金额。"
+  },
+  {
+    "id": "c_whoPays_pos_04",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "选了{A}来负责结账。请{B}一起核对要付的金额。"
+  },
+  {
+    "id": "c_whoPays_pos_05",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "选了{A}来负责结账。先和{B}商量一个大家都没有负担的金额吧。"
+  },
+  {
+    "id": "c_whoPays_pos_06",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "选了{A}来负责结账。和{B}分摊费用也可以。"
+  },
+  {
+    "id": "c_whoPays_pos_07",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "选了{A}来负责结账。和{B}商量一下要不要各付一半吧。"
+  },
+  {
+    "id": "c_whoPays_pos_08",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}先提议下次聚会吧。{B}来负责预订场地吧。"
+  },
+  {
+    "id": "c_mvp_pos_01",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "契合度总分最高的{A}是MVP。选个大家一起聊的话题吧。"
+  },
+  {
+    "id": "c_mvp_pos_02",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "契合度总分最高的{A}是MVP。先向其他人打个招呼吧。"
+  },
+  {
+    "id": "c_mvp_pos_03",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和其他人的契合度总分最高，被选为这次聚会的MVP。"
+  },
+  {
+    "id": "c_mvp_pos_04",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "契合度总分最高的{A}是MVP。邀请大家一起聊聊吧。"
+  },
+  {
+    "id": "c_mvp_pos_05",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "契合度总分最高的{A}是MVP。问问其他人最近过得怎么样吧。"
+  },
+  {
+    "id": "c_mvp_pos_06",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "契合度总分最高的{A}是MVP。给初次见面的人互相介绍一下吧。"
+  },
+  {
+    "id": "c_mvp_pos_07",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "契合度总分最高的{A}是MVP。按自己舒服的方式参与聊天吧。"
+  },
+  {
+    "id": "c_mvp_pos_08",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}提议一个大家一起聊的话题吧。"
+  },
+  {
+    "id": "c_game_pos_01",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来开启第一个游戏吧。选个大家都知道的简单游戏。"
+  },
+  {
+    "id": "c_game_pos_02",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "如果方便，{A}来主持游戏吧。开始前请先说明规则。"
+  },
+  {
+    "id": "c_game_pos_03",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来主持游戏吧。游戏规则请和参与者一起定。"
+  },
+  {
+    "id": "c_game_pos_04",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "选了{A}来负责开启游戏。问问大家想玩什么游戏吧。"
+  },
+  {
+    "id": "c_game_pos_05",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}提议第一个游戏吧。和想参加的人一起开始。"
+  },
+  {
+    "id": "c_game_pos_06",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来主持转盘游戏吧。开始前先一起确认规则。"
+  },
+  {
+    "id": "c_game_pos_07",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}先来提个问题吧。帮其他人也一起参与到对话里。"
+  },
+  {
+    "id": "c_game_pos_08",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}选一个大家一起玩的游戏吧。问问其他人想不想参加。"
+  },
+  {
+    "id": "c_leader_pos_01",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来主持聚会吧。下一个地方请听听大家的意见再定。"
+  },
+  {
+    "id": "c_leader_pos_02",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来主持聚会吧。换地方时请告诉大家集合的地点。"
+  },
+  {
+    "id": "c_leader_pos_03",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来主持聚会吧。和大家商量一下接下来做什么。"
+  },
+  {
+    "id": "c_leader_pos_04",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来主持聚会吧。意见不同时，请一人一次轮流听。"
+  },
+  {
+    "id": "c_leader_pos_05",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来主持聚会吧。把定好的顺序告诉大家。"
+  },
+  {
+    "id": "c_leader_pos_06",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "不好决定的时候，请{A}汇总大家的意见吧。确认一下大家是不是都同意。"
+  },
+  {
+    "id": "c_leader_pos_07",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来主持聚会吧。也问问还没发表意见的人。"
+  },
+  {
+    "id": "c_leader_pos_08",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}提议下一个地方吧。也一起商量一下出发时间。"
+  },
+  {
+    "id": "c_villain_spicy_01",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}来扮演俏皮的反派吧。和{B}一起编一个搞笑的反派打招呼方式。不想做的话，跳过也没关系。"
+  },
+  {
+    "id": "c_villain_spicy_02",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}来扮演俏皮的反派吧。和{B}一起演一段不互怼的短小情景剧。不想做的话，跳过也没关系。"
+  },
+  {
+    "id": "c_villain_spicy_03",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}来扮演俏皮的反派吧。和{B}一起编一个无厘头的反派计划。不想做的话，跳过也没关系。"
+  },
+  {
+    "id": "c_villain_spicy_04",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}和{B}来扮演俏皮的反派吧。只在彼此都愿意的时候，演一段简短的反派情景剧。"
+  },
+  {
+    "id": "c_villain_spicy_05",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}来扮演俏皮的反派吧。和{B}一起编一句搞笑的反派口号。不想做的话，跳过也没关系。"
+  },
+  {
+    "id": "c_villain_spicy_06",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}来扮演俏皮的反派吧。和{B}一人一句对一段反派台词。不想做的话，跳过也没关系。"
+  },
+  {
+    "id": "c_villain_spicy_07",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}来扮演俏皮的反派吧。和{B}一起编一个反派做好事的故事。不想做的话，跳过也没关系。"
+  },
+  {
+    "id": "c_villain_spicy_08",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}来扮演俏皮的反派吧。只在{B}也愿意的时候，一起演段情景剧。"
+  },
+  {
+    "id": "c_moodMaker_pos_01",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来当活跃气氛的人吧。选一个大家一起聊的话题。"
+  },
+  {
+    "id": "c_moodMaker_pos_02",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来当活跃气氛的人吧。问问大家想一起做什么。"
+  },
+  {
+    "id": "c_moodMaker_pos_03",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来当活跃气氛的人吧。分享一件最近有趣的事。"
+  },
+  {
+    "id": "c_moodMaker_pos_04",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}先主动和别人搭话吧。"
+  },
+  {
+    "id": "c_moodMaker_pos_05",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来当活跃气氛的人吧。聊天冷场时，提个新话题。"
+  },
+  {
+    "id": "c_breaker_pos_01",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来负责安排休息时间吧。问问大家要不要歇一会儿。"
+  },
+  {
+    "id": "c_breaker_pos_02",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来负责安排休息时间吧。确认一下有没有人想休息。"
+  },
+  {
+    "id": "c_breaker_pos_03",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来负责安排休息时间吧。活动时间长了，就提议大家歇一会儿。"
+  },
+  {
+    "id": "c_breaker_pos_04",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责安排休息时间吧。问问大家需不需要喝水或饮料。"
+  },
+  {
+    "id": "c_breaker_pos_05",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来负责安排休息时间吧。下一项活动前，问问大家要不要先休息一下。"
+  },
+  {
+    "id": "c_bestMatch_pos_10",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}是这次聚会契合度第一名。先问问彼此最近过得怎么样吧。"
+  },
+  {
+    "id": "c_bestMatch_pos_11",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}先开口聊吧。如果{B}能把话听完就更好了。"
+  },
+  {
+    "id": "c_seating_pos_09",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}坐同一桌吧。问问彼此想聊什么话题。"
+  },
+  {
+    "id": "c_seating_pos_10",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}坐旁边吧。也跟坐在附近的人搭搭话。"
+  },
+  {
+    "id": "c_whoPays_pos_09",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}一起商量各自要付的金额吧。"
+  },
+  {
+    "id": "c_whoPays_pos_10",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}一起商量结账方式吧。{B}帮忙看看下次聚会的场地。"
+  },
+  {
+    "id": "c_mvp_pos_09",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "契合度总分最高的{A}是MVP。也听听其他人的故事吧。"
+  },
+  {
+    "id": "c_mvp_pos_10",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "契合度总分最高的{A}是MVP。提议大家互相介绍一下名字吧。"
+  },
+  {
+    "id": "c_game_pos_09",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}先提议一个聊天话题吧。给其他人提个轻松的问题。"
+  },
+  {
+    "id": "c_game_pos_10",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "冷场的时候，{A}提个新问题吧。请选大家都能轻松回答的问题。"
+  },
+  {
+    "id": "c_leader_pos_09",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}问问下次聚会的日期吧。找找参与者都有空的一天。"
+  },
+  {
+    "id": "c_moodMaker_pos_06",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}先向其他人打个招呼吧。问问彼此的近况也不错。"
+  },
+  {
+    "id": "c_moodMaker_pos_07",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}先笑着向其他人打个招呼吧。帮大家放松地聊起来。"
+  },
+  {
+    "id": "c_moodMaker_pos_08",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "聊天冷场时，{A}提个新话题吧。问问其他人的想法。"
+  },
+  {
+    "id": "c_breaker_pos_06",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责安排休息时间吧。帮大家按自己舒服的节奏参与聚会。"
+  },
+  {
+    "id": "c_breaker_pos_07",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责安排休息时间吧。一起决定要不要先歇一会儿再继续。"
+  },
+  {
+    "id": "c_breaker_pos_08",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责安排休息时间吧。让想休息的人能自在地说出来。"
+  },
+  {
+    "id": "c_missionPair_pos_01",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}说说彼此第一印象中不错的地方吧。每人只说一点也行。"
+  },
+  {
+    "id": "c_missionPair_pos_02",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}分享一下彼此感谢对方的事吧。各简短地说一件。"
+  },
+  {
+    "id": "c_missionPair_pos_03",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}问{B}一个好奇的问题吧。如果{B}不想回答，跳过也没关系。"
+  },
+  {
+    "id": "c_missionPair_pos_04",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}一起想一句干杯时说的话吧。一句简短的祝福就好。"
+  },
+  {
+    "id": "c_missionPair_spicy_01",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}向{B}提议一句有趣的干杯词吧。如果{B}也愿意，各自拿自己的饮料碰个杯。"
+  },
+  {
+    "id": "c_missionPair_spicy_02",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}和{B}如果愿意，可以互相瞪眼3秒不许笑。先笑的人来提议一个拍照姿势吧。"
+  },
+  {
+    "id": "c_missionPair_spicy_03",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}给{B}想一个对方会喜欢的昵称吧。只有在{B}说喜欢的时候才这么叫。"
+  },
+  {
+    "id": "c_missionRole_pos_01",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来负责拍合照吧。和想入镜的人一起拍张照。"
+  },
+  {
+    "id": "c_missionRole_pos_02",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责留意聚会时间吧。一个话题聊太久时，问问大家要不要换个话题。"
+  },
+  {
+    "id": "c_missionRole_pos_03",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来负责迎接初次来的人吧。先打招呼并问问名字。"
+  },
+  {
+    "id": "c_missionRole_pos_04",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责做聚会记录吧。写下一句大家想记住的话。"
+  },
+  {
+    "id": "c_missionRole_spicy_01",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}提议一样接下来想吃的东西吧。大家都觉得可以就定那个。"
+  },
+  {
+    "id": "c_missionRole_spicy_02",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}在接下来30分钟里，叫每个人时都在名字后面加上敬称吧。不想做的话，跳过也没关系。"
+  },
+  {
+    "id": "c_missionRole_spicy_03",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}为下一个游戏提议一个轻松的小规则吧。参与的人都同意时才算数。"
+  },
+  {
+    "id": "c_bestMatch_pos_12",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}分享一件最近觉得有趣的事吧。也问问对方觉得哪里有趣。"
+  },
+  {
+    "id": "c_bestMatch_pos_13",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}选个想聊的话题吧。不想聊的话题跳过也没关系。"
+  },
+  {
+    "id": "c_bestMatch_pos_14",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}聊聊彼此想说的话吧。对方说话时请听完。"
+  },
+  {
+    "id": "c_bestMatch_pos_15",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}聊聊能让彼此产生共鸣的事吧。不太懂的话就问问意思。"
+  },
+  {
+    "id": "c_bestMatch_pos_16",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}先说说自己想聊的事吧。{B}听的时候有好奇的地方可以问问。"
+  },
+  {
+    "id": "c_seating_pos_11",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}坐旁边吧。选一个想一起聊的话题。"
+  },
+  {
+    "id": "c_seating_pos_12",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{B}坐在{A}对面吧。先互相打个招呼。"
+  },
+  {
+    "id": "c_seating_pos_13",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}并排坐吧。也邀请旁边坐着的人一起聊聊。"
+  },
+  {
+    "id": "c_seating_pos_14",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "在{A}旁边给{B}留个位子吧。也邀请初次来的人一起坐。"
+  },
+  {
+    "id": "c_seating_pos_15",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}坐在同一侧吧。也轮流听听其他人的发言。"
+  },
+  {
+    "id": "c_seating_pos_16",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}坐旁边吧。问问对方想一起聊什么话题。"
+  },
+  {
+    "id": "c_whoPays_pos_11",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}决定要不要先结第一次账吧。{B}决定要不要负责下次的零食费用。"
+  },
+  {
+    "id": "c_whoPays_pos_12",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}商量一下费用怎么分吧。觉得有负担的金额可以直说。"
+  },
+  {
+    "id": "c_whoPays_pos_13",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}决定要不要负责餐费吧。{B}决定要不要负责咖啡费用。"
+  },
+  {
+    "id": "c_whoPays_pos_14",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}一起商量结账方式吧。{B}提议一下下次聚会的地方。"
+  },
+  {
+    "id": "c_whoPays_pos_15",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "选了{A}来负责结账。先和{B}商量好各自付多少吧。"
+  },
+  {
+    "id": "c_whoPays_pos_16",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}决定要不要负责结账吧。{B}决定要不要负责下次聚会的预订。"
+  },
+  {
+    "id": "c_mvp_pos_11",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "契合度总分最高的{A}是MVP。选一件大家能一起分享的事吧。"
+  },
+  {
+    "id": "c_mvp_pos_12",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "契合度总分最高的{A}是MVP。分享一件最近有趣的事吧。"
+  },
+  {
+    "id": "c_mvp_pos_13",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "契合度总分最高的{A}是MVP。也问问其他人的想法吧。"
+  },
+  {
+    "id": "c_mvp_pos_14",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}去跟还没聊上天的人打个招呼吧。留点时间互相认识一下。"
+  },
+  {
+    "id": "c_mvp_pos_15",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "契合度总分最高的{A}是MVP。自在地分享想说的话吧。"
+  },
+  {
+    "id": "c_mvp_pos_16",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "契合度总分最高的{A}是MVP。问问大家想一起玩什么吧。"
+  },
+  {
+    "id": "c_game_pos_11",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来开启第一个游戏吧。先说明一下游戏规则。"
+  },
+  {
+    "id": "c_game_pos_12",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}提议一个游戏里有趣的小互动吧。参与的人都同意就定下来。"
+  },
+  {
+    "id": "c_game_pos_13",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}先抛出一个想聊的话题吧。也问问其他人怎么看。"
+  },
+  {
+    "id": "c_game_pos_14",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "聊天安静下来时，{A}提个新话题吧。问问大家最近有什么开心的事也不错。"
+  },
+  {
+    "id": "c_game_pos_15",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}先问一个简单的问题吧。也把别人的回答听完。"
+  },
+  {
+    "id": "c_game_pos_16",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}先选一个要聊的话题吧。问问大家有没有想说的话。"
+  },
+  {
+    "id": "c_leader_pos_10",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}提议下一个地方吧。确认一下其他人是不是也想去。"
+  },
+  {
+    "id": "c_leader_pos_11",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "不好决定的时候，请{A}整理一下可选项吧。听取大家意见后一起选。"
+  },
+  {
+    "id": "c_leader_pos_12",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来主持聚会吧。把接下来的安排告诉大家。"
+  },
+  {
+    "id": "c_leader_pos_13",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}问问下次聚会的日期吧。找找大家都能聚到一起的日子。"
+  },
+  {
+    "id": "c_leader_pos_14",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}汇总一下目前提到的意见吧。再问问有没有遗漏的想法。"
+  },
+  {
+    "id": "c_leader_pos_15",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来主持聚会吧。不同的意见也请依次听完。"
+  },
+  {
+    "id": "c_leader_pos_16",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "有事情需要决定时，请{A}问问其他人的意见。再把听到的整理出来说说。"
+  },
+  {
+    "id": "c_moodMaker_pos_09",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来当活跃气氛的人吧。提议一个大家都能参与的游戏。"
+  },
+  {
+    "id": "c_moodMaker_pos_10",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来当活跃气氛的人吧。先主动和别人搭话。"
+  },
+  {
+    "id": "c_moodMaker_pos_11",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}提议一个大家一起聊的话题吧。"
+  },
+  {
+    "id": "c_moodMaker_pos_12",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来当活跃气氛的人吧。聊得差不多了，就提议玩个简单的小游戏。"
+  },
+  {
+    "id": "c_moodMaker_pos_13",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}也问问话比较少的人有什么想法吧。对方不想答就耐心等等。"
+  },
+  {
+    "id": "c_moodMaker_pos_14",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}先问一个简单的问题吧。也把其他人的话听完。"
+  },
+  {
+    "id": "c_moodMaker_pos_15",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}笑着向别人打个招呼吧。也问问对方想一起聊什么话题。"
+  },
+  {
+    "id": "c_moodMaker_pos_16",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "聊天冷场时，{A}抛出一个新话题吧。"
+  },
+  {
+    "id": "c_breaker_pos_09",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来负责安排休息时间吧。问问大家是继续活动还是歇一会儿。"
+  },
+  {
+    "id": "c_breaker_pos_10",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来负责安排休息时间吧。问问大家要不要喝点水歇一会儿。"
+  },
+  {
+    "id": "c_breaker_pos_11",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来负责安排休息时间吧。休息时间听完大家意见再定。"
+  },
+  {
+    "id": "c_breaker_pos_12",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}问问有没有人想歇一会儿吧。"
+  },
+  {
+    "id": "c_breaker_pos_13",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "聊得久了，{A}问问大家要不要休息一下吧。"
+  },
+  {
+    "id": "c_breaker_pos_14",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责安排休息时间吧。问问大家下一项活动要不要晚一点开始。"
+  },
+  {
+    "id": "c_breaker_pos_15",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责安排休息时间吧。也听听想休息的人的意见。"
+  },
+  {
+    "id": "c_breaker_pos_16",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责安排休息时间吧。聚会时间长了，问问大家要不要先歇一会儿。"
+  },
+  {
+    "id": "c_missionPair_pos_05",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}各自选一个符合今天心情的表情符号吧。再说说为什么选它。"
+  },
+  {
+    "id": "c_missionPair_pos_06",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}分享一件你们一起经历过的事吧。选一件两个人都觉得方便说的。"
+  },
+  {
+    "id": "c_missionPair_pos_07",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}说说{B}的一个优点吧。具体聊聊觉得哪里好。"
+  },
+  {
+    "id": "c_missionPair_pos_08",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}一起想一句聚会时大家一起喊的口号吧。简短一句话就好。"
+  },
+  {
+    "id": "c_missionPair_pos_09",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}和{B}说说下次想一起做的事吧。一人一件轮流说。"
+  },
+  {
+    "id": "c_missionPair_pos_10",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}说说今天对彼此的新了解吧。各说一点也可以。"
+  },
+  {
+    "id": "c_missionPair_pos_11",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}问问{B}最近最开心的事吧。对方想说多少就听多少。"
+  },
+  {
+    "id": "c_missionPair_pos_12",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}说说刚认识时觉得对方不错的地方吧。也可以聊聊现在新发现的优点。"
+  },
+  {
+    "id": "c_missionPair_pos_13",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}定一件下次聚会要一起做的事吧。选两个人都想做的。"
+  },
+  {
+    "id": "c_missionPair_pos_14",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}说说一件感谢{B}的事吧。告诉对方是什么帮到了你。"
+  },
+  {
+    "id": "c_missionPair_pos_15",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}选一个能代表对方优点的词吧。再说说为什么选这个词。"
+  },
+  {
+    "id": "c_missionPair_pos_16",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}和{B}猜猜对方今天最喜欢的瞬间吧。再互相问问猜对了没有。"
+  },
+  {
+    "id": "c_missionRole_pos_05",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}提议一句干杯词吧。简短的欢迎词也很好。"
+  },
+  {
+    "id": "c_missionRole_pos_06",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来负责拍聚会合照吧。拍之前先问问要入镜的人方便吗。"
+  },
+  {
+    "id": "c_missionRole_pos_07",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}提议一个一起玩的游戏吧。聊得少的时候选个简单游戏。"
+  },
+  {
+    "id": "c_missionRole_pos_08",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}选一首大家一起听的歌吧。也问问其他人想听什么歌。"
+  },
+  {
+    "id": "c_missionRole_pos_09",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}来主持聚会吧。告诉大家接下来做什么。"
+  },
+  {
+    "id": "c_missionRole_pos_10",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}先主动和还没说话的人搭话吧。告诉对方只是听着也没关系。"
+  },
+  {
+    "id": "c_missionRole_pos_11",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责留意聚会时间吧。一个话题聊太久时，问问大家要不要换个话题。"
+  },
+  {
+    "id": "c_missionRole_pos_12",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责做聚会记录吧。写下一句大家想记住的话。"
+  },
+  {
+    "id": "c_missionRole_pos_13",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}给初次见面的人互相介绍一下吧。留出各自说名字的时间。"
+  },
+  {
+    "id": "c_missionRole_pos_14",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责提问吧。冷场时提一个新话题。"
+  },
+  {
+    "id": "c_missionRole_pos_15",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来负责聚会收尾吧。分别前问问大家下次还聚不聚。"
+  },
+  {
+    "id": "c_missionRole_pos_16",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}来引导发言顺序吧。帮想说话的人一人一次轮流说。"
+  }
+]

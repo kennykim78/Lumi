@@ -1,0 +1,105 @@
+{
+  "game": "parts",
+  "buckets": {
+    "label": {
+      "next": 15,
+      "items": [
+        {
+          "n": 1,
+          "key": "turn.count",
+          "text": "{n} / {total}"
+        },
+        {
+          "n": 2,
+          "key": "turn.label",
+          "text": "轮到{name}，第{n}位，共{total}人"
+        },
+        {
+          "n": 3,
+          "key": "receive.vowel",
+          "text": "我是{name}"
+        },
+        {
+          "n": 4,
+          "key": "receive.consonant",
+          "text": "我是{name}"
+        },
+        {
+          "n": 5,
+          "key": "skip",
+          "text": "这一轮我先休息"
+        },
+        {
+          "n": 6,
+          "key": "hold.timed",
+          "text": "不好按的话，打开5秒就收起"
+        },
+        {
+          "n": 7,
+          "key": "hold.done",
+          "text": "看完了"
+        },
+        {
+          "n": 8,
+          "key": "tiles.skip",
+          "text": "跳过这个问题"
+        },
+        {
+          "n": 9,
+          "key": "drum.head",
+          "text": "咚咚咚！"
+        },
+        {
+          "n": 10,
+          "key": "drum.art",
+          "text": "敲鼓等待结果的插画"
+        },
+        {
+          "n": 11,
+          "key": "flip.back",
+          "text": "翻过去的身份牌"
+        },
+        {
+          "n": 12,
+          "key": "flip.open",
+          "text": "一起翻开！"
+        },
+        {
+          "n": 13,
+          "key": "wheel.art",
+          "text": "转盘"
+        },
+        {
+          "n": 14,
+          "key": "resume",
+          "text": "接着玩刚才的游戏"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 5,
+      "items": [
+        {
+          "n": 1,
+          "key": "turn.head",
+          "text": "轮到{name}了"
+        },
+        {
+          "n": 2,
+          "key": "turn.give",
+          "text": "把手机递给对方吧。"
+        },
+        {
+          "n": 3,
+          "key": "hold.press",
+          "text": "请只有{name}长按"
+        },
+        {
+          "n": 4,
+          "key": "flip.head",
+          "text": "大家都出好了！"
+        }
+      ]
+    }
+  }
+}

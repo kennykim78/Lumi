@@ -1,0 +1,203 @@
+{
+  "version": 2,
+  "cards": {
+    "fool": {
+      "name": "The Fool",
+      "upright": "This is a fresh start and an openhearted adventure. Take your first step without fear.",
+      "reversed": "Don't rush. Take a look before you act.",
+      "keywords": [
+        "Beginnings",
+        "Adventure"
+      ]
+    },
+    "magician": {
+      "name": "The Magician",
+      "upright": "It's time to use your talents. Your determination makes things happen.",
+      "reversed": "It's easy to lose focus. Put your energy into one thing.",
+      "keywords": [
+        "Talent",
+        "Determination"
+      ]
+    },
+    "high_priestess": {
+      "name": "The High Priestess",
+      "upright": "Trust your intuition. Listen quietly, and the answer will become clear.",
+      "reversed": "Don't ignore your inner feelings. You'll miss them if you rush.",
+      "keywords": [
+        "Intuition",
+        "Stillness"
+      ]
+    },
+    "empress": {
+      "name": "The Empress",
+      "upright": "This is a time of abundance and care. Sharing your feelings leaves you more fulfilled.",
+      "reversed": "Don't forget to care for yourself, too.",
+      "keywords": [
+        "Abundance",
+        "Care"
+      ]
+    },
+    "emperor": {
+      "name": "The Emperor",
+      "upright": "This is a time for order and leadership. It's a good day to move ahead as planned.",
+      "reversed": "You may need flexibility more than stubbornness.",
+      "keywords": [
+        "Order",
+        "Leadership"
+      ]
+    },
+    "hierophant": {
+      "name": "The Hierophant",
+      "upright": "This is a time for tradition and learning. Asking for advice helps you find a way forward.",
+      "reversed": "It's okay to try your own approach outside the usual rules.",
+      "keywords": [
+        "Learning",
+        "Tradition"
+      ]
+    },
+    "lovers": {
+      "name": "The Lovers",
+      "upright": "This is about relationships and choices. Try following your feelings.",
+      "reversed": "It's easy to misunderstand each other. Talk honestly.",
+      "keywords": [
+        "Relationships",
+        "Choices"
+      ]
+    },
+    "chariot": {
+      "name": "The Chariot",
+      "upright": "Determination brings victory. Keep moving forward steadily.",
+      "reversed": "It's time to check your direction again. Don't let your emotions control you.",
+      "keywords": [
+        "Determination",
+        "Progress"
+      ]
+    },
+    "strength": {
+      "name": "Strength",
+      "upright": "Gentle courage wins. Patience is strength.",
+      "reversed": "Don't push yourself too hard.",
+      "keywords": [
+        "Courage",
+        "Patience"
+      ]
+    },
+    "hermit": {
+      "name": "The Hermit",
+      "upright": "Time alone brings wisdom. Look within yourself.",
+      "reversed": "Today may call for connection rather than isolation.",
+      "keywords": [
+        "Reflection",
+        "Wisdom"
+      ]
+    },
+    "wheel": {
+      "name": "Wheel of Fortune",
+      "upright": "This card represents change. When circumstances change, look for something new you can do.",
+      "reversed": "This card advises you not to rush when things don't go your way. Start by looking at what you can change.",
+      "keywords": [
+        "Change",
+        "Transition"
+      ]
+    },
+    "justice": {
+      "name": "Justice",
+      "upright": "This is about balance and fairness. Cause and effect become clear today.",
+      "reversed": "Hold off on making a hasty judgment.",
+      "keywords": [
+        "Balance",
+        "Fairness"
+      ]
+    },
+    "hanged_man": {
+      "name": "The Hanged Man",
+      "upright": "Pausing for a moment gives you a new perspective.",
+      "reversed": "It's time to let go of what you've been holding on to.",
+      "keywords": [
+        "Pause",
+        "Perspective"
+      ]
+    },
+    "death": {
+      "name": "Death",
+      "upright": "An ending is a new beginning. Accept the change.",
+      "reversed": "Are you putting something off because you're afraid of change?",
+      "keywords": [
+        "Endings",
+        "Renewal"
+      ]
+    },
+    "temperance": {
+      "name": "Temperance",
+      "upright": "This is about harmony and balance. It's a good day to take your time.",
+      "reversed": "Wanting too much upsets the balance.",
+      "keywords": [
+        "Harmony",
+        "Balance"
+      ]
+    },
+    "devil": {
+      "name": "The Devil",
+      "upright": "It's time to notice what's restricting you. Look at what's holding you back.",
+      "reversed": "Today brings you the courage to break free.",
+      "keywords": [
+        "Awareness",
+        "Freedom"
+      ]
+    },
+    "tower": {
+      "name": "The Tower",
+      "upright": "An unexpected change is here. Even if it shakes you, you'll become stronger.",
+      "reversed": "The crisis passes, and stability returns.",
+      "keywords": [
+        "Upheaval",
+        "Rebuilding"
+      ]
+    },
+    "star": {
+      "name": "The Star",
+      "upright": "This is a time for hope and healing. Your heart feels lighter today.",
+      "reversed": "Care for your tired heart first.",
+      "keywords": [
+        "Hope",
+        "Recovery"
+      ]
+    },
+    "moon": {
+      "name": "The Moon",
+      "upright": "This is a time for intuition and imagination. Trust your instincts amid uncertainty.",
+      "reversed": "Misunderstandings clear up, and things become clearer.",
+      "keywords": [
+        "Intuition",
+        "Imagination"
+      ]
+    },
+    "sun": {
+      "name": "The Sun",
+      "upright": "This is a time of joy and energy. Whatever you do goes well today.",
+      "reversed": "Don't miss the little joys.",
+      "keywords": [
+        "Joy",
+        "Energy"
+      ]
+    },
+    "judgement": {
+      "name": "Judgment",
+      "upright": "It's time to decide and reorganize. You're ready to move a step forward.",
+      "reversed": "Don't blame yourself too much for the past.",
+      "keywords": [
+        "Decision",
+        "Reorganizing"
+      ]
+    },
+    "world": {
+      "name": "The World",
+      "upright": "This is a time of completion and achievement. A cycle ends well.",
+      "reversed": "One last step remains. Keep going a little longer.",
+      "keywords": [
+        "Completion",
+        "Achievement"
+      ]
+    }
+  }
+}

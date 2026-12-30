@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "dominant": {
+    "wood": [
+      "Wood energy is strong. You have a strong drive to move forward and a strong desire to grow.",
+      "Your Saju has plenty of wood. You have the ability to start and develop new things.",
+      "Your energy for growing upward is strong, like a tree in spring. You tend not to put off what you want to do.",
+      "Wood makes up a relatively large share of your Saju. This is interpreted as a tendency to actively start new things.",
+      "Wood makes up a relatively large share of your Saju. This is interpreted as a tendency to steadily follow through on your intentions.",
+      "Like a sprout pushing through soil, wood energy helps you grow through difficulties.",
+      "Wood is prominent in you. Your desire to learn and grow tends to come first.",
+      "Wood's tendency to reach outward is clear in you. Moving forward suits you better than staying where things have stalled."
+    ],
+    "fire": [
+      "Fire energy is strong. Your enthusiasm and expressiveness lift the mood around you.",
+      "Your Saju has plenty of fire. You are warmhearted and have a way of drawing people to you.",
+      "The bright energy of fire stands out. You tend to be honest about your feelings and deeply absorbed in the moment.",
+      "Fire makes up a relatively large share of your Saju. This is interpreted as a tendency to participate actively in things you enjoy.",
+      "Your fire burns strongly. When something moves you, you get involved without hesitation.",
+      "The brightly burning energy of fire stands out. People feel happier just being around you.",
+      "Fire makes up a relatively large share of your Saju. This is interpreted as a tendency to encourage people.",
+      "Fire's quickly spreading nature is clear in you. Your ability to become absorbed in the moment is exceptional."
+    ],
+    "earth": [
+      "Earth energy is strong. You are dependable and steady, with an ability to accept people.",
+      "Your Saju has plenty of earth. You are steady within yourself, and people around you rely on you.",
+      "Earth makes up a relatively large share of your Saju. This is interpreted as a tendency to maintain relationships steadily without rushing.",
+      "Your earth energy is strong and easygoing, like the land itself. You bring balance to any situation.",
+      "Your earth energy has a reassuring steadiness. You help keep things steady even in uncertain situations.",
+      "Your earth energy is strong, like a wide-open field. You are generous enough to accept people without picking and choosing.",
+      "Earth makes up a relatively large share of your Saju. This is interpreted as a tendency to keep promises well.",
+      "Earth's accepting nature stands out. You stay by someone's side for a long time without rushing."
+    ],
+    "metal": [
+      "Metal energy is strong. You are decisive, have clear principles, and finish things neatly.",
+      "Metal makes up a relatively large share of your Saju. This is interpreted as a tendency to make clear judgments and finish tasks.",
+      "Metal makes up a relatively large share of your Saju. This is interpreted as a tendency to keep the standards you've set for yourself.",
+      "Your metal energy is strong and finely sharpened. Even in complicated situations, you identify the essentials and sort things out.",
+      "Your metal has a sharp edge. You have clear standards for distinguishing right from wrong.",
+      "Your metal energy is strong, like a well-sharpened blade. You know how to make a clean break when necessary.",
+      "Metal is dominant in your Saju. You have the ability to organize what is scattered and bring things to completion.",
+      "Metal makes up a relatively large share of your Saju. This is interpreted as a tendency not to change your principles easily."
+    ],
+    "water": [
+      "Water energy is strong. You are flexible and thoughtful, with a good sense of what's happening around you.",
+      "Water makes up a relatively large share of your Saju. This is interpreted as a tendency to change your approach to suit the situation.",
+      "Water makes up a relatively large share of your Saju. This is interpreted as a tendency to consider several things before speaking.",
+      "Your water energy is strong and flowing. You fit naturally into any setting.",
+      "Your water has exceptional depth. Even when you don't show it, you consider many things privately.",
+      "Your water energy is strong and flexible, like a waterway. You have the wisdom to find another way when something blocks you.",
+      "Water makes up a relatively large share of your Saju. This is interpreted as a tendency to observe people and situations closely.",
+      "Water's nature stands out in you, like a calm lake. You fit naturally into any setting."
+    ]
+  },
+  "lacking": {
+    "wood": [
+      "Wood energy is relatively weak. Try making a conscious effort to find the courage to start something new.",
+      "Your Saju is a little short on wood. Today, try taking a small first step you've been putting off.",
+      "Wood's vitality is relatively faint. Keeping greenery nearby or making a small plan brings balance.",
+      "You could use more of wood's forward drive. Today, start one thing you've wanted to do, just for yourself.",
+      "Wood energy is faint. Today, try making a small start on learning something you've been putting off.",
+      "You could use more wood to help you grow. Keeping green plants nearby brings back a sense of vitality.",
+      "Wood is relatively weak. Practicing setting a small goal and taking one step helps.",
+      "You're short on wood, the element of growth. Putting yourself in a setting with fresh stimulation brings balance."
+    ],
+    "fire": [
+      "Fire energy is relatively weak. Make time today to express your feelings and bring in some energy.",
+      "Your Saju is a little short on fire. Finding warmth in things you enjoy brings balance.",
+      "Fire's warmth is relatively faint. Spending time with people warms your energy.",
+      "You could use more of fire's bright energy. Today, say aloud something you've kept inside.",
+      "Fire's warmth is faint. Today, be the first to check in with someone you like.",
+      "You could use more bright fire. A small habit of expressing your feelings warms your energy.",
+      "Fire is relatively weak. Getting some sunlight or joining a lively gathering would be good.",
+      "You're short on fire, the element of expression. Writing one sentence about feelings you've kept hidden makes you feel lighter."
+    ],
+    "earth": [
+      "Earth energy is relatively weak. Finding stability through routine and rest would be good.",
+      "Your Saju is a little short on earth. A regular daily routine helps you feel steadier.",
+      "Earth's stability is relatively faint. Tidying the space around you helps your mind settle, too.",
+      "You could use more of earth's dependable energy. Today, comfort yourself by keeping one regular routine.",
+      "Earth's stability is faint. Today, keep regular bedtimes and mealtimes.",
+      "You could use more dependable earth. Organizing your surroundings helps you feel steady inside, too.",
+      "Earth is relatively weak. Reducing an overly demanding schedule and making time to rest restores balance.",
+      "You're short on earth, the element of stability. Spending time in a familiar place comforts you."
+    ],
+    "metal": [
+      "Metal energy is relatively weak. A habit of finishing and organizing things gives you strength.",
+      "Your Saju is a little short on metal. Today, try bringing one thing fully to completion.",
+      "Metal's firmness is relatively faint. Making one decision you've been putting off today will leave you feeling relieved.",
+      "You could use more of metal's ability to finish things and make a clean break. Even a little tidying around you leaves you feeling refreshed.",
+      "Metal's firmness is faint. Today, make one firm decision you've been putting off.",
+      "You could use more metal to help you finish things and make a clean break. Clearing out accumulated belongings one at a time makes you feel lighter, too.",
+      "Metal is relatively weak. Setting priorities and focusing on one thing gives you strength.",
+      "You're short on metal, the element of organization. Write a list of today's tasks and cross them off one at a time."
+    ],
+    "water": [
+      "Water energy is relatively weak. Pause for a moment and try being more flexible.",
+      "Water makes up a relatively small share of your Saju. Today, take time to think without rushing.",
+      "Water's flexibility is relatively faint. Loosening your usual structure for a while reveals another way.",
+      "You could use more of water's flowing energy. Today, loosen your plans a little and let your mind rest.",
+      "Water's flexibility is faint. Today, try allowing a little more flexibility in your plans.",
+      "You could use more flowing water. Give yourself room to go along with the situation without rushing.",
+      "Water is relatively weak. Taking a short pause, such as a break for a glass of water, helps.",
+      "You're short on water, the element of wisdom. Putting off a conclusion and sleeping on it makes the answer clearer."
+    ]
+  }
+}

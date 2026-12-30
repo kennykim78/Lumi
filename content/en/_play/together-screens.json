@@ -1,0 +1,365 @@
+{
+  "game": "together-screens",
+  "buckets": {
+    "label": {
+      "next": 52,
+      "items": [
+        {
+          "n": 33,
+          "key": "tie.split",
+          "text": "You two have different ideas."
+        },
+        {
+          "n": 32,
+          "key": "noun.end",
+          "text": ""
+        },
+        {
+          "n": 29,
+          "key": "vs",
+          "text": "VS"
+        },
+        {
+          "n": 30,
+          "key": "names.honored",
+          "text": ", "
+        },
+        {
+          "n": 34,
+          "key": "names.and.vowel",
+          "text": "{a} and {b}"
+        },
+        {
+          "n": 1,
+          "key": "title",
+          "text": "Decide what to do together"
+        },
+        {
+          "n": 2,
+          "key": "count",
+          "text": "{n} people"
+        },
+        {
+          "n": 3,
+          "key": "start.button",
+          "text": "Draw four cards!"
+        },
+        {
+          "n": 4,
+          "key": "how.button",
+          "text": "See how to play"
+        },
+        {
+          "n": 5,
+          "key": "how",
+          "text": "How to play"
+        },
+        {
+          "n": 6,
+          "key": "how.done",
+          "text": "Got it"
+        },
+        {
+          "n": 7,
+          "key": "kind.do",
+          "text": "Activity"
+        },
+        {
+          "n": 8,
+          "key": "kind.where",
+          "text": "Place"
+        },
+        {
+          "n": 9,
+          "key": "kind.how",
+          "text": "Style"
+        },
+        {
+          "n": 10,
+          "key": "kind.what",
+          "text": "Action"
+        },
+        {
+          "n": 11,
+          "key": "veto",
+          "text": "Drop it!"
+        },
+        {
+          "n": 12,
+          "key": "pick.button",
+          "text": "Submit secretly!"
+        },
+        {
+          "n": 13,
+          "key": "final.go",
+          "text": "Go to the final!"
+        },
+        {
+          "n": 14,
+          "key": "two",
+          "text": "Two votes"
+        },
+        {
+          "n": 15,
+          "key": "either",
+          "text": "Either is fine"
+        },
+        {
+          "n": 16,
+          "key": "votes",
+          "text": "{n} votes"
+        },
+        {
+          "n": 17,
+          "key": "roles.button",
+          "text": "Assign our roles!"
+        },
+        {
+          "n": 18,
+          "key": "promise.button",
+          "text": "See our plan card!"
+        },
+        {
+          "n": 19,
+          "key": "promise.small",
+          "text": "Our plan"
+        },
+        {
+          "n": 20,
+          "key": "role.guide",
+          "text": "Guide"
+        },
+        {
+          "n": 21,
+          "key": "role.mood",
+          "text": "Mood"
+        },
+        {
+          "n": 22,
+          "key": "role.seats",
+          "text": "Save seats"
+        },
+        {
+          "n": 23,
+          "key": "pair.button",
+          "text": "See our compatibility!"
+        },
+        {
+          "n": 24,
+          "key": "sum.title",
+          "text": "Results at a glance"
+        },
+        {
+          "n": 25,
+          "key": "sum.how",
+          "text": "How did we decide?"
+        },
+        {
+          "n": 26,
+          "key": "sum.turned",
+          "text": "Who turned the final around"
+        },
+        {
+          "n": 27,
+          "key": "sum.done",
+          "text": "Let's agree on this!"
+        },
+        {
+          "n": 28,
+          "key": "sum.other",
+          "text": "Decide something else"
+        },
+        {
+          "n": 35,
+          "key": "names.and.consonant",
+          "text": "{a} and {b}"
+        },
+        {
+          "n": 36,
+          "key": "pick.head",
+          "text": "Pick one you want to do\nand one you want to drop!"
+        },
+        {
+          "n": 37,
+          "key": "drop.head",
+          "text": "{card} is out!"
+        },
+        {
+          "n": 38,
+          "key": "drop.double",
+          "text": "{names}, you get two votes in the final!"
+        },
+        {
+          "n": 39,
+          "key": "num.1",
+          "text": "one"
+        },
+        {
+          "n": 40,
+          "key": "num.2",
+          "text": "two"
+        },
+        {
+          "n": 41,
+          "key": "num.3",
+          "text": "three"
+        },
+        {
+          "n": 42,
+          "key": "num.4",
+          "text": "four"
+        },
+        {
+          "n": 43,
+          "key": "num.5",
+          "text": "five"
+        },
+        {
+          "n": 44,
+          "key": "num.6",
+          "text": "six"
+        },
+        {
+          "n": 45,
+          "key": "num.7",
+          "text": "seven"
+        },
+        {
+          "n": 46,
+          "key": "num.8",
+          "text": "eight"
+        },
+        {
+          "n": 47,
+          "key": "roles.guide",
+          "text": "{name} is the guide."
+        },
+        {
+          "n": 48,
+          "key": "roles.mood",
+          "text": "{name} is in charge of the mood."
+        },
+        {
+          "n": 49,
+          "key": "roles.seats",
+          "text": "The two with the best compatibility"
+        },
+        {
+          "n": 50,
+          "key": "promise.head",
+          "text": "{card}!"
+        },
+        {
+          "n": 51,
+          "key": "sum.two",
+          "text": "{names}'s two votes"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 29,
+      "items": [
+        {
+          "n": 1,
+          "key": "start.head",
+          "text": "What should we do next?"
+        },
+        {
+          "n": 2,
+          "key": "start.sub",
+          "text": "You'll get a mix of activities, places, and actions."
+        },
+        {
+          "n": 3,
+          "key": "how.pick",
+          "text": "Secretly choose one card you want to do and one to drop."
+        },
+        {
+          "n": 4,
+          "key": "how.drop",
+          "text": "The card with the most \"Drop it\" votes is eliminated."
+        },
+        {
+          "n": 5,
+          "key": "how.final",
+          "text": "The two remaining cards go to the final."
+        },
+        {
+          "n": 6,
+          "key": "how.double",
+          "text": "If your card was eliminated, you get two votes in the final!"
+        },
+        {
+          "n": 9,
+          "key": "drop.sub",
+          "text": "{n} people voted to drop it."
+        },
+        {
+          "n": 11,
+          "key": "final.head",
+          "text": "It's the final choice."
+        },
+        {
+          "n": 12,
+          "key": "reveal.turned",
+          "text": "{names} turned it around!"
+        },
+        {
+          "n": 13,
+          "key": "reveal.head",
+          "text": "It's decided!"
+        },
+        {
+          "n": 14,
+          "key": "reveal.pair",
+          "text": "The two of you chose!"
+        },
+        {
+          "n": 15,
+          "key": "reveal.wheel",
+          "text": "The spinner chose!"
+        },
+        {
+          "n": 16,
+          "key": "reveal.noun",
+          "text": "You chose {card}."
+        },
+        {
+          "n": 17,
+          "key": "reveal.said",
+          "text": "\"{card}\" is your choice."
+        },
+        {
+          "n": 18,
+          "key": "tie.head",
+          "text": "It's an exact tie!"
+        },
+        {
+          "n": 19,
+          "key": "tie.sub",
+          "text": "The two with the best compatibility get to choose."
+        },
+        {
+          "n": 20,
+          "key": "roles.head",
+          "text": "Your roles are decided, too!"
+        },
+        {
+          "n": 22,
+          "key": "roles.guide.sub",
+          "text": "Please find the way."
+        },
+        {
+          "n": 24,
+          "key": "roles.mood.sub",
+          "text": "Please choose the music."
+        },
+        {
+          "n": 26,
+          "key": "roles.seats.sub",
+          "text": "Please go ahead and save seats."
+        }
+      ]
+    }
+  }
+}

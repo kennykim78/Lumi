@@ -1,0 +1,350 @@
+{
+  "game": "ending",
+  "buckets": {
+    "label": {
+      "next": 33,
+      "items": [
+        {
+          "n": 1,
+          "key": "pick.title",
+          "text": "みんなで見る相性"
+        },
+        {
+          "n": 2,
+          "key": "person.title",
+          "text": "{name}さんの相性"
+        },
+        {
+          "n": 3,
+          "key": "pair.title",
+          "text": "2人の相性"
+        },
+        {
+          "n": 4,
+          "key": "secret.title",
+          "text": "1人で見る相性"
+        },
+        {
+          "n": 5,
+          "key": "sum.title",
+          "text": "ひと目でわかる結果"
+        },
+        {
+          "n": 6,
+          "key": "people",
+          "text": "{n}人"
+        },
+        {
+          "n": 7,
+          "key": "dots",
+          "text": "{total}枚中{n}枚目"
+        },
+        {
+          "n": 8,
+          "key": "whos",
+          "text": "{name}さんの結果"
+        },
+        {
+          "n": 9,
+          "key": "group.sub",
+          "text": "{name}さんとこの集まり"
+        },
+        {
+          "n": 10,
+          "key": "neighbour.sub",
+          "text": "隣に座った{name}さん"
+        },
+        {
+          "n": 11,
+          "key": "best.sub",
+          "text": "いちばん相性が良い人"
+        },
+        {
+          "n": 12,
+          "key": "fortune.sub",
+          "text": "今日の運勢ひとこと"
+        },
+        {
+          "n": 13,
+          "key": "duo.relation.sub",
+          "text": "四柱推命で見る2人"
+        },
+        {
+          "n": 14,
+          "key": "duo.fortune.sub",
+          "text": "{name}さんの今日の運勢ひとこと"
+        },
+        {
+          "n": 15,
+          "key": "box.saju",
+          "text": "四柱推命で見るみんなの仲"
+        },
+        {
+          "n": 16,
+          "key": "box.fortune",
+          "text": "今日の運勢"
+        },
+        {
+          "n": 17,
+          "key": "fortune.do",
+          "text": "今日してみると良いこと"
+        },
+        {
+          "n": 18,
+          "key": "lucky.color",
+          "text": "ラッキーカラー"
+        },
+        {
+          "n": 19,
+          "key": "lucky.number",
+          "text": "ラッキーナンバー"
+        },
+        {
+          "n": 20,
+          "key": "next.card",
+          "text": "次のページを見る"
+        },
+        {
+          "n": 21,
+          "key": "next.sum",
+          "text": "結果をひと目で見る！"
+        },
+        {
+          "n": 22,
+          "key": "again",
+          "text": "もう一度やる"
+        },
+        {
+          "n": 23,
+          "key": "birthday.add",
+          "text": "誕生日を入力する"
+        },
+        {
+          "n": 24,
+          "key": "birthday.next",
+          "text": "次の人に進む"
+        },
+        {
+          "n": 25,
+          "key": "pick.head",
+          "text": "誰の相性から見ますか？"
+        },
+        {
+          "n": 26,
+          "key": "secret.open",
+          "text": "しーっ！1人だけで見られるものがもう1つあります"
+        },
+        {
+          "n": 27,
+          "key": "secret.sum",
+          "text": "{name}さんだけ長押ししてください。"
+        },
+        {
+          "n": 28,
+          "key": "birthday.head",
+          "text": "誕生日を入れるだけですぐ開きます"
+        },
+        {
+          "n": 29,
+          "key": "best.pair",
+          "text": "いちばん相性が良い2人"
+        },
+        {
+          "n": 30,
+          "key": "group.all",
+          "text": "この集まり"
+        },
+        {
+          "n": 31,
+          "key": "doubt.head",
+          "text": "いちばん疑った{name}さん"
+        },
+        {
+          "n": 32,
+          "key": "far.head",
+          "text": "いちばん遠くまで刺した{name}さん"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 36,
+      "items": [
+        {
+          "n": 1,
+          "key": "role.mvp",
+          "text": "誰とでも幅広く合うタイプです"
+        },
+        {
+          "n": 2,
+          "key": "role.leader",
+          "text": "集まりを先頭に立って引っ張るタイプです"
+        },
+        {
+          "n": 3,
+          "key": "role.moodMaker",
+          "text": "場を盛り上げてくれるタイプです"
+        },
+        {
+          "n": 4,
+          "key": "role.breaker",
+          "text": "みんなとバランスよく馴染みます"
+        },
+        {
+          "n": 5,
+          "key": "role.wood",
+          "text": "新しいことを先に始めるタイプです"
+        },
+        {
+          "n": 6,
+          "key": "role.fire",
+          "text": "楽しみながら積極的に動くタイプです"
+        },
+        {
+          "n": 7,
+          "key": "role.earth",
+          "text": "そばで気軽にサポートするタイプです"
+        },
+        {
+          "n": 8,
+          "key": "role.metal",
+          "text": "丁寧に気を配るタイプです"
+        },
+        {
+          "n": 9,
+          "key": "role.water",
+          "text": "周りをよく見ているタイプです"
+        },
+        {
+          "n": 10,
+          "key": "close.generate",
+          "text": "お互いに応援し合える間柄です"
+        },
+        {
+          "n": 11,
+          "key": "close.same",
+          "text": "似ているところが多いタイプです"
+        },
+        {
+          "n": 12,
+          "key": "close.control",
+          "text": "お互いの違うところを補い合うタイプです"
+        },
+        {
+          "n": 13,
+          "key": "close.neutral",
+          "text": "話すほどにお互いを知っていけます"
+        },
+        {
+          "n": 14,
+          "key": "note.generate",
+          "text": "新しいことを始めるときに特に良いです。"
+        },
+        {
+          "n": 15,
+          "key": "note.same",
+          "text": "一緒に話す話題を見つけやすいです。"
+        },
+        {
+          "n": 16,
+          "key": "note.control",
+          "text": "違うところを知っていくと役に立ちます。"
+        },
+        {
+          "n": 17,
+          "key": "note.neutral",
+          "text": "お互いの話を聞くとさらに良いです。"
+        },
+        {
+          "n": 18,
+          "key": "best.toMe",
+          "text": "{name}さんが力を貸してくれます"
+        },
+        {
+          "n": 19,
+          "key": "best.fromMe",
+          "text": "{name}さんの力になってくれます"
+        },
+        {
+          "n": 20,
+          "key": "best.same",
+          "text": "{name}さんと似ているところが多いです"
+        },
+        {
+          "n": 21,
+          "key": "best.control",
+          "text": "{name}さんとお互いに気遣い合います"
+        },
+        {
+          "n": 22,
+          "key": "best.neutral",
+          "text": "{name}さんと気楽に過ごせます"
+        },
+        {
+          "n": 23,
+          "key": "duo.feed",
+          "text": "{from}さんが{to}さんに力を貸してくれます"
+        },
+        {
+          "n": 24,
+          "key": "duo.same",
+          "text": "{from}さんと{to}さんは似ているところが多いです"
+        },
+        {
+          "n": 25,
+          "key": "duo.control",
+          "text": "{from}さんと{to}さんはお互いに気遣い合います"
+        },
+        {
+          "n": 26,
+          "key": "duo.neutral",
+          "text": "{from}さんと{to}さんは気楽に過ごせます"
+        },
+        {
+          "n": 27,
+          "key": "duo.snack",
+          "text": "今日のおやつは{name}さんのおごりです。"
+        },
+        {
+          "n": 28,
+          "key": "duo.share",
+          "text": "今日のおやつは仲良く分けて食べましょう。"
+        },
+        {
+          "n": 29,
+          "key": "distance.head",
+          "text": "{name}さんとお菓子は分けて食べないでください"
+        },
+        {
+          "n": 30,
+          "key": "distance.text",
+          "text": "今日は少し距離を置くと気楽です。"
+        },
+        {
+          "n": 31,
+          "key": "tie.toMe",
+          "text": "力を貸してくれる人です"
+        },
+        {
+          "n": 32,
+          "key": "tie.fromMe",
+          "text": "力になってあげたい人です"
+        },
+        {
+          "n": 33,
+          "key": "tie.same",
+          "text": "似ているところが多い間柄です"
+        },
+        {
+          "n": 34,
+          "key": "tie.control",
+          "text": "違うところもありますが助け合える間柄です"
+        },
+        {
+          "n": 35,
+          "key": "tie.neutral",
+          "text": "気楽に付き合えるタイプです"
+        }
+      ]
+    }
+  }
+}

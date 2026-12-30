@@ -1,0 +1,13 @@
+{
+  "toneQuestion": "どんな話し方で聞きますか？",
+  "tone.gentle.label": "やさしく",
+  "tone.honest.label": "率直に",
+  "tone.short.label": "短く",
+  "tone.gentle.last": "急がなくても大丈夫です。できる分だけやってみてください。",
+  "tone.honest.last": "今日やることは1つです。先延ばしにせず、今日中にやってみてください。",
+  "tone.short.last": "忙しいときは、ここまで読むだけでも大丈夫です。",
+  "meaning": "どういう意味か見てみる",
+  "will": "今日やってみる",
+  "willDone": "今日やることに決めました。",
+  "again": "別の悩みでもう一度読む"
+}

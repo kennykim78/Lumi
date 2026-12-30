@@ -1,0 +1,290 @@
+{
+  "game": "lobby",
+  "buckets": {
+    "label": {
+      "next": 43,
+      "items": [
+        {
+          "n": 1,
+          "key": "back",
+          "text": "返回"
+        },
+        {
+          "n": 2,
+          "key": "title",
+          "text": "聚会游戏"
+        },
+        {
+          "n": 3,
+          "key": "people",
+          "text": "{n}人"
+        },
+        {
+          "n": 4,
+          "key": "range",
+          "text": "{min}~{max}人"
+        },
+        {
+          "n": 5,
+          "key": "own",
+          "text": "各自"
+        },
+        {
+          "n": 6,
+          "key": "tier.short",
+          "text": "3分钟小游戏"
+        },
+        {
+          "n": 7,
+          "key": "game.bomb",
+          "text": "真心话炸弹"
+        },
+        {
+          "n": 8,
+          "key": "game.mafia",
+          "text": "我心中的狼人"
+        },
+        {
+          "n": 9,
+          "key": "game.idealType",
+          "text": "大家都是理想型"
+        },
+        {
+          "n": 10,
+          "key": "game.noticeCard",
+          "text": "默契一张牌"
+        },
+        {
+          "n": 11,
+          "key": "game.mindGauge",
+          "text": "心意刻度"
+        },
+        {
+          "n": 12,
+          "key": "game.surpriseBox",
+          "text": "惊喜盲盒"
+        },
+        {
+          "n": 13,
+          "key": "game.balloon",
+          "text": "气球吹多大"
+        },
+        {
+          "n": 14,
+          "key": "game.mindMatch",
+          "text": "猜猜我的心"
+        },
+        {
+          "n": 15,
+          "key": "game.decide",
+          "text": "决定一起做什么"
+        },
+        {
+          "n": 16,
+          "key": "phones.one",
+          "text": "大家轮流用一部手机"
+        },
+        {
+          "n": 17,
+          "key": "phones.each",
+          "text": "大家各自用自己的手机"
+        },
+        {
+          "n": 18,
+          "key": "seats.number",
+          "text": "{n}次"
+        },
+        {
+          "n": 19,
+          "key": "seats.confirm",
+          "text": "这个顺序对"
+        },
+        {
+          "n": 20,
+          "key": "seats.again",
+          "text": "重新点选"
+        },
+        {
+          "n": 21,
+          "key": "mood.fun",
+          "text": "轻松"
+        },
+        {
+          "n": 22,
+          "key": "mood.tease",
+          "text": "打趣"
+        },
+        {
+          "n": 23,
+          "key": "mood.heart",
+          "text": "真心话"
+        },
+        {
+          "n": 24,
+          "key": "mood.auto",
+          "text": "让Yeona来选"
+        },
+        {
+          "n": 25,
+          "key": "close",
+          "text": "死党模式"
+        },
+        {
+          "n": 26,
+          "key": "own.invite",
+          "text": "邀请朋友"
+        },
+        {
+          "n": 27,
+          "key": "own.other",
+          "text": "去选其他游戏"
+        },
+        {
+          "n": 28,
+          "key": "line.bomb",
+          "text": "拿在手里会砰！"
+        },
+        {
+          "n": 29,
+          "key": "line.mafia",
+          "text": "凶手就在这里面"
+        },
+        {
+          "n": 30,
+          "key": "line.idealType",
+          "text": "我的理想型是谁？"
+        },
+        {
+          "n": 31,
+          "key": "line.noticeCard",
+          "text": "撞牌就两人都出局！"
+        },
+        {
+          "n": 32,
+          "key": "line.mindGauge",
+          "text": "我的心意到哪儿了？"
+        },
+        {
+          "n": 33,
+          "key": "line.surpriseBox",
+          "text": "是礼物，还是惊喜？"
+        },
+        {
+          "n": 34,
+          "key": "line.balloon",
+          "text": "继续，还是停下？"
+        },
+        {
+          "n": 35,
+          "key": "line.mindMatch",
+          "text": "我们合得来吗？"
+        },
+        {
+          "n": 36,
+          "key": "line.decide",
+          "text": "接下来做什么好呢？"
+        },
+        {
+          "n": 37,
+          "key": "enter",
+          "text": "我去选游戏！"
+        },
+        {
+          "n": 38,
+          "key": "who.head",
+          "text": "谁来玩？"
+        },
+        {
+          "n": 39,
+          "key": "who.go",
+          "text": "就这{n}个人玩"
+        },
+        {
+          "n": 40,
+          "key": "who.more",
+          "text": "请再选{n}个人"
+        },
+        {
+          "n": 41,
+          "key": "who.less",
+          "text": "请减少{n}个人"
+        },
+        {
+          "n": 42,
+          "key": "who.tag",
+          "text": "已从{max}人中选出{n}人"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 14,
+      "items": [
+        {
+          "n": 11,
+          "key": "who.tap",
+          "text": "{min}到{max}人可以一起玩。\n请按入座顺序依次点击。"
+        },
+        {
+          "n": 12,
+          "key": "who.full",
+          "text": "人已选满。想更换的话，点一下已选的人就能取消。"
+        },
+        {
+          "n": 13,
+          "key": "who.drop",
+          "text": "{min}到{max}人可以一起玩。\n请点击要休息的人取消选择。"
+        },
+        {
+          "n": 1,
+          "key": "list.head",
+          "text": "想玩什么游戏？"
+        },
+        {
+          "n": 2,
+          "key": "limit.min",
+          "text": "最少{n}人可玩"
+        },
+        {
+          "n": 3,
+          "key": "limit.max",
+          "text": "最多{n}人可玩"
+        },
+        {
+          "n": 4,
+          "key": "phones.head",
+          "text": "手机怎么用？"
+        },
+        {
+          "n": 5,
+          "key": "seats.head",
+          "text": "请按入座顺序依次点击"
+        },
+        {
+          "n": 6,
+          "key": "mood.head",
+          "text": "想选什么氛围？"
+        },
+        {
+          "n": 7,
+          "key": "own.head",
+          "text": "每人需要一部手机"
+        },
+        {
+          "n": 8,
+          "key": "own.text",
+          "text": "大家同时按下才好玩。"
+        },
+        {
+          "n": 9,
+          "key": "failed.head",
+          "text": "未能加载游戏"
+        },
+        {
+          "n": 10,
+          "key": "failed.text",
+          "text": "请检查网络连接后重试。"
+        }
+      ]
+    }
+  }
+}

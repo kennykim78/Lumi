@@ -1,0 +1,2732 @@
+[
+  {
+    "id": "f_overall_good_general_01",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "工作运势顺遂，想做的事能按时理顺。先从一件一直拖着的事开始吧。"
+  },
+  {
+    "id": "f_overall_good_general_02",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "财运和人际关系都不错，机会会通过人找上门。把说好要见面的约会定在今天吧。"
+  },
+  {
+    "id": "f_overall_good_general_03",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "文书运不错，拖着的决定能顺畅理清。犹豫不决的选择，今天就定下来吧。"
+  },
+  {
+    "id": "f_overall_good_general_04",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "好久没联系的关系会重新拉近。先主动问候一声吧。"
+  },
+  {
+    "id": "f_overall_mid_general_01",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "没有大起大落、平平稳稳的一天。别硬撑，保持好自己的节奏。"
+  },
+  {
+    "id": "f_overall_mid_general_02",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "没什么特别、简简单单的一天。在熟悉的事里找一点小满足吧。"
+  },
+  {
+    "id": "f_overall_mid_general_03",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "安安静静往前走的一天。不着急，也能把该做的做好。"
+  },
+  {
+    "id": "f_overall_mid_general_04",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "没有大变化但很安稳的一天。专注做好一件事就够了。"
+  },
+  {
+    "id": "f_overall_caution_general_01",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "急躁容易出错的一天。放慢半拍慢慢来吧。"
+  },
+  {
+    "id": "f_overall_caution_general_02",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "事情可能会和预想的不太一样。计划里多留一点余地吧。"
+  },
+  {
+    "id": "f_overall_caution_general_03",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "心里容易忙乱的一天。先抓好最重要的一件事吧。"
+  },
+  {
+    "id": "f_overall_caution_general_04",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "小失误容易显眼的一天。重要的事再多检查一遍。"
+  },
+  {
+    "id": "f_work_good_general_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "手头的事进展顺利。拖着的决定今天也可以拍板了。"
+  },
+  {
+    "id": "f_work_good_general_02",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "今天很适合专注。先从难一点的事入手吧。"
+  },
+  {
+    "id": "f_work_good_general_03",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "身边的人帮得上忙。需要协作的事今天就推进吧。"
+  },
+  {
+    "id": "f_work_good_general_04",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "付出多少就能得到多少认可。不妨坦坦荡荡地展示自己的成果。"
+  },
+  {
+    "id": "f_work_mid_general_01",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "比起求大变化，今天把精力放在收尾上会很清爽。"
+  },
+  {
+    "id": "f_work_mid_general_02",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "工作平稳推进的一天。把手头铺开的事一件件整理好吧。"
+  },
+  {
+    "id": "f_work_mid_general_03",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "今天准确性比速度更重要。别急，细心一点照顾周全。"
+  },
+  {
+    "id": "f_work_mid_general_04",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "稳稳往前推进的一天。能体会到一点点完成的小乐趣。"
+  },
+  {
+    "id": "f_work_caution_general_01",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "上午的会议先别急着下结论。下午气氛会缓和下来。"
+  },
+  {
+    "id": "f_work_caution_general_02",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "沟通容易出现偏差的一天。重要的事再发文字确认一遍。"
+  },
+  {
+    "id": "f_work_caution_general_03",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "日程排太满容易吃不消。今天稍微减掉一点任务吧。"
+  },
+  {
+    "id": "f_work_caution_general_04",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "可能会出现小疏忽。截止前再核对一遍。"
+  },
+  {
+    "id": "f_money_good_general_01",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "会有一点小机会。该处理好的结算今天就办妥吧。"
+  },
+  {
+    "id": "f_money_good_general_02",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "手头会松快一点的走势。不妨动手整理一下拖着没管的事。"
+  },
+  {
+    "id": "f_money_good_general_03",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "可能会有意外的小收获。进账的钱先留下一半吧。"
+  },
+  {
+    "id": "f_money_good_general_04",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "资金流动顺畅。该花的钱不用太抠，照常安排好就行。"
+  },
+  {
+    "id": "f_money_mid_general_01",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "收支比较平衡。大额决定先放到明天。"
+  },
+  {
+    "id": "f_money_mid_general_02",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "花销比较平稳的一天。留意一下平时不经意漏掉的小开销就行。"
+  },
+  {
+    "id": "f_money_mid_general_03",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "没有太大波动的一天。随便翻翻账本，心里会更踏实。"
+  },
+  {
+    "id": "f_money_mid_general_04",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "今天省时间比省钱更划算。先排好轻重缓急吧。"
+  },
+  {
+    "id": "f_money_caution_general_01",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "小心冲动消费。购物车里的东西放一天再决定。"
+  },
+  {
+    "id": "f_money_caution_general_02",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "容易出现无谓开销的一天。检查一下自动扣费列表吧。"
+  },
+  {
+    "id": "f_money_caution_general_03",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "大额支出的决定最好往后推一推。今天先观望就好。"
+  },
+  {
+    "id": "f_money_caution_general_04",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "聊到钱容易带情绪。算账时心平气和地分开算清楚。"
+  },
+  {
+    "id": "f_love_good_general_01",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "沟通很顺畅的一天。主动联系会有好回应。"
+  },
+  {
+    "id": "f_love_good_general_02",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "心境柔软敞开的一天。一句坦诚的话能让人记很久。"
+  },
+  {
+    "id": "f_love_good_general_03",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "关系的温度正在回暖。别吝啬小小的表达。"
+  },
+  {
+    "id": "f_love_good_general_04",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "待在一起就很舒服的一天。把拖了很久的见面安排在今天吧。"
+  },
+  {
+    "id": "f_love_mid_general_01",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "平稳又让人安心的一天。一点小体贴就能留很久。"
+  },
+  {
+    "id": "f_love_mid_general_02",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "没什么大事发生、很舒坦的一天。给熟悉的人发句问候吧。"
+  },
+  {
+    "id": "f_love_mid_general_03",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "关系顺顺当当地往前走。期待放低一点会更轻松。"
+  },
+  {
+    "id": "f_love_mid_general_04",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "心意淡淡相通的一天。安静地陪在身边就够了。"
+  },
+  {
+    "id": "f_love_caution_general_01",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "多留意一下说话的语气。有误会就简单说开翻篇。"
+  },
+  {
+    "id": "f_love_caution_general_02",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "小句话也容易让人心里不舒服的一天。歇半拍再回复。"
+  },
+  {
+    "id": "f_love_caution_general_03",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "期待容易落空。今天先站在倾听的一边吧。"
+  },
+  {
+    "id": "f_love_caution_general_04",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "容易情绪用事的一天。重要的话放到明天再说。"
+  },
+  {
+    "id": "f_health_good_general_01",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "身体很轻快。散散步让状态更好吧。"
+  },
+  {
+    "id": "f_health_good_general_02",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "很有活力的一天。很适合把放下的运动重新捡起来。"
+  },
+  {
+    "id": "f_health_good_general_03",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "状态很清爽。顺着身体舒服的节奏来吧。"
+  },
+  {
+    "id": "f_health_good_general_04",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "精神很好的一天。出去呼吸一下新鲜空气会更神清气爽。"
+  },
+  {
+    "id": "f_health_mid_general_01",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "状态挺平稳的。记得喝水和休息就够了。"
+  },
+  {
+    "id": "f_health_mid_general_02",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "既不难受也不算精力爆棚的一天。保持规律饮食吧。"
+  },
+  {
+    "id": "f_health_mid_general_03",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "身体状态很平和。在不过度的范围里轻轻活动一下。"
+  },
+  {
+    "id": "f_health_mid_general_04",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "状态安稳的一天。记得多活动活动眼睛和肩膀。"
+  },
+  {
+    "id": "f_health_caution_general_01",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "容易攒疲劳的一天。早点休息会更好。"
+  },
+  {
+    "id": "f_health_caution_general_02",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "身体会先发出信号。今天把勉强的日程减掉一些吧。"
+  },
+  {
+    "id": "f_health_caution_general_03",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "紧张感容易留在身上的一天。记得多喝温水、做做拉伸。"
+  },
+  {
+    "id": "f_health_caution_general_04",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "容易闹点小毛病的一天。多洗手、睡足觉。"
+  },
+  {
+    "id": "f_work_good_office_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "office",
+    "text": "汇报和协作很合拍。一直在推进的方案可以继续往前推。"
+  },
+  {
+    "id": "f_work_caution_office_01",
+    "domain": "work",
+    "band": "caution",
+    "persona": "office",
+    "text": "回复邮件前再核对一遍。可能会出现不起眼的小失误。"
+  },
+  {
+    "id": "f_work_good_student_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "student",
+    "text": "专注力很好的一天。先啃难一点的章节吧。"
+  },
+  {
+    "id": "f_overall_good_general_05",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "有贵人运，容易得到身边人的帮助。一直一个人扛着的事，可以找个人说说。"
+  },
+  {
+    "id": "f_overall_good_general_06",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "整体运势平稳，不着急事情也会归位。今天按顺序一件件处理吧。"
+  },
+  {
+    "id": "f_overall_mid_general_05",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "虽然是没什么特别的一天，但这股平静就是今天的礼物。"
+  },
+  {
+    "id": "f_overall_mid_general_06",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "没有大起大落地往前走。认真守好一个小习惯吧。"
+  },
+  {
+    "id": "f_overall_caution_general_05",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "今天适合慢半拍。勉强做的决定先放到明天。"
+  },
+  {
+    "id": "f_overall_caution_general_06",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "节奏稍微有点别扭的一天。心里越急，越要深呼吸慢慢来。"
+  },
+  {
+    "id": "f_work_good_general_05",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "手头的事一件件都能理出头绪。先把需要专注的事抓起来。"
+  },
+  {
+    "id": "f_work_good_general_06",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "和同事的配合很默契。一起做的事能出成果。"
+  },
+  {
+    "id": "f_work_mid_general_05",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "顺顺当当的一天。把摊开的事一件件收整好吧。"
+  },
+  {
+    "id": "f_work_mid_general_06",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "就算暂时看不出明显进展，踏实的积累也在慢慢叠起来。"
+  },
+  {
+    "id": "f_work_caution_general_05",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "急着下的判断可能会出错。再确认一遍再行动。"
+  },
+  {
+    "id": "f_work_caution_general_06",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "今天与其开新头，不如把力气放在收尾上。"
+  },
+  {
+    "id": "f_money_good_general_05",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "可能会有意外的小收获。机会来了别犹豫。"
+  },
+  {
+    "id": "f_money_good_general_06",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "花销挺平衡的一天。该花的地方就痛快地花吧。"
+  },
+  {
+    "id": "f_money_mid_general_05",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "进出都挺平淡的一天。很适合随手看看账本。"
+  },
+  {
+    "id": "f_money_mid_general_06",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "没有太大波动。适合整理一下拖着的东西或检查订阅。"
+  },
+  {
+    "id": "f_money_caution_general_05",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "留意冲动消费。今天想买的东西明天再看也不迟。"
+  },
+  {
+    "id": "f_money_caution_general_06",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "聊钱的事等情绪平复后再说。别急着做承诺。"
+  },
+  {
+    "id": "f_love_good_general_05",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "心意自然相通的一天。主动靠近会更温暖。"
+  },
+  {
+    "id": "f_love_good_general_06",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "一点小小的表达就能让关系升温。把感谢的话说出口吧。"
+  },
+  {
+    "id": "f_love_mid_general_05",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "平平稳稳继续下去的关系。今天多听听对方说什么。"
+  },
+  {
+    "id": "f_love_mid_general_06",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "就算没什么特别安排，光是陪在身边就足够好了。"
+  },
+  {
+    "id": "f_love_caution_general_05",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "一句小话也容易显得刺耳的一天。表达上再柔和一点。"
+  },
+  {
+    "id": "f_love_caution_general_06",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "容易攒下小委屈。与其胡猜，不如轻松问清楚就算了。"
+  },
+  {
+    "id": "f_health_good_general_05",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "身体很轻快的一天。去散散步或者伸伸懒腰吧。"
+  },
+  {
+    "id": "f_health_good_general_06",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "状态保持得不错。做点喜欢的事给自己添点活力。"
+  },
+  {
+    "id": "f_health_mid_general_05",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "没有负担的一天。记得喝杯水、坐端正这些小基本功。"
+  },
+  {
+    "id": "f_health_mid_general_06",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "没有大问题的一天。规律饮食会守住你今天的状态。"
+  },
+  {
+    "id": "f_health_caution_general_05",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "容易攒疲劳的一天。减掉勉强的安排，早点休息。"
+  },
+  {
+    "id": "f_health_caution_general_06",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "多听听身体发出的信号。今天以恢复为主。"
+  },
+  {
+    "id": "f_overall_good_general_07",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "学习运不错，新学的东西容易吸收。拖着的报名或申请今天就办了吧。",
+    "observe": "这是鼓励新尝试的解读。先从花时间和钱都少的事想一想吧。",
+    "advise": "如果有想学的东西，先了解一下申请条件和费用。准备好后再决定要不要报。"
+  },
+  {
+    "id": "f_overall_good_general_08",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "职场运不错，之前准备的事会有成果。把整理好的结果告诉需要知道的人吧。",
+    "observe": "这是建议亲手把准备好的事做起来的提示。把要收尾的事和要开始的事一起看看。",
+    "advise": "如果有做完的事，通知一下在等你消息的人。把已完成和还剩的部分分开说明。"
+  },
+  {
+    "id": "f_overall_good_general_09",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "今天会多出一些空闲时间。用来做点自己喜欢的事吧。",
+    "observe": "今天的解读建议你关注一下自己一直想做的事。在能守住原有约定的范围里挑一挑。",
+    "advise": "抽一点短时间做喜欢的事吧。选在不耽误其他安排的时段里。"
+  },
+  {
+    "id": "f_overall_good_general_10",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "人际运正在回暖，原本卡住的话题又聊得动了。有拖着的提议今天可以拿出来说说。",
+    "observe": "可以读成先从一件小事试起。如果有别人一起参与，也留意一下对方的日程。",
+    "advise": "如果有想提议的事，先把内容和需要的时间写下来。先问问对方有没有时间看。"
+  },
+  {
+    "id": "f_overall_good_general_11",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "好消息不少，人际运也在往上升。先给心里感谢的人联系一下吧。",
+    "observe": "这是让你找一件能付诸行动的事的解读。比起大计划，先想想现在就能做的事。",
+    "advise": "给感谢的人简单联系一下吧。具体说说是因为哪件事感谢对方。"
+  },
+  {
+    "id": "f_overall_good_general_12",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "健康运不错，身体轻快、也容易专注。把拖着的挑战在今天开始吧。",
+    "observe": "结果偏适合定一件新想试的事。时间和准备物按实际情况来安排。",
+    "advise": "从想做的事里挑一个小部分。确认好准备物和需要的时间后再开始。"
+  },
+  {
+    "id": "f_overall_mid_general_07",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "像平静的湖面一样安稳的一天。用心做好一件熟悉的事吧。",
+    "observe": "综合运势没有明显的好坏起伏。想想平时生活里该照看的事吧。",
+    "advise": "如果做熟悉的事，就按定好的顺序来。做完后确认有没有漏掉的地方。"
+  },
+  {
+    "id": "f_overall_mid_general_08",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "没有什么高低起伏、匀匀称称的一天。放下多余的贪心，安安静静待在当下吧。",
+    "observe": "今天的解读建议你平静地看看平时在做的事。要不要大改计划，按实际情况来定。",
+    "advise": "先定好现在能做的事情范围。时间不够的话，从最必要的开始。"
+  },
+  {
+    "id": "f_overall_mid_general_09",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "平平淡淡、按自己节奏走的一天。做一点小整理，给今天清爽地收个尾吧。",
+    "observe": "这是让你边顾着手头的事边过好这一天的提示。做到哪里，看剩下的时间来定。",
+    "advise": "如果有要整理的东西，从常用的先挑起。放到以后好找的地方。"
+  },
+  {
+    "id": "f_overall_mid_general_10",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "节奏很安静的一天。听一首喜欢的歌，给自己添一点松弛感吧。",
+    "observe": "这不是催你赶路或停下来的结果。顺着日程和身体状态过好今天就行。",
+    "advise": "休息一会儿的时候听听喜欢的音乐。如果还要接着做事，先定好什么时候重新开始。"
+  },
+  {
+    "id": "f_overall_mid_general_11",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "顺顺当当流淌的一天。轻松发一句拖着的问候吧。",
+    "observe": "可以读成回头看看平时生活的意思。除了要做的事，也想想休息的时间。",
+    "advise": "给惦记的人简单联系一下吧。就算回复慢了，也别催，耐心等等。"
+  },
+  {
+    "id": "f_overall_mid_general_12",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "平凡反而让人觉得安心的一天。今天给自己安排一点小小的休息吧。",
+    "observe": "没有大计划，照常顾好生活也挺好的。先从今天能做的事想一想。",
+    "advise": "在日程里塞一段短暂的休息时间吧。舒舒服服坐着，或者在附近走走都挺好。"
+  },
+  {
+    "id": "f_overall_caution_general_07",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "容易节奏错位的一天。放慢速度，一步步确认着往前走吧。",
+    "observe": "综合运势偏需要留意。看看今天的计划里有没有太勉强的地方。",
+    "advise": "开始做事之前先确认顺序和准备物。从准备好的部分开始一件件推进。"
+  },
+  {
+    "id": "f_overall_caution_general_08",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "容易想法走在行动前面而失手的一天。比起急着拍板，先放一晚再看吧。",
+    "observe": "这是让你先看条件再着急的解读。把定好的期限和还剩的准备一起想一想。",
+    "advise": "决定如果不急，就留出检查的时间。如果有期限，就定好期限内要确认的内容。"
+  },
+  {
+    "id": "f_overall_caution_general_09",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "小失误容易冒头的一天。重要的事在开始前再检查一遍。",
+    "observe": "越是重要的事越要查好准备，这是今天的提示。运势低也不代表一定会出错。",
+    "advise": "如果有重要的约会，再确认一遍日期和地点。要带的准备物也提前写下来。"
+  },
+  {
+    "id": "f_overall_caution_general_10",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "内外都觉得有点乱哄哄的。把摊开的事收一收，专注做好一件事吧。",
+    "observe": "可以读成不要同时铺开太多事的意思。先想想现在能顾得过来的范围。",
+    "advise": "如果同时在做的事太多，就先挑一件最先做完。其余的另写下来什么时候做。"
+  },
+  {
+    "id": "f_overall_caution_general_11",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "期待和现实容易有点偏差的一天。今天少一点贪心，先顾好眼前的事。",
+    "observe": "比起期待的结果，先看看实际条件。把需要留意的解读当成检查一下的契机吧。",
+    "advise": "今天先从截止时间最近的事开始。有剩下来的时间再另写想补做的事。"
+  },
+  {
+    "id": "f_overall_caution_general_12",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "心里容易冒出焦躁感的一天。深呼吸，慢慢排好轻重缓急吧。",
+    "observe": "如果心里急，先想起期限最近的事。没必要因为运势低，就连必要的事也躲开。",
+    "advise": "把要做的事写下来，按截止时间从近到远排。从最先要处理的那一件开始。"
+  },
+  {
+    "id": "f_work_good_general_07",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "点子源源不断冒出来的一天。想到的东西马上记下来吧。"
+  },
+  {
+    "id": "f_work_good_general_08",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "需要决断的事今天很有助力。把拖着的选择在今天敲定吧。"
+  },
+  {
+    "id": "f_work_good_general_09",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "适合开新项目的走势。构思了很久的计划，今天可以迈出第一步了。"
+  },
+  {
+    "id": "f_work_good_general_10",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "说话和文字很有说服力的一天。提议或汇报可以放在今天。"
+  },
+  {
+    "id": "f_work_good_general_11",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "学到的东西在实战里很管用的一天。先把拿手的领域亮出来吧。"
+  },
+  {
+    "id": "f_work_good_general_12",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "卡住的事意外地通了。把搁置的难题再拿出来看看吧。"
+  },
+  {
+    "id": "f_work_mid_general_07",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "不急不躁、稳步推进的一天。把积压的资料静静整理一下吧。"
+  },
+  {
+    "id": "f_work_mid_general_08",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "就算不太显眼，进度也在往前走。为完成的一件小事感到满足吧。"
+  },
+  {
+    "id": "f_work_mid_general_09",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "熟悉的工作做起来很顺手。把重复的活集中一次处理掉吧。"
+  },
+  {
+    "id": "f_work_mid_general_10",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "比起大动作，今天更适合巩固打磨。把一直在做的事做得更完善吧。"
+  },
+  {
+    "id": "f_work_mid_general_11",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "不张扬、平平淡淡工作的一天。对照清单一项项划掉吧。"
+  },
+  {
+    "id": "f_work_mid_general_12",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "很适合保持节奏的一天。别贪多，专注在眼前的事上。"
+  },
+  {
+    "id": "f_work_caution_general_07",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "沟通容易总对不上号的一天。结论最好写成文字发出去确认。"
+  },
+  {
+    "id": "f_work_caution_general_08",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "容易漏掉数字和截止日期的一天。重要日程记得查两遍。"
+  },
+  {
+    "id": "f_work_caution_general_09",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "太贪心容易把事弄乱的走势。今天先减去一件事吧。"
+  },
+  {
+    "id": "f_work_caution_general_10",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "话跑在前面后面收拾起来就麻烦了。回复慢半拍再说。"
+  },
+  {
+    "id": "f_work_caution_general_11",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "开新议题还早了点。先把正在进行的事收个尾吧。"
+  },
+  {
+    "id": "f_work_caution_general_12",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "注意力容易分散的走势。大事切成小块分开做。"
+  },
+  {
+    "id": "f_money_good_general_07",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "紧巴巴的财路稍微松动了一点。有该收回来的款项今天就去跟进吧。"
+  },
+  {
+    "id": "f_money_good_general_08",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "精打细算的选择会带来实惠。货比三家心里更满足。"
+  },
+  {
+    "id": "f_money_good_general_09",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "手头松快了一点的一天。留一半下来，另一半痛快用吧。"
+  },
+  {
+    "id": "f_money_good_general_10",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "前阵子省下的钱看得出效果了。给自己一个小奖励吧。"
+  },
+  {
+    "id": "f_money_good_general_11",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "意想不到的地方会有点进账。别太激动，稳稳收好。"
+  },
+  {
+    "id": "f_money_good_general_12",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "钱的流动很顺畅。拖着的结算或转账现在就处理吧。"
+  },
+  {
+    "id": "f_money_mid_general_07",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "进出很均衡的一天。大决定先放几天再说。"
+  },
+  {
+    "id": "f_money_mid_general_08",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "钱包很安稳的一天。随便看看有没有漏掉的小开销就行。"
+  },
+  {
+    "id": "f_money_mid_general_09",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "花销很平和的一天。适合顺手浏览一下订阅列表。"
+  },
+  {
+    "id": "f_money_mid_general_10",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "适合看看数字的一天。简单理一下这个月的预算吧。"
+  },
+  {
+    "id": "f_money_mid_general_11",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "没有大起大落的一天。把零碎的花销集中检查一下。"
+  },
+  {
+    "id": "f_money_mid_general_12",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "平平淡淡的一天。没有急着要花的钱，就让银行卡歇一歇吧。"
+  },
+  {
+    "id": "f_money_caution_general_07",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "容易出现计划外支出的一天。想买的东西放一天再决定。"
+  },
+  {
+    "id": "f_money_caution_general_08",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "钱容易从不起眼的小地方漏掉。检查一下自动扣费列表吧。"
+  },
+  {
+    "id": "f_money_caution_general_09",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "越是让人心动的价格或提议，越要停半拍。大决定往后放几天。"
+  },
+  {
+    "id": "f_money_caution_general_10",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "算账糊弄过去容易吃亏的一天。小票再多看一眼。"
+  },
+  {
+    "id": "f_money_caution_general_11",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "借钱和还钱的话题先放一放。今天还是安安静静把钱包合上比较好。"
+  },
+  {
+    "id": "f_money_caution_general_12",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "容易被情绪打开钱包的一天。特别小心因为心情好坏而乱买东西。"
+  },
+  {
+    "id": "f_love_good_general_07",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "会重新觉得身边的人很珍贵。把感谢的话今天就说出口吧。"
+  },
+  {
+    "id": "f_love_good_general_08",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "先主动靠近会被热情回应的一天。犹豫着的联系现在就发出去吧。"
+  },
+  {
+    "id": "f_love_good_general_09",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "很适合有说有笑的一天。用一个轻松的小玩笑让气氛暖起来。"
+  },
+  {
+    "id": "f_love_good_general_10",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "心意很容易传达到的走势。把藏着的话坦诚说出来吧。"
+  },
+  {
+    "id": "f_love_good_general_11",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "新缘分之门打开的一天。带着敞开的心去见见人吧。"
+  },
+  {
+    "id": "f_love_good_general_12",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "老关系重新回暖的一天。聊聊带着回忆的小话吧。"
+  },
+  {
+    "id": "f_love_mid_general_07",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "就算话少也觉得舒服的一天。安静地陪在身边就够了。"
+  },
+  {
+    "id": "f_love_mid_general_08",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "熟悉让人觉得安心的一天。别忘了发平时那句问候。"
+  },
+  {
+    "id": "f_love_mid_general_09",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "没什么大事发生、平平稳稳的关系。期待放低一点心里更轻快。"
+  },
+  {
+    "id": "f_love_mid_general_10",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "适合守住彼此节奏的一天。尊重各自的时间吧。"
+  },
+  {
+    "id": "f_love_mid_general_11",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "不急不躁往前流淌的一天。分享一点日常小事就足够了。"
+  },
+  {
+    "id": "f_love_mid_general_12",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "像小水波一样平静的关系。简单发一句问候就很充实。"
+  },
+  {
+    "id": "f_love_caution_general_07",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "一句话也容易显得很重的一天。表达上再柔和地润色一下。"
+  },
+  {
+    "id": "f_love_caution_general_08",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "容易滋生误会的走势。与其胡猜，不如轻松问清楚。"
+  },
+  {
+    "id": "f_love_caution_general_09",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "心里话容易脱口而出的一天。沉重的话题先放到明天。"
+  },
+  {
+    "id": "f_love_caution_general_10",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "小委屈容易越放越大。今天先站在倾听的一边吧。"
+  },
+  {
+    "id": "f_love_caution_general_11",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "面对和预期不同的反应容易动摇。先别急着下判断。"
+  },
+  {
+    "id": "f_love_caution_general_12",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "敏感容易带进语气里的一天。回答前先歇半拍。"
+  },
+  {
+    "id": "f_health_good_general_07",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "睡醒神清气爽的一天。晒晒早晨的太阳开启新的一天吧。"
+  },
+  {
+    "id": "f_health_good_general_08",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "精力运转很顺畅的一天。做点喜欢的运动开心地活动活动吧。"
+  },
+  {
+    "id": "f_health_good_general_09",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "身心都轻快的一天。很适合把拖着的活动重新捡起来。"
+  },
+  {
+    "id": "f_health_good_general_10",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "恢复力很好的走势。睡好、吃好，把状态拉起来吧。"
+  },
+  {
+    "id": "f_health_good_general_11",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "呼吸都觉得通畅的一天。出去透透气、轻轻走一走吧。"
+  },
+  {
+    "id": "f_health_good_general_12",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "身体节奏很顺的一天。顺着身体想要的方式轻松来吧。"
+  },
+  {
+    "id": "f_health_mid_general_07",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "没什么大毛病的状态。按时喝水和休息就够了。"
+  },
+  {
+    "id": "f_health_mid_general_08",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "状态平稳保持着。多活动活动眼睛和肩膀。"
+  },
+  {
+    "id": "f_health_mid_general_09",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "只要不硬撑就挺舒服的一天。轻轻拉伸一下安抚安抚身体。"
+  },
+  {
+    "id": "f_health_mid_general_10",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "状态平平常常的一天。按时吃饭守住节奏吧。"
+  },
+  {
+    "id": "f_health_mid_general_11",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "既不浮躁也不低沉的一天。短途散散步换换心情吧。"
+  },
+  {
+    "id": "f_health_mid_general_12",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "身体稳稳地撑起这一天。少喝点咖啡因，多喝点水吧。"
+  },
+  {
+    "id": "f_health_caution_general_07",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "很容易犯困疲倦的一天。减掉勉强的安排，早点休息吧。"
+  },
+  {
+    "id": "f_health_caution_general_08",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "状态容易掉到底的一天。今天把恢复放在第一位。"
+  },
+  {
+    "id": "f_health_caution_general_09",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "酸痛容易留在身上的一天。记得喝温水、做拉伸。"
+  },
+  {
+    "id": "f_health_caution_general_10",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "小毛病容易找上门的一天。勤洗手、睡足觉。"
+  },
+  {
+    "id": "f_health_caution_general_11",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "体力容易跟不上的走势。别不吃饭，按时好好吃。"
+  },
+  {
+    "id": "f_health_caution_general_12",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "肩膀和脖子容易僵硬的一天。多起来轻轻活动一下。"
+  },
+  {
+    "id": "f_overall_good_general_13",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "从早上起整体运势就在往上升，事情容易顺遂。从最小的那件事开始动手吧。",
+    "observe": "综合运势偏不错。在今天能做到的范围里，挑一件想做的事吧。",
+    "advise": "看看急事之后，挑一件能很快做完的事。做完再定下一步。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_good_general_14",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "放松一点反而更顺。手里攥着的一个计划，先顺其自然放一放吧。",
+    "observe": "如果有余力，可以试着多迈一小步，这是今天的提示。但别忘了留出处理原有安排的时间。",
+    "advise": "如果已经定了计划，就从准备好的部分开始做。做完看看结果，把要改的地方记下来。",
+    "tags": [
+      "energy"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_good_general_15",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "比起大聚会，短时间的见面更容易聊得开。先从一句简短的问候开始吧。",
+    "observe": "可以读成与其等，不如先试着主动一下。要不要开始，按自己的情况来定。",
+    "advise": "先跟想聊天的人打声招呼吧。顺便问问对方现在有没有时间聊。",
+    "tags": [
+      "connection"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_overall_good_general_16",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "第一印象会留得很好的一天。主动跟感兴趣的人搭句话吧。",
+    "observe": "做选择的时候，也看看自己想不想试。就算运势好，也没法知道别人的心意。",
+    "advise": "如果有好奇的地方，就去问相关的人。问题一次问一个，问具体一点。",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_good_general_17",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "平时会犹豫的提议，今天觉得没那么有压力。今天之内做个选择吧。",
+    "observe": "做决定前，先比一比自己想要的和实际能做到的。就算解读好，也没必要接受不合适的条件。",
+    "advise": "如果有要决定的事，先把需要的信息收集起来。同时确认一下什么时候要回复。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_good_general_18",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "卡住的整体运势正在转弯，原本觉得走不通的事会换个方向。把上周折起来的笔记再打开看看吧。",
+    "observe": "建议对你一直关注的事做个小尝试。如果情况和之前有变化，也一起看一看。",
+    "advise": "如果留着笔记，找找现在用得上的内容。定一件今天能做好的准备吧。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_good_general_19",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "今天的好时机在傍晚左右，不在白天。重要的电话先放到傍晚再打吧。",
+    "observe": "把偏好的运势当成一个尝试的契机吧。什么时候开始，按实际日程来定。",
+    "advise": "如果有要打的电话，先问问对方方便的时间。把要说的内容提前写好再联系。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_good_general_20",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "早上的十五分钟决定一整天的速度。一睁眼就先定好要做的一件事吧。",
+    "observe": "这是让你在一天计划里加一个小尝试的解读。挑一件不影响原定日程的就行。",
+    "advise": "开始做事之前，先定好最先要做完的一件。也写清楚做到哪一步才算完。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_mid_general_13",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "今天的你，是不是正好停在一个不大好也不大坏的位置上？今天一天的重心收在中间这一段。把一个大决定先放到明天吧。",
+    "observe": "这次综合运势哪一边都不突出。重要的选择，先看看实际条件。",
+    "advise": "如果前面有大决定，先确认期限和需要的信息。如果少了重要信息，查清楚再定。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_mid_general_14",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "有时候平平安安什么事都没发生的一天最让人踏实。因为今天的节奏平平稳稳地延续着。挑一件拖着没整理的收一收吧。",
+    "observe": "这是让你别急着加新计划、先看看平时事情的提示。如果有已经开始的事，也一起回头看看。",
+    "advise": "挑一份没整理好的笔记或资料。起个好找的名字，定好放的地方。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_mid_general_15",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "今天反而是计划松散一点更舒服。因为今天的走势更适合留白，不适合排得满满当当。下午留出一个空档吧。",
+    "observe": "可以读成照常看看自己的日程。要减还是要加，看剩下的时间来定。",
+    "advise": "如果日程排得太紧，找找能调整的事。需要改的话，提前告诉相关的人。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_overall_mid_general_16",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "现在不是加速的时候，而是维持现状的时候。个人流数铺得很均匀。保持昨天的做法就好。",
+    "observe": "这是让你安安静静延续熟悉生活的解读。如果有不舒服的地方，按需要稍微改一改。",
+    "advise": "看看熟悉的方法还适不适合现在的事。如果没有不便的地方，就照旧做吧。",
+    "tags": [
+      "energy"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_mid_general_17",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "平时会忽略的小信号，今天会走进眼里。因为今天的感知会稍微敏感一点。把放在心上的一件事记下来吧。",
+    "observe": "如果有担心的事，先看看实际情况怎么样。不能单凭运势结果就断定有问题。",
+    "advise": "如果有担心的事，把需要确认的内容写下来。先从自己能直接查到的开始确认。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_mid_general_18",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "如果最近觉得自己在原地踏步，今天说不定会发现自己其实已经走了一半。因为最近的走势一直在慢慢积累。把一个月前的自己和现在摆在一起看看吧。",
+    "observe": "回头看看最近的生活，想想今天要做的事。从一件小事开始顾好也没关系。",
+    "advise": "如果有上个月的记录，就和现在的状态比一比。把变化的地方和还要继续的事各写一条。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_mid_general_19",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "今天真正会让你记住的，说不定不是什么大日程，而是路上的那十分钟。因为今天的走势停留在零碎的间隙时间里。挑一首那十分钟要听的歌吧。",
+    "observe": "哪怕是短时间，也按自己的情况去用吧。没必要硬逼着自己一定要做完什么。",
+    "advise": "稍微等一会儿的时候，看看周围的风景吧。什么都不做、单纯歇一会儿也没关系。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_mid_general_20",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "午饭后的气氛会定下今天剩下的基调。今天的气势是在后半段才稳下来的。下午的头半小时轻松一点开始吧。",
+    "observe": "这是建议你按平时的顺序看看接下来的日程。把要做的事和休息时间一起考虑进去吧。",
+    "advise": "如果接下来有要做的事，就把需要的资料准备好。从紧急的部分开始排好顺序再着手。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_caution_general_13",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "今天是不是总觉得想说的话卡在喉咙里？一天的节奏正在经过一段有些滞涩的时期。有一条急着要回的消息，不妨先放一小时再发。",
+    "observe": "可以理解为提醒你留意需要注意的地方。还不确定的事情，先别凭猜测下定论。",
+    "advise": "就算是急着要联系的事，发出去之前也再看一遍内容。如果有人在等你的回复，就告诉对方大概什么时候回复。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_caution_general_14",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "有时候停下来反而是在往前走。因为今天比起速度，方向更容易摇摆。有一件打算新开始的事，不妨放到明天再说。",
+    "observe": "这是建议你在增加新事情之前先看看眼下的情况。也想想已经接下的事情还要花多少时间。",
+    "advise": "确认一下自己是不是已经准备好开始新事情了。如果有不足的地方，就定一个日期去补齐。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_caution_general_15",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "虽然有些意外，但今天最让人累的不是大事，而是那些琐碎的决定。因为判断的重心分得很散。像午饭吃什么这类小事，不妨交给旁边的人来定。",
+    "observe": "回头看看有没有自己一个人扛着太吃力的事情。如果负担太重，就缩小范围，或者想想能一起分担的办法。",
+    "advise": "一个人不好决定的事情，就和相关的人商量一下。先从你做决定时最看重的条件说起。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_overall_caution_general_16",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "现在更适合收拢，而不是继续铺开。个人流年数正指向整理这一边。把已经摊开的事情收起一件，再起身离开吧。",
+    "observe": "可以理解为提醒你检查一下已经开始的事情。比起急着做完，先看看还有哪些必要的步骤没处理好。",
+    "advise": "从正在进行的事情里挑出能够完成的部分。把已经做完的和还没做完的分开记下来。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_caution_general_17",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "平时一笑而过的话，今天却会在心里留得久一点。因为今天的心情温度比平时低一些。沉重的话题，不妨挪到明天再聊。",
+    "observe": "这是建议你把不确定的内容再确认一遍。别人的意思也不要只凭猜测就下定论。",
+    "advise": "敏感的话题，先约好双方方便聊的时间。把要传达的事实和自己的想法分开说明。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_caution_general_18",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "如果最近一直觉得很辛苦，今天也许会发现势头其实从昨天起就在好转了。因为你正在走过低谷的末尾。今天只要先坚持住这一件事就好。",
+    "observe": "如果最近的事情让你觉得很累，先看看今天的负担在哪里。想想现在有哪些部分是能调整的。",
+    "advise": "如果有让人吃力的事情，看看能不能减少或分给别人。请人帮忙时，说明需要做什么以及大概需要多长时间。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_caution_general_19",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "出乎意料的是，今天的难关不在早上，而在日落前后。因为这一天的精力在后半段会变弱。重要的事尽量在上午做完吧。",
+    "observe": "这是在说要多花点时间做准备。并不会单凭运势结果，就认为某个特定时间一定会出问题。",
+    "advise": "把重要事情所需的时间写进日程里。开始之前确认一下需要的资料是不是都齐了。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_caution_general_20",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "下班前的十五分钟是今天的分水岭。因为今天收尾的状态容易变得模糊。只把一件事收好尾，剩下的就先放一放吧。",
+    "observe": "这是建议你收尾时留意有没有遗漏的地方。如果还有没做完的，也一起想想期限。",
+    "advise": "挑一件能做完的事把它收好尾。剩下的确认一下期限，再安排下次的时间。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_good_general_13",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "你是不是话还没说完，对方就已经先点头了？今天双方的思路节奏很合拍。把搁置着的提议先说出口吧。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_good_general_14",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "有时候比起准备，时机更能把事情做成。因为今天做决定的节奏走在了前面。就算还不完美，也先把初稿交出去吧。",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_good_general_15",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "虽然有点意外，但今天最大的收获不是来自新工作，而是来自搁置已久的事。因为今天的势头会先眷顾积压的部分。先打开清单最下面的那一件吧。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_work_good_general_16",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "现在与其自己埋头钻研，不如开口问人更快。个人流年数正指向连接。把卡住的一个地方拿去问问旁边的人吧。",
+    "tags": [
+      "connection"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_good_general_17",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "平时会拖得很长的会议，今天很快就能结束。因为判断的主线非常清晰。第一句话就直接从结论说起吧。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_good_general_18",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "如果最近一直没看到成果，平时积累的东西今天也许会一下子显现出来。因为你正处在近期势头转化为结果的阶段。把上个月的记录整理成一页看看吧。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_good_general_19",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "今天的关键时刻，可能不在下午，而在刚上班后的三十分钟。因为好势头集中在早上的时段。把最难的事放到早上先做吧。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_good_general_20",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "汇报前的三分钟决定你这一天的走向。因为今天做决断的状态排在前面。先把要说的顺序简单写下三点吧。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_mid_general_13",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "是不是觉得事情既没减少也没增多，一直停在原地？眼下工作重心正停在中间阶段。与其开新坑，不如把一件事彻底推到底。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_mid_general_14",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "有时候不起眼的整理，反而能救下你下一周。因为今天的节奏延续得很平稳。先把弄乱的一个文件夹整理好吧。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_mid_general_15",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "反而是不忙的日子更容易出错。因为今天的专注度容易松懈下来。发出去之前再多看一遍吧。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_work_mid_general_16",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "现在不是拼速度的时候。个人流年数站在平衡这一边。今天的目标别定三个，减成一个吧。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_mid_general_17",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "平时看一眼就过去的句子，今天读起来会有点不一样。因为今天的判断情绪偏冷一些。意思含糊的话，先反问确认再继续。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_mid_general_18",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "如果最近觉得一直原地踏步，今天也许会发现你的做法其实早就在变了。因为最近的势头正在悄悄换位置。把一个月前的做法和现在对比看看吧。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_mid_general_19",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "今天最耗时间的，可能不是大项目，而是几行回复。因为今天的精力容易被琐事拖住。消息不妨攒在一起统一回复。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_mid_general_20",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "午饭后的头三十分钟决定今天的节奏。因为下午的状态会慢慢热起来。那段时间就先从轻松的事入手吧。",
+    "tags": [
+      "energy"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_caution_general_13",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "你是不是把同一句话改了好几遍？眼下判断的状态有些不顺畅。比起追求完美，先把截止时间定好吧。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_caution_general_14",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "有时候放手反而是最好的选择。因为今天越是硬推，反弹越明显。今天搞不定的事，就留到明天再说吧。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_caution_general_15",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "虽然有些意外，但今天容易绊住你的不是难事，而是熟悉的事。因为手熟的地方反而容易松懈。越是平时常做的事，越要再确认一遍。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_work_caution_general_16",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "现在不太适合再增加新的约定。个人流年数正指向整理。有一项新日程，不妨推到下周吧。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_caution_general_17",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "平时轻轻带过的一句指正，今天却会在心里留很久。因为今天的心态偏向敏感。回复先放一天再说吧。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_caution_general_18",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "如果最近一直磕磕绊绊，今天也许会发现方向其实早就变了。因为你正在走出吃力阶段的末尾。把上次的会议记录再读一遍吧。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_caution_general_19",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "出乎意料的是，今天的难关不是截止时间，而是临交前的那一条回复。因为势头在最后一步容易变薄弱。点发送之前先停一拍吧。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_caution_general_20",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "开会头五分钟决定今天的氛围。因为今天说话的基调在开头就定下了。第一次发言尽量简短，只说一点就好。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_good_general_13",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "你是不是突然想起了还没办的结算或退款？今天财运的势头向回流这边敞开。找找看有没有哪一项被自己忘了。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_good_general_14",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "有时候比起省钱，整理更划算。因为今天的节奏很适合把零散的东西收拢起来。把订阅清单从头到尾看一遍吧。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_good_general_15",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "虽然有点意外，但今天的收获不是来自多赚，而是来自少花。因为今天的势头会先照见漏钱的地方。先停掉一个自动扣费吧。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_money_good_general_16",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "现在的氛围很适合做计划。个人流年数正落在头脑清醒的位置。把下个月的预算写在一页纸上吧。",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_good_general_17",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "平时会犹豫的支出，今天会觉得有道理。因为判断的主线很清晰。纠结了很久的东西，今天不妨只选这一件。",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_good_general_18",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "如果最近觉得一直攒不下钱，今天也许会发现其实有些支出已经在减少了。因为最近的势头正在悄悄收束。把上个月的账单摊开看看吧。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_good_general_19",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "今天的机会，可能不是来自大决定，而是来自一通短电话。好消息容易藏在碎片时间里。把拖着的咨询电话放到上午打吧。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_good_general_20",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "关掉购物车的那一刻是今天的分水岭。因为今天算账的直觉会在最后变得清晰。购物车里只留这一件就好。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_mid_general_13",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "是不是一整天既没大支出也没进账，平平淡淡过去了？眼下财运的重心停在中间。今天比起签新合同，不如先把记录留好。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_mid_general_14",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "有时候什么都不做反而最划算。因为今天的节奏延续得很平缓。还在犹豫的那笔付款，先推迟一天吧。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_mid_general_15",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "反而是小金额最容易让你动摇。因为今天的判断容易在零钱上停留太久。一万韩元以下的事就别纠结太多了。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_money_mid_general_16",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "现在更适合守住，而不是扩张。个人流年数正指向平衡。用眼睛再确认一遍余额吧。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_mid_general_17",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "平时顺手就买的东西，今天会忍不住多想一下。因为算账时的心境冷静下来了。就相信那份犹豫吧。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_mid_general_18",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "如果最近觉得一直没变化，今天也许会发现习惯其实早就变了。因为最近的势头正在慢慢稳定下来。把三个月的支出放在一起对比看看吧。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_mid_general_19",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "今天真正漏掉的钱，可能不是大额消费，而是重复扣掉的几百韩元。因为精力容易被小账拖住。打开自动转账清单看一眼吧。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_mid_general_20",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "发工资第二天早上的状态就是今天的基准线。因为今天算账的节奏在一开始就定下了。先把今天的花费上限写下来吧。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_caution_general_13",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "是不是算账的时候总是一次对不上？眼下计算的状态稍微有点偏差。大额款项再多核对一遍吧。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_caution_general_14",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "有时候不买就是最大的赚到。因为今天花钱的节奏比心里想的更快。今天加购的东西先放一天再说。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_caution_general_15",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "虽然有点意外，但今天让你掏钱包的不是需要，而是心情。因为情绪的重心偏向了消费。情绪一上来的时候，先关掉付款页面站起来走走。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_money_caution_general_16",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "现在不太适合借钱给别人或向人借钱。个人流年数正指向边界。谈钱的事先放到下周吧。",
+    "tags": [
+      "distance"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_caution_general_17",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "平时就略过去的条件，今天却会觉得碍眼。因为今天的判断情绪偏冷静。如果有让你在意的句子，就先别急着签字。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_caution_general_18",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "如果最近觉得钱一直在漏，今天也许会发现其实是集中在某一个地方。因为最近的势头正在露出原因。挑出最大的三项记下来吧。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_caution_general_19",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "出乎意料的是，今天带来负担的不是大额付款，而是深夜的小订单。因为晚上的自制力容易松懈。晚上先放进购物车就好，别急着下单。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_caution_general_20",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "付款页面前的三秒是今天的分水岭。因为今天算账的决心会在最后关头摇摆。先数完这三秒再按吧。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_good_general_13",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "是不是因为一句不算大事的话，心里却惦记了很久？两个人之间的气氛稍微升温了一点。晚上不妨把那句话再提一次吧。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_good_general_14",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "有时候比起准备好的话，随口说出的话反而更能传到心里。因为今天交流的节奏轻松敞开。别太修饰，直接发出去吧。",
+    "tags": [
+      "openness"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_good_general_15",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "虽然有点意外，但今天真正触动人心的不是大计划，而是小回忆。因为思绪容易停留在过去的画面上。一起翻出一张以前的照片看看吧。",
+    "tags": [
+      "connection"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_love_good_general_16",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "现在是很适合主动靠近的时机。个人流年数正指向连接。那条犹豫着没发的消息，今天就发出去吧。",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_good_general_17",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "平时觉得别扭的夸奖，今天说出来却很自然。因为说话的节奏延续得很柔和。挑一件感谢的事大声说出来吧。",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_good_general_18",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "如果最近觉得两人走远了，今天也许会发现距离其实已经在拉近了。因为两个人的距离正在悄悄缩短。再读一遍最近聊过的对话吧。",
+    "tags": [
+      "distance"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_good_general_19",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "今天最让人印象深刻的，可能不是见面本身，而是分别前的那几秒。因为情绪在最后变得格外清晰。道别的时候别太匆忙。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_good_general_20",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "睡前的十分钟决定今天的温度。因为情绪的重心在晚些时候会变得柔和。睡前留下一句话吧。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_mid_general_13",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "是不是觉得两人的距离既不算坏也不算好，一直停在中间？眼下两个人的关系正停在平衡处。沉重的话题先往后放一放吧。",
+    "tags": [
+      "distance"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_mid_general_14",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "有时候不说话只是陪在身边，本身就是一种交流。因为今天心情的节奏流得很平稳。今天不用急着填满沉默，就那样待着吧。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_mid_general_15",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "反而是越刻意越容易尴尬的日子。因为今天的心情偏向自然。原本计划好的特别安排，先收起来吧。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_love_mid_general_16",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "现在比起去确认，更适合等待。个人流年数正指向留白。就算对方回得慢，也先耐心等一次吧。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_mid_general_17",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "平时一笑而过的语气，今天却会在心里留得久一点。因为今天的情绪偏敏感。在意的地方今天先别问，留到明天吧。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_mid_general_18",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "如果最近觉得关系一直没变化，今天也许会发现其实已经变熟络了。因为两个人的相处正在慢慢变得自然。把刚认识时和现在放在一起回想一下吧。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_mid_general_19",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "今天真正让人心动的，可能不是晚上，而是白天的一条短消息。因为势头在早些时候更容易打开。午饭前后发一句话过去吧。",
+    "tags": [
+      "connection"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_mid_general_20",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "一起散步的十分钟决定今天的对话。因为今天并排待着时话更容易聊开。比起面对面坐着，不如并排走一走吧。",
+    "tags": [
+      "openness"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_caution_general_13",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "你是不是同一句话正在解释第二遍？眼下沟通的节奏稍微有点错位。长篇解释先放到明天吧。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_caution_general_14",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "有时候沉默是最安全的回答。因为今天话比心里想的走得更快。有一句很想说的话，先收起来吧。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_caution_general_15",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "虽然有点意外，但今天的委屈不是来自大事，而是来自回复速度。因为情绪的重心容易被小信号牵动。就算回复慢了，也先别急着问原因。",
+    "tags": [
+      "distance"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_love_caution_general_16",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "现在不太适合下结论。个人流年数正指向留白而不是收束。关系上的话题放到周末再聊吧。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_caution_general_17",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "平时不会在意的玩笑，今天听起来却不一样。因为今天的情绪温度偏低。今天听到的话先在心里放一天吧。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_caution_general_18",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "如果最近一直觉得步调不一致，今天也许会发现势头其实早就转过来了。因为你们正在经过关系阶段转换的位置。回想一个最近相处得很合拍的瞬间吧。",
+    "tags": [
+      "connection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_caution_general_19",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "出乎意料的是，今天容易发生摩擦的时间是晚上。因为心里的耐心在晚些时候会变弱。重要的对话尽量放在白天聊吧。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_caution_general_20",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "挂电话前的最后一句话，今天会留在心里很久。因为收尾的感觉格外清晰。最后一句尽量选柔和一点的吧。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_good_general_13",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "是不是觉得今天爬楼梯比平时轻松了一点？身体的节奏正在往上走。把搁置的运动轻轻开始吧。",
+    "tags": [
+      "energy"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_good_general_14",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "有时候身体比心情先做好了准备。因为今天的状态正向恢复这边打开。挑一件想做的事，用身体去动一动吧。",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_good_general_15",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "虽然有点意外，但今天最养人的不是运动，而是一杯水。因为好状态容易藏在小习惯里。每隔一小时记得补一次水吧。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_health_good_general_16",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "现在即使稍微累一点也恢复得不错。个人流年数正指向活力。不妨比平时提前一站下车走一走。",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_good_general_17",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "平时嫌麻烦的拉伸，今天做起来却很舒服。因为身体正在柔和地舒展开。睡前拉伸五分钟吧。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_good_general_18",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "如果最近一直觉得很累，今天也许会发现身体其实正在好转。因为恢复的势头正在悄悄上升。把上周的状态和今天对比看看吧。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_good_general_19",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "今天状态最好的时间，可能不是早上，而是傍晚前。因为精力在后半段才升上来。运动不妨放到日落前后吧。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_good_general_20",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "午饭后的十分钟决定今天身体的走向。因为消化的节奏在开头就定下了。坐下来之前先走动一会儿吧。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_mid_general_13",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "是不是既不算难受也不算特别神清气爽？身体的节奏正停在中间。比起换新运动，不如继续做平时做的就好。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_mid_general_14",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "有时候休息本身也是一种训练。因为今天的节奏流得很平缓。原定的运动量可以稍微减一点。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_mid_general_15",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "反而是睡足了却更觉得沉重的日子。因为今天恢复的节奏转得比较慢。与其一直躺着，不如出门走十分钟吧。",
+    "tags": [
+      "energy"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_health_mid_general_16",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "现在更适合保持，而不是加码。个人流年数正指向平衡。今天只要把睡觉时间和昨天对齐就好。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_mid_general_17",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "平时不会在意的酸痛，今天却特别明显。因为身体变得有些敏感。把最不舒服的那一处放松一下再继续吧。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_mid_general_18",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "如果最近觉得一直没进步，今天也许会发现体力其实已经攒下来了。因为最近的状态正在慢慢积累。把一个月前的气息和现在对比看看吧。",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_mid_general_19",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "今天容易犯困的时间，可能不是晚上，而是上午后半段。因为精力在中段会先降下来一次。那会儿不妨闭眼休息十分钟。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_mid_general_20",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "上班路上的十分钟决定今天身体的温度。因为一天的节奏是在路上定下来的。试着多走一站路吧。",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_caution_general_13",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "是不是眼睛先觉得发干发涩了？身体正处在偏低的状态。把看屏幕的时间减少一小时吧。",
+    "tags": [
+      "energy"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_caution_general_14",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "有时候什么都不做就是最好的恢复。因为今天越消耗越觉得空。有一项约定不妨放到下次吧。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_caution_general_15",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "虽然有点意外，但今天让身体觉得沉重的不是工作，而是深夜看屏幕。因为睡眠的节奏容易变浅。今天就提前三十分钟关灯吧。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_health_caution_general_16",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "现在不太适合开启新的计划。个人流年数正指向恢复。新的运动计划先放到下周吧。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_caution_general_17",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "平时没事的咖啡因，今天却会在身体里留很久。因为今天身体变得比较敏感。下午那杯咖啡不如换成水吧。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_caution_general_18",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "如果最近一直觉得沉重，今天也许会发现恢复其实早就开始了。因为你正在走过低谷的末尾。今天只要先坚持住这一件事就好。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_caution_general_19",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "出乎意料的是，今天最容易累的时间不是晚上，而是午饭后。因为精力在中段会沉下来一次。那段时间就把沉重的事情往后放吧。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_caution_general_20",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "上床睡觉的那一刻就是今天的收尾。因为恢复的节奏是在晚些时候定下来的。把床头的那块屏幕拿开再躺下吧。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  }
+]

@@ -1,0 +1,205 @@
+{
+  "obstacleLead": "We looked at what to be careful about using your second card, \"{name}.\"",
+  "todoLead": "These activities fit the meaning of your third card, \"{name}.\" Choose one of the three.",
+  "todoLeadOne": "This activity fits the meaning of your third card, \"{name}.\"",
+  "cards": {
+    "fool": {
+      "up": "If you spend all your time worrying, you may keep putting off even a small start.",
+      "rev": "If you rush to start something new, you may miss essential preparation.",
+      "todo": [
+        "Spend just 10 minutes starting something you have wanted to try",
+        "Check what you need to bring once before heading out",
+        "Take a short walk along a different route"
+      ]
+    },
+    "magician": {
+      "up": "If you start several things because you feel capable, you may find it hard to finish them.",
+      "rev": "If you keep starting more things, your earlier tasks may get pushed back.",
+      "todo": [
+        "First, finish one small task you can do well",
+        "Gather the tools or materials you need now",
+        "Finish one task before starting the next"
+      ]
+    },
+    "high_priestess": {
+      "up": "If you spend too long thinking alone, you may miss the chance to say something that needs to be said.",
+      "rev": "If you treat guesses as facts, misunderstandings may arise.",
+      "todo": [
+        "Write what you want in one sentence",
+        "Write confirmed facts and guesses separately",
+        "Organize your thoughts somewhere quiet for five minutes"
+      ]
+    },
+    "empress": {
+      "up": "If you don't cut back on any tasks, you may have no time to rest comfortably.",
+      "rev": "If you put off your own work and rest to look after others, you may tire quickly.",
+      "todo": [
+        "Make yourself a warm cup of tea",
+        "Tidy the space around you for five minutes",
+        "Ask someone close to you whether they have eaten"
+      ]
+    },
+    "emperor": {
+      "up": "If you insist on only one method, you may miss other good options.",
+      "rev": "If circumstances have changed but you keep using the old approach, things may get harder.",
+      "todo": [
+        "First, write down one condition you must stick to",
+        "Decide on the order of today's activities",
+        "See whether one approach you have used for a long time still fits"
+      ]
+    },
+    "hierophant": {
+      "up": "If you follow only established methods, you may overlook what doesn't fit the current situation.",
+      "rev": "If you keep using an approach just because it's familiar, the difficulties may build up.",
+      "todo": [
+        "Ask someone who has done it before about one way to do it",
+        "Read the instructions or explanation all the way through once",
+        "See whether one of your usual methods is still needed"
+      ]
+    },
+    "lovers": {
+      "up": "Trying to have both options may lead you to keep putting off a decision.",
+      "rev": "If you decide based only on your own thoughts, the other person may feel hurt.",
+      "todo": [
+        "Write down one good point for each of the two options you are considering",
+        "For a shared decision, ask what the other person thinks first",
+        "Express your thanks in one sentence"
+      ]
+    },
+    "chariot": {
+      "up": "Wanting to finish quickly may lead you to skip a check.",
+      "rev": "If you focus only on speed, you may miss a step and have to do it again.",
+      "todo": [
+        "Write down one goal to finish today",
+        "Break the process into three steps before starting",
+        "Check once for anything missing when you finish"
+      ]
+    },
+    "strength": {
+      "up": "If you keep putting up with things and pretending you are okay, the pressure may grow.",
+      "rev": "If you handle an overwhelming task alone, you may tire quickly.",
+      "todo": [
+        "If it's hard to answer right away, ask for time to think",
+        "Take three slow breaths when you feel angry",
+        "Ask whether you can share one overwhelming task"
+      ]
+    },
+    "hermit": {
+      "up": "If you spend too long sorting things out alone, you may miss the chance to talk with people around you.",
+      "rev": "If you try to decide everything alone, you may keep returning to the same worry.",
+      "todo": [
+        "Spend 10 minutes alone writing down your concerns",
+        "Tell someone you trust about one concern",
+        "Turn off notifications briefly and focus on one task"
+      ]
+    },
+    "wheel": {
+      "up": "If circumstances have changed but you insist on your original plan, you may feel caught off guard.",
+      "rev": "If you dwell on what you can't change, you may miss what you can change.",
+      "todo": [
+        "Check whether anything in today's schedule has changed",
+        "Write down one thing you can change",
+        "Choose one alternative in case of a delay"
+      ]
+    },
+    "justice": {
+      "up": "If you focus only on right and wrong, you may overlook the other person's feelings.",
+      "rev": "If you decide after hearing only one side, you may judge incorrectly.",
+      "todo": [
+        "Check two facts before deciding",
+        "Listen to the other person's full explanation before sharing your thoughts",
+        "Check the agreed time or amount again"
+      ]
+    },
+    "hanged_man": {
+      "up": "If you keep using the same method, something that hasn't worked may continue not to work.",
+      "rev": "Feeling reluctant to waste the time you have already spent may keep you from stopping when you should.",
+      "todo": [
+        "Try a different approach to something you are stuck on",
+        "Ask someone else how they would handle it",
+        "Write down one thing to continue and one thing to stop"
+      ]
+    },
+    "death": {
+      "up": "If you keep doing unnecessary tasks, you may not have enough time for essential ones.",
+      "rev": "If you leave a troublesome habit unchanged, the same thing may happen again.",
+      "todo": [
+        "Get rid of one item or file you don't need",
+        "Choose one thing to stop doing this week",
+        "Make one tiny change to a habit you want to change"
+      ]
+    },
+    "temperance": {
+      "up": "Trying to accommodate everyone may leave your own schedule too full.",
+      "rev": "If you take on too much at once, it may be hard to do any of it well.",
+      "todo": [
+        "Set separate times for work and rest",
+        "Agree on one convenient time with the person you are doing something with",
+        "Cut back on one nonurgent task and set a time to rest"
+      ]
+    },
+    "devil": {
+      "up": "You may spend a lot of time or money on something you repeat because it feels easy.",
+      "rev": "If you just try to hold out alone, you may return to an old habit.",
+      "todo": [
+        "Spend 30 fewer minutes on your phone or watching TV today",
+        "Consider whether you really need something before buying it",
+        "Tell someone you trust about a habit you want to cut back on"
+      ]
+    },
+    "tower": {
+      "up": "If you expect everything to go according to plan, you may feel caught off guard by something unexpected.",
+      "rev": "If you try to handle urgent tasks all at once, you may make more mistakes.",
+      "todo": [
+        "Write down one alternative to use if things go wrong",
+        "Check your important files or belongings one more time",
+        "Separate what needs doing now from what can wait"
+      ]
+    },
+    "star": {
+      "up": "If you think only about what you hope for, you may put off taking a small action.",
+      "rev": "If your goal is too big, you may feel worn out before starting.",
+      "todo": [
+        "Take one small action toward something you hope for",
+        "Break a big goal down into what you can do today",
+        "Write down one thing that is going well"
+      ]
+    },
+    "moon": {
+      "up": "If you believe something uncertain, your worries may grow.",
+      "rev": "If you hold on to old ideas, you may overlook newly learned facts.",
+      "todo": [
+        "Ask someone knowledgeable about one thing you are unsure of",
+        "Check the details once more before making an important decision",
+        "Write down one worry that comes to mind"
+      ]
+    },
+    "sun": {
+      "up": "Being in a good mood may lead you to promise more than you can do.",
+      "rev": "If you move past something you finished well without reflecting, you may miss what helped.",
+      "todo": [
+        "Walk somewhere bright for 10 minutes",
+        "Talk about one good thing from today",
+        "Consider whether you can do something before promising"
+      ]
+    },
+    "judgement": {
+      "up": "If you rush to a conclusion, you may not get to consider past experience.",
+      "rev": "If you only blame what happened before, you may miss what you can fix now.",
+      "todo": [
+        "Send one reply you have been putting off",
+        "Write down one thing you learned last time",
+        "Choose one thing to try again and set a date"
+      ]
+    },
+    "world": {
+      "up": "Thinking you are almost done may lead you to skip the final check.",
+      "rev": "If you put off finishing something, it may stay on your mind.",
+      "todo": [
+        "Finish one remaining task completely",
+        "Write down three things you have finished",
+        "Thank someone who helped you"
+      ]
+    }
+  }
+}

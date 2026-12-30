@@ -1,0 +1,714 @@
+{
+  "bored": {
+    "place": [
+      {
+        "chip": "Sit by a cafe window for a bit.",
+        "detail": "Try sitting by the window in a quiet cafe. Take a short break with a drink you enjoy."
+      },
+      {
+        "chip": "Stop by a local bookstore.",
+        "detail": "Stop by a local bookstore or library. Pick a book that interests you and read the first page."
+      },
+      {
+        "chip": "Take a walk on a quiet path.",
+        "detail": "Take a slow walk in a nearby park or along a walking path. Pause for a moment and listen to the sounds around you."
+      },
+      {
+        "chip": "Rest on a bench by the water.",
+        "detail": "Go somewhere with a view of a river or lake. Find a comfortable place to sit and rest for a bit."
+      },
+      {
+        "chip": "Visit a small exhibit.",
+        "detail": "Visit an exhibit or art museum that interests you. Take your time looking at a piece you like."
+      },
+      {
+        "chip": "Browse a local market.",
+        "detail": "Look around a local market or shopping area. If there's something you need, compare prices."
+      },
+      {
+        "chip": "Stop by a nearby bakery.",
+        "detail": "Stop by a bakery or snack shop. Choose something you'd like to eat and take your time enjoying it."
+      },
+      {
+        "chip": "Look up at the sky in a park.",
+        "detail": "Find a safe place with a good view of the sunset. Stay for a bit and look back on what you did today."
+      },
+      {
+        "chip": "Visit a quiet cafe.",
+        "detail": "Go to a cafe where you can spend some quiet time. Write down any thoughts that come to mind."
+      },
+      {
+        "chip": "Look at plants at a garden center.",
+        "detail": "Look at plants in a greenhouse or garden center. Look up the name of a plant that interests you."
+      }
+    ],
+    "direction": {
+      "east": "This reading recommends heading east. If there's somewhere you'd like to go, check the distance and how to get there.",
+      "west": "This reading recommends heading west. Choose a nearby place you'd like to visit.",
+      "south": "This reading recommends heading south. If you'd like someone to join you, ask when they're available.",
+      "north": "This reading recommends heading north. Look for a place where you can rest comfortably or walk.",
+      "center": "This reading recommends staying nearby. Take a short break where you are or tidy your surroundings."
+    },
+    "ment": [
+      {
+        "line": "Send {A} a quick message asking how they're doing. If the reply takes a while, wait without pressing them.",
+        "copy": "How have you been? You came to mind, so I thought I'd reach out."
+      },
+      {
+        "line": "If you'd like to have coffee together, suggest it to {A}. Choose a time that works for both of your schedules.",
+        "copy": "Let's have coffee together when you have time."
+      },
+      {
+        "line": "Ask {A} if they've been doing anything fun lately. If something interests you, listen to more about it.",
+        "copy": "Have you been doing anything fun lately?"
+      },
+      {
+        "line": "If you'd like to see {A}, suggest getting together soon. Check which days work for both of you before making plans.",
+        "copy": "Let's get together soon if our schedules work out."
+      },
+      {
+        "line": "Ask {A} how their day is going. If they're busy, it's okay to talk later.",
+        "copy": "How's your day going?"
+      },
+      {
+        "line": "If {A} comes to mind, send a quick hello. Then ask how they've been lately.",
+        "copy": "You came to mind, so I wanted to say hello."
+      },
+      {
+        "line": "Ask {A} when you could have a meal together. Choose a date and place after hearing back.",
+        "copy": "When would be a good time to have a meal together?"
+      },
+      {
+        "line": "Bring up movies or shows with {A}. Ask if there's anything they enjoy watching and find out the titles.",
+        "copy": "Are there any movies or shows you're enjoying lately?"
+      }
+    ],
+    "mindset": [
+      "See whether you can pause what you're doing for a bit. If nothing is urgent, try changing your mood with something you enjoy.",
+      "If you're bored, think of one thing you'd like to do. Choose something you can try briefly right now.",
+      "Look up one thing you've been curious about. Read something about it or ask someone who knows.",
+      "Give it a brief try instead of trying to do it well from the start. It's okay to decide whether to continue after trying it.",
+      "Try resting comfortably when you're alone. It's okay to rest without doing anything.",
+      "If comparing yourself with others is tiring you out, pause for a moment. Write down one thing you've actually accomplished.",
+      "If you feel frustrated, take a short walk nearby. If you're physically uncomfortable, it's okay to sit comfortably and rest.",
+      "Choose one thing you'd like to try and prepare only what you need. Give it a brief try, then decide whether to continue.",
+      "Briefly try something you don't usually do. Choose something easy to prepare that doesn't feel demanding.",
+      "Think of one thing you were grateful for. If nothing comes to mind easily, something you've enjoyed recently is fine, too."
+    ]
+  },
+  "work": {
+    "ment": [
+      {
+        "line": "First, explain to {A} how you plan to proceed. Ask for any needed confirmation or feedback.",
+        "copy": "Let's decide how to proceed first."
+      },
+      {
+        "line": "Ask {A} what to do first. Check each other's deadlines and decide the order.",
+        "copy": "Let's decide together what to do first."
+      },
+      {
+        "line": "Ask {A} what information you need to support the decision. Compare the options using information you've checked.",
+        "copy": "Let's check the reasons before deciding."
+      },
+      {
+        "line": "Confirm with {A} what needs to be decided today. If something needs more research, agree on a time to respond.",
+        "copy": "Let's confirm what we need to decide today."
+      },
+      {
+        "line": "Tell {A} which part you can take on. Confirm each person's tasks and deadlines.",
+        "copy": "I'll take care of this part."
+      },
+      {
+        "line": "Ask {A} what times work for them. Choose a date and time to work together.",
+        "copy": "Let's agree on the schedule first."
+      },
+      {
+        "line": "Explain the approach you've worked out to {A}. Ask whether anything is missing or needs changing.",
+        "copy": "Let's organize it this way."
+      },
+      {
+        "line": "Suggest to {A} what to decide first. Discuss together when to decide the rest.",
+        "copy": "Let's decide the important things first."
+      }
+    ],
+    "workDo": [
+      "Check the emails and messages you've been putting off. Send short replies, starting with the ones you can answer.",
+      "First, set aside time for today's important work. Write down exactly what you'll finish during that time.",
+      "Before the meeting, write what you want to say in three lines. Organize your conclusion and supporting reasons separately.",
+      "Let the people you work with know how things are going. If you need help, be specific about what you need.",
+      "Make a list of tasks you can handle quickly. Set aside time to finish them one by one.",
+      "Document what you learned or the material you organized today. Save it with a title that makes it easy to find later.",
+      "Check your deadlines and agreed schedule again. If adjustments are needed, let the people involved know first.",
+      "Ask a coworker if they'd like to have lunch together. If they're busy, suggest it again another time.",
+      "Choose either your desk or your files and spend ten minutes organizing them. Start by making frequently used material easy to find.",
+      "Write down what you can refer to when making a decision. Separate verified facts from your own thoughts when judging."
+    ],
+    "workAvoid": [
+      "First, check whether you're missing information needed for the decision. Find out what you don't know before the deadline, then decide.",
+      "If you're angry, wait a little before sending the message. Take a break, then read it again before sending.",
+      "Don't keep delaying completion by switching between tasks. Choose one thing to finish first.",
+      "Don't pass along unconfirmed rumors. Ask the person responsible for the facts you need for work.",
+      "Don't put off checking your deadline. Look now at the time left and what needs to be done.",
+      "Don't promise more than you can manage. Check how much time is needed before taking on the work.",
+      "Don't immediately approve an underprepared proposal during a meeting. Explain what needs more research and how much time you need to review it.",
+      "If you're tired, pause what you're doing for a bit. Don't try to keep working without a break.",
+      "Don't rely only on guesses about what your boss or coworkers mean. Ask them directly whether you've understood correctly.",
+      "Don't keep revising without deciding how much to change. Identify the essential parts and check whether you've finished them."
+    ],
+    "boss": [
+      "Give your boss a brief progress update. Explain separately what you've finished and what needs confirmation.",
+      "When you receive instructions, repeat back what you understood. Confirm the task and deadline before proceeding.",
+      "If you disagree, explain your reasons clearly. Suggest another approach and ask whether it's possible.",
+      "If you have something to report, first ask when would be a good time to talk. If it's urgent, also say when you need an answer.",
+      "Decide what you'll finish today from your assigned work. Record your progress instead of guessing how you'll be evaluated.",
+      "If you need to make a request, organize your reasons for needing it. If possible, suggest another option, too.",
+      "If you're having trouble understanding your boss, ask again what they mean. Confirm specifically what work you're responsible for and how much of it.",
+      "If you can't answer right away, say you need time to check. Also say when you can respond.",
+      "When reporting results, mention the people who worked with you, too. Explain specifically what each person handled.",
+      "If you discover a mistake, let the people involved know first. Explain both what went wrong and how to fix it."
+    ],
+    "schoolLine": {
+      "good": [
+        "It's a good day to explain what you've prepared. If something you know comes up in class, try speaking up.",
+        "Your studying may go smoothly. Choose one chapter you've been putting off and get started."
+      ],
+      "mid": [
+        "It's good to study at your usual pace. First, decide how much you'll finish today.",
+        "Separate what you know from what you find confusing. Reread the confusing parts first.",
+        "Briefly write down what you heard in class. Ask a friend or teacher about anything you missed."
+      ],
+      "caution": [
+        "You may find it hard to concentrate. Reduce the amount and finish just one thing.",
+        "You may make small mistakes. Check your answers once more, and see whether you have anything to turn in.",
+        "It's okay not to rush. Start slowly by working on easy problems first."
+      ]
+    },
+    "workDoFocus": {
+      "present": [
+        "Reread the first and last slides of your presentation. Check that your topic and conclusion are clear.",
+        "Write the essential point of your presentation in one sentence. If your explanation gets long, use this sentence to guide what you cut.",
+        "Before presenting, practice speaking while looking at your material. Revise parts that are hard to say, and time yourself, too.",
+        "Write down three questions you expect and their answers. Check any answers you don't know before the presentation.",
+        "Check the screen and sound at the presentation venue beforehand. Also check for yourself that your files open properly.",
+        "Look for difficult terms your audience may be seeing for the first time. Replace them with simple words or explain what they mean.",
+        "Prepare one real example that fits your presentation. Briefly explain what happened and how it turned out."
+      ],
+      "collab": [
+        "Tell the people you work with what you've done so far. Also explain what remains and what help you need.",
+        "Check whether several people have been assigned the same work. If responsibilities overlap, agree on each person's scope and deadline.",
+        "Ask a coworker about anything that's hard to resolve alone. Explain specifically what you've tried and what remains unresolved.",
+        "If someone has helped you, say thank you. Be specific about the help you appreciated.",
+        "Keep shared materials together in one place. Tell everyone you work with where they are.",
+        "Ask for the thoughts of anyone who hasn't shared an opinion yet. Listen until they finish, and write down the important points.",
+        "Ask what times and ways of staying in touch work well for each person. Also decide how to contact each other if something urgent comes up."
+      ],
+      "decide": [
+        "Choose three things to do first today. Order them by deadline and importance.",
+        "Write down the conditions that matter to you when choosing. Compare how well the available options meet those conditions.",
+        "First, check whether you can change the decision afterward. If it's hard to undo, review the conditions thoroughly.",
+        "Write down the problems that could arise if things don't go as planned. Decide how you'll respond to each one, too.",
+        "Ask someone who's done similar work about their experience. Listen to what helped and what was difficult.",
+        "Write down what you decided and why. Include the date so you can look back at it later.",
+        "If you're unsure about an approach, try just a small part first. Use the result to decide whether to continue."
+      ],
+      "focus": [
+        "Set a time to focus and turn off unnecessary notifications. Leave a way for urgent messages to reach you.",
+        "Try doing difficult work when you focus best. Prepare the materials you need before starting.",
+        "Keep only what you need for your current task on your desk. Organize other materials so you can find them later.",
+        "If you're having trouble focusing, try taking a break for about five minutes. When you return, choose one thing to do first.",
+        "Break a large task into smaller parts and write them down. Mark each part as you finish it.",
+        "If it's noisy around you, try moving somewhere quiet. If moving is difficult, try closing the door or using earplugs.",
+        "When you finish work today, write down how far you got. Also note where you'll pick up next time."
+      ]
+    },
+    "workAvoidFocus": {
+      "present": [
+        "Don't give a firm answer about numbers or schedules you haven't checked. If you need time to find out, say when you'll respond.",
+        "Don't skip speaking practice because you're revising your material. Practice to see whether you can finish within your allotted presentation time.",
+        "Don't argue back before hearing the whole question. If it's hard to understand, ask again what they mean.",
+        "Don't spend so long on background that you leave out the conclusion. State the most important point first, then add your reasons.",
+        "Don't just read the words on the screen exactly as written. Choose the important parts and explain them in your own words.",
+        "Don't speak too quickly because you're nervous. Pause briefly after each sentence before continuing.",
+        "Don't put too much text on one slide. Keep only what's necessary and make the text large enough to read easily."
+      ],
+      "collab": [
+        "Don't assume the other person already knows. Confirm your shared decisions and deadlines again.",
+        "Don't post in the group chat while you're angry. Take a short break and organize only the information needed for work.",
+        "Don't try to take on other people's work by yourself. Say what you can manage and divide the work.",
+        "Don't pass along information you haven't checked to a coworker. Confirm necessary information directly with the person responsible.",
+        "Don't point out someone's mistake in front of a group. Set aside time to talk privately and speak calmly.",
+        "Don't stay silent when you think you'll miss an agreed date. Explain the reason for the delay and the date you can finish beforehand.",
+        "Don't change shared materials without asking. First, explain what you'd like to revise and why."
+      ],
+      "decide": [
+        "Don't keep putting off a decision without setting a deadline. Identify the essential information and set a time to check it.",
+        "Don't choose based only on other people's reactions. Also check the conditions that matter to you.",
+        "Don't repeatedly change a decision without a new reason. If a change is needed, first check the reasons and its effects.",
+        "Don't decide by thinking only about things going well. Write down possible problems and how you would respond, too.",
+        "Don't rush an important decision when you're very tired. If it can wait, rest and think about it again afterward.",
+        "Don't decide based only on the first approach that comes to mind. Find one more option and compare the benefits and difficulties.",
+        "Don't try to decide several things all at once. Choose the one thing that needs to be decided first and think about that."
+      ],
+      "focus": [
+        "Don't keep checking messages while doing important work. Set aside a time to check them.",
+        "Don't keep starting new tasks before finishing what you're doing. Decide how much you can finish, then complete it.",
+        "Don't cut back on breaks and stay seated the whole time. Schedule short breaks and check how your body feels.",
+        "Don't stop what you're doing every time a small task comes to mind. Write down anything that isn't urgent and handle it separately.",
+        "Don't plan more than you can reasonably do in a day. Look at the time you actually have and reduce your tasks.",
+        "Don't put off starting because you want everything perfect from the beginning. Try an easy part first and fix what needs work later.",
+        "Don't stay up late at the expense of sleep. Set a time to stop today and write down the remaining tasks for tomorrow."
+      ]
+    },
+    "mentFocus": {
+      "present": [
+        {
+          "line": "Explain the main points of your presentation to {A} first. Add the supporting information afterward.",
+          "copy": "I'll start with the main points."
+        },
+        {
+          "line": "Ask {A} when they can review your presentation materials. Tell them which parts you especially want checked.",
+          "copy": "Let's review the presentation materials together."
+        },
+        {
+          "line": "Explain to {A} what you plan to cover in your presentation. Ask whether they think anything is missing.",
+          "copy": "Let's organize what we'll cover."
+        },
+        {
+          "line": "Ask {A} to tell you what questions they have. If you can't answer right away, tell them when you can check.",
+          "copy": "Please let me know what questions you have."
+        },
+        {
+          "line": "Ask {A} to listen to you practice your presentation once. Ask which parts are too fast or hard to hear.",
+          "copy": "Please listen to me practice my presentation once."
+        },
+        {
+          "line": "Ask {A} how many minutes you have for your presentation. Also check whether there is separate time for questions.",
+          "copy": "How many minutes do I have for the presentation?"
+        },
+        {
+          "line": "Ask {A} who will be listening to the presentation. Keep information they already know brief.",
+          "copy": "Who will be listening to the presentation?"
+        }
+      ],
+      "collab": [
+        {
+          "line": "Tell {A} which parts you need to check together. Be specific about the help you need and the deadline.",
+          "copy": "Let's check this part together."
+        },
+        {
+          "line": "Explain to {A} how much you can take on. Decide together who will handle the rest.",
+          "copy": "I'll decide which tasks I'll take on."
+        },
+        {
+          "line": "Tell {A} specifically how they helped you. Thank the people you worked with, too.",
+          "copy": "Thank you for your help."
+        },
+        {
+          "line": "Share your progress with {A}. Review the remaining work and the help you need together.",
+          "copy": "Let's review our progress together."
+        },
+        {
+          "line": "Ask {A} if they need help with anything right now. Also tell them when you're available to help.",
+          "copy": "Is there anything I can help you with?"
+        },
+        {
+          "line": "Ask {A} how they think you should approach this task. If their ideas differ from yours, hear their reasons, too.",
+          "copy": "I'd like to hear how you think we should approach this."
+        },
+        {
+          "line": "Ask {A} what day they can meet to talk. Let them know what you want to discuss before you meet.",
+          "copy": "When can we meet to talk?"
+        }
+      ],
+      "decide": [
+        {
+          "line": "Suggest to {A} what to decide today. Check anything that's hard to decide right away separately.",
+          "copy": "Let's decide what we'll settle today."
+        },
+        {
+          "line": "Ask {A} how important the work is and when it's due. Decide together what to do first.",
+          "copy": "Let's decide the order of the tasks together."
+        },
+        {
+          "line": "Explain your reasons for your judgment to {A}. Make clear which points are verified facts and which are your own thoughts.",
+          "copy": "I'll explain the reasons for my judgment."
+        },
+        {
+          "line": "Ask {A} whether the decision can be changed later. If it's hard to reverse, check the conditions carefully.",
+          "copy": "Let's see whether the decision can be changed."
+        },
+        {
+          "line": "Explain the two approaches you're considering to {A}. Ask which is better and why.",
+          "copy": "Which of the two would be better?"
+        },
+        {
+          "line": "Tell {A} you need more time to think. Also give them a date when you'll respond.",
+          "copy": "I'll think about it a little more and get back to you."
+        },
+        {
+          "line": "Ask {A} if they've made a similar decision before. Listen to what they considered when choosing.",
+          "copy": "Have you made a similar decision before?"
+        }
+      ],
+      "focus": [
+        {
+          "line": "Tell {A} when you'll be focusing and when you'll respond. Also agree on how to reach you for urgent matters.",
+          "copy": "Let's set aside time to focus first."
+        },
+        {
+          "line": "Suggest a time when you and {A} can each focus. Agree on what to do if you need to contact each other during that time.",
+          "copy": "Let's respect each other's time to focus."
+        },
+        {
+          "line": "Ask {A} to let you know right away about urgent matters. Agree on what counts as urgent.",
+          "copy": "Please let me know right away if something is urgent."
+        },
+        {
+          "line": "Ask {A} whether you can talk in an hour. If that doesn't work, find another time that works for both of you.",
+          "copy": "Let's continue talking in an hour."
+        },
+        {
+          "line": "Tell {A} what you plan to finish today. Say you'll share the results when you're done.",
+          "copy": "I'll finish this today and let you know."
+        },
+        {
+          "line": "Ask {A} if they have a method that helps them focus. If it seems like it would suit you, try it once.",
+          "copy": "Do you have a method that helps you focus?"
+        },
+        {
+          "line": "Invite {A} to take a short break with you. Also agree on when to start again.",
+          "copy": "Let's take a short break and start again."
+        }
+      ]
+    },
+    "coworkerLine": {
+      "good": [
+        "Suggest something to work on with a coworker. Check when each of you is available first.",
+        "Explain to a coworker where you need help. Be specific about your request and the deadline.",
+        "Ask a coworker when they have time for a quick conversation. Check whether there's anything you need to resolve together.",
+        "Hear everyone's opinions at the start of the meeting. Clarify who will handle each task.",
+        "If you're grateful for something, tell your coworker directly. Explain specifically how it helped.",
+        "If there's something you want to suggest, organize your thoughts. Listen to your coworker's feedback and make any needed changes.",
+        "Talk about what each of you does well. Divide the work based on your experience.",
+        "For decisions you need to make together, check the conditions first. Summarize what you've agreed on and the questions that remain."
+      ],
+      "mid": [
+        "Review your individual responsibilities with your coworker. Discuss the things you need to decide together separately.",
+        "If you want to start a conversation, ask when they're available. If the other person is busy, talk later.",
+        "Decide which part of your work to finish today. If someone else needs to review it, ask in advance.",
+        "Check which working hours suit each of you. Keep those hours in mind when contacting each other.",
+        "If someone asks for help, explain how much you can do. Also tell them which parts would be difficult.",
+        "Summarize your progress so your coworker can follow it. Include the next steps and deadlines.",
+        "If a reply is late, don't guess what's going on with the other person. If you really need an answer, tell them the deadline.",
+        "Set separate times for individual focus and group discussion. Also agree on how to reach each other if something urgent comes up."
+      ],
+      "caution": [
+        "Before sending a message, read it to check that your meaning is clear. Make any wording that could be misunderstood more specific.",
+        "Check your schedule before taking on someone else's work. Offer as much help as you can manage.",
+        "Check the goal and deadline of your shared work again. Ask whether you're expecting the same results.",
+        "If you're angry, take a short break before replying. Organize what needs to be said, then say it calmly.",
+        "If you disagree, listen until the other person finishes explaining. Ask directly about anything you didn't understand.",
+        "If too many requests feel overwhelming, explain your current workload. Tell them how much more you can take on.",
+        "Check whether several people have been assigned the same task. Clearly divide the parts each person will handle.",
+        "If something someone says bothers you, check what they mean. Don't decide their intentions based only on a guess."
+      ]
+    },
+    "workLuckLine": {
+      "good": [
+        "Choose a part of the work you've prepared that you can start. Check the materials and time you'll need.",
+        "If there's more you'd like to try, decide how much you can manage. Also check the deadlines for your current work.",
+        "If you have a decision to make, gather the information you need. Compare the conditions, then write down your reasons.",
+        "Once you've chosen an approach, try a small part first. Review the results and decide what to do next.",
+        "Before starting what you've decided to do, check whether you're ready. Take care of anything missing first.",
+        "Choose something you've put off that you can finish. Write down the remaining steps and the time you'll need.",
+        "Break complicated work into smaller tasks. Choose the parts you can finish today first.",
+        "Make a list of what you've accomplished so far. Look for materials you can reuse in your next task."
+      ],
+      "mid": [
+        "Write down today's tasks in order. Finish the essential ones first, one at a time.",
+        "Check the required steps even for familiar work. Before finishing, see whether you've missed anything.",
+        "Before rushing, decide exactly what needs to be done. Check the requirements and deadline again.",
+        "Organize materials for the next task in advance. Decide whom to ask for any missing information.",
+        "Check your current schedule before taking on more work. Decide how much you can finish today.",
+        "Check whether the work in progress matches the plan. Adjust the schedule if any conditions have changed.",
+        "Document what you've prepared so it's easy to find. Include what to do next.",
+        "Separate the completed parts of your work from what remains. Set aside enough time for the remaining work."
+      ],
+      "caution": [
+        "If you're struggling to make progress, write down where you're stuck. Handle what you can resolve now first.",
+        "Check the numbers and dates in the materials you're submitting again. Ask the person responsible about anything you don't know.",
+        "For work you aren't ready for, check the requirements first. Judge whether you can prepare by the deadline.",
+        "If you're tired, take a short break and review your remaining schedule. Ask for help if you can't finish alone.",
+        "Don't start several tasks at once. Choose which one to finish first and complete it.",
+        "Check whether you skipped any steps in the work you've done. If anything needs correcting, tell the people involved.",
+        "If something is running late, check why. Tell the people involved about the revised deadline.",
+        "Don't immediately commit to a request you may struggle to handle. Check your available time and capacity before replying."
+      ]
+    }
+  },
+  "friend": {
+    "ment": [
+      {
+        "line": "Reach out to {A} first and say, \"It's been a while. Let's hang out.\" A casual invitation today could lead to a fun day.",
+        "copy": "It's been a while. Let's hang out."
+      },
+      {
+        "line": "Make plans with {A} by asking, \"What do you want to do this weekend?\" Having something fun planned together could lift your mood today.",
+        "copy": "What do you want to do this weekend?"
+      },
+      {
+        "line": "Ask {A}, \"I'm bored. Want to come out?\" Check both your schedules before deciding whether to meet.",
+        "copy": "I'm bored. Want to come out?"
+      },
+      {
+        "line": "Suggest to {A}, \"I found a good restaurant. Let's go together.\" Say this when there's a restaurant you actually want to visit.",
+        "copy": "I found a good restaurant. Let's go together."
+      },
+      {
+        "line": "Ask {A}, \"Are you free this evening?\" If your schedules line up, decide what to do together.",
+        "copy": "Are you free this evening?"
+      },
+      {
+        "line": "Say to {A}, \"Let's talk about that thing from last time again.\" Sharing old stories could give you more to laugh about today.",
+        "copy": "Let's talk about that thing from last time again."
+      },
+      {
+        "line": "Suggest to {A}, \"Want to check out that new place together?\" First ask whether it's somewhere they'd like to go with you.",
+        "copy": "Want to check out that new place together?"
+      },
+      {
+        "line": "Suggest to {A}, \"Let's get together sometime soon.\" Check both your schedules before choosing a date.",
+        "copy": "Let's get together sometime soon."
+      }
+    ],
+    "mentWhen": [
+      {
+        "when": {
+          "zodiac": "samhap"
+        },
+        "line": "Today's compatibility reading suggests you and {A} could get along well. Say, \"Let's get a big group together.\" You could have a good time hanging out together.",
+        "copy": "Let's get a big group together."
+      },
+      {
+        "when": {
+          "zodiac": "yukhap"
+        },
+        "line": "Today's compatibility reading suggests you could feel at ease with {A}. Say, \"Let's meet up, even if we don't do much.\" Getting together and catching up could bring you closer.",
+        "copy": "Let's meet up, even if we don't do much."
+      },
+      {
+        "when": {
+          "element": "same"
+        },
+        "line": "Today's compatibility reading suggests you and {A} could have similar interests. Ask, \"What have you enjoyed watching lately?\" Talking about what you like makes it easier to keep the conversation going.",
+        "copy": "What have you enjoyed watching lately?"
+      },
+      {
+        "when": {
+          "star": "synergy"
+        },
+        "line": "Today's compatibility reading suggests you could have fun with {A}. Say, \"Let's try something new together this weekend.\" Doing something new together could be fun.",
+        "copy": "Let's try something new together this weekend."
+      },
+      {
+        "when": {
+          "star": "tension"
+        },
+        "line": "Today's compatibility reading suggests you and {A} could have different tastes. Ask, \"Can you recommend something you like?\" Learning what each of you likes can help you understand each other better.",
+        "copy": "Can you recommend something you like?"
+      }
+    ],
+    "index": {
+      "good": [
+        "You and this friend get along especially well today. You'll have an unusual number of moments when you understand each other without saying a word.",
+        "Being together gives you energy. Today is just right for reaching out first and spending some relaxed time together.",
+        "Today's compatibility reading recommends a relaxed conversation. If you've known this friend a long time, try sharing your honest feelings, too.",
+        "Your sense of humor matches today, so the conversation keeps going. Seeing each other today will leave you both feeling refreshed.",
+        "Today's compatibility reading recommends spending time with your friend. Suggest something you'd like to do together.",
+        "Your energy levels match perfectly today. Even if you plan something fun together, you can keep going without getting tired.",
+        "A single comment can make both of you burst out laughing. Chatting with this friend will be the best stress relief today.",
+        "Being together makes even an ordinary day feel special. Today, even little things become memories as you laugh together.",
+        "You can relax and be yourself around this friend today. They'll respond well to you just as you are.",
+        "You'll feel each other's care especially clearly today. One small act of thoughtfulness will deepen your friendship."
+      ],
+      "mid": [
+        "It's a comfortable, easy day for your friendship. Even without a special event, just being there for each other feels reassuring.",
+        "Today's compatibility reading recommends respecting each other's lives. It's okay not to force your schedules to fit.",
+        "Your friendship is calm, without any big ups and downs. A quick check-in will quietly bring you closer.",
+        "You feel connected today even if you're both busy. A brief message is enough for you to understand each other.",
+        "Your friendship is steady today, without getting much closer or more distant. A quick check-in is enough today.",
+        "Your busy days could leave you with little time for each other. Even a short message keeps you connected.",
+        "Today's compatibility reading recommends respecting each other's pace. Check in in a way that doesn't put pressure on either of you.",
+        "The day passes without any special events. Still, simply knowing you're there for each other feels quietly reassuring.",
+        "Today's compatibility reading recommends not rushing a reply. Even if you reach out first, give them time to respond.",
+        "Today's compatibility reading recommends catching up. Ask each other how things have been lately."
+      ],
+      "caution": [
+        "Today's compatibility reading recommends taking care with your words. Before making a joke, consider whether it might make the other person uncomfortable.",
+        "You might not be feeling the same today. Lower your expectations a little and give each other space.",
+        "Today calls for care, especially in close friendships. Listening is better than giving advice today.",
+        "Today's compatibility reading recommends taking care to avoid misunderstandings. If your feelings were hurt, explain which words bothered you.",
+        "Today's compatibility reading recommends checking how each of you feels physically. If you're tired, don't force a meeting; rest on your own.",
+        "It's easy to speak too bluntly with people you're close to today. Pausing to consider even a joke will make things gentler.",
+        "Today's compatibility reading recommends checking what the other person means. If something they say bothers you, ask what they meant.",
+        "Today, simply listening works better than giving advice. Even nodding as you hear each other out is supportive.",
+        "You both need some space today. Giving each other a little distance and respecting your own time will feel comfortable.",
+        "Today's compatibility reading recommends not asking too much of the other person. Even if they don't act as you'd hoped, hear what's going on with them."
+      ]
+    },
+    "neutral": [
+      "You connect as people, regardless of gender. Today, accept each other as you are.",
+      "Your relationship feels comfortable without fitting into any set category. Meeting today gives both of you a welcome break.",
+      "Not labeling each other gives your friendship more freedom. Spend some relaxed time together today.",
+      "Spend time with your friend today even if nothing special is happening. Simply making time for each other is enough.",
+      "Today, you connect as people beyond gender expectations. Accept each other as you are today.",
+      "Your relationship is comfortable without any labels. Meeting today gives both of you a quiet break.",
+      "Not labeling each other gives your relationship more freedom. Spend some relaxed time together today.",
+      "Reach out to your friend today without needing a special reason. If meeting is difficult, it's okay just to say hello.",
+      "Your conversations are free because you aren't tied to set expectations. Today, comfortably share whatever comes to mind.",
+      "You respect each other's differences as they are. Today, that comfort helps your friendship grow a little."
+    ],
+    "trait": [
+      "Things go well when one of you takes the lead.\nDecide who will make the decisions first, and the rest will work itself out.",
+      "You get louder when you're together.\nYou'll feel more comfortable outdoors than indoors today. Talking while walking helps things go better.",
+      "Your different paces actually work well together.\nIf the one in a hurry slows down a little, you'll both feel more comfortable.",
+      "Your different interests give you plenty to talk about.\nAsk about one thing the other person has been into lately.",
+      "You tend to understand each other without much explanation.\nLonger explanations actually lead to more confusion. Keep it brief and wait.",
+      "A little bickering is how you greet each other.\nYou can let light teasing go. Neither of you holds a grudge.",
+      "You're comfortable because neither of you rushes.\nSpending longer on one plan suits you better than adding more plans.",
+      "Your frequent differences in thinking give you things to learn.\nEven when you disagree, hear the other person out before responding.",
+      "One of you plans, and both of you have fun.\nHaving one person plan and the other follow makes spending time together easier.",
+      "You express it differently, but you care just as much.\nTry saying one thing you don't usually say."
+    ],
+    "todo": [
+      "Take a relaxed walk with this friend today and catch up. You'll feel more at ease as you walk.",
+      "Try a new cafe or restaurant together. Chatting somewhere unfamiliar will become a good memory of today.",
+      "Send that check-in you've been putting off. One short message will help you reconnect.",
+      "Choose a movie or exhibit to see together. Sharing your tastes helps you get to know each other better.",
+      "Make time today to talk honestly about how you've both been. Simply listening is a big help.",
+      "Do something active together. Whether you exercise or walk, working up a sweat together brings you closer.",
+      "Bring a small gift or snack to share. A little thoughtfulness will make your friendship feel brighter today.",
+      "Bring up a memory that made you laugh together. That one story will keep the conversation going today.",
+      "Plan a short trip or outing together. Just talking about where to go will start making today feel exciting.",
+      "Each share one recent interest. Learning a little about the other person's world will broaden your friendship."
+    ]
+  },
+  "curious": {
+    "temp": {
+      "good": [
+        "Today's luck reading points to a day with plenty of good things. They may laugh easily at a light joke.",
+        "Today's luck reading points to a day when things work out easily. Whatever they do tends to feel less demanding.",
+        "Today's luck reading points to a day when they feel at ease. They may be more forgiving toward those around them.",
+        "Today's luck reading points to a day of growing confidence. They may find it easier to say what's been on their mind.",
+        "Today's luck reading points to a day with plenty of breathing room. They may be able to handle even an urgent matter with a smile.",
+        "Today's luck reading points to a good day for meeting people. If you start a conversation, they may welcome it.",
+        "Today's luck reading points to a day when they feel carefree. They may readily accept a new suggestion.",
+        "Today's luck reading points to a day that goes smoothly. They may respond happily even to little things."
+      ],
+      "mid": [
+        "Today's luck reading points to a day without major changes. They can spend it calmly, as usual.",
+        "Today's luck reading points to a day much like usual. They tend to feel neither excited nor down.",
+        "Today's luck reading points to a day that goes along without trouble. They can get things done without trying too hard.",
+        "Today's luck reading points to a day of focusing on their own work. There's no need to worry if they're quiet.",
+        "Today's luck reading points to a day that gradually improves. If they're slow to respond at first, it's good to give them time.",
+        "Today's luck reading points to a relaxed day. They can get everything done without rushing.",
+        "Today's luck reading points to a day with little to anticipate or worry about. It's a good day to stay calm.",
+        "Today's luck reading points to a day of following their usual habits. Familiar tasks may feel comfortable."
+      ],
+      "caution": [
+        "Today's luck reading points to a day for taking a break. A slower pace suits them well.",
+        "Today's luck reading points to a day for saving their energy. There's no need to feel hurt if they talk less.",
+        "Today's luck reading points to a day when they need time alone to sort things out. You don't need to worry if they're quiet.",
+        "Today's luck reading points to a day when they have a lot on their mind. Their replies may be a little slow.",
+        "Today's luck reading points to a day when they feel a little below their best. If you give them some time, they may feel better soon.",
+        "Today's luck reading points to a day when they have little emotional room to spare. It's best to start with a light topic.",
+        "Today's luck reading points to a day for quiet rest. Less frequent contact doesn't mean they've grown distant.",
+        "Today's luck reading points to a day when their tasks feel a little overwhelming. It's best to give them time without rushing them."
+      ]
+    },
+    "flow": {
+      "morning": [
+        "Today's luck reading points to the morning as the best time. The earlier part of the day tends to feel comfortable.",
+        "They feel better earlier in the day. As afternoon comes, they tend to save their energy.",
+        "Morning is the easiest time to talk today. The first few hours of the day are good.",
+        "They feel freshest right after waking up. They tend to get quieter later.",
+        "Morning is the favorable time today. Before lunch feels especially comfortable.",
+        "How they feel in the morning tends to shape their day today. They have more room to relax in the morning.",
+        "They focus well in the morning today. They slow down as evening approaches.",
+        "They feel most refreshed at the start of the day. They may want to rest more as it gets later."
+      ],
+      "afternoon": [
+        "They feel more relaxed as the afternoon progresses. Later hours feel more comfortable than the morning.",
+        "They start feeling better after lunch. The middle of the day is a favorable time today.",
+        "They feel their best in the afternoon today. They tend to start slowly in the morning.",
+        "The middle of the day is the easiest time to talk. The afternoon feels especially carefree.",
+        "The sluggishness of the morning eases in the afternoon. Daytime is the best part of today.",
+        "They feel their best around midday today. They tend to be quiet in the early morning and late at night.",
+        "They talk and laugh more in the afternoon. That's when they feel most comfortable.",
+        "Daytime goes most smoothly. The middle of the day tends to feel comfortable."
+      ],
+      "evening": [
+        "They feel more at ease as evening approaches. They're most comfortable toward the end of the day.",
+        "They start feeling better around sunset. Evening is the favorable time today.",
+        "The day's tension eases in the evening. That's when their expression is most relaxed.",
+        "They start feeling better as work ends today. The evening is especially relaxed.",
+        "They still have energy later in the day. Conversation goes well in the evening.",
+        "Talking becomes easier in the evening. That time feels more comfortable than daytime.",
+        "Around sunset is the favorable time today. They tend to stay quiet until then.",
+        "They feel more relaxed as the day ends. Evening is the most comfortable time."
+      ],
+      "night": [
+        "They don't feel at ease until nighttime. Late hours are the favorable time today.",
+        "They stay quiet during the day, then their thoughts become clearer at night.",
+        "They feel most steady late in the day today. They tend to save their energy during daytime.",
+        "They start feeling better in the quiet of the night. That's when talking feels easiest.",
+        "They regain a sense of ease toward the end of the day. Nighttime tends to feel comfortable.",
+        "They feel more comfortable at night than during the day. Late conversations go gently.",
+        "The favorable time today is after the day's activities are done. They feel at ease at night.",
+        "They grow calmer as the night goes on. That's when they feel most comfortable."
+      ]
+    },
+    "approach": {
+      "morning": [
+        "A morning greeting will be well received today. Something short and casual is enough.",
+        "An early check-in before the day begins comes at a welcome time.",
+        "A casual comment in the morning will be received comfortably. You don't need to write much.",
+        "A short message around the morning commute suits today.",
+        "This morning is a good time for a light joke.",
+        "It's best to start a conversation before the day becomes demanding. The morning is relaxed.",
+        "An early check-in will feel least demanding today.",
+        "Sending a brief message in the morning makes it easier to keep talking throughout the day."
+      ],
+      "afternoon": [
+        "A quick check-in is good today. A casual comment without anything heavy is enough.",
+        "Around lunchtime is a good time for a casual message.",
+        "Starting a conversation around midday helps it continue naturally.",
+        "A brief afternoon break is a good time today.",
+        "During the day, a short comment feels easier than a long conversation.",
+        "A casual afternoon check-in may be warmly received.",
+        "A message around mealtime won't feel demanding today.",
+        "A comment around midday is likely to lead to a longer conversation today."
+      ],
+      "evening": [
+        "Starting a conversation as the day's tension eases feels natural.",
+        "An evening check-in will feel warmest today.",
+        "After sunset is a good time for a short message.",
+        "Conversation goes more comfortably once the day's work is done.",
+        "Around evening, even light jokes are received gently.",
+        "A check-in as the day winds down is welcome.",
+        "It's a day when relaxed evening conversations are likely to last longer.",
+        "A short message near the end of the workday suits today."
+      ],
+      "night": [
+        "A quiet word late at night will be well received today.",
+        "After the day is over is a comfortable time to check in.",
+        "At night, even a short greeting is enough to convey your feelings.",
+        "Starting a conversation when things are quiet makes it easier to talk more deeply.",
+        "A late message will be received without pressure today.",
+        "Just before bed is a good time for a few words today.",
+        "Conversation flows gently in the relaxed hours of the night.",
+        "A check-in at the end of the day is welcome today."
+      ]
+    }
+  }
+}

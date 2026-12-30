@@ -1,0 +1,72 @@
+[
+  {
+    "id": "a_overall_general_01",
+    "domain": "overall",
+    "persona": "general",
+    "text": "Сегодня выберите одно дело и доведите его до конца.",
+    "timeHint": "Утро"
+  },
+  {
+    "id": "a_overall_general_02",
+    "domain": "overall",
+    "persona": "general",
+    "text": "Перед сном вспомните одно дело, которое у вас сегодня хорошо получилось.",
+    "timeHint": "Вечер"
+  },
+  {
+    "id": "a_work_general_01",
+    "domain": "work",
+    "persona": "general",
+    "text": "Уделите хотя бы 10 минут делу, которое вы дольше всего откладывали.",
+    "timeHint": "Утро"
+  },
+  {
+    "id": "a_work_general_02",
+    "domain": "work",
+    "persona": "general",
+    "text": "Перед тем как отправить важное письмо, перечитайте его ещё раз.",
+    "timeHint": "День"
+  },
+  {
+    "id": "a_money_general_01",
+    "domain": "money",
+    "persona": "general",
+    "text": "Оставьте импульсивные покупки в корзине на сутки, прежде чем решать.",
+    "timeHint": "Вечер"
+  },
+  {
+    "id": "a_money_general_02",
+    "domain": "money",
+    "persona": "general",
+    "text": "Перед сном запишите одной строкой, сколько вы сегодня потратили.",
+    "timeHint": "Вечер"
+  },
+  {
+    "id": "a_love_general_01",
+    "domain": "love",
+    "persona": "general",
+    "text": "Напишите пару тёплых слов человеку, которому вы благодарны.",
+    "timeHint": "Обед"
+  },
+  {
+    "id": "a_love_general_02",
+    "domain": "love",
+    "persona": "general",
+    "text": "Прежде чем отвечать, выслушайте другого человека до конца.",
+    "timeHint": "День"
+  },
+  {
+    "id": "a_health_general_01",
+    "domain": "health",
+    "persona": "general",
+    "text": "После обеда прогуляйтесь спокойно хотя бы 10 минут.",
+    "timeHint": "Обед"
+  },
+  {
+    "id": "a_health_general_02",
+    "domain": "health",
+    "persona": "general",
+    "text": "Держите рядом стакан воды и почаще пейте.",
+    "timeHint": "Утро"
+  }
+]

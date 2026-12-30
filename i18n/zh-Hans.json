@@ -1,0 +1,2195 @@
+{
+  "boot": {
+    "loadFailed": "画面没能加载出来",
+    "jsRequired": "使用此服务需要开启 JavaScript。"
+  },
+  "app": {
+    "name": "Yeona",
+    "tagline": "一起看看今日运势和彼此的契合度。",
+    "splashTagline": "今天，和谁最合拍呢"
+  },
+  "me": "我",
+  "birthLater": {
+    "title": "输入我的生日",
+    "intro": "输入生日后，就能查看分时段的运势分数以及和他人的契合度。姓名和出生时间可以不填。",
+    "cta": "保存并查看分数",
+    "later": "以后再填",
+    "young": "这个日期出生的人还没满 {age} 岁。Yeona 需年满 {age} 岁才能使用。",
+    "wrong": "如果日期填错了，请修改。",
+    "fix": "修改日期",
+    "isRight": "填写的日期没问题"
+  },
+  "ageOne": {
+    "title": "开始前，先确认一下年龄",
+    "intro": "你可以和朋友聚会时一起看合盘，一个人时看今日运势。出生日期等需要时再填就行。",
+    "question": "你年满 {age} 岁了吗？",
+    "rule": "Yeona 需年满 {age} 岁才能使用。",
+    "yes": "是的，已满 {age} 岁",
+    "no": "没有，还没满",
+    "saved": "你的回答只会保存在这台设备上。",
+    "privacy": "개인정보처리방침",
+    "noTitle": "等你长大一点再来吧",
+    "noBody": "Yeona 需年满 {age} 岁才能使用。等年满 {age} 岁后，随时欢迎你回来。",
+    "noAsk": "是不小心点错了吗？",
+    "noBack": "返回上一页"
+  },
+  "onboarding": {
+    "title": "输入我的生日",
+    "nameLabel": "姓名",
+    "nameHint": "称呼（默认为“我”）",
+    "cta": "开始",
+    "trust": "你输入的信息只会保存在这台设备上",
+    "tooYoung": "Yeona 仅限年满 {age} 岁的人使用",
+    "birthRequired": "请输入出生日期",
+    "nameRow": "称呼",
+    "hourRow": "出生时辰",
+    "hourUnknownValue": "不知道",
+    "namePlaceholder": "例）我",
+    "welcome": "你好！为你准备好了今天的内容",
+    "welcomeSub": "你想看的内容都准备好了。",
+    "edit": "修改",
+    "calendarSolar": "公历",
+    "calendarLunar": "农历",
+    "calendarGroup": "生日历法",
+    "leapQuestion": "是闰月生日吗？",
+    "leapCaption": "那一年农历中有两个同名的月份。请确认你的生日是不是闰月后再选。如果不知道，也可以选“不知道”继续。",
+    "leapNo": "不是",
+    "leapYes": "是闰月",
+    "leapUnknown": "不知道",
+    "lunarInvalid": "那年的农历里没有这一天，请重新确认。",
+    "lunarOutOfRange": "农历转换仅支持 1940～2030 年的生日，请改填公历生日。",
+    "intro": "我们会根据你的生日为你展示今日运势和关系解析。输入生日后点击“开始”。姓名和出生时间可以不填。",
+    "calendarHelp": "选择你要输入的生日是公历还是农历。如果选农历，请直接填写农历生日。",
+    "nameHelp": "输入页面上怎么称呼你。留空的话会显示为“我”。",
+    "hourHelp": "如果知道出生时间，会一并纳入四柱八字的解析中。不知道的话可以留空或选“不知道”。"
+  },
+  "intro": {
+    "skip": "跳过",
+    "what": {
+      "title": "这里可以查看运势与契合度",
+      "body": "不填生日也能看今日运势，需要时再填就行。不用注册账号。"
+    },
+    "guide": {
+      "title": "小图标会告诉你去哪里看",
+      "moon": {
+        "name": "月亮",
+        "line": "查看我今天的运势。"
+      },
+      "cloud": {
+        "name": "云朵",
+        "line": "查看我和另一个人的契合度。"
+      },
+      "sun": {
+        "name": "太阳",
+        "line": "大家聚在一起时一起查看。"
+      }
+    },
+    "try": {
+      "title": "自己动手选一选、点一点",
+      "body": "在屏幕上挑一张牌或点一下骰子，解析就会一条条展开。结果仅供娱乐参考。"
+    },
+    "toBirth": "去首页"
+  },
+  "common": {
+    "next": "下一步",
+    "back": "返回",
+    "done": "完成",
+    "cancel": "取消",
+    "retry": "重试",
+    "loading": "加载中…",
+    "share": "分享",
+    "save": "保存",
+    "close": "关闭",
+    "goHome": "回首页",
+    "backToForm": "← 重新查看",
+    "optional": "（选填）",
+    "edit": "修改",
+    "add": "添加",
+    "or": "或"
+  },
+  "nav": {
+    "label": "主导航",
+    "home": "首页",
+    "people": "人物",
+    "settings": "设置"
+  },
+  "home": {
+    "question": "此刻是什么时刻？",
+    "subtitle": "选一张符合此刻感觉的卡片吧",
+    "greeting": "{name}，今天是{day}",
+    "greetingAnon": "{day}，今天也很高兴见到你",
+    "weekdays": [
+      "星期日",
+      "星期一",
+      "星期二",
+      "星期三",
+      "星期四",
+      "星期五",
+      "星期六"
+    ],
+    "moment": "此刻，是什么时刻？",
+    "categoryQuestion": "今天想看点什么？",
+    "board": {
+      "eyebrow": "大家一起看",
+      "enterCode": "输入房间码"
+    },
+    "todayLine": {
+      "good": "今天的运势比较适合开始新的事情。",
+      "smooth": "今天的运势比较适合接着把手头的事做下去。",
+      "neutral": "今天的运势和平时差别不大。",
+      "caution": "今天的运势建议别太着急，多确认一遍会更好。",
+      "hard": "今天的运势建议别太勉强，先从非做不可的事开始。"
+    },
+    "tile": {
+      "bored": "今天",
+      "bond": "朋友",
+      "date": "相亲",
+      "work": "会议"
+    },
+    "todayDone": "今天看过了",
+    "tilesName": "个人运势与双人契合度",
+    "emptyPeople": "还没有保存过人。\n保存 2 位以上的人后，每天就能查看契合度排行。",
+    "emptyPeopleNeedsBirth": "先输入我的生日，再保存 2 位以上的人，每天就能查看契合度排行。",
+    "cont": {
+      "action": "继续",
+      "twoCards": "还剩两张牌",
+      "oneCard": "还剩一张牌",
+      "result": "只剩结果了",
+      "partway": "还有看到一半的内容"
+    },
+    "recentSection": "过往聚会",
+    "savedSection": "已保存的人",
+    "emptyRecent": "聚会结束后，记录会留在这里",
+    "emptySaved": "还没有保存过人",
+    "selfSaved": "已保存我的信息",
+    "editSelf": "修改",
+    "categoryHelp": "选择你想看的今日运势或关系。“朋友”和“相亲”会查看两个人的契合度，“会议”会查看工作上的参考运势。",
+    "four": {
+      "bored": "今日运势",
+      "work": "公司和学校",
+      "date": "单人契合度",
+      "party": "多人聚会合盘"
+    },
+    "fourHelp": "想知道自己今天怎么样就选运势，想知道和别人合不合拍就选契合度。"
+  },
+  "history": {
+    "detailTitle": "过往聚会",
+    "memberCountTitle": "{count}人聚会",
+    "membersLabel": "同行的人",
+    "topPairsLabel": "当天的契合度",
+    "replayCta": "今天再看会怎样？",
+    "todayLabel": "今日契合度",
+    "snapshotOnly": "当天的记录",
+    "replayEmpty": "保存当天两个人的姓名和生日后就可以对比",
+    "notFound": "这台设备上没有这次聚会的记录，请查看过往聚会列表",
+    "detailHelp": "只要保存了两个人的姓名和生日，就能把过往聚会的契合度和今天进行对比。请区分阅读当天的结果和今天重新计算的结果。"
+  },
+  "dailyPeople": {
+    "title": "今日有缘人",
+    "more": "查看更多",
+    "subtitle": "今天和你最合拍的人",
+    "nudgeOne": "再保存 1 个人就能开启每日契合度排行。只有填了生日的人才会进入排行。",
+    "needSelf": "先输入我的生日，再保存 2 位以上的人，每天就能开启契合度排行",
+    "cheer": "今天的解析里，你和{name}的契合度不错。"
+  },
+  "install": {
+    "title": "将 Yeona 添加到主屏幕",
+    "body": "添加到主屏幕后，就能直接打开今日契合度。",
+    "cta": "添加",
+    "dismiss": "以后再说",
+    "iosTitle": "添加到主屏幕",
+    "iosStep1": "点击底部的分享按钮",
+    "iosStep2": "选择“添加到主屏幕”",
+    "close": "关闭"
+  },
+  "viewport": {
+    "notice": "此服务针对手机端进行了优化"
+  },
+  "v2steps": {
+    "title": "今天",
+    "calendarAdd": "添加到日历，提醒明天再看",
+    "calendarTitle": "在 Yeona 重新查看今日解析",
+    "calendarSaved": "已下载日历文件，打开后即可添加到日历。",
+    "doneLine": "今天的解析都看完了。挑一条用得上的建议去试试吧。",
+    "packMissing": "没能加载解析内容，请稍后再试。",
+    "toStep2": "前往第 2 步",
+    "instrumentLabel": "今日工具",
+    "instrumentName": {
+      "dice": "骰子",
+      "pendulum": "灵摆",
+      "crystal": "水晶球",
+      "almanac": "万年历"
+    },
+    "stepCount": "第 {n} 步 / 共 {total} 步",
+    "stepName": "第 {n} 步",
+    "actPendulum": "握住摆锤",
+    "actCrystal": "轻触水晶球",
+    "actAlmanac": "翻开",
+    "actDice": "掷骰子",
+    "mergeProgress": "为你展示契合度解析。",
+    "signalLabel": "信号",
+    "interpLabel": "解析",
+    "coupleStepLabel": {
+      "attract": "八字中合拍的地方",
+      "tension": "我要留意的地方",
+      "flow": "与对方相处时",
+      "understand": "契合度总结"
+    },
+    "badgeYes": "偏有利",
+    "badgeNo": "偏留意",
+    "drawCta": "抽牌",
+    "tarotLabel": "塔罗",
+    "reversed": "逆位",
+    "finalLabel": "今日小结",
+    "coupleShareLabel": "两人的契合度解析",
+    "step4Signal": "今天与牌面",
+    "layerToday": "今天",
+    "layerMonth": "本月",
+    "layerYear": "今年",
+    "layerDaeun": "10年",
+    "layerSignal": "{layer}运势",
+    "actPendulumBusy": "正在握住摆锤。",
+    "crystalFrame": "今日运势和{layer}运势的解析结果有所不同。",
+    "crystalOuter": "今日运势",
+    "crystalInner": "{layer}运势",
+    "coupleTitle": "契合度",
+    "coupleNullMe": "我的八字中有不太容易判断的部分。如果有已确认的解析，会为你显示。",
+    "coupleNullThem": "对方的八字中有不太容易判断的部分。如果有已确认的解析，会为你显示。",
+    "coupleNullBoth": "两人的八字中都有不太容易判断的部分。如果有已确认的解析，会为你显示。",
+    "back": "‹",
+    "targetTitle": "请输入对方的生日。",
+    "birthLabel": "出生日期",
+    "next": "下一步",
+    "nameLabel": "称呼（选填）",
+    "namePlaceholder": "对方",
+    "nameHelp": "姓名最多可输入 12 个字。",
+    "storageNote": "输入的信息只会保存在这台设备上。",
+    "hourPlaceholder": "时",
+    "hourValue": "{h}时",
+    "faceFriend": "朋友",
+    "faceLover": "恋人",
+    "faceWork": "工作",
+    "faceQuestion": "选择要查看的关系。",
+    "faceNote1": "朋友和恋人看的是同一组牌面解析。选择工作时，还会同时显示职场相关的解析。",
+    "faceStart": "开始解析",
+    "coupleStart": "查看契合度",
+    "coupleDice": "掷骰子",
+    "coupleDiceHint": "掷一下骰子，就会为你展示八字中合拍的地方。",
+    "faceSkip": "不选择直接看",
+    "myToday": "我的今日运势",
+    "theirToday": "{name}的今日运势",
+    "curiousEnter": "看看对方的今日 ›",
+    "curiousEnterName": "看看{name}的今日 ›",
+    "curiousLine": "这是根据输入的生日算出的运势解析，并不代表对方的真实心情或当前处境。想知道实际情况，还是直接问对方吧。",
+    "curiousBack": "返回契合度",
+    "boardMe": "我",
+    "boardMeNote": "将使用已保存的我的生日信息。",
+    "boardPerson": "第 {n} 人",
+    "boardAdd": "+ 再加一人",
+    "boardRemove": "−",
+    "boardNameHelp": "姓名最多输入 12 个字，只会保存在这台设备上。留空则会显示编号。",
+    "boardRoleCta": "从八字看彼此契合度",
+    "boardTitle": "一起看看多段关系",
+    "boardStart": "查看关系",
+    "boardAsk": "选择想看的内容。",
+    "boardLensPair": "优先关注的关系",
+    "boardLensWatch": "需要留意的关系",
+    "boardSignalLabel": "八字解析",
+    "reportLegacy": "由旧版引擎生成",
+    "reportLayer": {
+      "input": "输入信息",
+      "calendar": "历法",
+      "natal": "先天命盘",
+      "judgment": "判断依据",
+      "flow": "分期运势",
+      "today": "今天",
+      "tarot": "牌面",
+      "final": "一句话",
+      "relation": "关系",
+      "precision": "未知信息"
+    },
+    "reportPillar": {
+      "year": "年柱",
+      "month": "月柱",
+      "day": "日柱",
+      "hour": "时柱"
+    },
+    "reportFlow": {
+      "daeun": "大运",
+      "year": "流年",
+      "month": "月运",
+      "day": "日运"
+    },
+    "reportInput": {
+      "birth": "生日",
+      "hour": "时间",
+      "place": "地点",
+      "calendar": "历法",
+      "unknown": "不知道"
+    },
+    "reportReceived": {
+      "birth": "生日已按 {date} 输入。",
+      "hour": "出生时间已按 {hour} 时段输入。"
+    },
+    "reportCalendarValue": {
+      "solar": "公历",
+      "lunar": "农历"
+    },
+    "reportUnknown": {
+      "hour": "时间未知",
+      "place": "地点未知"
+    },
+    "reportNatalRow": {
+      "tenGod": "十神",
+      "stage": "十二长生"
+    },
+    "reviewCards": "重读抽到的牌面解析",
+    "coupleTargetHelp": "用对方的生日来看看两个人的契合度。输入生日后点击“下一步”。姓名和出生时间知道多少填多少就行。",
+    "curiousTargetHelp": "用这个人的生日来看看今天的运势。这并不是用来确认对方真实心情或当前处境的功能。输入生日后点击“下一步”。",
+    "boardInputHelp": "可以输入 1 到 4 位对方的生日。我的生日会使用已保存的信息。",
+    "boardLensHelp": "这里会把优先关注的关系和从八字看的契合度分开展示，也可以单独查看需要留意的关系。切换项目不会改变已输入的人。",
+    "boardWatchManyHelp": "八字解析中出现了多对需要留意的关系。这个页面不会显示每一对的名字。如果要一起做决定，请直接确认各自的想法。",
+    "reportTitle": "看看我的四柱八字",
+    "reportPinTitle": "确认保存状态",
+    "reportHelp": {
+      "head": "这是根据你的生日信息生成的八字解析。请先确认输入信息和基准日期是否正确，再从你关心的项目开始依次阅读。",
+      "input": "这里是本次解析用到的信息。不知道的项目没有随意补全。如果有填错的信息，可以在设置中修改。",
+      "calendar": "这里是把生日转换成八字排盘所用历法后的内容，分为出生年、月、日、时。留空的项目可以在下方说明中查看原因。",
+      "natal": "这是根据生日信息解读的先天倾向，并不能用来定死真实的性格。请挑出符合你自身经历的部分作为参考。",
+      "judgment": "这里说明了八字是按什么标准解析的。根据五行平衡或出生季节等标准不同，解读也会不同。可以查看所用的标准以及无法判断的原因。",
+      "flow": "这里展示了包含基准日在内的多个时期的运势。根据输入信息不同，还会显示更长周期的运势。可以从和当前计划相关的时期看起。",
+      "today": "这里用来查看报告中写明的基准日当天的运势。请只参考符合实际情况的建议。",
+      "tarot": "这里保留了这份报告里的牌面和解析，并不是重新抽牌的页面。挑一句你想记住的话吧。",
+      "final": "这里把八字和牌面的解析综合整理在了一起。如果两边说法不同，可以对比一下各自的解读。也可以只参考一条适合眼下情况的建议。",
+      "precision": "这里汇总了缺失或无法唯一确定的部分。留空不代表结果不好，只需要在设置里补上你能确认的信息就行。",
+      "pin": "已保存的报告会显示当时计算的内容，可能与用当前信息重新计算的结果不同。",
+      "unsaved": "这次的报告没能保存到这台设备上。关闭页面后，当前内容可能不会保留。"
+    },
+    "rc41": {
+      "title": "今天",
+      "step": "第 {n} 步 / 4",
+      "oneLine": "今日一句",
+      "basis": "根据生日和今天的日期算出。",
+      "toDice": "去掷骰子",
+      "diceTitle": "亲手掷一下骰子吧",
+      "diceHelp": "拖动骰子后松开，或者长按一会儿再松手。",
+      "roll": "掷骰子",
+      "hold": "正在按住，松手就会滚起来。",
+      "rolling": "骰子正在滚动。",
+      "diceResult": "掷出了{animal}面。",
+      "meaning": "可以这样解读",
+      "doToday": "今天可以试着做的事",
+      "toCards": "去选牌",
+      "tarotTitle": "挑一张今天的牌吧",
+      "shuffle": "正在洗牌。",
+      "chooseNow": "请挑一张能反映你此刻状况的牌。",
+      "chooseMove": "请挑一张用来看今天要做什么的牌。",
+      "chooseNext": "请挑一张用来看接下来要留意什么事的牌。",
+      "fixedHelp": "今天选好的牌不能更换。",
+      "picked": "三张里已选了 {n} 张。",
+      "pickedAll": "三张都选好了，现在翻开第一张牌。",
+      "position": {
+        "now": "此刻",
+        "move": "行动",
+        "next": "下一步"
+      },
+      "empty": "还没有选择。",
+      "back": "选择第 {n} 张牌背",
+      "chosenBack": "{position}位置已选中的牌背",
+      "pickLive": "已在{position}位置放上牌。三张里已选了 {n} 张。",
+      "reading": "已选牌 {n} / 3",
+      "pictureLabel": "画上有什么",
+      "cardMeaning": "这张牌的含义",
+      "forMe": "给今天的我",
+      "nextCard": "下一张牌",
+      "next": "下一步",
+      "upright": "正位",
+      "reversed": "逆位",
+      "tool": {
+        "pendulum": "今天来看看灵摆",
+        "crystal": "今天来看看水晶球",
+        "almanac": "今天来看看万年历"
+      },
+      "toolHelp": "长按图片一会儿再松手。",
+      "toolHold": "正在按住，松手就能看到结果。",
+      "toolAction": {
+        "pendulum": "查看灵摆",
+        "crystal": "查看水晶球",
+        "almanac": "翻开万年历"
+      },
+      "together": "这是生肖{animal}、{card1}、{card2}、{card3}的综合结果。",
+      "why": "是怎么解读的",
+      "whyBody": "把根据生日和今天日期看出的内容，和今天选的牌结合起来解读。",
+      "todayCards": "今天选的牌",
+      "revisit": "可以再次查看今天选的牌和解读内容。",
+      "readAgain": "重新阅读今天的内容",
+      "home": "回首页",
+      "animal": {
+        "0": "鼠",
+        "1": "牛",
+        "2": "虎",
+        "3": "兔",
+        "4": "龙",
+        "5": "蛇",
+        "6": "马",
+        "7": "羊",
+        "8": "猴",
+        "9": "鸡",
+        "10": "狗",
+        "11": "猪"
+      },
+      "leadSample": "今天的运势显示比较适合接着把手头的事做下去。",
+      "deckLabel": "七张牌",
+      "dieLabel": "12面骰子",
+      "dieResultLabel": "显示生肖{animal}面的12面骰子",
+      "cards": {
+        "fool": {
+          "picture": "这张牌画着一个站在悬崖边的人，身边跟着一只白狗。",
+          "upright": "这张牌通常表示开始新的事情。",
+          "reversed": "逆位时，通常解读为准备不足或开始得太仓促。"
+        },
+        "magician": {
+          "picture": "这张牌上有一个人，一只手举着权杖，另一只手指向下方。",
+          "upright": "这张牌通常表示运用自己的能力和工具去付诸行动。",
+          "reversed": "逆位时，通常解读为光有计划，行动却不够。"
+        },
+        "high_priestess": {
+          "picture": "这张牌上有一个坐在两根柱子之间、手拿卷轴的人。",
+          "upright": "这张牌通常表示静下心来审视自己的想法。",
+          "reversed": "逆位时，通常解读为很难分清感觉和事实。"
+        },
+        "empress": {
+          "picture": "这张牌画着一个戴着星星王冠、坐在谷物前的人。",
+          "upright": "这张牌通常表示照顾自己和身边的人，并用心培养。",
+          "reversed": "逆位时，通常解读为忙着照顾别人，却顾不上自己。"
+        },
+        "emperor": {
+          "picture": "这张牌画着一个戴着王冠、坐在羊头装饰座椅上的人。",
+          "upright": "这张牌通常表示明确地立下规则和责任。",
+          "reversed": "逆位时，通常解读为固执己见，或者控制欲太强。"
+        },
+        "hierophant": {
+          "picture": "这张牌画着一个穿着红衣、坐在两个人面前并举起一只手的人。",
+          "upright": "这张牌通常表示遵循熟悉的规则或学过的方法。",
+          "reversed": "逆位时，通常解读为需要重新看看熟悉的规则现在是否还合适。"
+        },
+        "lovers": {
+          "picture": "这张牌画着一个在两个人上方展开翅膀的天使。",
+          "upright": "这张牌通常表示重要的选择和彼此的共识。",
+          "reversed": "逆位时，通常解读为想法不同，很难达成一致或做决定。"
+        },
+        "chariot": {
+          "picture": "这张牌画着一个站在战车上、前面是一黑一白两只狮身人面像的人。",
+          "upright": "这张牌通常表示定好目标并靠自己向前推进。",
+          "reversed": "逆位时，通常解读为方向不对或太过着急。"
+        },
+        "strength": {
+          "picture": "这张牌画着一个用双手扶住狮子嘴的人。",
+          "upright": "这张牌通常表示沉着冷静地驾驭情绪的力量。",
+          "reversed": "逆位时，通常解读为自信心下降，或者一直在压抑情绪。"
+        },
+        "hermit": {
+          "picture": "这张牌画着一个穿着灰衣、手拿灯笼和手杖站着的人。",
+          "upright": "这张牌通常表示独自思考、寻找答案的时间。",
+          "reversed": "逆位时，通常解读为一味想自己解决，却不好意思求助。"
+        },
+        "wheel": {
+          "picture": "这张牌画着一个大轮子和它周围的动物形象。",
+          "upright": "这张牌通常表示情况的变化和不断重复的过程。",
+          "reversed": "逆位时，通常解读为变化变慢，或者事情没有按预期发展。"
+        },
+        "justice": {
+          "picture": "这张牌画着一个一手持剑、一手拿天平的人。",
+          "upright": "这张牌通常表示核实事实并公正地做出判断。",
+          "reversed": "逆位时，通常解读为信息不足，或者判断不够公平。"
+        },
+        "hanged_man": {
+          "picture": "这张牌画着一个一只脚绑在树上、倒挂着的人。",
+          "upright": "这张牌通常表示先停一停，换个角度想想。",
+          "reversed": "逆位时，通常解读为没弄清停下来的原因，还一直在拖延。"
+        },
+        "death": {
+          "picture": "这张牌画着一个骑着白马、手持黑旗的骷髅。",
+          "upright": "这张牌通常表示结束一个阶段，接受变化。",
+          "reversed": "逆位时，通常解读为放不下该结束的事，或者在逃避变化。"
+        },
+        "temperance": {
+          "picture": "这张牌上有一个长着翅膀的人，正在把水从一个杯子倒进另一个杯子。",
+          "upright": "这张牌通常表示不勉强地调和彼此不同的东西。",
+          "reversed": "逆位时，通常解读为偏向某一边，或者因用力过猛而失去平衡。"
+        },
+        "devil": {
+          "picture": "这张牌画着一个长角形象下方，脖子上套着锁链的两个人。",
+          "upright": "这张牌通常表示被让人沉重有负担的习惯或执念困住。",
+          "reversed": "逆位时，通常解读为正试着摆脱有负担的习惯和执念。"
+        },
+        "tower": {
+          "picture": "这张牌画着一座被闪电击中的塔，以及从塔两侧坠落的两个人。",
+          "upright": "这张牌通常表示因意料之外的变化而重新制定计划。",
+          "reversed": "逆位时，通常解读为在修补已经暴露的问题，或者试图逃避变化。"
+        },
+        "star": {
+          "picture": "这张牌画着一个在星空下往水里和地上倒水的人。",
+          "upright": "这张牌通常表示对恢复抱有希望，以及从容地做准备。",
+          "reversed": "逆位时，通常解读为期待变低，或者觉得目标太遥远。"
+        },
+        "moon": {
+          "picture": "这张牌画着月亮下的狗和狼，以及从水里爬出来的龙虾。",
+          "upright": "这张牌通常表示因为信息不明朗而感到不安或困惑。",
+          "reversed": "逆位时，通常解读为察觉到了误会，开始核实事实。"
+        },
+        "sun": {
+          "picture": "这张牌画着大大的太阳底下，一个骑着白马、拿着红旗的孩子。",
+          "upright": "这张牌通常表示感到喜悦，并坦然清晰地表达自己。",
+          "reversed": "逆位时，通常解读为没有充分肯定自己的喜悦或成果。"
+        },
+        "judgement": {
+          "picture": "这张牌画着吹号角的天使，以及从棺木里起身举起手臂的人们。",
+          "upright": "这张牌通常表示回顾过去的事情并做出新的决定。",
+          "reversed": "逆位时，表示责怪过去的选择或推迟做决定。"
+        },
+        "world": {
+          "picture": "这张牌上画着一个人在椭圆形花环里拿着两根木棒。",
+          "upright": "这张牌通常表示完成一个过程并确认自己做到的事情。",
+          "reversed": "逆位时，表示还有收尾工作要做或推迟结束某件事。"
+        }
+      }
+    }
+  },
+  "v2revisit": {
+    "askQuestion": "今天，你有想起这句话吗？",
+    "askYes": "想起来了",
+    "askSome": "有一点",
+    "askNo": "今天没有",
+    "askNote": "点一下就好，不会问原因",
+    "doneText": "帮你记下来",
+    "glyphYes": "○",
+    "glyphSome": "△",
+    "glyphNo": "×",
+    "glyphDone": "✓",
+    "weekLabel": "从左到右按从早到晚的顺序，查看包括今天在内的一周回答。○表示想起来了，△表示有一点，×表示今天没有。小点表示没有回答的日子。再次阅读这段时间里最后一次点○的句子。",
+    "quote": "\"{text}\"",
+    "glyphEmpty": "·",
+    "monthLabel": "查看包括今天在内的三十天里的回答。再次阅读你点了“想起来了”的两句话。",
+    "monthFirst": "这是这段时间里你第一次点{o}表示想起来了的句子。",
+    "monthLast": "这是这段时间里你最后一次点{o}表示想起来了的句子。"
+  },
+  "situation": {
+    "bored": "无聊",
+    "bond": "增进感情",
+    "party": "聚会中",
+    "date": "相亲",
+    "work": "在公司",
+    "boredHint": "连接今天的自己",
+    "bondHint": "和朋友测测契合度",
+    "partyHint": "大家一起开心玩",
+    "dateHint": "给心动的那个人",
+    "workHint": "今天做出明智决定",
+    "boredEyebrow": "无聊时",
+    "boredVerb": "今天的我",
+    "bondEyebrow": "和朋友",
+    "bondVerb": "和谁最合得来",
+    "dateEyebrow": "心动的一天",
+    "dateVerb": "主动靠近",
+    "workEyebrow": "开会前",
+    "workVerb": "今日位置",
+    "partyEyebrow": "大家一起",
+    "partyVerb": "打开一起玩的合盘"
+  },
+  "today": {
+    "title": "今天",
+    "reveal": "看看今天的我",
+    "intro": "输入出生日期就能查看今日运势。",
+    "introWork": "为你提示今天在公司该做的事和要注意的事。",
+    "action": "今日行动",
+    "lucky": "今日幸运",
+    "luckyColors": "幸运色",
+    "goodTime": "好时机",
+    "luckyNumbers": "幸运数字",
+    "luckyMenus": "幸运菜单",
+    "chemistry": "今天合得来的人",
+    "retry": "重新查看",
+    "more": "今天的我，更详细",
+    "moreSub": "八字 · 生命灵数 · 星座 · 塔罗",
+    "foldNote": "八字五行、生命灵数、星座和塔罗属于通用运势，只在今日运势里显示，不会放入与公司同事或朋友的合盘结果中。",
+    "elementBalanceSub": "这是今天你体内的能量分布",
+    "meetEmpty": "保存联系人后，会告诉你今天最合得来的人",
+    "directionPlace": "今天吉利的方向和地点",
+    "needBirth": "请输入出生日期",
+    "empty": "没能准备好今天的运势。",
+    "timeline": "分时段状态",
+    "saju": "八字五行",
+    "sajuStrong": "较强的能量",
+    "sajuWeak": "适合补充的能量",
+    "biorhythm": "生物节律",
+    "starsign": "今日星座",
+    "zodiac": "今日生肖",
+    "tarot": "今日塔罗",
+    "numerology": "生命灵数",
+    "workTipTitle": "今日一句话",
+    "workTip": "今天把要做的事一件件完成吧。",
+    "share": "分享今日结果",
+    "shareTitle": "今天的我",
+    "shareSub": "这是今天和我最合得来的组合",
+    "workHeadline": "来决定今天在公司要做的事吧。",
+    "slot": {
+      "morning": "早上",
+      "afternoon": "下午",
+      "evening": "傍晚",
+      "night": "晚上"
+    },
+    "entryHelp": "确认你的信息或输入生日。输入完成后，点击下方按钮打开运势。",
+    "workEntryHelp": "确认你的信息或输入生日。如果看到关注项，可以选一个。不选也能点击下方按钮查看结果。"
+  },
+  "domain": {
+    "overall": "总运",
+    "work": "工作",
+    "money": "财运",
+    "love": "感情",
+    "health": "健康"
+  },
+  "element": {
+    "wood": "木",
+    "fire": "火",
+    "earth": "土",
+    "metal": "金",
+    "water": "水"
+  },
+  "biorhythm": {
+    "physical": "体力",
+    "emotional": "情绪",
+    "intellectual": "智力"
+  },
+  "sign": {
+    "aries": "白羊座",
+    "taurus": "金牛座",
+    "gemini": "双子座",
+    "cancer": "巨蟹座",
+    "leo": "狮子座",
+    "virgo": "处女座",
+    "libra": "天秤座",
+    "scorpio": "天蝎座",
+    "sagittarius": "射手座",
+    "capricorn": "摩羯座",
+    "aquarius": "水瓶座",
+    "pisces": "双鱼座"
+  },
+  "zodiac": {
+    "0": "鼠",
+    "1": "牛",
+    "2": "虎",
+    "3": "兔",
+    "4": "龙",
+    "5": "蛇",
+    "6": "马",
+    "7": "羊",
+    "8": "猴",
+    "9": "鸡",
+    "10": "狗",
+    "11": "猪"
+  },
+  "tarot": {
+    "upright": "正位",
+    "reversed": "逆位"
+  },
+  "couple": {
+    "title": "来看看两个人的契合度",
+    "titleBond": "来看看朋友契合度",
+    "titleDate": "今日相亲契合度",
+    "intro": "用两个人的生日看看今天的契合度，会显示相处时的参考点和聊天建议。输入生日后点击下方按钮打开结果。",
+    "introBond": "用我和朋友的生日看看今天的契合度。输入朋友的生日就能看两个人的结果。不知道生日的话，可以用“独自开始”邀请对方。",
+    "introDate": "用两个人的生日看契合度。不知道对方生日的话，可以先看自己的结果。",
+    "dateTip": "看完契合度后，自然地接着今天的聊天话题吧",
+    "dateFirstTitle": "推荐开场白",
+    "dateFirstLine": "周末通常做什么放松呀？",
+    "personA": "第一个人",
+    "personB": "第二个人",
+    "partnerBond": "朋友",
+    "partnerDate": "那个人",
+    "bondHeadline": "今天最搞笑的人",
+    "reveal": "查看契合度",
+    "again": "再试一次",
+    "needBoth": "请输入两个人的出生日期",
+    "scoreLabel": "契合度分数",
+    "noLine": "今天可以慢慢决定两个人一起要做的事。",
+    "thirdParty": "查看另外两个人的契合度",
+    "thirdPartyHint": "不看自己，看另外两个人的契合度",
+    "softStart": "独自开始",
+    "halfResult": "先看我的部分",
+    "locked": "现在只显示用你的信息能看到的内容。等对方输入生日后，两人的契合度就会打开。",
+    "inviteHint": "把这个链接或代码发给对方，就能一起完成",
+    "waitingPartner": "正在等待对方加入……",
+    "unlocked": "两人的契合度完成啦！",
+    "unlockedNotice": "对方加入了，结果已完成。",
+    "pickSaved": "从已保存的人中选择",
+    "unlockedHelp": "对方已加入，一起来读读两人的契合度和聊天建议吧。"
+  },
+  "curious": {
+    "title": "来看看对方的运势",
+    "intro": "用生日看看那个人今天的运势。这并不能反映对方的真实心情或当前情况。",
+    "privacyNote": "이 조회는 나만 봐요. 상대에겐 아무 알림도 가지 않아요",
+    "needSelf": "解析你和那个人的关系需要你的生日。输入你的生日后，会进入选择对方的页面。",
+    "selfGateCta": "输入我的生日",
+    "pickTitle": "你想了解谁？",
+    "pickSaved": "从已保存的人中选择",
+    "pickNew": "重新输入",
+    "reveal": "看看那个人今天",
+    "selfLabel": "我",
+    "flowHeader": "来看看今天的运势。",
+    "approachHeader": "靠近的方法",
+    "resultTitle": "那个人的今天",
+    "headerName": "来看看{name}的今日运势",
+    "headerSub": "这是根据输入生日得出的运势解读。开始聊天时可以参考，但实际情况还是要直接问对方。",
+    "tempTitle": "今天的这个人",
+    "flowTitle": "今日状态",
+    "timingTitle": "适合靠近的时机",
+    "toCouple": "查看与我的契合度",
+    "footerNote": "关系解读会在“与我的契合度”中继续",
+    "saveNudge": "保存这个人，就能每天查看运势。",
+    "todayEntry": "那个人今天怎么样？",
+    "peopleEntry": "看看今天怎么样"
+  },
+  "summon": {
+    "title": "和我最合得来的人",
+    "line": "和你最合拍的是带有{element}能量的属{zodiac}的人。",
+    "tailParty": "你们聚会里有吗？",
+    "cta": "找找这个人",
+    "waitCta": "召唤还没来的朋友",
+    "selfType": "今天我的契合类型",
+    "selfLead": "和你最合拍的是",
+    "selfTail": "属{zodiac} · {element}能量"
+  },
+  "relaxes": {
+    "zodiac": "生肖契合度",
+    "element": "用五行来看看这段关系。",
+    "saju": "八字五行相合",
+    "star": "星座元素",
+    "tarot": "关系塔罗"
+  },
+  "scenario": {
+    "drawer": {
+      "title": "打开今日抽屉",
+      "help": "打开今天需要的抽屉，就会显示该做的事和要注意的事。",
+      "doLabel": "该做的事",
+      "avoidLabel": "要注意的事",
+      "more": "查看详情",
+      "tabWork": "公司或职场",
+      "tabSchool": "学校",
+      "schoolHelp": "请打开一个今天你在意的事情的抽屉。",
+      "examTitle": "快要考试了",
+      "classTitle": "在意今天的课",
+      "classLine": "翻开书页找一句话。",
+      "projectTitle": "有小组作业",
+      "projectLine": "用梯子游戏选各自的任务。",
+      "schoolmateTitle": "在意学校的同学",
+      "schoolmateLine": "掰开饼干就会出现一句话。"
+    },
+    "bored": {
+      "title": "无聊的今天，就这样度过"
+    },
+    "work": {
+      "title": "今天的工作，就这样解决"
+    },
+    "sec": {
+      "flow": "来看看今天的运势。",
+      "place": "适合去的地方",
+      "person": "今天适合见面的人",
+      "direction": "对我有利的方向",
+      "mindset": "适合抱有的想法",
+      "lucky": "今日幸运",
+      "workDo": "今天适合做的事",
+      "workAvoid": "适合避开的事",
+      "boss": "与上司的预测",
+      "coworker": "同事契合指数",
+      "workLuck": "工作运指数",
+      "friendIndex": "友情指数",
+      "trait": "性格契合度",
+      "friendTodo": "今天适合和朋友做的事"
+    },
+    "dir": {
+      "east": "东",
+      "west": "西",
+      "south": "南",
+      "north": "北",
+      "center": "中央"
+    },
+    "coworkerAria": "同事契合指数",
+    "workLuckAria": "工作运指数",
+    "boss": {
+      "rel": {
+        "generate": "互相帮助的一天",
+        "control": "有点紧张的一天",
+        "same": "聊得来的一天",
+        "neutral": "平淡顺利的一天"
+      }
+    },
+    "focus": {
+      "present": "做汇报和发言",
+      "collab": "一起工作或开会",
+      "decide": "查看需要决定的事",
+      "focus": "专注于一件事"
+    }
+  },
+  "birth": {
+    "label": "出生日期",
+    "hint": "例：1996.04.12",
+    "hintFormat": "YYYY.MM.DD",
+    "nickname": "称呼",
+    "nicknameHint": "昵称（选填）",
+    "invalid": "请检查出生日期",
+    "future": "不能输入今天以后的日期",
+    "underMin": "仅限满{age}周岁以上填写",
+    "fillAll": "请填写4位年份，以及各2位月份和日期。例如1968年3月21日填写为1968.03.21。",
+    "hourLabel": "出生时辰（选填）",
+    "nicknameShort": "昵称",
+    "yearLabel": "年",
+    "monthLabel": "月",
+    "dayLabel": "工作",
+    "yearValue": "{y}年",
+    "monthValue": "{m}月",
+    "typeLabel": "直接输入",
+    "pickerOpen": "从日历选择",
+    "pickerClose": "收起",
+    "pickerAria": "选择出生日期",
+    "pickYearMonthFirst": "请先选择年份和月份。",
+    "dayAria": "{y}年{m}月{d}日",
+    "weekday": {
+      "0": "工作",
+      "1": "月",
+      "2": "火",
+      "3": "水",
+      "4": "木",
+      "5": "金",
+      "6": "土"
+    },
+    "lunarDateLabel": "农历{date}",
+    "leapMonthMark": "（闰月）",
+    "invalidDay": "{year}年{month}月只有{days}天"
+  },
+  "saju": {
+    "hourPrompt": "如果知道出生时间，会一并计入八字。请选择你知道的时间后保存。不知道也可以选“不知道”。",
+    "fourPillars": "包含出生时间的四柱八字",
+    "hourUnknown": "不知道",
+    "hourEdit": "修改出生时间",
+    "detailTitle": "详细八字五行",
+    "dayPillarBasis": "以日柱为准",
+    "compareNow": "当前（三柱）",
+    "compareWithHour": "加上出生时间后（四柱）",
+    "hourOptions": [
+      "子时（23–01时）",
+      "丑时（01–03时）",
+      "寅时（03–05时）",
+      "卯时（05–07时）",
+      "辰时（07–09时）",
+      "巳时（09–11时）",
+      "午时（11–13时）",
+      "未时（13–15时）",
+      "申时（15–17时）",
+      "酉时（17–19时）",
+      "戌时（19–21时）",
+      "亥时（21–23时）"
+    ],
+    "hourSettingsCta": "在设置中添加出生时间",
+    "hourPromptInstant": "如果知道出生时间，会一并计入八字。选择后立即保存并计入八字。不知道也可以选“不知道”。"
+  },
+  "feedback": {
+    "confirm": "确定",
+    "cancel": "取消",
+    "close": "关闭",
+    "delete": "删除",
+    "undo": "撤销",
+    "retry": "重试",
+    "copied": "已复制",
+    "saved": "已保存",
+    "imageDownloaded": "已保存图片，请发送到聊天群。",
+    "selfNameCleared": "已清空名字。屏幕上会显示为“{name}”",
+    "localDataDeleted": "已清除此设备上的数据",
+    "shared": "已分享",
+    "reconnected": "连接已恢复稳定",
+    "birthFormat": "请按 YYYY.MM.DD 格式输入出生日期",
+    "birthFuture": "不能输入今天以后的日期",
+    "birthTooYoung": "仅限满10周岁以上使用",
+    "nicknameTitle": "显示名称",
+    "nicknameSave": "保存"
+  },
+  "numer": {
+    "lifePath": "生命灵数",
+    "personalDay": "今日个人日",
+    "soulUrge": "灵魂数",
+    "expression": "使命数",
+    "masterBadge": "大师数",
+    "namePrompt": "输入姓名后可解锁灵魂数和使命数",
+    "nameLabel": "姓名",
+    "nameSkip": "跳过",
+    "nameEdit": "修改姓名",
+    "suri": {
+      "title": "姓名解析",
+      "namePrompt": "输入姓名后可解锁姓名四格数理解析",
+      "hint": "将姓名笔画按天格、人格、地格、总格四格（韩国传统为元、亨、利、贞四格）拆解为81数理来看，仅供娱乐参考。"
+    },
+    "grid": {
+      "won": "元格",
+      "hyeong": "亨格",
+      "i": "利格",
+      "jeong": "贞格·总运"
+    }
+  },
+  "band": {
+    "good": "很好",
+    "mid": "一般",
+    "caution": "多留意"
+  },
+  "relation": {
+    "generate": "互相鼓励",
+    "control": "略带紧张的关系",
+    "same": "两人的五行相同。",
+    "neutral": "平淡轻松的关系"
+  },
+  "party": {
+    "title": "多人聚会合盘",
+    "host": "我来创建房间",
+    "join": "用代码加入",
+    "joining": "正在进入房间……",
+    "redirecting": "正在前往加入页面……",
+    "intro": "创建房间后，用代码或二维码邀请朋友",
+    "create": "创建房间",
+    "creating": "正在创建房间",
+    "hostLabel": "我（房主）",
+    "hostBadge": "房主",
+    "hostBirthLabel": "我的出生日期",
+    "hostBirthHint": "作为房主的我也会一起参加一起玩的合盘",
+    "codeLabel": "加入代码",
+    "qrHint": "把链接、代码或二维码分享给朋友来邀请他们",
+    "shareLink": "分享邀请链接",
+    "linkCopied": "链接已复制",
+    "shareText": "一起来玩“一起玩的合盘”吧！打开链接即可加入。",
+    "haveCode": "已经收到代码了吗？",
+    "rosterTitle": "当前已加入的人",
+    "rosterCount": "已加入{count}人",
+    "waitingMembers": "正在等待朋友们加入……",
+    "createFailed": "没能创建房间，请稍后再试",
+    "openBoard": "打开一起玩的合盘",
+    "roomTitle": "聚会房间",
+    "inviteTitle": "请邀请朋友",
+    "seatWaiting": "等待中",
+    "sendInvite": "发送邀请链接",
+    "reopen": "重新打开面板",
+    "needTwo": "至少需要两人才能打开面板",
+    "closeFriends": "挚友模式",
+    "closeFriendsHint": "开启后会加入更调皮、辛辣的卡片",
+    "closeFriendsLocked": "打开一起玩的合盘后就无法更改。卡片出现时，点“今天就跳过吧”可以跳过。",
+    "anonymousMember": "匿名朋友",
+    "reconvene": "下次再聚",
+    "reconveneHeadline": "下次再聚吧",
+    "reconveneSub": "用这个链接开始下次聚会",
+    "resumePrompt": "有正在进行的聚会，要继续吗？",
+    "resume": "继续进行中的聚会",
+    "newRoom": "创建新聚会",
+    "resumeExpired": "之前的聚会已过期，重新开始吧",
+    "ttlNotice": "房间创建6小时后会自动关闭，请在此之前查看需要的结果。",
+    "myBirthBadge": "我的生日",
+    "boardTitle": "多人聚会合盘",
+    "roomNickname": "在此房间中的称呼",
+    "defaultNickname": "默认名字",
+    "hostTtlHint": "作为房主的我也会一起参加一起玩的合盘。房间将在6小时后消失。",
+    "codeInput": "输入房间码",
+    "newRoomCta": "创建新房间"
+  },
+  "result": {
+    "pair": {
+      "title": "与一个人的契合度",
+      "score": "两个人的契合度",
+      "elements": "五行平衡",
+      "zodiac": "两人的生肖",
+      "support": "可以互相帮助的地方",
+      "why": "查看依据"
+    },
+    "group": {
+      "best": "最合得来的两个人的契合度",
+      "scoreContext": "这个分数是聚会里两两比较得出的契合度分数。",
+      "ranking": "两两契合度",
+      "seating": "推荐座位",
+      "together": "一起做的事",
+      "leader": "聚会主持",
+      "mood": "带动气氛",
+      "game": "第一个游戏",
+      "break": "休息时间",
+      "pay": "负责结账",
+      "personZodiac": "{zodiac} {name}"
+    },
+    "share": "分享",
+    "catToday": "今天",
+    "catFriend": "朋友",
+    "catWork": "公司",
+    "catParty": "聚会",
+    "today": {
+      "wheelTitle": "五行平衡",
+      "wheelHub": "平衡"
+    },
+    "friend": {
+      "todoTitle": "今天适合和朋友一起做的事",
+      "cta": "也叫上{name}一起看看",
+      "reportCta": "查看与{name}的关系报告"
+    },
+    "work": {
+      "headline": "在已保存的同事中，今天的契合度分数最高。\n来看看{name}的结果吧。",
+      "headlineEmpty": "来决定今天在公司要做的事吧。",
+      "rankTitle": "对比各位同事的契合度分数。",
+      "rankEmpty": "保存一起工作的同事后，会显示契合度分数。",
+      "doLabel": "今日待办",
+      "avoidLabel": "工作时要注意的事",
+      "bossLabel": "和上司沟通时可以参考",
+      "title": "在公司的今天",
+      "score": "今日工作分数",
+      "time": "适合工作的时间",
+      "colleague": "与同事共事的契合度",
+      "why": "我是这样解读的",
+      "whyBody": "工作分数就是今日结果里的工作领域分数。时段分数和幸运项也取自同一结果。同事分数根据你的生日和今天日期计算，不会显示他人的今日运势。该做的事和要注意的事会根据你选择的抽屉而变化。"
+    },
+    "dating": {
+      "headline": "今天适合\n主动先开口",
+      "scoreCaption": "今日契合度分数",
+      "reportCta": "查看详细报告"
+    },
+    "school": {
+      "entry": "在学校学习",
+      "title": "在学校的今天",
+      "score": "今日学习分数",
+      "time": "适合学习的时间",
+      "preparation": "专注准备",
+      "teacher": "向老师提问时",
+      "whyBody": "学习分数与公司页面使用的是同一个工作领域分数，并不是专门为学校计算的。时段和幸运项也与公司页面相同。准备与注意的句子取自专注指引，该做的事取自决定指引。"
+    }
+  },
+  "board": {
+    "title": "多人聚会合盘",
+    "topChemi": "今日契合度第一",
+    "shareAll": "全部分享",
+    "viewingCount": "{count}人正在一起看",
+    "empty": "还没有可展示的卡片",
+    "queue": {
+      "head": "一起玩的合盘 · {count}人",
+      "step": "第{n}步 / 3",
+      "act": {
+        "gather": "集合",
+        "open": "翻卡片",
+        "wrap": "收尾"
+      },
+      "title": "依次打开{count}张卡片",
+      "hint": "点击“打开一张”会按固定顺序翻开卡片。一起读完上面的内容后再开下一张，结果只当聊天话题轻松参考。",
+      "gate": {
+        "title": "只有挚友之间才能打开",
+        "body": "一起决定是否包含调皮的卡片。要包含的话请点下方的同意按钮，不想要就点“今天就跳过吧”。",
+        "skip": "今天就跳过吧",
+        "accept": "我们就是这种关系"
+      },
+      "openOne": "打开一张",
+      "remaining": "还剩{count}张"
+    },
+    "pick": {
+      "title": "从{count}张盖着的卡片里选一张",
+      "hint": "无论先选哪张，卡片内容都不会变。选卡的人也不一定就要负责上面的事。",
+      "turn": "轮到{name}选了。",
+      "turnAgain": "大家都选完一张了，剩下的卡片从{name}开始再选。",
+      "back": "盖着的第{i}张卡片"
+    },
+    "starJoin": {
+      "title": "连星星",
+      "none": "请大家依次点击写有自己名字的星星，星星会按点击顺序连起来。",
+      "some": "{total}颗星星里已经连了{n}颗，下一个人请点自己的星星。",
+      "done": "今天的聚会星座完成啦！由{total}个人一起连成。",
+      "note": "点星星的顺序可以自由决定，契合度分数和卡片内容不会改变。",
+      "again": "重新连接"
+    },
+    "recital": {
+      "label": "聚会风格",
+      "close": "缩小查看",
+      "enter": "大字一起读",
+      "enterName": "聚会风格，大字一起读",
+      "end": "一起读的内容到这里就结束了",
+      "back": "返回面板",
+      "help": "用大字一起读聚会风格。此页面会展示一张风格卡片。"
+    },
+    "echo": {
+      "pool": {
+        "1": "最意外的组合是哪对？",
+        "2": "这个谁最惊讶？",
+        "3": "这个有点出乎意料吧？"
+      },
+      "hint": "轻点即可消失"
+    },
+    "event": {
+      "badge": "这次聚会构成",
+      "composition": "{total}人中有{n}人",
+      "title": {
+        "wood": "爱带头的人比较多",
+        "fire": "爱热闹一起玩的人比较多",
+        "earth": "互相照顾的人比较多",
+        "metal": "爱整理规划的人比较多",
+        "water": "细腻体贴的人比较多"
+      },
+      "save": "保存这个结果",
+      "kept": "已留存",
+      "keepFull": "无法继续留存",
+      "continue": "继续",
+      "tag": "活动",
+      "rounds": {
+        "1": {
+          "title": "说说印象深刻的事",
+          "caption": "每人说说今天最搞笑的一个瞬间。想说的人先开始，一时想不到也可以跳过。"
+        },
+        "2": {
+          "title": "答案相同就举手",
+          "caption": "想一个大家都能回答的轻松问题，答案相同的人一起举手，也可以聊聊彼此有什么相似之处。"
+        },
+        "3": {
+          "title": "向旁边的人说声谢谢",
+          "caption": "对右边的人说一件你感谢对方的事，大家轮流进行。一时想不到也可以跳过。"
+        }
+      },
+      "help": "想留存记录的话，点击下方的保存按钮。",
+      "continueHelp": "来看看在场大家的八字有什么共同特点。点击“继续”会出现一个可以一起做的活动。"
+    },
+    "replay": {
+      "title": "要再看看昨天那次聚会吗？",
+      "meta": "{n}人 · 昨晚{hour}点左右",
+      "metaCount": "{n}人",
+      "ask": "下次还想和这些人一起看吗？保存下来下次就能直接开始。",
+      "later": "现在不用",
+      "save": "保存这些成员",
+      "entry": "上次聚会 ›",
+      "listHead": "过往聚会",
+      "rowMeta": "{date} · 一起玩的合盘 · {n}人",
+      "emptyStart": "开始聚会游戏",
+      "emptyTitle": "还没有可重温的聚会",
+      "emptyHint": "有保存的聚会记录后就能在这里重温。你可以创建新聚会，或用收到的代码加入。"
+    },
+    "seal": {
+      "title": "有一张卡片还没翻开",
+      "caption": "可以不翻开最后一张就结束聚会。想结束请点“今天就到这里”，想继续看请点“打开一张”。",
+      "done": "今天就到这里",
+      "releasedTitle": "重温上次聚会的风格",
+      "releasedOpen": "再看聚会风格",
+      "lastKicker": "今天的聚会到最后",
+      "lastTitle": "多亏了{name}才完整啊",
+      "lastCaption": "今天和最多的人产生了连接。",
+      "releasedHelp": "可以重新查看上次聚会的风格记录。点击下方按钮，会出现用已保存记录生成的卡片。"
+    },
+    "emptySlot": {
+      "title": "今天没有这张卡片",
+      "hint": "当前的聚会无法展示这张卡片，可以继续看其他卡片。",
+      "minTitle": "{label}卡片需要满{n}人才能查看",
+      "minHint": "目前只有{members}人，还不能打开这张卡片。可以继续看其他卡片或再邀请朋友。",
+      "ruleTitle": "未显示聚会风格卡片",
+      "ruleHint": "如果风格相同或不同的人太少，或者没有风格信息，就不会显示。请继续看其他卡片。"
+    },
+    "aggregate": {
+      "label": "聚会风格",
+      "title": "来了很多相似的人",
+      "titleMixed": "这是一场多种风格混合的聚会",
+      "line": {
+        "wood": "{count}个人偏爱带头",
+        "fire": "{count}个人偏爱活跃气氛",
+        "earth": "{count}个人偏爱踏实照顾别人",
+        "metal": "{count}个人偏爱利落整理",
+        "water": "{count}个人偏爱体察人心"
+      },
+      "count": {
+        "2": "两",
+        "3": "三",
+        "4": "四",
+        "5": "五",
+        "6": "六",
+        "7": "七",
+        "8": "八",
+        "9": "九",
+        "10": "十"
+      },
+      "help": "综合看了大家的信息，但并不代表所有人都是一样的性格。聊聊各自有没有觉得像的地方吧。"
+    },
+    "ranking": {
+      "title": "契合度排名",
+      "rank": "第{n}名",
+      "empty": "还没有可以排名的组合"
+    },
+    "noRoom": "没有正在进行的房间，创建一个新房间吧",
+    "savePeopleTitle": "保存一起玩的人",
+    "cardHelp": "这是大家在聚会中一起看的卡片，并不是对真实性格或关系的定论。聊聊觉得像和不像的地方吧。",
+    "wrapTitle": "现在来收尾聚会吧",
+    "wrapHelp": "聊聊今天看过的卡片里印象最深的事，也可以参考这个页面的排名或推荐座位。如果看到分享按钮，可以把结果发出去。"
+  },
+  "seat": {
+    "title": "推荐座位安排",
+    "hint": "按圆桌排列，最后一个和第一个也是相邻的哦。",
+    "caption": "让{a}和{b}坐在一起会很有气氛",
+    "share": "分享座位安排",
+    "shareHeadline": "按契合度排的我们的座位"
+  },
+  "join": {
+    "title": "加入受邀的聚会",
+    "intro": "为了大家一起测合盘，你输入的生日和名字会发送到服务器。如果看到代码框，请同时输入收到的6位代码。",
+    "codeInput": "加入代码",
+    "codeHint": "请输入房主告诉你的6位数字。",
+    "ttlGeneral": "房间创建6小时后会消失。",
+    "submit": "加入",
+    "joined": "已加入聚会！",
+    "hostStarts": "{name}很快就会开始。",
+    "tauntLine": "最后一名也要发言，做好心理准备哦！",
+    "peekBoard": "边等边先看看一起玩的合盘",
+    "waiting": "已加入聚会。满两人后就可以点“打开一起玩的合盘”。",
+    "needCode": "请输入加入代码",
+    "failed": "没能加入，请检查代码",
+    "appBridge": "去看看我今天的契合度",
+    "privacyNote": "생년월일은 궁합 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요",
+    "error": {
+      "roomFull": "这个房间人数已满，请找邀请你的人要另一个房间的链接。",
+      "notFound": "找不到这个房间",
+      "expired": "房间已过期，请获取新代码",
+      "invalidBirth": "请检查出生日期",
+      "network": "连接不稳定，请稍后再试"
+    },
+    "mode": {
+      "aria": "加入方式",
+      "code": "用代码进入",
+      "device": "用我的设备加入",
+      "codeHint": "每个人用自己的设备参与。",
+      "pass": "轮流使用这台设备",
+      "passHint": "大家在同一个地方"
+    },
+    "spicy": {
+      "title": "这个房间会使用辛辣卡片",
+      "body": "这个房间里可能会出现调皮内容的卡片。如果觉得不舒服，不用读也不用照做。在此输入页面无法关闭该类卡片。"
+    },
+    "pass": {
+      "intro": "大家轮流输入生日加入同一个聚会。输入完成后，点击“交给下一个人”。",
+      "localOnly": "输入的生日和名字会发送到服务器。加入完成后，上一个人的输入框会被清空。",
+      "ordinal": "（第{n}个人）",
+      "submit": "交给下一个人",
+      "done": "都填好了"
+    },
+    "pair": {
+      "title": "合盘完成啦！",
+      "body": "你已完成了用于与{name}合盘的输入，结果可以在对方的屏幕上查看。",
+      "note": "如果在一起看，就看看对方的屏幕吧。你的输入已完成，可以关闭这个页面了。"
+    },
+    "gone": {
+      "body": "这是和朋友一起玩合盘的房间，可能已经关闭了。请找发送者要新链接。"
+    },
+    "nameExample": "例：敏雅",
+    "nameOptional": "称呼（选填）",
+    "readyHelp": "可以重新打开这个聚会的合盘卡片页面。点击“打开一起玩的合盘”就会回到卡片页面。"
+  },
+  "signal": {
+    "action": {
+      "title": "现在就能说的这句话",
+      "copy": "复制",
+      "copyLong": "复制一句话",
+      "copied": "已复制",
+      "copyAria": "复制这句话",
+      "subjectBored": "那个人",
+      "subjectWork": "同事"
+    },
+    "saju": {
+      "strength": {
+        "dominant": "最强",
+        "strong": "强",
+        "normal": "一般",
+        "weak": "弱"
+      }
+    },
+    "lead": {
+      "work": "今天这样决定",
+      "bond": "今天这样玩",
+      "date": "今天这样靠近",
+      "party": "今天这样相处",
+      "bored": "今天这样连接",
+      "badgeSuffix": "先",
+      "poolCaption": "每天先开口的那一方会不一样"
+    },
+    "bars": {
+      "title": "五大信号一览",
+      "aria": "强信号{up}个，一般{flat}个，弱信号{down}个",
+      "locked": "剩余分析{n}项"
+    },
+    "friend": {
+      "bars": "默契互动信号",
+      "traits": "性格契合度"
+    },
+    "bond": {
+      "cta": "查看友情契合度"
+    },
+    "date": {
+      "cta": "查看心动信号"
+    },
+    "wheel": {
+      "title": "今日能量平衡",
+      "aria": "最强的能量是{element}",
+      "status": {
+        "balanced": "八字里五种能量分布均匀。",
+        "mixed": "八字里多种能量混合出现。",
+        "leaning": "偏向某一种能量较强"
+      },
+      "word": {
+        "balanced": "稳定",
+        "mixed": "混合",
+        "leaning": "偏重"
+      }
+    },
+    "coworker": {
+      "rankTitle": "今日同事契合度",
+      "empty": "保存一起工作的同事后，可以查看今日同事契合度排名"
+    },
+    "seating": {
+      "aria": "这是圆形座位图，按编号顺序相邻就座。"
+    },
+    "moreAxes": "查看详细依据",
+    "selfChipEdit": "轻点修改",
+    "dateTemp": {
+      "title": "两人的氛围",
+      "level": {
+        "warm": "温暖",
+        "spark": "心动",
+        "easy": "舒适",
+        "calm": "柔和"
+      }
+    },
+    "dateChemi": {
+      "title": "契合的5个方面",
+      "caption": "从聊天、喜好、能量、价值观、距离感五个方面来看",
+      "axis": {
+        "talk": "聊天",
+        "taste": "喜好",
+        "energy": "能量",
+        "values": "价值观",
+        "distance": "距离感"
+      }
+    },
+    "dateApproach": {
+      "title": "适合主动靠近的瞬间",
+      "sub": "把握今天这个时机吧"
+    },
+    "teaser": {
+      "title": "更深入的分析在等着你",
+      "locked": "还有{n}项分析在等着你",
+      "cta": "在报告中全部打开"
+    },
+    "zodiacHarmony": {
+      "title": "生肖契合度",
+      "samhap": "在生肖契合度中，属于很合得来的“三合”。",
+      "yukhap": "六合 — 彼此悄悄吸引的一对",
+      "chung": "冲 — 有碰撞但也彼此唤醒的关系",
+      "hyung": "刑 — 紧张感有时也会成为刺激的关系",
+      "hae": "害 — 容易产生误会，靠多沟通化解",
+      "none": "平淡顺利的生肖契合度"
+    },
+    "ladder": {
+      "title": "你有多了解对方",
+      "badge": "第{n}/4步",
+      "hint": "信息越完整，解锁的合盘分析越深入",
+      "unlocked": "已解锁",
+      "locked": "未解锁",
+      "l1": "姓名·性格备注",
+      "l2": "出生年份 → 生肖契合度",
+      "l3": "月·日 → 契合的5个方面",
+      "l4": "出生时间 → 精确八字",
+      "addHour": "加上出生时间，八字分析会更精确",
+      "hourSave": "保存出生时间"
+    },
+    "tags": {
+      "title": "性格备注",
+      "note": "只保存在此设备上，不参与合盘计算。"
+    },
+    "tag": {
+      "cheerful": "开朗",
+      "calm": "沉稳",
+      "meticulous": "细心",
+      "active": "活泼",
+      "warm": "温暖"
+    },
+    "invite": {
+      "title": "发送链接一起完成",
+      "desc": "不知道生日也没关系。对方自己输入后，五大信号就会解锁。",
+      "button": "生成完成链接",
+      "failed": "没能生成链接，请稍后再试。",
+      "shareLabel": "分享链接",
+      "copyFailed": "没能复制，请直接把屏幕上的代码或链接发给对方。",
+      "shareTitle": "完成合盘",
+      "shareText": "输入生日就能打开我们的合盘啦。",
+      "copied": "已复制",
+      "qrHint": "让对方在自己设备上打开链接或扫描二维码即可。"
+    }
+  },
+  "complete": {
+    "title": "有人想和你一起完成合盘",
+    "intro": "你输入的生日会发送到服务器，添加到邀请人保存的你的信息中，用于计算两人的契合度。",
+    "submit": "输入生日并完成",
+    "successTitle": "已完成",
+    "successBody": "生日已添加到邀请人保存的你的信息中。输入已完成，可以关闭此页面了。",
+    "forbidden": "链接已过期或已被使用。",
+    "failed": "没能完成，请稍后再试。"
+  },
+  "share": {
+    "title": "分享卡片",
+    "cta": "我们也试试",
+    "brand": "Yeona",
+    "download": "保存图片",
+    "placeholder": "还没有可分享的结果。在双人合盘或一起玩的合盘生成结果后即可分享。",
+    "backHome": "返回首页",
+    "failed": "没能生成图片，请稍后再试。",
+    "sheet": {
+      "pair": "{a} × {b}",
+      "linkWith": "{link} · {pair}",
+      "cardCta": "如果你也好奇我们的契合度",
+      "cardCtaAction": "我也看看 →",
+      "linkPending": "正在生成链接……",
+      "copyLink": "复制链接",
+      "saveImage": "保存卡片图片",
+      "privacy": "링크를 열면 '나도 우리 궁합 보기' 화면이 나와요. 자세한 풀이와 생년월일, 상세 점수는 공유하지 않아요. 상대는 화면에 표시된 이름과 점수, 등급만 봐요.",
+      "linkFailed": "没能生成链接，请稍后再试。",
+      "linkRateLimited": "请稍后再重新生成。"
+    },
+    "tier": {
+      "0": "接近天生一对",
+      "1": "非常合得来",
+      "2": "愉快的相处",
+      "3": "平淡顺利",
+      "4": "需要磨合",
+      "5": "容易有摩擦",
+      "6": "适合慢慢了解"
+    },
+    "resultCta": "分享结果"
+  },
+  "landing": {
+    "fromSender": "这是朋友发来的卡片，只包含显示名、分数和等级。",
+    "cta": "我也看看我们的契合度",
+    "loading": "正在打开卡片……",
+    "notFoundTitle": "找不到这张卡片",
+    "notFoundBody": "链接已过期或地址有误。分享链接将在7天后失效。",
+    "busyTitle": "请稍等",
+    "busyBody": "当前请求较多，请稍后再打开。",
+    "errorTitle": "没能打开卡片",
+    "errorBody": "请检查网络状态后重试。",
+    "home": "开始使用 Yeona"
+  },
+  "report": {
+    "title": "关系报告",
+    "subtitle": "为你深入解读两个人的走向",
+    "friend": {
+      "title": "与朋友的关系报告",
+      "hero": "{name}与我的友情报告",
+      "subtitle": "从朋友角度解读你们是否能长久相处、哪些地方合拍"
+    },
+    "cta": "获取报告",
+    "price": "打开报告 {price}",
+    "pending": "正在确认支付……",
+    "paid": "报告已准备好",
+    "placeholder": "没能显示报告，请稍后重新打开此页面确认。",
+    "locked": "支付后可查看完整报告",
+    "error": "没能完成支付，请稍后再试",
+    "restore": "恢复购买记录",
+    "deviceNoticeBinding": "报告保存在此设备上，更换设备后将无法再次打开。",
+    "section": {
+      "summary": "我们的关系一览",
+      "strengths": "合拍之处",
+      "frictions": "容易产生摩擦之处",
+      "advice": "今日建议",
+      "hero": "一句话定义我们的关系",
+      "breakdown": "分数是这样得出的",
+      "phaseLove": "从恋爱看我们",
+      "phaseFriend": "从朋友看我们",
+      "phaseWork": "从工作看我们",
+      "dialog": "沟通处方",
+      "forecastWeek": "本周预测",
+      "forecastMonth": "本月预测",
+      "hourHabit": "从时柱看相处习惯",
+      "numPair": "两人的生命路径数",
+      "numPairCaption": "从生命灵数（Life Path）看两个人",
+      "forecastWeekReview": "基准日当周预测",
+      "forecastMonthReview": "基准日当月预测"
+    },
+    "reasons": {
+      "title": "得出这个分数的5个理由"
+    },
+    "lens": {
+      "title": "从“{category}”角度看两个人",
+      "focusBadge": "这段关系的核心",
+      "phase": {
+        "love": "恋爱",
+        "friend": "友情",
+        "work": "工作"
+      }
+    },
+    "dialog": {
+      "recommend": "可以试试这样说",
+      "avoid": "尽量避免这样说"
+    },
+    "breakdown": {
+      "up": "加分项",
+      "flat": "平淡项",
+      "down": "要注意的事"
+    },
+    "elementDir": {
+      "aFeedsB": "互相滋养的流动",
+      "bFeedsA": "互相滋养的流动",
+      "aControlsB": "彼此牵制的流动",
+      "bControlsA": "彼此牵制的流动",
+      "same": "同频共振的流动",
+      "neutral": "平缓温和的流动"
+    },
+    "hourHabit": {
+      "badge": "时辰精算"
+    },
+    "toc": {
+      "title": "本报告目录"
+    },
+    "preview": {
+      "title": "报告包含的内容",
+      "hint": "从十五个维度为你深入解读两人的关系",
+      "hourNote": "已输入出生时间，包含时柱精密分析",
+      "lockedTeaser": "支付后可查看全部内容",
+      "itemPhases": "从恋爱、朋友、工作看我们"
+    },
+    "coach": {
+      "eyebrow": "本周顾问 · {target}",
+      "weekLabel": "本周行动",
+      "pairCaption": "我 × {target}",
+      "progressAria": "关系分数{score}分（满分100分）",
+      "weekLabelReview": "基准日当周行动"
+    },
+    "group": {
+      "overview": "看看关系的特点",
+      "strengths": "看看分数的依据",
+      "phases": "看看分阶段契合度",
+      "advice": "沟通时可以参考",
+      "forecast": "仔细看看这段关系"
+    },
+    "chart": {
+      "breakdownAria": "五个方面的影响方向汇总——加分{up}，一般{flat}，留意{down}",
+      "elementTitle": "两人的五行流动",
+      "elementAria": "A（{a}）与B（{b}）的五行关系方向图",
+      "forecastTitle": "未来7天契合度分数",
+      "forecastAria": "未来7天契合度分数曲线——最高{hi}，最低{lo}"
+    },
+    "elementRel": {
+      "generate": "互相滋养的流动",
+      "control": "彼此牵制的流动",
+      "same": "同频共振的流动",
+      "neutral": "平缓温和的流动"
+    },
+    "review": {
+      "title": "我的报告",
+      "cta": "再次查看报告",
+      "eyebrow": "于{date}打开的报告 · {target}"
+    },
+    "archive": {
+      "empty": "还没有打开过的报告",
+      "stale": "无法在此设备上重新生成报告",
+      "emptyHint": "在联系人页面选择对方并打开合盘报告后，就能在这里再次查看。更换设备后，之前的记录不会同步过来。",
+      "notKept": "这份报告没有按初次打开时的样子保存下来。在联系人页面选择对方即可重新打开报告。",
+      "peopleCta": "去查看联系人"
+    },
+    "version": {
+      "stamp": "生成版本 · engine {engine} · report pack {report}"
+    },
+    "groupHelp": {
+      "overview": "这是两个人关系的摘要内容。",
+      "strengths": "你可以查看计入契合度评分的各项内容。",
+      "phases": "为你展示本周和本月的感情与关系解读。",
+      "advice": "整理了聊天时可以参考的建议和表达方式。",
+      "forecast": "从多个角度进一步了解你们两个人的关系。",
+      "phasesReview": "这是以报告基准日期所在的周和月为准的关系解读。"
+    },
+    "groupHelpMore": {
+      "overview": "一起看看契合的地方和不同的地方，先从符合实际经历的部分参考。",
+      "strengths": "可以对比各项说明的内容，但仅凭分数无法决定实际关系。",
+      "phases": "可以在安排共同日程时作为参考，实际约定还要确认彼此的时间和意愿。",
+      "advice": "挑一条符合当下情况的建议就行，如果不好直接用，也可以换成你自己的语气。",
+      "forecast": "可以从你最感兴趣的一项开始展开阅读。信息不足的部分可能不会显示。"
+    }
+  },
+  "save": {
+    "person": "保存",
+    "saved": "已保存",
+    "relationLabel": "关系",
+    "rowHint": "保存后，每天都可以查看你和这个人的今日契合度。"
+  },
+  "personRelation": {
+    "friend": "朋友",
+    "partner": "恋人",
+    "work": "同事",
+    "group": "聚会"
+  },
+  "people": {
+    "title": "我的人脉",
+    "placeholder": "添加联系人后，会汇总显示在这里",
+    "anonymous": "未命名",
+    "sentenceSubject": "这个人",
+    "delete": "删除",
+    "addLabel": "添加联系人",
+    "addTitle": "添加联系人",
+    "addHint": "只写名字也可以，加上出生日期就能查看契合度",
+    "addSave": "添加",
+    "addNeedInput": "请至少填写名字或出生日期中的一项",
+    "editTitle": "编辑已保存的联系人",
+    "editDuplicate": "已有名字和出生日期相同的联系人。请修改名字或出生日期后再保存。",
+    "addFirstCta": "保存第一位联系人",
+    "empty": "还没有保存过人",
+    "searchPlaceholder": "按名字搜索",
+    "filterAll": "全部",
+    "filterEmpty": "没有符合条件的联系人",
+    "todayTitle": "今天合得来的人",
+    "todayScore": "契合度 {score}",
+    "scoreLabel": "今日契合度",
+    "scoreName": "今日契合度 {score}",
+    "todayEmpty": "填写你的生日并保存2位以上联系人后，即可开启每日契合度排行。只有填写了生日的联系人会参与排行。",
+    "oneSaved": "已保存1位联系人",
+    "addMoreCta": "再保存1位联系人",
+    "todayEmptyWithBirth": "保存2位以上联系人后，即可开启每日契合度排行。只有填写了生日的联系人会参与排行。"
+  },
+  "personDetail": {
+    "title": "联系人卡片",
+    "notFound": "找不到已保存的联系人",
+    "back": "返回联系人列表",
+    "openLabel": "查看详情",
+    "todaySignal": "今天和这个人",
+    "needBirthForSignal": "添加出生日期即可查看今日信号",
+    "lockedMoreSignals": "补充月和日即可解锁五项信号",
+    "sparkTitle": "近7天契合度",
+    "sparkAria": "近7天契合度走势。最高{hi}，最低{lo}。",
+    "meetupsTitle": "共同聚会",
+    "meetupsEmpty": "还没有一起参加的聚会。在多人合盘中相遇后，会记录在这里。",
+    "linksTitle": "查看更多",
+    "coupleLink": "查看和这个人的契合度",
+    "sparkGrowing": "今天的契合度不低于过去6天的平均值",
+    "sparkResting": "今天的契合度低于过去6天的平均值，明天再来看看吧",
+    "deleteConfirm": "要删除“{name}”吗？删除后无法恢复",
+    "deleteConfirmYes": "确认删除",
+    "zodiacHint": "填写出生年份即可解锁生肖契合度",
+    "sparkToday": "今天",
+    "sparkBasis": "保存之前的日期也已根据生日推算",
+    "todayScore": "{score}分"
+  },
+  "yut": {
+    "name": "尤茨游戏",
+    "act": "掷尤茨",
+    "label": "四根尤茨木棒",
+    "labelResult": "四根尤茨木棒，{face}",
+    "face": {
+      "do": "都（猪）",
+      "gae": "狗",
+      "geol": "杰（羊）",
+      "yut": "尤茨游戏",
+      "mo": "牟（马）"
+    },
+    "came": {
+      "do": "掷出了“都（猪）”。",
+      "gae": "掷出了“开（狗）”。",
+      "geol": "掷出了“杰（羊）”。",
+      "yut": "掷出了“柶（牛）”。",
+      "mo": "掷出了“牟（马）”。"
+    },
+    "ask": {
+      "saturday": "每周六都可以掷尤茨。选牌前不妨试一下，跳过也可以。",
+      "seol": "适逢春节假期，为你准备了尤茨游戏。选牌前不妨试一下，跳过也可以。",
+      "chuseok": "适逢中秋假期，为你准备了尤茨游戏。选牌前不妨试一下，跳过也可以。"
+    },
+    "fixedByFortune": "尤茨的结果由今日运势决定，重掷也会是一样的结果。",
+    "fixedByDate": "尤茨的结果由今天的日期决定，重掷也会是一样的结果。",
+    "try": "试试这样做吧。"
+  },
+  "season": {
+    "name": {
+      "bowl": "冬至红豆粥",
+      "moon": "圆月"
+    },
+    "act": {
+      "bowl": "查看红豆粥",
+      "moon": "查看圆月"
+    }
+  },
+  "settings": {
+    "title": "设置",
+    "myInfo": "我的信息",
+    "groupApp": "应用",
+    "groupData": "数据",
+    "groupInfo": "关于",
+    "notSet": "未设置",
+    "rowBirth": "生日",
+    "rowName": "称呼",
+    "rowHour": "出生时辰",
+    "rowGender": "性别",
+    "genderFemale": "女",
+    "genderMale": "男",
+    "selfNameHint": "这是界面上用来称呼你的名字。它会保存在本设备中，留空时显示为“我”。确认名字后再保存。",
+    "selfNameSaved": "已保存名字",
+    "language": "语言",
+    "languageImmediate": "选择界面使用的语言。选择后会立即生效并重新加载页面。",
+    "langKo": "韩语",
+    "langVi": "Tiếng Việt",
+    "country": "国家/地区",
+    "about": "关于 Yeona",
+    "spicyShow": "显示辛辣卡片",
+    "spicyShowHint": "关闭后，带点调侃的辛辣卡片将不会在任何地方出现",
+    "sound": "声音与振动",
+    "soundHint": "关闭后将没有声音和振动，仅以文字和画面展示",
+    "music": "背景音乐",
+    "musicHint": "浏览页面时播放轻柔的背景音乐。关闭声音与振动时，音乐也会一起关闭",
+    "selfBirth": "我的出生日期",
+    "selfBirthHint": "这是用于计算今日运势和契合度的生日。确认日期和历法后再保存，之后的全新解读都会按此计算。",
+    "selfHour": "出生时辰（选填）",
+    "selfBirthSaved": "已保存出生日期",
+    "whereUsed": "性别仅用于“我的报告”。出生时间用于更详细地计算今日运势和报告。两项都不知道也没关系。",
+    "clearAnswers": "清除已选回答",
+    "clearAnswersAgain": "再按一次即可清除。",
+    "clearAnswersDone": "已清除已选回答。",
+    "deleteData": "删除我的数据",
+    "deleteHint": "已保存的联系人和所有记录都会被删除",
+    "deleteConfirm": "将删除本设备上的生日、名字、出生时间和性别。已保存的联系人、聚会记录、报告记录、今日卡片记录和应用设置也会一并删除。同时会向服务器请求删除已保存的联系人。在此删除不会清除服务器上的房间和报告。删除后无法恢复",
+    "deleteConfirmKeep": "将删除本设备上的生日、名字、出生时间和性别。已保存的联系人、聚会记录、报告记录、今日卡片记录和应用设置也会一并删除。卡片收藏也会被删除。同时会向服务器请求删除已保存的联系人。在此删除不会清除服务器上的房间和报告。删除后无法恢复",
+    "deleteConfirmYes": "全部删除",
+    "exportData": "导出",
+    "move": "更换手机",
+    "exportHint": "将本设备保存的数据下载为 JSON 文件，不会发送到服务器。",
+    "exportDone": "已下载数据文件",
+    "exportFailed": "暂时无法导出，请稍后再试",
+    "terms": "이용약관",
+    "version": "yeona {version}",
+    "privacy": "개인정보처리방침",
+    "genderHelp": "这是在四柱八字中推算大运（十年运势）时用到的信息。如果不想填写，可以选择“不知道”。修改选择后请记得保存。"
+  },
+  "legal": {
+    "privacyTitle": "개인정보처리방침",
+    "termsTitle": "이용약관",
+    "updatedAt": "최종 수정일",
+    "unavailable": "지금은 방침 내용을 불러오지 못했어요. 잠시 후 다시 확인해 주세요"
+  },
+  "ageGate": {
+    "title": "等一下，先确认一下年龄",
+    "body": "Yeona 仅限年满 {age} 岁的人使用",
+    "confirm": "我已年满{age}周岁",
+    "decline": "还不到",
+    "blocked": "等你长大一点再来吧"
+  },
+  "card": {
+    "bestMatch": "最佳搭档",
+    "villain": "今日反派",
+    "whoPays": "今天酒钱谁请",
+    "seating": "座位安排",
+    "mvp": "今日MVP",
+    "leader": "气氛担当",
+    "game": "今日游戏",
+    "moodMaker": "嗨场担当",
+    "breaker": "中场休息",
+    "missionPair": "今日任务",
+    "missionRole": "任务担当"
+  },
+  "badge": {
+    "zodiac": {
+      "samhap": "三合",
+      "yukhap": "六合",
+      "chung": "相冲",
+      "hyung": "相刑",
+      "hae": "太阳",
+      "none": "无关"
+    },
+    "element": {
+      "generate": "相生",
+      "same": "同气",
+      "control": "相克",
+      "neutral": "中立"
+    },
+    "engine": {
+      "saju": "八字",
+      "numerology": "生命灵数",
+      "starsign": "星座",
+      "element": "五行"
+    }
+  },
+  "ad": {
+    "label": "广告"
+  },
+  "error": {
+    "generic": "暂时出了点问题",
+    "saveFailed": "无法保存到本设备。",
+    "storageBlocked": "当前无法保存到本设备。关闭页面后，已输入的内容不会保留。",
+    "notFound": "找不到你要查看的页面，要回首页吗？",
+    "roomNotFound": "找不到这个房间",
+    "rateLimited": "等一下，请求太频繁了，请稍后再试。"
+  },
+  "offline": {
+    "partyUnstable": "连接不太稳定，正在尝试重新连接。",
+    "retry": "重试"
+  },
+  "identity": {},
+  "discovery": {
+    "context": {
+      "title": "今天是怎样的一天？",
+      "hint": "选择今天的处境后，会反映在运势结果中。也可以跳过不选。",
+      "chip": {
+        "meet": "会见很多人",
+        "alone": "一个人度过",
+        "busy": "事情比较多"
+      },
+      "prefix": "今天是",
+      "none": "还没选择",
+      "change": "更改",
+      "changed": "情况有变化呀，我重新为你看看",
+      "changeHelp": "选择最接近今天处境的一项。更改后会按新情况重新为你解读运势。"
+    },
+    "chapter": {
+      "title": "我们现在走到哪一步了？",
+      "hint": "选择最接近你们当前的关系阶段，契合度解读会随之不同。如果拿不准，不选也可以继续。",
+      "first": "初遇瞬间",
+      "ease": "稍微熟络",
+      "curious": "彼此好奇",
+      "closer": "逐渐拉近",
+      "future": "共绘未来"
+    },
+    "why": {
+      "summary": "为什么会这样？",
+      "sawLabel": "看了什么",
+      "readLabel": "怎么解读",
+      "onlyLabel": "为什么仅限今天",
+      "onlyToday": "昨天和今天的条件并不相同。",
+      "closing": "所以这是只有今天才能读出的信号。"
+    },
+    "tomorrow": {
+      "prefix": "试着一边想着明天要做的事，一边读读看。"
+    },
+    "anchor": {
+      "caption": "今天请记住这句话"
+    }
+  },
+  "entry": {
+    "reveal": "一起看契合度",
+    "selfPrefillNote": "将使用已保存的个人资料查看运势。如需更改，请点击编辑。",
+    "hourTitle": "出生时辰",
+    "hourNote": "如果知道出生时间，会一并纳入八字解读。",
+    "pickSaved": "从已保存的联系人中选择",
+    "today": {
+      "title": "看看今日运势",
+      "prompt": "点击卡片和工具试试",
+      "help": "选好卡片后点击工具查看解读。",
+      "view": "查看今日解读",
+      "header": "今日运势",
+      "card": "今日卡片"
+    },
+    "friend": {
+      "tabSelf": "我和朋友",
+      "tabPair": "朋友之间",
+      "selfBadge": "我",
+      "friendBadge": "友",
+      "friendBirth": "朋友的出生日期",
+      "soloNote": "独自开始时先看我的契合度，再通过链接邀请朋友",
+      "pairTitle": "查看两位朋友的契合度",
+      "pairSub": "不填你的信息，分别输入两位朋友的生日来查看合盘。",
+      "pairBirthA": "朋友A的出生日期",
+      "pairBirthB": "朋友B的出生日期",
+      "pairReveal": "查看两位朋友的契合度",
+      "pairNote": "两位朋友的出生日期不会被保存",
+      "aLabel": "A",
+      "bLabel": "B"
+    },
+    "date": {
+      "tag": "相亲",
+      "title": "看看和要见的人的契合度",
+      "partnerBirth": "对方的出生日期",
+      "soloNote": "先看你的契合度，也可以通过链接邀请对方"
+    },
+    "work": {
+      "tag": "会议",
+      "title": "看看职场运势",
+      "focusLabel": "今天最在意的事",
+      "reveal": "查看今天的职场状态"
+    },
+    "hourHelp": "不知道的话也可以不填，直接查看运势。",
+    "couple": {
+      "title": "点击骰子试试",
+      "help": "然后分别选一张你的卡片和对方的卡片。",
+      "me": "我的卡片",
+      "them": "对方的卡片",
+      "view": "查看两个人的解读",
+      "friend": "朋友",
+      "lover": "恋人或相亲对象",
+      "work": "同事"
+    },
+    "group": {
+      "title": "先看什么呢？",
+      "hint": "按你想先看的内容依次点击。",
+      "bestMatch": "契合度最高的两个人",
+      "seating": "推荐座位",
+      "activities": "一起做的事",
+      "start": "按所选顺序查看"
+    }
+  },
+  "ritual": {
+    "cardAria": "第{n}张卡片",
+    "continue": "继续查看",
+    "doneSub": "这是你今天抽到的卡片。\n明天可以重新抽取。",
+    "doneTitle": "今天已经抽过啦",
+    "foldEntry": "抽一张今日卡片",
+    "foldEntrySub": "三张里选一张最有感觉的",
+    "oneCard": "今日一牌",
+    "open": "打开这张卡片",
+    "pairHeadline": "对方的卡片还扣着，正在等你",
+    "pairLinkTtl": "链接将在6小时后失效",
+    "pairNoPeek": "不能提前偷看哦。",
+    "pairPicked": "{name} · 已选好",
+    "pairResend": "重新发送",
+    "pairSub": "等{name}选好卡片后，两人就可以一起翻开了。",
+    "pairTitle": "两个人的卡片",
+    "pairWaiting": "{name} · 等待中",
+    "pickSub": "选一张包含今日参考话语的卡片。选中后点击“打开这张卡片”。",
+    "pickTitle": "凭感觉选一张卡片",
+    "reopen": "再看今日卡片",
+    "sameBack": "背面看起来一样，但每个位置对应的卡片都不同。打开一次后，今天再看都是同一张。",
+    "skip": "跳过抽牌直接看今天",
+    "thisOne": "就选这张",
+    "today": "今天",
+    "tomorrowAgain": "明天可以重新抽",
+    "tomorrowOpens": "明天会开启新卡片",
+    "resultHelp": "从今天选中的卡片里，想一件可以付诸行动的小事吧。"
+  },
+  "stage": {
+    "chip": {
+      "meet": "今天和人相处会怎么样",
+      "busy": "原本想做的事，现在适合推进吗"
+    },
+    "go": "就看这个",
+    "loading": "正在解读中",
+    "skip": "跳过，直接看",
+    "sub": "在“与人相处”和“手头要做的事”之间选一个，再点击“就看这个”。如果拿不准，也可以点击“跳过，直接看”。",
+    "title": "选择你今天想了解的内容"
+  },
+  "v2room": {
+    "inviteQ": "把邀请链接或房间码发给对方。",
+    "locked": "对方进入后，就可以查看你们的契合度了。",
+    "waiting": "对方还没有进入房间。",
+    "headChip": "和{name}一起看的房间",
+    "joinQ": "请输入你的生日。",
+    "joinSub": "为了查看与邀请人的契合度，会将你输入的生日和补充信息发送到服务器。",
+    "joinCta": "进入房间",
+    "unlocked": "对方已进入，现在可以查看你们的契合度了。",
+    "resumeQ": "可以在使用中的房间里继续查看契合度。",
+    "resumeCta": "继续查看",
+    "gone": "这个房间已无法使用，请回首页新建房间。",
+    "cantOpen": "无法确认这个房间的信息，请返回首页重新开始。",
+    "dayChip": "创建于{date}的房间",
+    "dayFrameMe": "创建房间那天的我的运势",
+    "dayFrameThem": "创建房间那天的{name}运势",
+    "openHint": "会将你的生日和输入的出生时间发送到服务器，用于创建共同查看契合度的房间。受邀人需要自己填写生日。",
+    "openCta": "邀请一起查看",
+    "revealWait": "尚未确认{name}是否已开始查看合盘。想一起看的话请停留在当前页面；如果想先看你的，请点击“先看卡片”。",
+    "revealBoth": "{name}也已经开始了。倒计时结束后，你这边的卡片会自动翻开。",
+    "revealSolo": "先看卡片"
+  },
+  "flow": {
+    "birthGateTitle": "需要你的生日信息",
+    "birthGateBody": "查看此内容需要你的生日信息。",
+    "doorTitle": "选择你想看的内容",
+    "doorBody": "可以查看你的运势和双人合盘，也可以选择多人关系和详细的八字解读。",
+    "doorToday": "看今日运势",
+    "doorCouple": "看双人契合度",
+    "doorCurious": "看对方的今日运势",
+    "doorReport": "看我的八字解读",
+    "doorBoard": "看多人关系"
+  },
+  "meetCalendar": {
+    "entry": "本月适合两人见面的日子",
+    "title": "适合见面的日子",
+    "help": "点击日期，即可查看两人见面时可以参考的一句话。",
+    "month": "{year}年{month}月",
+    "date": "{year}年{month}月{day}日",
+    "previous": "上个月",
+    "next": "下个月",
+    "previousSymbol": "‹",
+    "nextSymbol": "›",
+    "top": "本月推荐日期",
+    "dayLabel": "{date}，见面契合度：{band}",
+    "legend": "已标出每天两人见面时的契合度。",
+    "noTop": "本月没有特别推荐的日子。",
+    "band": {
+      "good": "适合见面的日子",
+      "mid": "一般的日子",
+      "caution": "多留意一些更稳妥的日子"
+    },
+    "weekday": {
+      "0": "星期日",
+      "1": "星期一",
+      "2": "星期二",
+      "3": "星期三",
+      "4": "星期四",
+      "5": "星期五",
+      "6": "星期六"
+    },
+    "weekdayShort": {
+      "0": "工作",
+      "1": "月",
+      "2": "火",
+      "3": "水",
+      "4": "木",
+      "5": "金",
+      "6": "土"
+    }
+  },
+  "datePaging": {
+    "navigation": "选择解读日期",
+    "date": "{month}月{day}日",
+    "current": "{date}（今天）",
+    "title": "{date}的运势",
+    "yesterday": "昨天",
+    "today": "今天",
+    "tomorrow": "明天",
+    "afterTomorrow": "后天",
+    "previous": "‹ {date}",
+    "next": "{date} ›",
+    "do": "这一天可以试试的事",
+    "note": "这是非今日的解读。抽卡功能仅限今天使用。",
+    "todayWord": "今天",
+    "thatDayWord": "这一天"
+  },
+  "v2talk": {
+    "title": "今日运势",
+    "todoTitle": "今天可以试试的一件事",
+    "again": "换个烦恼重新解读",
+    "restart": "从头再试一次",
+    "askDone": "试过了",
+    "askNotYet": "还没来得及",
+    "yeona": "Yeona",
+    "seeNow": "直接查看",
+    "toneQuestion": "希望我用什么样的语气跟你说？",
+    "tone": {
+      "gentle": "温柔一点",
+      "honest": "直白一点",
+      "short": "简短一点"
+    },
+    "topicQuestion": "今天最让你挂心的是什么？",
+    "topicTap": "请点击一张图片。",
+    "topic": {
+      "people": "人际相处",
+      "work": "工作或学习",
+      "money": "金钱相关的事",
+      "body": "身体状态",
+      "rest": "休息时间"
+    },
+    "topicReply": "我最在意的是{topic}。",
+    "whenQuestion": "一天当中什么时候最让你在意？请在下方点击时间。",
+    "whenReply": "最在意的是{slot}这个时段。",
+    "sizeQuestion": "也告诉我有多在意吧。拖动滑块即可，跳过也没关系。",
+    "sizeReply": "五格里面，在意程度有{size}格。",
+    "sizeLow": "有一点在意",
+    "sizeHigh": "非常在意",
+    "answerDay": "这是关于你今天一天的说明",
+    "sizeSkipReply": "这一步我就跳过啦。",
+    "skipSize": "跳过",
+    "continue": "差不多就这样",
+    "shuffleQuestion": "请点击牌堆洗牌，想多洗几次都可以。",
+    "shuffle": "点击牌堆洗牌",
+    "pickQuestion": "我已经铺开了七张牌，请凭感觉依次选三张。第一张放在“现在”，第二张放在“难点”，第三张放在“可以试试的事”。",
+    "openForMe": "不手动选，直接翻开",
+    "readQuestion": "我们一张一张来看你选的牌。",
+    "showResult": "查看结果",
+    "answer": "这是针对你所选主题的回答",
+    "reason": "为什么会这样",
+    "obstacle": "要注意的事",
+    "sizeTitle": "给这份担忧的一句话",
+    "timeline": "看看各时段得分",
+    "why": "为什么先给你看这个",
+    "unchanged": "没有改变的部分",
+    "score": "{score}分",
+    "chosen": "你选的时间",
+    "best": "最高分",
+    "allDay": "今天一整天",
+    "loading": "正在准备今天的解读。",
+    "unavailable": "未能加载对话所需的信息，请重试或点击直接查看。"
+  },
+  "v2friendtalk": {
+    "title": "聊聊你和朋友的契合度。",
+    "seeNow": "我直接看。",
+    "skip": "跳过这一步。",
+    "ok": "就这么办。",
+    "throw": "我来掷骰子。",
+    "keep": "选一件你想做的事吧。",
+    "keepOk": "就定这件事了。",
+    "copied": "已复制这句话。",
+    "toGroup": "也试试多人一起玩的游戏吧。",
+    "talkNow": "现在就聊。",
+    "legacy": "回到旧版界面查看。",
+    "loading": "正在准备内容。",
+    "unavailable": "未能加载内容。",
+    "sliderMe": "我说得更多。",
+    "sliderEven": "我们说得差不多。",
+    "sliderFriend": "朋友说得更多。",
+    "diceNote": "从两个骰子掷出的事情里，挑一件想做的吧。",
+    "oncePerDay": "同一天掷出的骰子结果相同。",
+    "yes": "挺像的。",
+    "no": "不太像。",
+    "unsure": "不太确定。",
+    "result": "看看你们两个的契合度。",
+    "score": "满分100分，你们得了{score}分。",
+    "talkTitle": "回想一下你们平时的对话。",
+    "aToB": "这是朋友给我的感觉。",
+    "bToA": "这是我给朋友的感觉。",
+    "match": "看看你们在哪方面最合拍。",
+    "kept": "今天一起试试吧。",
+    "messages": "复制你想发给朋友的话。",
+    "copyFailed": "复制失败，请长按文字进行复制。",
+    "axisZodiac": "生肖",
+    "axisElement": "天性特质",
+    "axisSaju": "八字",
+    "axisStar": "星座",
+    "fitGood": "很合拍",
+    "fitFill": "彼此互补",
+    "fitMid": "一般",
+    "fitAdjust": "慢慢磨合就好"
+  },
+  "v2grouptalk": {
+    "title": "大家一起来猜猜是谁吧。",
+    "entry": "来玩猜猜是谁游戏。",
+    "back": "回到聚会页面。",
+    "again": "再玩一次。",
+    "changeKind": "换一个问题。",
+    "nextGame": "看下一个游戏。",
+    "countStart": "开始倒数三下。",
+    "pass": "跳过这个问题。",
+    "loading": "正在准备游戏。",
+    "unavailable": "未能加载游戏，请重新点击。"
+  },
+  "push": {
+    "joined": "朋友已进入房间，点击查看吧。",
+    "picked": "对方已经选好卡片了，快去选你的吧。",
+    "pickedBoth": "对方已经选好卡片了，现在可以一起看结果了。",
+    "birthday": "受邀的朋友已填写生日，快去看看你们的结果吧。"
+  },
+  "move": {
+    "fromAge": "从旧手机迁移过来",
+    "title": "更换手机了吗？",
+    "intro": "生日、名字、已保存的联系人、过往记录和卡片收藏都可以迁移到新手机，不需要注册账号。",
+    "which": "现在这部是哪部手机？",
+    "isOld": "这是旧手机",
+    "isNew": "这是新手机",
+    "codeTitle": "请在新手机上输入这个迁移码",
+    "codeIntro": "在新手机上打开 Yeona，点击首页底部的“从旧手机迁移过来”。",
+    "minSec": "{m}分{s}秒",
+    "sec": "{s}秒",
+    "leftAfter": "后失效。使用一次后无法再次使用。",
+    "again": "重新生成迁移码",
+    "warn": "知道迁移码的人就能获取你的记录，请不要告诉他人。",
+    "enterTitle": "请输入旧手机上的迁移码",
+    "enterIntro": "在旧手机上依次点击设置、“更换手机”、“这是旧手机”，就会出现8位数字。",
+    "codeLabel": "迁移码",
+    "codeHint": "请输入8位数字。",
+    "wrong": "迁移码不正确或已过期，请在旧手机上重新生成。",
+    "take": "开始迁移",
+    "back": "返回",
+    "replaceTitle": "要替换这部手机上的记录吗？",
+    "replaceBody": "这部手机上已有的生日和记录会被删除，并替换为旧手机的记录。替换后无法恢复。",
+    "replaceYes": "确认替换",
+    "doneTitle": "全部迁移完成",
+    "doneIntro": "现在可以在这部手机上继续使用了。",
+    "keptTitle": "旧手机上的记录依然保留",
+    "keptBody": "如果打算把旧手机送给别人，请在设置中点击“删除我的数据”。",
+    "deleteConfirm": "将删除本设备上的生日、名字、出生时间和性别。已保存的联系人、聚会记录、报告记录、今日卡片记录和应用设置也会一并删除。卡片收藏也会被删除。为了让新手机继续使用，已保存的联系人会保留在服务器上。在此删除不会清除服务器上的房间和报告。删除后无法恢复",
+    "start": "开始"
+  }
+}

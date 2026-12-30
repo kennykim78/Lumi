@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "rising": [
+    "Today's compatibility score is higher than at your last get-together. If you'd like to reach out, send a quick hello.",
+    "Your compatibility is improving. Make a small effort to get closer today.",
+    "Today's compatibility score is higher than at your last get-together.",
+    "Your compatibility score has gone up. Start the conversation today.",
+    "What lingered from yesterday has returned as a good sign today.",
+    "Today's compatibility score is higher than at your last get-together. If you'd like to talk, ask when they're available."
+  ],
+  "falling": [
+    "Today's compatibility score is lower than at your last get-together. Check directly to see how things are actually going.",
+    "Compatibility rises and falls. Take today calmly.",
+    "Today's compatibility score is lower than at your last get-together. If you're tired, it's fine to take a short break.",
+    "Today's compatibility score is lower than at your last get-together. You don't have to rush.",
+    "If talking today feels like too much, it's fine to take a short break. You don't have to push yourself to reach out right away.",
+    "Give each other some space today. You'll be closer again tomorrow."
+  ],
+  "steadyHigh": [
+    "This pairing stays consistently good. Today feels comfortable, too.",
+    "Today's compatibility score is similar to the score at your last get-together. The score calculated today is fairly high.",
+    "Today's compatibility score is similar to the score at your last get-together. Today's score is fairly high.",
+    "Today's compatibility score is similar to the score at your last get-together. The score doesn't tell you about actual changes in your relationship.",
+    "The score is similar to the one at your last get-together. Today's compatibility is fairly good. Say a little more to each other.",
+    "You get along well today, too. Keep things going comfortably."
+  ],
+  "steadyLow": [
+    "Your compatibility score is similar. You don't have to rush.",
+    "Today's compatibility score is similar to the score at your last get-together. It's fine to check both your schedules before making plans.",
+    "Compatibility rises and falls, and this is simply a low point.",
+    "Today's compatibility score is similar to the score at your last get-together. We can't tell whether the next score will be higher.",
+    "Keeping some distance feels comfortable today. Wait for the next change.",
+    "There's no major difference in your compatibility score. It's fine to take a break today."
+  ]
+}

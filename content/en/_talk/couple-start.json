@@ -1,0 +1,32 @@
+{
+  "head": "Compatibility with one person",
+  "title": "Who would you like to check compatibility with?",
+  "lead": "First, choose your relationship with this person. We'll tailor the conversation to the relationship you choose.",
+  "friend": {
+    "label": "Friend",
+    "desc": "Check your compatibility with a friend.",
+    "resultTitle": "Things to consider when you're with a friend"
+  },
+  "lover": {
+    "label": "Romantic partner or date",
+    "desc": "Check your compatibility with someone you like.",
+    "resultTitle": "Things to consider when you're with someone you like"
+  },
+  "work": {
+    "label": "Someone at work",
+    "desc": "Check your compatibility with someone you work with.",
+    "resultTitle": "Things to consider when you're with someone from work"
+  },
+  "partnerLine": "This time, we'll look at your compatibility with {name}.",
+  "formLead": "We'll use the other person's birthday to explore your compatibility. Your birthday is already saved.",
+  "birthLabel": "Their birth date",
+  "birthHelp": "Enter the birth year, month, and day as eight digits. For March 5, 1970, enter 19700305.",
+  "birthExample": "1974.03.15",
+  "calendarLabel": "Calendar type",
+  "nameLabel": "What you call them",
+  "nameHelp": "It's okay to leave the name blank.",
+  "hourLabel": "Their birth time",
+  "hourUnknown": "I'm not sure.",
+  "hourHelp": "You can check compatibility without knowing their birth time.",
+  "submit": "I'll start the conversation."
+}

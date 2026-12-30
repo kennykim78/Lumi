@@ -1,0 +1,72 @@
+[
+  {
+    "id": "a_overall_general_01",
+    "domain": "overall",
+    "persona": "general",
+    "text": "今日はたった一つだけ決めて、最後までやり終えてみてください。",
+    "timeHint": "午前"
+  },
+  {
+    "id": "a_overall_general_02",
+    "domain": "overall",
+    "persona": "general",
+    "text": "寝る前に、今日うまくできたことを一つ思い出してみてください。",
+    "timeHint": "夕方"
+  },
+  {
+    "id": "a_work_general_01",
+    "domain": "work",
+    "persona": "general",
+    "text": "一番後回しにしていることに、10分だけ手をつけてみてください。",
+    "timeHint": "午前"
+  },
+  {
+    "id": "a_work_general_02",
+    "domain": "work",
+    "persona": "general",
+    "text": "大事なメールは、送る前にもう一度読み返してみてください。",
+    "timeHint": "午後"
+  },
+  {
+    "id": "a_money_general_01",
+    "domain": "money",
+    "persona": "general",
+    "text": "衝動買いしそうな買い物かごの中身は、一日置いてから決めましょう。",
+    "timeHint": "夕方"
+  },
+  {
+    "id": "a_money_general_02",
+    "domain": "money",
+    "persona": "general",
+    "text": "今日使ったお金を、寝る前に一行で書き留めてみてください。",
+    "timeHint": "夕方"
+  },
+  {
+    "id": "a_love_general_01",
+    "domain": "love",
+    "persona": "general",
+    "text": "感謝している人に、短いあいさつを一言送ってみてください。",
+    "timeHint": "昼"
+  },
+  {
+    "id": "a_love_general_02",
+    "domain": "love",
+    "persona": "general",
+    "text": "話す前に、相手の話を最後まで聞いてみてください。",
+    "timeHint": "午後"
+  },
+  {
+    "id": "a_health_general_01",
+    "domain": "health",
+    "persona": "general",
+    "text": "昼食のあと、10分だけ軽く歩いてみてください。",
+    "timeHint": "昼"
+  },
+  {
+    "id": "a_health_general_02",
+    "domain": "health",
+    "persona": "general",
+    "text": "水を一杯そばに置いて、こまめに飲んでみてください。",
+    "timeHint": "午前"
+  }
+]

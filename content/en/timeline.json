@@ -1,0 +1,154 @@
+{
+  "morning": {
+    "good": [
+      "The morning begins with clear, fresh air. Start with important work while you're feeling good.",
+      "You wake up feeling light today. Take that first step you've been putting off.",
+      "Your energy rises this morning. Start by thinking of what you wanted to do today.",
+      "Your body wakes up feeling refreshed. Start your day with a cup of warm tea.",
+      "Try doing today's most important task first this morning. Start at a pace that suits how your body feels.",
+      "You feel good as soon as you wake up today. Open a window and take a deep breath to start the day.",
+      "Sunlight through the window wakes you this morning. Start in a good mood with music you like.",
+      "Your mind is clear this morning. Schedule today's most important task for this time.",
+      "You step outside feeling light this morning. Handle something you've put off before noon.",
+      "You have a good feeling this morning. Make the contact you've been hesitating about now."
+    ],
+    "mid": [
+      "The morning starts calmly. Take your time and follow your familiar routine.",
+      "It's an ordinary morning, and that makes it comfortable. Choose just one thing to do today.",
+      "You wake up feeling fine today. Following your morning routine helps you feel steady.",
+      "The morning begins quietly. A glass of water and a gentle stretch are enough.",
+      "The morning begins as usual. Following your familiar routine keeps the day steady.",
+      "The morning starts quietly. Take your time over a cup of coffee and ease into the day.",
+      "There's no need to rush as soon as you wake up this morning. Gently wake your body with a glass of warm water.",
+      "The morning begins calmly. Write down just one thing to do today, then get started.",
+      "The morning goes along without trouble. Taking care of things one at a time without rushing is enough.",
+      "Morning arrives calmly. Try a brief stretch to help your body get going."
+    ],
+    "caution": [
+      "Your mind can get busy early this morning. Start the day a little more slowly.",
+      "The morning could get off to a slightly rough start. Don't rush; give yourself extra time.",
+      "It takes you longer to feel your best today. Move demanding plans to the afternoon.",
+      "Your judgment may be a little unclear this morning. Put off important decisions for a while.",
+      "It's easy to feel impatient from the morning today. Leave plenty of time for your first commitment.",
+      "Getting started feels difficult this morning. Don't push yourself; let your body wake up before getting going.",
+      "It takes a while to get going this morning. Allow plenty of time for your first commitment.",
+      "Your mind is still foggy this morning. Wait until you're fully awake to make important judgments.",
+      "You feel sluggish this morning. Move demanding plans to the afternoon.",
+      "Small mistakes are easy to make this morning. Check what you need to bring once more before leaving."
+    ]
+  },
+  "afternoon": {
+    "good": [
+      "Focusing comes easily this afternoon. Push ahead with difficult work now.",
+      "Interactions with others go smoothly during this time. Make the contacts you need to make today.",
+      "This afternoon, work through the tasks you've started in order. Finish the parts you can complete first.",
+      "You're thinking clearly this afternoon. It's okay to make a decision you've been putting off.",
+      "Your energy rises steadily this afternoon. Follow up on messages or plans you've put off now.",
+      "You get a lot done this afternoon. It's a good time to finish one task you've started.",
+      "Your energy peaks this afternoon. Push ahead with your hardest task now.",
+      "Conversations go well this afternoon. Handle discussions or messages you've put off during this time.",
+      "Work comes together smoothly this afternoon. Finish one task you've started.",
+      "Your concentration improves this afternoon. Set distractions aside for a while and focus."
+    ],
+    "mid": [
+      "The afternoon goes along without trouble. Work through the things you've started, one at a time.",
+      "You maintain a quiet focus during this time. Give accuracy more attention than speed.",
+      "It's a calm afternoon without any special events. Finish one small thing.",
+      "The afternoon moves along steadily. A short walk makes the rest of the day feel easier.",
+      "The afternoon passes without major ups and downs. Focus on your current task instead of taking on too much.",
+      "Your calm focus continues this afternoon. Finish things one at a time without rushing.",
+      "The afternoon continues quietly. Pick just one task you've started and focus on it.",
+      "You keep a steady pace this afternoon. Take a short break to make the rest of the day easier.",
+      "There are no major ups and downs this afternoon. Finish the tasks you've started, one at a time.",
+      "The afternoon passes calmly. Finish one small thing to feel a sense of accomplishment."
+    ],
+    "caution": [
+      "Communication can go wrong this afternoon. Confirm important details again in writing.",
+      "It's easy to lose focus during this time. Stay with just one priority.",
+      "Tiredness gradually sets in this afternoon. Take a short break and start again.",
+      "It's easy to make mistakes when you rush. The more urgent something is, the more it needs another check.",
+      "Your mind can wander this afternoon. Handle important work in short sessions.",
+      "Small misunderstandings can arise this afternoon. Confirm things again in writing rather than verbally before moving on.",
+      "It's easy to get distracted this afternoon. Handle important work in short sessions.",
+      "Drowsiness sets in this afternoon. Get up and move around briefly before starting again.",
+      "Misunderstandings can arise this afternoon. Put important details in writing rather than just saying them.",
+      "Rushing this afternoon leads to work you have to redo. The more rushed you feel, the more you need another check."
+    ]
+  },
+  "evening": {
+    "good": [
+      "It's a good evening to finish your day. Think of one thing you did well today.",
+      "Check in with someone close to you this evening. Ask how their day went.",
+      "You feel more relaxed during this time. Arrange a meeting you've been putting off today.",
+      "You can see the results of your day this evening. It's okay to celebrate a little.",
+      "The day's tension gently eases this evening. It's a good time to spend with someone you like.",
+      "You feel more generous this evening. Send a quick check-in to someone you felt grateful to today.",
+      "The day feels rewarding this evening. Think of one thing you did well today and smile.",
+      "You feel a sense of warmth this evening. Check in with someone you miss.",
+      "Your tension eases this evening. Comfort yourself with something you like.",
+      "The evening feels relaxed. Arrange that meeting you've been putting off for tonight."
+    ],
+    "mid": [
+      "The evening winds down quietly. Gently finish up the things you've started.",
+      "It's a calm evening without anything special happening. Check in with someone you know well.",
+      "The evening goes along easily. Just taking care of the day's closing tasks is enough.",
+      "The evening settles quietly. Write down just one thing to do tomorrow.",
+      "It's an ordinary, comfortable evening. Lightly organizing what's left from today is enough.",
+      "The evening winds down quietly. Let go of the day's tension over a glass of warm water.",
+      "The evening winds down quietly. Gently finish up what you started today.",
+      "The evening settles calmly. Write down just one thing to do tomorrow, then rest.",
+      "The evening goes along easily. Send a quick check-in to someone you know well.",
+      "The evening ends quietly. Reflect on your day over a cup of warm tea."
+    ],
+    "caution": [
+      "Emotions can take over this evening. Leave important conversations for tomorrow.",
+      "Small remarks can easily hurt your feelings during this time. Pause before replying.",
+      "Tiredness can show in your tone this evening. Try being the listener today.",
+      "Things go wrong if you rush to finish. Leave urgent tasks for tomorrow morning.",
+      "You can become more sensitive toward evening. It's better to put off heavy conversations for a while.",
+      "Tiredness can come through in your tone this evening. Listening today will help you feel at ease.",
+      "You can become more sensitive this evening. Leave heavy conversations for tomorrow.",
+      "Your tone can become sharp this evening. Try being the listener today.",
+      "Small remarks can make hurt feelings grow this evening. Pause before replying.",
+      "Rushing to finish causes trouble this evening. Leave urgent tasks for tomorrow morning."
+    ]
+  },
+  "night": {
+    "good": [
+      "Deep, comfortable rest comes tonight. Let go of the day with ease.",
+      "Your mind settles calmly tonight. Think of one thing you're grateful for today.",
+      "Your thoughts become clear tonight. Quietly consider what direction to take tomorrow.",
+      "The day's tension eases tonight. Comfort yourself with something you like.",
+      "The day ends pleasantly tonight. Think of today's good moments as you fall asleep.",
+      "Your mind settles calmly tonight. Write down one small intention for tomorrow.",
+      "Deep sleep comes tonight. Let go of the weight of the day.",
+      "It's a night to get under a cozy blanket. Gently appreciate yourself for today's efforts.",
+      "You feel more generous tonight. Think of one thing you're grateful for today.",
+      "A sense of peace settles in tonight. End the day gently with a story you like."
+    ],
+    "mid": [
+      "The night winds down quietly. Don't push yourself; end your day early.",
+      "It's a quiet night without anything special happening. A glass of warm water is enough.",
+      "The night goes along without trouble. Get your sleeping space ready for tomorrow.",
+      "The night settles calmly. You've done enough for today.",
+      "The night winds down easily. It's okay to stop here today and rest comfortably.",
+      "The night settles quietly. Get your sleeping space ready and gently end the day.",
+      "The night winds down calmly. Don't push yourself; try ending your day early.",
+      "The night grows quiet. Get your sleeping space ready and rest comfortably.",
+      "The night goes along without trouble. End your day with a glass of warm water.",
+      "The night settles peacefully. You've done enough for today."
+    ],
+    "caution": [
+      "It's easy to overthink at night. Leave your concerns for tomorrow morning.",
+      "You can feel restless before bed tonight. Step away from screens and rest.",
+      "Tiredness can linger late into the night. It's better to go to bed early today.",
+      "Your judgment can become unclear late at night. Leave important decisions for the morning.",
+      "One thought can easily lead to another tonight. Set your concerns aside for a while and rest your body first.",
+      "It may be hard to fall asleep tonight. Step away from screens and calm your mind with quiet music.",
+      "Your mind can become busy tonight. Leave your concerns for tomorrow morning.",
+      "Sleep comes late tonight. Step away from screens and calm your mind with quiet music.",
+      "Tiredness can linger late into the night. It's better to go to bed early today.",
+      "Tension can make your body feel stiff tonight. Take a warm shower and let yourself relax."
+    ]
+  }
+}

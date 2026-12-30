@@ -1,0 +1,23 @@
+{
+  "answer.title": "Here is an answer to your concern.",
+  "why.label": "Why I showed this first: ",
+  "unchanged.label": "What stayed the same: ",
+  "chart.week.say": "The most things need attention on day {care}, and the most things are helpful on day {good}.",
+  "bag.good": "School mascot shaped like a backpack, with a happy expression",
+  "bag.normal": "School mascot shaped like a backpack",
+  "bag.caution": "School mascot shaped like a backpack, with a cautious expression",
+  "why.saju.0": "Today, we look at Saju first.",
+  "why.saju.1": "We show one of five topics each day. Today, it's Saju's turn.",
+  "why.elements.0": "Today, we look at the five elements first.",
+  "why.elements.1": "We show one of five topics each day. Today, it's the five elements' turn.",
+  "why.numbers.0": "Today, we look at numbers first.",
+  "why.numbers.1": "We show one of five topics each day. Today, it's numbers' turn.",
+  "why.monthYear.0": "Today, we look at this month and this year first.",
+  "why.monthYear.1": "We show one of five topics each day. Today, it's this month and this year's turn.",
+  "why.star.0": "Today, we look at star signs first.",
+  "why.star.1": "We show one of five topics each day. Today, it's star signs' turn.",
+  "chart.elements.title": "My five elements",
+  "chart.week.title": "My Chinese zodiac animal and the next seven days",
+  "star.say": "{name}'s star sign is {sign}, and {sign} has the qualities of {element}.",
+  "zodiac.say": "{name}'s Chinese zodiac animal is the {animal}."
+}

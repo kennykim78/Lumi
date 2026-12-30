@@ -1,0 +1,2732 @@
+[
+  {
+    "id": "f_overall_good_general_01",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Удача в работе складывается гладко, намеченные дела решаются вовремя. Попробуйте начать с одного отложенного дела."
+  },
+  {
+    "id": "f_overall_good_general_02",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Хорошо складываются и денежные дела, и общение — возможности приходят через людей. Запланируйте на сегодня отложенную встречу."
+  },
+  {
+    "id": "f_overall_good_general_03",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Хороший день для документов, отложенные решения складываются гладко. Попробуйте принять сегодня решение, которое откладывали."
+  },
+  {
+    "id": "f_overall_good_general_04",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Отношения, где вы давно не общались, снова становятся теплее. Спросите первым, как дела."
+  },
+  {
+    "id": "f_overall_mid_general_01",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Спокойный день без резких перепадов. Не перенапрягайтесь и держите свой темп."
+  },
+  {
+    "id": "f_overall_mid_general_02",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Обычный, сдержанный день. Попробуйте найти маленькое удовольствие в привычных делах."
+  },
+  {
+    "id": "f_overall_mid_general_03",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Тихо и спокойно проходящий день. Даже без спешки вы сделаете достаточно."
+  },
+  {
+    "id": "f_overall_mid_general_04",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Больших перемен нет, но день устойчивый. Достаточно сосредоточиться на чём-то одном."
+  },
+  {
+    "id": "f_overall_caution_general_01",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "В такой день легко ошибиться из-за спешки. Идите чуть медленнее."
+  },
+  {
+    "id": "f_overall_caution_general_02",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "События могут пойти не так, как ожидалось. Оставьте в плане немного запаса."
+  },
+  {
+    "id": "f_overall_caution_general_03",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "День, когда легко закружиться в мыслях. Выберите один главный приоритет."
+  },
+  {
+    "id": "f_overall_caution_general_04",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "В такой день мелкие ошибки особенно заметны. Важные дела проверьте ещё раз."
+  },
+  {
+    "id": "f_work_good_general_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Порученные дела идут легко. Можно принять отложенные решения."
+  },
+  {
+    "id": "f_work_good_general_02",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "День с хорошей концентрацией. Сначала возьмитесь за самое сложное."
+  },
+  {
+    "id": "f_work_good_general_03",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Помощь окружающих хорошо сочетается с вашими действиями. Займитесь сегодня делами, где нужна совместная работа."
+  },
+  {
+    "id": "f_work_good_general_04",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Ваши усилия замечают и ценят. Можно спокойно показать свои результаты."
+  },
+  {
+    "id": "f_work_mid_general_01",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Вместо больших перемен сосредоточьтесь на завершении дел — так день выйдет аккуратным."
+  },
+  {
+    "id": "f_work_mid_general_02",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Работа идёт ровно и без осложнений. Разбирайтесь с начатыми делами по одному."
+  },
+  {
+    "id": "f_work_mid_general_03",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Сегодня точность важнее скорости. Не спешите и всё внимательно проверяйте."
+  },
+  {
+    "id": "f_work_mid_general_04",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "День, когда работа спокойно движется вперёд. Радуют небольшие завершённые шаги."
+  },
+  {
+    "id": "f_work_caution_general_01",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Итоги утреннего совещания лучше отложить. Во второй половине дня обстановка станет лучше."
+  },
+  {
+    "id": "f_work_caution_general_02",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "День, когда в общении легко возникнет недопонимание. Важное лучше подтвердить письменно."
+  },
+  {
+    "id": "f_work_caution_general_03",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Чрезмерное расписание только навредит. Сегодня лучше немного разгрузить список дел."
+  },
+  {
+    "id": "f_work_caution_general_04",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Мелкие ошибки могут броситься в глаза. Перепроверьте всё перед сроком сдачи."
+  },
+  {
+    "id": "f_money_good_general_01",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Появится небольшая возможность. Если нужно сделать расчёты, лучше заняться ими сегодня."
+  },
+  {
+    "id": "f_money_good_general_02",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Расходы дают о себе знать. Попробуйте взяться за отложенный разбор дел."
+  },
+  {
+    "id": "f_money_good_general_03",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Может появиться неожиданная выгода. Половину полученного лучше отложить."
+  },
+  {
+    "id": "f_money_good_general_04",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Хороший день для денежного оборота. Не скупитесь на действительно нужные траты."
+  },
+  {
+    "id": "f_money_mid_general_01",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Доходы и расходы в равновесии. Крупные решения лучше отложить на завтра."
+  },
+  {
+    "id": "f_money_mid_general_02",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Обычный день для трат. Просто проверьте, нет ли мелких лишних расходов."
+  },
+  {
+    "id": "f_money_mid_general_03",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "День без больших колебаний. Лёгкий просмотр бюджета добавит спокойствия."
+  },
+  {
+    "id": "f_money_mid_general_04",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Сегодня выгоднее беречь время, чем деньги. Расставьте приоритеты."
+  },
+  {
+    "id": "f_money_caution_general_01",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Остерегайтесь импульсивных покупок. Оставьте корзину на день перед решением."
+  },
+  {
+    "id": "f_money_caution_general_02",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Легко появятся лишние утечки денег. Проверьте список автоплатежей."
+  },
+  {
+    "id": "f_money_caution_general_03",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Крупные траты лучше отложить. Сегодня просто понаблюдайте."
+  },
+  {
+    "id": "f_money_caution_general_04",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "В разговорах о деньгах легко подключаются эмоции. Считайте спокойно и по порядку."
+  },
+  {
+    "id": "f_love_good_general_01",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "День, когда хорошо ладится разговор. Если напишете первым, это задаст хороший тон."
+  },
+  {
+    "id": "f_love_good_general_02",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "День, когда открываться становится легче. Искреннее слово запомнится надолго."
+  },
+  {
+    "id": "f_love_good_general_03",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Отношения становятся теплее. Не жалейте небольших знаков внимания."
+  },
+  {
+    "id": "f_love_good_general_04",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "В этот день приятно быть рядом. Попробуйте организовать давно отложенную встречу."
+  },
+  {
+    "id": "f_love_mid_general_01",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "День со спокойным чувством устойчивости. Маленькая забота запомнится надолго."
+  },
+  {
+    "id": "f_love_mid_general_02",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Спокойный день без особых событий. Передайте привет знакомому человеку."
+  },
+  {
+    "id": "f_love_mid_general_03",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Отношения складываются легко. Если немного снизить ожидания, станет ещё спокойнее."
+  },
+  {
+    "id": "f_love_mid_general_04",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "День, когда тепло чувствуется без лишних слов. Достаточно спокойно быть рядом."
+  },
+  {
+    "id": "f_love_caution_general_01",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Следите за тоном своих слов. Недоразумения решайте коротко и спокойно."
+  },
+  {
+    "id": "f_love_caution_general_02",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Легко обидеться на мелочь. Сделайте паузу перед ответом."
+  },
+  {
+    "id": "f_love_caution_general_03",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Ожидания легко расходятся с реальностью. Сегодня попробуйте больше слушать."
+  },
+  {
+    "id": "f_love_caution_general_04",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Эмоции могут опережать рассудок. Важные разговоры лучше отложить на завтра."
+  },
+  {
+    "id": "f_health_good_general_01",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Чувствуется лёгкость в теле. Короткая прогулка поможет ещё лучше себя чувствовать."
+  },
+  {
+    "id": "f_health_good_general_02",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "День с хорошим запасом сил. Удачный момент, чтобы снова заняться отложенным спортом."
+  },
+  {
+    "id": "f_health_good_general_03",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Самочувствие остаётся ясным и ровным. Следуйте ритму, который удобен телу."
+  },
+  {
+    "id": "f_health_good_general_04",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Хороший день для самочувствия. Свежий воздух сделает его ещё приятнее."
+  },
+  {
+    "id": "f_health_mid_general_01",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Обычное самочувствие. Достаточно воды и отдыха."
+  },
+  {
+    "id": "f_health_mid_general_02",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Ничего не болит, но и особого подъёма нет. Придерживайтесь регулярного питания."
+  },
+  {
+    "id": "f_health_mid_general_03",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Состояние тела спокойное. Двигайтесь легко и без перегрузки."
+  },
+  {
+    "id": "f_health_mid_general_04",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Спокойное самочувствие. Чаще разминайте глаза и плечи."
+  },
+  {
+    "id": "f_health_caution_general_01",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "День, когда легко накапливается усталость. Лучше отдохнуть пораньше."
+  },
+  {
+    "id": "f_health_caution_general_02",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Тело заранее подаёт сигналы. Сегодня лучше убрать лишние дела из расписания."
+  },
+  {
+    "id": "f_health_caution_general_03",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Напряжение легко задерживается в теле. Попейте тёплой воды и сделайте растяжку."
+  },
+  {
+    "id": "f_health_caution_general_04",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Легко подхватить лёгкое недомогание. Уделите внимание мытью рук и сну."
+  },
+  {
+    "id": "f_work_good_office_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "office",
+    "text": "Отчёты и совместная работа идут слаженно. Можно продвигать намеченные вопросы."
+  },
+  {
+    "id": "f_work_caution_office_01",
+    "domain": "work",
+    "band": "caution",
+    "persona": "office",
+    "text": "Перед отправкой письма перепроверьте его ещё раз. Могут заметить мелкую ошибку."
+  },
+  {
+    "id": "f_work_good_student_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "student",
+    "text": "День с хорошей концентрацией. Начните с самой сложной темы."
+  },
+  {
+    "id": "f_overall_good_general_05",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Приходит удача на поддержку со стороны, легче получить помощь. Расскажите одному человеку о деле, с которым справляетесь в одиночку."
+  },
+  {
+    "id": "f_overall_good_general_06",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Общий прогноз ровный: даже без спешки дела встанут на свои места. Сегодня занимайтесь ими по одному."
+  },
+  {
+    "id": "f_overall_mid_general_05",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "День без особых событий, но именно это спокойствие — его подарок."
+  },
+  {
+    "id": "f_overall_mid_general_06",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Всё идёт без резких перепадов. Внимательно выполните одну небольшую привычную задачу."
+  },
+  {
+    "id": "f_overall_caution_general_05",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Сегодня лучше немного замедлиться. Сложные решения отложите на завтра."
+  },
+  {
+    "id": "f_overall_caution_general_06",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Настрой немного сбивается. Чем сильнее торопитесь, тем важнее сделать вдох и идти медленнее."
+  },
+  {
+    "id": "f_work_good_general_05",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Всё, за что берётесь, хорошо завершается. Начните с дела, требующего внимания."
+  },
+  {
+    "id": "f_work_good_general_06",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Хороший день для слаженной работы с коллегами. Совместные дела дадут результат."
+  },
+  {
+    "id": "f_work_mid_general_05",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "День идёт ровно и без проблем. Разбирайтесь с начатыми делами по одному."
+  },
+  {
+    "id": "f_work_mid_general_06",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Даже если заметного сдвига нет, сегодня накапливается постоянство."
+  },
+  {
+    "id": "f_work_caution_general_05",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Поспешное решение может привести к ошибке. Проверьте ещё раз перед действием."
+  },
+  {
+    "id": "f_work_caution_general_06",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Сегодня лучше сосредоточиться на завершении дел, а не начинать новые."
+  },
+  {
+    "id": "f_money_good_general_05",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Может появиться небольшая неожиданная выгода. Если представится шанс, не медлите."
+  },
+  {
+    "id": "f_money_good_general_06",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Траты сегодня в равновесии. Спокойно тратьте на действительно нужное."
+  },
+  {
+    "id": "f_money_mid_general_05",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Доходы и расходы идут ровно. Хороший день, чтобы бегло проверить бюджет."
+  },
+  {
+    "id": "f_money_mid_general_06",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Больших перемен нет. Подходящий день, чтобы навести порядок и проверить подписки."
+  },
+  {
+    "id": "f_money_caution_general_05",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Остерегайтесь импульсивных трат. Покупку можно спокойно обдумать завтра."
+  },
+  {
+    "id": "f_money_caution_general_06",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "О деньгах лучше говорить, когда эмоции улягутся. Избегайте поспешных обещаний."
+  },
+  {
+    "id": "f_love_good_general_05",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Общение складывается естественно. Если сделать первый шаг, станет ещё теплее."
+  },
+  {
+    "id": "f_love_good_general_06",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Один небольшой жест делает отношения теплее. Скажите спасибо вслух."
+  },
+  {
+    "id": "f_love_mid_general_05",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Отношения развиваются спокойно. Сегодня больше слушайте другого человека."
+  },
+  {
+    "id": "f_love_mid_general_06",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Даже без особых событий сегодня достаточно просто быть рядом."
+  },
+  {
+    "id": "f_love_caution_general_05",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Мелкое слово может прозвучать слишком резко. Смягчите формулировку."
+  },
+  {
+    "id": "f_love_caution_general_06",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Легко накапливается обида. Лучше коротко спросить, чем додумывать."
+  },
+  {
+    "id": "f_health_good_general_05",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "День, когда тело чувствует себя легко. Насладитесь прогулкой или растяжкой."
+  },
+  {
+    "id": "f_health_good_general_06",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Самочувствие остаётся хорошим. Поддержите бодрость любимым занятием."
+  },
+  {
+    "id": "f_health_mid_general_05",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "День без перегрузки. Позаботьтесь о простом: стакане воды и правильной осанке."
+  },
+  {
+    "id": "f_health_mid_general_06",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Всё идёт без особых сбоев. Регулярное питание поможет сохранить самочувствие."
+  },
+  {
+    "id": "f_health_caution_general_05",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "День, когда легко накапливается усталость. Уберите лишние дела и отдохните пораньше."
+  },
+  {
+    "id": "f_health_caution_general_06",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Прислушивайтесь к сигналам тела. Сегодня главное — восстановление."
+  },
+  {
+    "id": "f_overall_good_general_07",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Удача сопутствует учёбе, новое усваивается легко. Завершите сегодня отложенную запись или заявку.",
+    "observe": "Этот прогноз советует попробовать что-то новое. Начните с того, что требует меньше времени и затрат.",
+    "advise": "Если есть то, чему хочется научиться, узнайте условия и стоимость. Решение о записи примите, когда будете готовы."
+  },
+  {
+    "id": "f_overall_good_general_08",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Хороший день для работы: то, что вы готовили, приносит результат. Сообщите об итогах тем, кому это нужно.",
+    "observe": "Совет дня — попробовать на практике то, что вы подготовили. Проверьте и завершаемые, и начинаемые дела.",
+    "advise": "Если вы закончили дело, сообщите об этом тем, кто ждёт. Разделите описание на сделанное и оставшееся."
+  },
+  {
+    "id": "f_overall_good_general_09",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Сегодня появится свободное время. Потратьте его на то, что вам нравится.",
+    "observe": "По сегодняшнему прогнозу стоит уделить внимание любимому делу. Выбирайте то, что не мешает другим договорённостям.",
+    "advise": "Выделите немного времени на любимое занятие. Выберите час, который не помешает остальным планам."
+  },
+  {
+    "id": "f_overall_good_general_10",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Отношения оживляются, застрявшие разговоры снова открываются. Если у вас было отложенное предложение, озвучьте его сегодня.",
+    "observe": "Прогноз советует начать с малого. Если участвуют другие люди, учтите и их расписание.",
+    "advise": "Если собираетесь что-то предложить, запишите суть и нужное время. Сначала спросите другого человека, сможет ли он это рассмотреть."
+  },
+  {
+    "id": "f_overall_good_general_11",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "День богат на новости, и отношения тоже складываются хорошо. Свяжитесь первым с человеком, которому благодарны.",
+    "observe": "Прогноз предлагает перейти к действиям. Вместо грандиозных планов подумайте, что возможно прямо сейчас.",
+    "advise": "Напишите коротко человеку, которому благодарны. Конкретно скажите, за что именно."
+  },
+  {
+    "id": "f_overall_good_general_12",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Хороший день для здоровья: тело лёгкое, концентрация высокая. Начните сегодня одно отложенное испытание.",
+    "observe": "День хорошо подходит для выбора нового дела. Время и подготовку подбирайте под реальные обстоятельства.",
+    "advise": "Выберите небольшую часть из того, что хотите попробовать. Проверьте материалы и нужное время, прежде чем начать."
+  },
+  {
+    "id": "f_overall_mid_general_07",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Спокойный день, похожий на ровную гладь озера. Вложите душу в одно привычное дело.",
+    "observe": "Общий прогноз без резких перепадов. Вспомните о повседневных делах, о которых стоит позаботиться.",
+    "advise": "Если делаете привычную работу, выполняйте её по установленному порядку. В конце проверьте, ничего ли не упущено."
+  },
+  {
+    "id": "f_overall_mid_general_08",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "День идёт ровно, без подъёмов и спадов. Оставьте лишние амбиции и сосредоточьтесь на настоящем.",
+    "observe": "По сегодняшнему прогнозу спокойно проверьте привычные дела. Стоит ли резко менять планы, решайте по обстоятельствам.",
+    "advise": "Определите объём дел, который посилен прямо сейчас. Если времени не хватает, начните с самого необходимого."
+  },
+  {
+    "id": "f_overall_mid_general_09",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "День идёт своим спокойным темпом. Завершите его одним небольшим наведением порядка.",
+    "observe": "Совет дня — заниматься текущими делами и следить за ходом. Сколько именно успеть, решите по оставшемуся времени.",
+    "advise": "Если нужно навести порядок, начните с вещей, которыми часто пользуетесь. Положите их туда, где легко найти."
+  },
+  {
+    "id": "f_overall_mid_general_10",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "День в тихом, спокойном ритме. Добавьте настроения одной любимой песней.",
+    "observe": "Прогноз не призывает ни спешить, ни останавливаться. Проведите день в соответствии с расписанием и самочувствием.",
+    "advise": "Во время короткого перерыва послушайте любимую музыку. Если нужно вернуться к делам, заранее решите когда."
+  },
+  {
+    "id": "f_overall_mid_general_11",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "День проходит мягко и спокойно. Коротко передайте привет тем, кому давно собирались написать.",
+    "observe": "Прогноз советует оглянуться на повседневный ритм. Подумайте не только о делах, но и о времени отдыха.",
+    "advise": "Напишите коротко человеку, о котором хочется узнать новости. Если ответ задержится, не торопите."
+  },
+  {
+    "id": "f_overall_mid_general_12",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "День, когда обыденность приносит уют. Подарите себе сегодня небольшой отдых.",
+    "observe": "Можно обойтись без больших планов и просто заняться обычными делами. Начните с того, что посильно сегодня.",
+    "advise": "Добавьте в расписание короткую паузу. Можно спокойно посидеть или прогуляться поблизости."
+  },
+  {
+    "id": "f_overall_caution_general_07",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Легко сбиться с ритма. Замедлитесь и проверяйте каждый шаг.",
+    "observe": "Общий прогноз требует внимания. Проверьте, нет ли в планах на сегодня чрезмерной нагрузки.",
+    "advise": "Перед началом дела проверьте порядок и материалы. Двигайтесь шаг за шагом по мере готовности."
+  },
+  {
+    "id": "f_overall_caution_general_08",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "День, когда мысли опережают действия и легко ошибиться. Не спешите с решением — отложите его до завтра.",
+    "observe": "Прогноз советует сначала проверить условия, а потом спешить. Учтите установленные сроки и оставшуюся подготовку.",
+    "advise": "Если решение не срочное, выделите время на проверку. Если срок есть, определите, что успеть уточнить."
+  },
+  {
+    "id": "f_overall_caution_general_09",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "День, когда легко закрадываются мелкие ошибки. Перед важным делом проверьте всё ещё раз.",
+    "observe": "Чем важнее дело, тем внимательнее стоит проверить подготовку. Низкий прогноз не означает, что ошибка неизбежна.",
+    "advise": "Если есть важная встреча, ещё раз проверьте дату и место. Заранее запишите, что взять с собой."
+  },
+  {
+    "id": "f_overall_caution_general_10",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Внутри и вокруг ощущается суета. Сократите число дел и сосредоточьтесь на одном.",
+    "observe": "Прогноз советует не браться за всё сразу. Сначала определите объём, который вам сейчас по силам.",
+    "advise": "Если вы делаете много дел одновременно, выберите одно для завершения. Для остальных запишите, когда к ним вернётесь."
+  },
+  {
+    "id": "f_overall_caution_general_11",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "В такой день ожидания и реальность легко расходятся. Умерьте аппетиты и займитесь тем, что прямо перед вами.",
+    "observe": "Сначала проверьте реальные условия, а не ожидаемый результат. Используйте предупреждение как повод для проверки.",
+    "advise": "Сегодня начните с дел с ближайшим сроком. То, что можно добавить при свободном времени, запишите отдельно."
+  },
+  {
+    "id": "f_overall_caution_general_12",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "День, когда легко подступает нетерпение. Переведите дух и спокойно расставьте приоритеты.",
+    "observe": "Если торопитесь, сначала вспомните о делах с ближайшим сроком. Низкий прогноз не повод избегать нужных дел.",
+    "advise": "Выпишите дела и расположите их по сроку. Начните с самого срочного."
+  },
+  {
+    "id": "f_work_good_general_07",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "День, когда идеи приходят легко. Сразу записывайте пришедшие мысли."
+  },
+  {
+    "id": "f_work_good_general_08",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "День, благоприятный для решительных шагов. Завершите сегодня выбор, который откладывали."
+  },
+  {
+    "id": "f_work_good_general_09",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Хороший момент, чтобы начать новое дело. Сделайте первый шаг в плане, который давно обдумывали."
+  },
+  {
+    "id": "f_work_good_general_10",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Сегодня слова и тексты особенно убедительны. Назначьте на сегодня предложение или выступление."
+  },
+  {
+    "id": "f_work_good_general_11",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Изученное хорошо работает на практике. Сделайте ставку на область, в которой уверены."
+  },
+  {
+    "id": "f_work_good_general_12",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Дело, которое застопорилось, неожиданно сдвинется с места. Снова возьмитесь за отложенную сложную задачу."
+  },
+  {
+    "id": "f_work_mid_general_07",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "День идёт ровно и без спешки. Спокойно разберите накопившиеся материалы."
+  },
+  {
+    "id": "f_work_mid_general_08",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Продвижение есть, даже если оно незаметно. Порадуйтесь одному небольшому завершению."
+  },
+  {
+    "id": "f_work_mid_general_09",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Привычная работа даётся легко. Сделайте повторяющиеся задачи за один заход."
+  },
+  {
+    "id": "f_work_mid_general_10",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "День больше подходит для укрепления, чем для резких перемен. Доведите начатое дело до лучшего качества."
+  },
+  {
+    "id": "f_work_mid_general_11",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Спокойный рабочий день без шума. Вычёркивайте пункты списка один за другим."
+  },
+  {
+    "id": "f_work_mid_general_12",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Хороший день, чтобы держать свой темп. Сосредоточьтесь на текущем деле, а не на лишних амбициях."
+  },
+  {
+    "id": "f_work_caution_general_07",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Обсуждения легко расходятся в разные стороны. Итоги лучше записать и поделиться ими."
+  },
+  {
+    "id": "f_work_caution_general_08",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Легко упустить цифры и сроки. Важные даты проверьте дважды."
+  },
+  {
+    "id": "f_work_caution_general_09",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Лишнее усердие легко запутает дела. Сегодня лучше убрать одно дело из списка."
+  },
+  {
+    "id": "f_work_caution_general_10",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Если поторопиться со словами, потом придётся долго разбираться. Отвечайте с небольшой паузой."
+  },
+  {
+    "id": "f_work_caution_general_11",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Для новых тем день ещё ранний. Сначала доведите до конца текущие дела."
+  },
+  {
+    "id": "f_work_caution_general_12",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Внимание легко рассеивается. Крупные дела разделите на короткие отрезки."
+  },
+  {
+    "id": "f_money_good_general_07",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Застой в денежных делах немного ослабевает. Если вам должны что-то вернуть, займитесь этим сегодня."
+  },
+  {
+    "id": "f_money_good_general_08",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Бережливый выбор сегодня приносит выгоду. Сравнивайте перед покупкой — так останетесь довольны."
+  },
+  {
+    "id": "f_money_good_general_09",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "С деньгами становится свободнее. Половину отложите, а остальное потратьте с удовольствием."
+  },
+  {
+    "id": "f_money_good_general_10",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Прежняя экономия даёт заметный результат. Побалуйте себя небольшой наградой."
+  },
+  {
+    "id": "f_money_good_general_11",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Выгода придёт оттуда, откуда не ждали. Не горячитесь и спокойно распорядитесь ею."
+  },
+  {
+    "id": "f_money_good_general_12",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Деньги движутся легко. Сейчас подходящий момент для отложенных расчётов и переводов."
+  },
+  {
+    "id": "f_money_mid_general_07",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Поступления и траты идут ровно. Крупные решения отложите на пару дней."
+  },
+  {
+    "id": "f_money_mid_general_08",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Бюджет держится спокойно. Бегло проверьте, нет ли лишних утечек."
+  },
+  {
+    "id": "f_money_mid_general_09",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Траты сегодня спокойные. Хороший момент, чтобы просмотреть список подписок."
+  },
+  {
+    "id": "f_money_mid_general_10",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Подходящий день, чтобы взглянуть на цифры. Бегло наведите порядок в бюджете на этот месяц."
+  },
+  {
+    "id": "f_money_mid_general_11",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Больших колебаний нет. Соберите мелкие траты вместе и проверьте их."
+  },
+  {
+    "id": "f_money_mid_general_12",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Спокойный день. Если срочных трат нет, пусть счёт немного отдохнёт."
+  },
+  {
+    "id": "f_money_caution_general_07",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Легко появятся незапланированные траты. Отложите решение о покупке на один день."
+  },
+  {
+    "id": "f_money_caution_general_08",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Деньги легко уходят через мелкие щели. Проверьте список автоплатежей."
+  },
+  {
+    "id": "f_money_caution_general_09",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Чем заманчивее предложение, тем важнее сделать паузу. Крупное решение отложите на несколько дней."
+  },
+  {
+    "id": "f_money_caution_general_10",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Если отнестись к расчётам небрежно, можно понести убыток. Проверьте чек ещё раз."
+  },
+  {
+    "id": "f_money_caution_general_11",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Разговоры о займах лучше отложить. Сегодня лучше спокойно держать кошелёк закрытым."
+  },
+  {
+    "id": "f_money_caution_general_12",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "В такой день покупки совершаются на эмоциях. Особенно берегитесь трат под настроение."
+  },
+  {
+    "id": "f_love_good_general_07",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Люди рядом особенно ценятся сегодня. Скажите им спасибо вслух."
+  },
+  {
+    "id": "f_love_good_general_08",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Если сделать первый шаг, вас встретят тепло. Напишите сейчас тем, кому не решались."
+  },
+  {
+    "id": "f_love_good_general_09",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "День хорошо подходит для смеха. Согрейте отношения лёгкой шуткой."
+  },
+  {
+    "id": "f_love_good_general_10",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Искренность сегодня хорошо доходит до другого человека. Спокойно скажите о том, что держали в себе."
+  },
+  {
+    "id": "f_love_good_general_11",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "День открывает двери для новых знакомств. Откликайтесь на встречи с открытым настроем."
+  },
+  {
+    "id": "f_love_good_general_12",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "В давние отношения возвращается тепло. Вспомните о чём-то общем и скажите об этом."
+  },
+  {
+    "id": "f_love_mid_general_07",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Спокойный день, даже если слов немного. Достаточно тихо быть рядом."
+  },
+  {
+    "id": "f_love_mid_general_08",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Привычность приносит уют. Не забудьте передать обычное приветствие."
+  },
+  {
+    "id": "f_love_mid_general_09",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Спокойные отношения без больших событий. Если слегка снизить ожидания, на душе станет легче."
+  },
+  {
+    "id": "f_love_mid_general_10",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Хороший день, чтобы уважать темп друг друга. Дайте каждому своё время."
+  },
+  {
+    "id": "f_love_mid_general_11",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "День идёт без спешки. Достаточно поделиться простыми повседневными новостями."
+  },
+  {
+    "id": "f_love_mid_general_12",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Спокойные отношения, как тихая рябь на воде. Достаточно одной короткой строчки приветствия."
+  },
+  {
+    "id": "f_love_caution_general_07",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Одно слово может прозвучать слишком громко. Смягчите формулировку ещё раз."
+  },
+  {
+    "id": "f_love_caution_general_08",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Легко закрадывается недопонимание. Лучше коротко спросить, чем додумывать."
+  },
+  {
+    "id": "f_love_caution_general_09",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Слова, которые держали в себе, могут вырваться наружу. Серьёзные разговоры отложите на завтра."
+  },
+  {
+    "id": "f_love_caution_general_10",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Небольшая обида может разрастись. Сегодня попробуйте больше слушать."
+  },
+  {
+    "id": "f_love_caution_general_11",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Реакция, не совпадающая с ожиданиями, легко выбивает из колеи. Пока не делайте выводов."
+  },
+  {
+    "id": "f_love_caution_general_12",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Раздражение легко проступает в тоне. Сделайте паузу перед ответом."
+  },
+  {
+    "id": "f_health_good_general_07",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Бодрое пробуждение. Начните день с утреннего солнечного света."
+  },
+  {
+    "id": "f_health_good_general_08",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Энергия распределяется ровно. С удовольствием подвигайтесь за любимым занятием."
+  },
+  {
+    "id": "f_health_good_general_09",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Лёгкость и в голове, и в теле. Хороший день, чтобы вернуться к отложенной активности."
+  },
+  {
+    "id": "f_health_good_general_10",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Хорошее восстановление. Выспитесь, хорошо поешьте и поддержите форму."
+  },
+  {
+    "id": "f_health_good_general_11",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Дышится глубоко и свободно. Выйдите на свежий воздух и немного пройдитесь."
+  },
+  {
+    "id": "f_health_good_general_12",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Ритм тела хорошо сбалансирован. Спокойно следуйте тому, что удобно организму."
+  },
+  {
+    "id": "f_health_mid_general_07",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Нормальное самочувствие без жалоб. Достаточно вовремя пить воду и отдыхать."
+  },
+  {
+    "id": "f_health_mid_general_08",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Спокойное состояние тела. Чаще разминайте глаза и плечи."
+  },
+  {
+    "id": "f_health_mid_general_09",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Если не перенапрягаться, день будет спокойным. Порадуйте тело лёгкой растяжкой."
+  },
+  {
+    "id": "f_health_mid_general_10",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Обычное самочувствие. Поддерживайте ритм регулярным питанием."
+  },
+  {
+    "id": "f_health_mid_general_11",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "День без подъёмов и спадов. Короткая прогулка освежит настроение."
+  },
+  {
+    "id": "f_health_mid_general_12",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Тело спокойно справляется с днём. Уменьшите кофеин и пейте больше воды."
+  },
+  {
+    "id": "f_health_caution_general_07",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Усталость легко накапливается. Уберите лишние дела и отдохните пораньше."
+  },
+  {
+    "id": "f_health_caution_general_08",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Самочувствие легко может оказаться на спаде. Сегодня главное — восстановление."
+  },
+  {
+    "id": "f_health_caution_general_09",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "В теле легко остаётся скованность. Попейте тёплой воды и сделайте растяжку."
+  },
+  {
+    "id": "f_health_caution_general_10",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Легко подцепить лёгкое недомогание. Позаботьтесь о мытье рук и полноценном сне."
+  },
+  {
+    "id": "f_health_caution_general_11",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Силы легко иссякают. Не пропускайте приёмы пищи и ешьте вовремя."
+  },
+  {
+    "id": "f_health_caution_general_12",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Плечи и шея легко затекают. Чаще вставайте и мягко разминайтесь."
+  },
+  {
+    "id": "f_overall_good_general_13",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "С самого утра общий прогноз растёт, дела идут легко. Начните с самого маленького дела.",
+    "observe": "Общий прогноз довольно хороший. Выберите дело, которое хочется сделать в пределах возможного сегодня.",
+    "advise": "Проверьте срочные дела и выберите то, что можно быстро закончить. После этого определите следующий шаг.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_good_general_14",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Дела идут лучше, когда не напрягаетесь. Оставьте один из затянутых планов как есть.",
+    "observe": "Если есть запас сил, совет дня — добавить небольшую попытку. Оставьте время на уже обещанные дела.",
+    "advise": "Если план уже составлен, начните с готовой части. По итогам запишите, что стоит изменить.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_good_general_15",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Разговор легче завяжется на короткой встрече, чем на большой. Начните с короткого приветствия.",
+    "observe": "Прогноз советует попробовать первым, а не ждать. Начинать ли, решайте по своей ситуации.",
+    "advise": "Поздоровайтесь первым с человеком, с которым хотите поговорить. Спросите также, есть ли у него сейчас время.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_overall_good_general_16",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "День, когда первое впечатление остаётся хорошим. Заговорите первым с тем, кто вам интересен.",
+    "observe": "При выборе учитывайте и то, что вам хочется попробовать. Даже при хорошем прогнозе нельзя знать намерений других людей.",
+    "advise": "Если есть вопрос, задайте его нужному человеку. Задавайте вопросы по одному и конкретно.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_good_general_17",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Предложение, которое обычно вызвало бы сомнения, сегодня кажется лёгким. Выберите ответ до конца дня.",
+    "observe": "Прежде чем решать, сравните желаемое и возможное. Даже при хорошем прогнозе не нужно принимать неподходящие условия.",
+    "advise": "Если нужно принять решение, сначала соберите нужные сведения. Заодно уточните дату ответа.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_good_general_18",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Застрявший общий прогноз поворачивает, и дела, которые казались сложными, меняют направление. Снова откройте заметку, отложенную на прошлой неделе.",
+    "observe": "Совет дня — сделать небольшую попытку в деле, которое вас интересует. Учтите обстоятельства, если они изменились.",
+    "advise": "Если осталась заметка, найдите в ней то, что нужно сейчас. Определите одно подготовительное дело на сегодня.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_good_general_19",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Лучшее время дня — не день, а ближе к вечеру. Важные звонки перенесите на вечер.",
+    "observe": "Используйте хороший прогноз как повод попробовать. Когда именно начать, решите по реальному расписанию.",
+    "advise": "Если предстоит звонок, спросите, какое время удобно другому человеку. Заранее запишите, что хотите сказать.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_good_general_20",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Первые пятнадцать минут утра задают темп всему дню. Проснувшись, определите одно дело на сегодня.",
+    "observe": "Прогноз предлагает добавить в план дня небольшую попытку. Выбирайте то, что не помешает установленному расписанию.",
+    "advise": "Перед началом работы выберите одно дело, которое закончите первым. Запишите также, где оно считается завершённым.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_mid_general_13",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Не кажется ли вам сегодня, что вы находитесь где-то посередине — ни хорошо, ни плохо? День сосредоточен вокруг центра. Одно крупное решение отложите на завтра.",
+    "observe": "В этом общем прогнозе ни одна сторона не выделяется. При важном выборе сначала проверьте реальные условия.",
+    "advise": "Если предстоит крупное решение, проверьте сроки и нужную информацию. Если важной детали не хватает, сначала узнайте её.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_mid_general_14",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Иногда самый надёжный день — это день без особых событий. Сегодняшний ритм идёт ровно. Займитесь одним отложенным разбором.",
+    "observe": "Совет дня — не добавлять новые планы, а проверить привычные дела. Оглянитесь и на уже начатые задачи.",
+    "advise": "Выберите одну заметку или материал, где нет порядка. Дайте понятное название и определите место для хранения.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_mid_general_15",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "День, когда свободнее план — тем спокойнее. Такой ритм лучше ложится на свободное пространство, чем на плотное расписание. Оставьте один слот после обеда пустым.",
+    "observe": "По прогнозу стоит спокойно просмотреть расписание. Что убрать, а что добавить, решайте по оставшемуся времени.",
+    "advise": "Если расписание плотное, найдите то, что можно перенести. Если нужны изменения, заранее предупредите остальных.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_overall_mid_general_16",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Сейчас не время ускоряться, а время удерживать позиции. Личный ритм распределён ровно. Оставьте вчерашний способ действий как есть.",
+    "observe": "Прогноз советует спокойно продолжать привычный ритм. Если что-то неудобно, подправьте ровно настолько, сколько нужно.",
+    "advise": "Проверьте, подходит ли привычный способ и к текущему делу. Если неудобств нет, продолжайте так же.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_mid_general_17",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Сегодня вы замечаете мелкие сигналы, которые обычно прошли бы мимо. Чувствительность сегодня немного выше. Запишите хотя бы одно, что вас насторожило.",
+    "observe": "Если что-то беспокоит, проверьте, как обстоят дела на самом деле. Один лишь результат прогноза не означает, что проблема есть.",
+    "advise": "Если что-то беспокоит, запишите, что нужно проверить. Начните с того, что можно выяснить напрямую.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_mid_general_18",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Если в последнее время казалось, что вы стоите на месте, сегодня можно заметить, что половина пути уже пройдена. Сейчас такой период, когда всё накапливается постепенно. Попробуйте сравнить себя сегодняшнего с собой месяц назад.",
+    "observe": "Оглянитесь на недавние дни и подумайте, чем заняться сегодня. Можно начать даже с небольшого дела.",
+    "advise": "Если у вас сохранились записи за прошлый месяц, сравните их с нынешним состоянием. Выпишите по одному пункту: что изменилось и что стоит продолжить.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_mid_general_19",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Как ни странно, сегодня запомниться может не большое событие, а десять минут в дороге. Это день, когда поток держится в паузах между делами. Просто выберите одну песню на эти десять минут.",
+    "observe": "Используйте даже короткие промежутки так, как вам удобно. Не обязательно стараться непременно что-то закончить.",
+    "advise": "Когда нужно немного подождать, просто посмотрите по сторонам. Ничего страшного, если вы просто отдохнёте без всяких дел.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_mid_general_20",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Настроение сегодняшнего дня задаст атмосфера после обеда. Это день, когда силы выравниваются во второй половине. Первые полчаса после обеда начните легко и спокойно.",
+    "observe": "Это совет спокойно просмотреть следующие дела в привычном порядке. Подумайте заодно и об отдыхе.",
+    "advise": "Если на очереди есть задача, подготовьте нужные материалы. Расставьте порядок от самого срочного и приступайте.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_caution_general_13",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Не бывает ли сегодня так, что нужные слова всё время застревают в горле? Сейчас день проходит немного напряжённый отрезок. Отложите один срочный ответ хотя бы на час.",
+    "observe": "Воспримите это как напоминание быть внимательнее. Не додумывайте то, чего вы ещё не знаете наверняка.",
+    "advise": "Даже срочное сообщение перечитайте перед отправкой. Если кто-то ждёт ответа, просто напишите, когда сможете ответить.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_caution_general_14",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Иногда лучший способ идти вперёд — остановиться. Сегодня сбивается не скорость, а скорее направление. Одно новое дело перенесите на завтра.",
+    "observe": "Это совет сначала оценить текущую ситуацию, прежде чем браться за новое. Учтите и время, которое нужно уже взятым делам.",
+    "advise": "Проверьте, всё ли готово к началу нового дела. Если чего-то не хватает, наметьте дату, когда это можно восполнить.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_caution_general_15",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Как ни странно, больше всего сегодня утомляют не крупные дела, а мелкие решения. Внимание сейчас распыляется на детали. Выбор вроде обеда спокойно доверьте тому, кто рядом.",
+    "observe": "Проверьте, нет ли дел, которые тяжело тянуть в одиночку. Если нагрузка велика, сократите объём или подумайте, с кем можно её разделить.",
+    "advise": "То, что трудно решить в одиночку, обсудите с теми, кого это касается. Сначала объясните, что для вас важнее всего при выборе.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_overall_caution_general_16",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Сейчас лучше сузить круг дел, чем расширять его. Личное число дня указывает на наведение порядка. Закройте всего одно из начатых дел и на этом остановитесь.",
+    "observe": "Воспримите это как совет проверить уже начатые дела. Не спешите закрывать их — лучше внимательно доведите всё необходимое.",
+    "advise": "Выберите в текущем деле часть, которую можно завершить. Запишите отдельно, что уже сделано, а что осталось.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_caution_general_17",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Слова, над которыми в обычный день вы бы посмеялись, сегодня могут запомниться надолго. Эмоциональный фон сегодня ниже обычного. Тяжёлый разговор лучше перенести на завтра.",
+    "observe": "Это совет ещё раз проверить то, в чём нет ясности. Не делайте выводов о намерениях других людей по одним догадкам.",
+    "advise": "Для чувствительного разговора сначала договоритесь о времени. Чётко разделяйте факты и собственное мнение.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_caution_general_18",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Если в последнее время было тяжело, сегодня можно заметить, что всё начало поворачиваться ещё вчера. Вы проходите самый конец непростого отрезка. Сегодня оставьте себе только одно — просто продержаться.",
+    "observe": "Если недавние дела дались тяжело, сначала оцените сегодняшнюю нагрузку. Подумайте, что можно поменять прямо сейчас.",
+    "advise": "Если какое-то дело давит, посмотрите, можно ли его уменьшить или разделить. Прося о помощи, сразу назовите конкретную задачу и время.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_caution_general_19",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Неожиданно, но самый сложный момент дня придёт не утром, а ближе к вечеру. Силы к концу дня сегодня заметно снижаются. Важные дела лучше закончить в первой половине дня.",
+    "observe": "Это толкование о том, чтобы уделить время подготовке. По одному только прогнозу нельзя считать, что в конкретный час непременно случится проблема.",
+    "advise": "Закладывайте в расписание время на важные дела. Перед началом проверьте, есть ли под рукой нужные материалы.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_caution_general_20",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Пятнадцать минут перед уходом с работы — главный рубеж сегодняшнего дня. В такой день легко смазать концовку. Завершите ровно одно дело, а остальное отложите.",
+    "observe": "Это совет при завершении проверить, не упущено ли что-то. Если дела ещё остались, заодно уточните сроки.",
+    "advise": "Выберите одно дело, которое можно довести до конца, и закройте его. По остальным проверьте сроки и наметьте, когда к ним вернётесь.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_good_general_13",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Не случалось ли сегодня, что другой человек кивнул ещё до того, как вы договорили? Сегодня ход мыслей легко совпадает. Поднимите одно давно отложенное предложение.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_good_general_14",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Иногда дело решает не подготовка, а удачный момент. Сегодня ритм решений на вашей стороне. Даже если всё не идеально, передайте черновик как есть.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_good_general_15",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Как ни странно, лучший результат сегодня принесёт не новое дело, а давно отложенное. Сейчас поток в первую очередь подхватывает то, что накопилось. Начните с самого нижнего пункта в списке.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_work_good_general_16",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Сейчас быстрее спросить, чем копать в одиночку. Личное число дня указывает на связь с другими. Просто покажите одно затруднительное место тому, кто рядом.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_good_general_17",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Встреча, которая обычно затягивалась, сегодня закончится быстро. Ход мыслей сегодня очень ясный. Начните свою первую фразу сразу с вывода.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_good_general_18",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Если раньше результата не было видно, сегодня накопленное может проявиться разом. Сейчас период, когда усилия начинают переходить в итог. Сведите записи за прошлый месяц на одну страницу.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_good_general_19",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Как ни странно, решающим моментом дня может оказаться не вечер, а первые полчаса на работе. Хорошая энергия сегодня собрана в утренние часы. Самое сложное дело сделайте с самого утра.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_good_general_20",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Три минуты перед докладом зададут тон всему дню. Сегодня день решительности и чётких шагов. Запишите три пункта в порядке, в котором будете говорить.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_mid_general_13",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Не кажется ли вам, что дел не становится ни меньше, ни больше? Сейчас рабочий ритм держится посередине. Вместо того чтобы начинать новое, доведите одно дело до конца.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_mid_general_14",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Иногда незаметная уборка спасает всю следующую неделю. Сегодняшний ритм идёт ровно и спокойно. Разберите всего один запутанный файл.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_mid_general_15",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Именно в не самый загруженный день легче всего ошибиться. Сейчас внимание легко расслабляется. Перед отправкой ещё раз перечитайте текст.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_work_mid_general_16",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Сейчас не время соревноваться в скорости. Личное число дня указывает на равновесие. Сократите список целей на сегодня с трёх до одной.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_mid_general_17",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Фраза, мимо которой вы обычно прошли бы, сегодня читается иначе. Сегодня настроение для решений немного сдержанное. Неясную формулировку лучше переспросить.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_mid_general_18",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Если казалось, что вы топчетесь на месте, сегодня можно увидеть, что подход уже изменился. Сейчас всё тихо перестраивается. Сравните, как вы делали это месяц назад и как делаете сейчас.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_mid_general_19",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Как ни странно, больше всего времени сегодня может съесть не крупная задача, а пара коротких ответов. Мелочи сегодня надолго затягивают. Разберите переписку за один присест.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_mid_general_20",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Первые полчаса после обеда зададут тон всему дню. Вторая половина дня сегодня разгоняется медленно. В это время беритесь за лёгкие дела.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_caution_general_13",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Не правите ли вы одну и ту же фразу по нескольку раз? Сейчас мысли идут не так гладко. Сначала определите время окончания, а не гонитесь за совершенством.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_caution_general_14",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Иногда лучшее решение — отпустить. Сегодня чем сильнее давить, тем больше сопротивление. То, что не идёт сегодня, перенесите на завтра.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_caution_general_15",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Как ни странно, сегодня подвести может не сложная задача, а привычная. Там, где всё знакомо, внимание ослабевает. Чем привычнее работа, тем внимательнее её перепроверьте.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_work_caution_general_16",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Сейчас не лучший момент набирать новые обязательства. Личное число дня указывает на наведение порядка. Одну новую встречу перенесите на следующую неделю.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_caution_general_17",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Замечание, которое обычно прошло бы мимо, сегодня может надолго запомниться. Настроение сейчас более чувствительное. С ответом лучше подождать до завтра.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_caution_general_18",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Если в последнее время всё шло вразрез, сегодня можно заметить, что направление уже поменялось. Вы проходите конец трудного участка. Перечитайте прошлые заметки со встречи ещё раз.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_caution_general_19",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Неожиданно, но главный порог дня — не сам дедлайн, а одно письмо прямо перед ним. На самом последнем шаге внимание может ослабнуть. Перед кнопкой отправки сделайте паузу на секунду.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_caution_general_20",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Первые пять минут совещания зададут общий настрой. Сегодня слова особенно запоминаются в начале. Сделайте первое выступление коротким — всего одна мысль.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_good_general_13",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Не вспомнились ли вам отложенный расчёт или возврат денег? Денежный поток сейчас открыт к возвращению. Поищите один пункт, о котором вы забыли.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_good_general_14",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Иногда навести порядок выгоднее, чем экономить. Сегодня хороший ритм, чтобы собрать всё разрозненное. Просмотрите список своих подписок.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_good_general_15",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Как ни странно, сегодняшняя выгода придёт не от заработка, а от меньших трат. Сейчас хорошо видно, куда утекают деньги. Отключите хотя бы одно лишнее автосписание.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_money_good_general_16",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Сейчас подходящее время, чтобы составить план. Личное число дня располагает к ясному расчёту. Набросайте бюджет на следующий месяц на одном листе.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_good_general_17",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Расход, на который раньше вы бы не решились, сегодня покажется оправданным. Сегодня легко мыслить чётко. Выберите только одну вещь, о которой давно думали.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_good_general_18",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Если казалось, что накопления не растут, сегодня можно заметить, что траты уже сократились. Сейчас финансы постепенно приходят в порядок. Откройте выписку за прошлый месяц.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_good_general_19",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Как ни странно, сегодняшний шанс придёт не из большого решения, а из короткого звонка. Хорошие новости сегодня прячутся в перерывах. Отложенный звонок лучше сделать до обеда.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_good_general_20",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Момент, когда вы закрываете корзину, — главный выбор дня. Сегодня к самому концу расчёты становятся яснее. Оставьте в корзине только одну вещь.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_mid_general_13",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Не проходит ли день без больших трат и без поступлений? Денежный ритм сейчас держится на ровной отметке. Вместо новых договоров сегодня лучше просто вести записи.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_mid_general_14",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Иногда самая большая выгода — ничего не делать. Сегодня ритм ровный и спокойный. Одну покупку, в которой вы сомневаетесь, отложите на день.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_mid_general_15",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Сегодня скорее на небольшой сумме легче всего заколебаться. Внимание надолго задерживается на мелочах. О тратах меньше 10 000 вон можно не переживать.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_money_mid_general_16",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Сейчас лучше сохранить то, что есть, чем пытаться приумножить. Личное число дня указывает на равновесие. Просто проверьте свой остаток на счёте.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_mid_general_17",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Вещь, которую раньше вы купили бы сразу, сегодня заставит задуматься ещё раз. Сейчас отношение к тратам спокойное и трезвое. Доверьтесь этому сомнению.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_mid_general_18",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Если казалось, что ничего не меняется, сегодня можно увидеть, что привычки уже сменились. Поток постепенно закрепляется. Положите рядом расходы за последние три месяца.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_mid_general_19",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Как ни странно, деньги сегодня утекают не на крупную покупку, а на повторяющиеся несколько сотен вон. Мелочи надолго затягивают. Откройте список автоплатежей.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_mid_general_20",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Утро после дня зарплаты — ориентир на сегодня. Сегодня финансовый настрой задаётся в самом начале. Заранее определите предел трат на день.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_caution_general_13",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Не бывает ли так, что расчёты никак не сходятся с первого раза? Сейчас легко чуть-чуть ошибиться в счёте. Крупные суммы перепроверяйте ещё раз.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_caution_general_14",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Иногда самая большая выгода — ничего не покупать. Сегодня расходы идут быстрее мыслей. Всё, что вы положили в корзину сегодня, оставьте до завтра.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_caution_general_15",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Как ни странно, кошелёк сегодня открывает не необходимость, а настроение. Эмоции сейчас склоняют к покупкам. Когда настроение подскочит, просто закройте страницу оплаты и встаньте.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_money_caution_general_16",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Сейчас не лучшее время давать в долг или занимать. Личное число дня указывает на границы. Денежные разговоры перенесите на следующую неделю.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_caution_general_17",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Условие, которое обычно вы бы пропустили, сегодня бросится в глаза. Сегодня взгляд на вещи особенно осторожный. Если какая-то строка смущает, отложите подпись.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_caution_general_18",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Если казалось, что деньги постоянно утекают, сегодня можно увидеть, куда именно они уходили. Поток сейчас проявляет причину. Выпишите три самые крупные статьи расходов.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_caution_general_19",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Неожиданно, но нагрузкой сегодня станет не крупный платёж, а небольшой ночной заказ. Поздно вечером контроль ослабевает. Вечером просто кладите в корзину и оставляйте там.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_caution_general_20",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Три секунды перед кнопкой оплаты — главный выбор дня. Сегодня в последний момент расчёт легко сбивается. Просто досчитайте до трёх перед тем, как нажать.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_good_general_13",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Не осталась ли в душе надолго какая-то незначительная фраза? Тепло между двумя людьми сегодня чуть выросло. Вечером спокойно вернитесь к этой фразе.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_good_general_14",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Иногда сказанное просто так доходит лучше, чем заготовленные слова. Сегодня общение складывается легко и открыто. Отправьте сообщение без лишней правки.",
+    "tags": [
+      "openness"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_good_general_15",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Как ни странно, сегодня душу трогает не большой план, а маленькое воспоминание. Поток держится на прошлых сценах. Посмотрите вместе одну старую фотографию.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_love_good_general_16",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Сейчас хорошее время сделать первый шаг. Личное число дня указывает на сближение. Отправьте сегодня сообщение, с которым долго медлили.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_good_general_17",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Комплимент, который раньше казался неловким, сегодня прозвучит естественно. Слова сейчас ложатся мягко. Скажите вслух одну благодарность.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_good_general_18",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Если казалось, что вы отдалились, сегодня можно заметить, что дистанция уже сократилась. Расстояние между двумя людьми тихо уменьшается. Перечитайте недавнюю переписку.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_good_general_19",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Как ни странно, запомниться сегодня может не сама встреча, а несколько секунд перед прощанием. Чувства особенно ясны в конце. Не торопитесь хотя бы с прощанием.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_good_general_20",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Десять минут перед сном зададут тон сегодняшнему дню. Поздно вечером эмоции становятся мягче. Перед сном отправьте всего одну короткую строку.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_mid_general_13",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Не держитесь ли вы на расстоянии, когда ни хорошо, ни плохо? Сейчас отношения стоят в ровной точке. Большие разговоры лучше отложить на потом.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_mid_general_14",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Иногда просто побыть рядом молча — это уже разговор. Эмоциональный ритм сегодня спокойный. Не старайтесь заполнять паузы словами.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_mid_general_15",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Чем больше сегодня стараться, тем более неловко выходит. Сегодня лучше всего работает естественность. Один запланированный сюрприз лучше приберечь.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_love_mid_general_16",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Сейчас лучше подождать, чем проверять и переспрашивать. Личное число дня указывает на пространство. Даже если ответ задерживается, подождите один раз.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_mid_general_17",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Интонация, над которой обычно можно посмеяться, сегодня может надолго запомниться. Чувства сегодня особенно восприимчивы. То, что задело, лучше обсудить завтра, а не сегодня.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_mid_general_18",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Если казалось, что всё по-прежнему, сегодня можно понять, что вы уже стали ближе и спокойнее друг с другом. Отношения тихо взрослеют. Вспомните, как вы только познакомились, и сравните с сегодняшним днём.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_mid_general_19",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Как ни странно, сегодня тронет не вечерняя встреча, а короткое сообщение днём. Поток открыт в более ранние часы. Напишите пару строк около обеда.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_mid_general_20",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Десять минут совместной прогулки зададут тон разговору. Сегодня легче всего говорить, когда вы рядом, а не друг напротив друга. Вместо того чтобы сидеть за столом, пройдитесь вместе.",
+    "tags": [
+      "openness"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_caution_general_13",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Не приходится ли вам объяснять одно и то же дважды? Сегодня слова легко расходятся друг с другом. Длинные объяснения оставьте на завтра.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_caution_general_14",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Иногда молчание — самый безопасный ответ. Сегодня слова вылетают быстрее мыслей. Одну фразу, которую хочется сказать, лучше оставить при себе.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_caution_general_15",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Как ни странно, обиду сегодня вызывает не большое событие, а скорость ответа. Чувства остро реагируют на мелкие знаки. Если ответ задерживается, не спрашивайте сразу причину.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_love_caution_general_16",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Сейчас трудно подводить итоги. Личное число дня указывает на паузу, а не на разбор. Разговор об отношениях перенесите на выходные.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_caution_general_17",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Шутка, которая раньше прошла бы мимо, сегодня звучит иначе. Эмоциональный фон сегодня ниже обычного. Услышанному сегодня дайте отлежаться до завтра.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_caution_general_18",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Если раньше всё шло вразрез, сегодня можно заметить, что настроение уже повернуло в лучшую сторону. Вы проходите смену этапа в отношениях. Вспомните один момент из недавнего, когда вы хорошо совпали.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_caution_general_19",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Неожиданно, но легче всего поспорить сегодня именно вечером. К концу дня запас терпения становится меньше. Важный разговор лучше провести днём.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_caution_general_20",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Одна фраза перед тем, как положить трубку, надолго останется в памяти. Сегодня концовка особенно запоминается. Выберите для прощания самые мягкие слова.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_good_general_13",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Не показалось ли вам, что лестница сегодня короче обычного? Тонус тела сейчас на подъёме. Легко начните тренировку, которую давно откладывали.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_good_general_14",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Иногда тело готово раньше, чем голова. Сегодня день хорошо подходит для восстановления. Сделайте физически то, что давно хотели.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_good_general_15",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Как ни странно, силы сегодня возвращает не спорт, а стакан воды. Тело хорошо откликается на маленькие привычки. Пополняйте запас воды раз в час.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_health_good_general_16",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Сейчас такое состояние, когда даже небольшая нагрузка хорошо восстанавливается. Личное число дня указывает на бодрость. Выйдите сегодня на одну остановку раньше обычного.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_good_general_17",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Растяжка, которая раньше казалась ленью, сегодня принесёт облегчение. Тело сегодня хорошо расслабляется. Перед сном потянитесь всего пять минут.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_good_general_18",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Если вы постоянно уставали, сегодня можно заметить, что самочувствие уже пошло на поправку. Восстановление тихо набирает ход. Сравните сегодняшнее состояние с прошлой неделей.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_good_general_19",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Как ни странно, лучшее самочувствие сегодня не утром, а ближе к вечеру. Силы приходят во второй половине дня. Тренировку перенесите на закат.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_good_general_20",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Десять минут сразу после обеда зададут самочувствие на весь день. В этот день пищеварение особенно зависит от начала. Перед тем как снова сесть, немного пройдитесь.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_mid_general_13",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Нет ли ощущения, что вы вроде и не устали, но и не полны сил? Тело сейчас в ровном среднем состоянии. Вместо новой тренировки просто продолжите привычную.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_mid_general_14",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Иногда отдых — это тоже тренировка. Сегодняшний ритм идёт ровно и спокойно. Немного облегчите запланированное занятие.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_mid_general_15",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Бывает, что вы вроде хорошо отдохнули, а тяжесть только усилилась. Сегодня восстановление идёт медленно. Вместо того чтобы лежать, пройдитесь десять минут.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_health_mid_general_16",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Сейчас лучше поддержать форму, чем наращивать нагрузку. Личное число дня указывает на равновесие. Просто лягте спать в то же время, что и вчера.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_mid_general_17",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Лёгкая скованность, на которую раньше вы не обратили бы внимания, сегодня чувствуется. Тело сегодня более чувствительно. Разомните хотя бы одно место, которое беспокоит.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_mid_general_18",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Если казалось, что ничего не меняется, сегодня можно заметить, что выносливости стало больше. Силы накапливаются постепенно. Сравните своё дыхание сегодня и месяц назад.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_mid_general_19",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Как ни странно, усталость сегодня придёт не ночью, а в конце утра. В середине дня силы на время проседают. В это время закройте глаза на десять минут.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_mid_general_20",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Десять минут по дороге на работу зададут тонус телу на весь день. Сегодня настрой зависит от того, как вы начинаете движение. Пройдитесь пешком одну остановку.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_caution_general_13",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Не начали ли глаза уставать первыми? Сегодня общий тонус слегка снижен. Сократите время перед экраном хотя бы на час.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_caution_general_14",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Иногда лучший отдых — ничего не делать. Сегодня чем больше тратишь сил, тем быстрее пустеешь. Одну встречу перенесите на другой день.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_caution_general_15",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Как ни странно, тяжесть сегодня даёт не работа, а экран поздно вечером. Сон сегодня легко становится поверхностным. Только сегодня выключите свет на полчаса раньше.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_health_caution_general_16",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Сейчас не лучший момент начинать что-то новое. Личное число дня указывает на восстановление. Новый план тренировок перенесите на следующую неделю.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_caution_general_17",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Кофеин, который раньше переносился легко, сегодня может действовать долго. Тело сегодня особенно чувствительно. Замените послеобеденную чашку кофе водой.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_caution_general_18",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Если в последнее время было тяжело, сегодня можно понять, что восстановление уже началось. Вы проходите конец непростого отрезка. Сегодня оставьте себе только одно — просто продержаться.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_caution_general_19",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Неожиданно, но усталость сегодня приходит не вечером, а сразу после обеда. В середине дня силы немного падают. На это время не ставьте тяжёлые дела.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_caution_general_20",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Момент, когда вы ложитесь спать, — итог сегодняшнего дня. Восстановление сегодня определяется поздним вечером. Просто уберите экран подальше от подушки.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  }
+]

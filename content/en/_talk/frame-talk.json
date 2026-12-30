@@ -1,0 +1,13 @@
+{
+  "toneQuestion": "What tone would you like?",
+  "tone.gentle.label": "Gentle",
+  "tone.honest.label": "Honest",
+  "tone.short.label": "Brief",
+  "tone.gentle.last": "You do not need to rush. Do only as much as you can.",
+  "tone.honest.last": "There is one thing to do today. Try to do it today without putting it off.",
+  "tone.short.last": "If you are busy, it is okay to stop reading here.",
+  "meaning": "I'll see what it means.",
+  "will": "I'll try it today.",
+  "willDone": "I've chosen it as today's task.",
+  "again": "I'll read it again with a different concern."
+}

@@ -1,0 +1,440 @@
+{
+  "_comment": [
+    "L1 리드 엔진 로테이션(DW-2R R1). 엔진 = 그날 히어로 관찰문의 저자.",
+    "★집필량 기준은 발동률이 아니라 **연속 노출 길이**다(tools/lead-sim.mjs 실측 · 3회 md5 동일).",
+    "  hero  saju 16 / numerology 7 / starsign 5 / element 5",
+    "  rule  birthdayNear 15 / monthStart 3 / weekend 2 / personalDayPivot 2 / elementStrong 2",
+    "  identity 엔진당 5",
+    "★리드 엔진 셀은 그 엔진의 reason 만 선언한다(GUIDE §6-1).",
+    "★hero = 제목층(h1) → L7 검사 대상으로 등재. reason 계열은 캡션층이라 등재하지 않았다(3층 모델).",
+    "★rule 문장은 규칙을 정직하게 반영하되 내부 용어를 노출하지 않는다:",
+    "  '월초라서 수비학이' (X · 앱이 자기 작동을 해설) / '달이 막 바뀌었으니까요' (O).",
+    "★context 문장은 포함 관계를 드러낸다 — 상단을 부정하지 않고 그 안의 선택으로 잇는다.",
+    "★집필 자기 점검 3 — (1) 이 문장은 `왜`(엔진이 먼저 말한 까닭)에 답하나 `무엇`(오늘 뭐가 있나)에 답하나. 후자면 hero 로 옮긴다. (2) 용어를 피했어도 **메커니즘을 노출**하면 반려다('숫자가 1부터 다시 시작' = 개인일수 순환 노출). (3) 운명 단정 어미 금지(brand §5)."
+  ],
+  "hero": {
+    "saju": [
+      {
+        "id": "s-1",
+        "text": "Write down one thing you want to do today.",
+        "tags": [
+          "timing"
+        ],
+        "reason": "hour",
+        "rhythm": "observe"
+      },
+      {
+        "id": "s-2",
+        "text": "Look back on what you've accomplished recently.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "hour",
+        "rhythm": "recall"
+      },
+      {
+        "id": "s-3",
+        "text": "Say briefly what you want.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "hour",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "s-4",
+        "text": "Check the information you need for a decision you've put off.",
+        "tags": [
+          "decision"
+        ],
+        "reason": "hour",
+        "rhythm": "twist"
+      },
+      {
+        "id": "s-5",
+        "text": "Describe a memorable experience in one sentence.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "hour",
+        "surprise": "logic",
+        "rhythm": "summary"
+      },
+      {
+        "id": "s-6",
+        "text": "Separate other people's judgments from your own thoughts.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "hour",
+        "rhythm": "twist"
+      },
+      {
+        "id": "s-7",
+        "text": "Reach out to someone you've been wondering about.",
+        "tags": [
+          "connection"
+        ],
+        "reason": "hour",
+        "rhythm": "observe"
+      },
+      {
+        "id": "s-8",
+        "text": "When someone compliments you, express your thanks.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "hour",
+        "rhythm": "question"
+      },
+      {
+        "id": "s-9",
+        "text": "Check how your body feels before you start working.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "hour",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "s-10",
+        "text": "Separate what you'll continue from what you'll stop.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "hour",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "s-11",
+        "text": "Schedule some time to rest alone.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "hour",
+        "rhythm": "observe"
+      },
+      {
+        "id": "s-12",
+        "text": "Think about whether you've left any promises unfulfilled.",
+        "tags": [
+          "reflection",
+          "connection"
+        ],
+        "reason": "hour",
+        "rhythm": "recall"
+      },
+      {
+        "id": "s-13",
+        "text": "Find one thing that's improved.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "hour",
+        "surprise": "scene",
+        "rhythm": "recall"
+      },
+      {
+        "id": "s-14",
+        "text": "Listen to someone close to you until they're finished.",
+        "tags": [
+          "connection"
+        ],
+        "reason": "hour",
+        "rhythm": "observe"
+      },
+      {
+        "id": "s-15",
+        "text": "Start a message you've been putting off with a quick check-in.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "hour",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "s-16",
+        "text": "Write down both what disappointed you and what you did well.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "hour",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "s-17",
+        "text": "Think of an experience that could help with a new plan.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "hour",
+        "rhythm": "recall"
+      }
+    ],
+    "numerology": [
+      {
+        "id": "n-1",
+        "text": "Review your schedule and decide what to do today.",
+        "tags": [
+          "timing"
+        ],
+        "reason": "numerology",
+        "rhythm": "observe"
+      },
+      {
+        "id": "n-2",
+        "text": "Start a new task with a small part.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "numerology",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "n-3",
+        "text": "Decide when to start and what supplies you need.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "numerology",
+        "surprise": "logic",
+        "rhythm": "twist"
+      },
+      {
+        "id": "n-4",
+        "text": "If you have a lot to do, choose what's urgent first.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "numerology",
+        "rhythm": "summary"
+      },
+      {
+        "id": "n-5",
+        "text": "Look for something to improve in a task you repeat.",
+        "tags": [
+          "curiosity"
+        ],
+        "reason": "numerology",
+        "surprise": "logic",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "n-6",
+        "text": "Even with a task you've done before, check whether the conditions have changed.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "numerology",
+        "surprise": "scene",
+        "rhythm": "recall"
+      },
+      {
+        "id": "n-7",
+        "text": "Consider whether you'll use an item again before organizing it.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "numerology",
+        "rhythm": "summary"
+      }
+    ],
+    "starsign": [
+      {
+        "id": "z-1",
+        "text": "Listen to the other person first when you talk.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "zodiac",
+        "surprise": "scene",
+        "rhythm": "observe"
+      },
+      {
+        "id": "z-2",
+        "text": "Start with the most important part of what you want to say.",
+        "tags": [
+          "connection"
+        ],
+        "reason": "zodiac",
+        "surprise": "logic",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "z-3",
+        "text": "Before doing something together, ask whether it works for both of you.",
+        "tags": [
+          "distance"
+        ],
+        "reason": "zodiac",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "z-4",
+        "text": "Consider the other person's situation before making a joke.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "zodiac",
+        "rhythm": "twist"
+      },
+      {
+        "id": "z-5",
+        "text": "Say hello first and start a conversation.",
+        "tags": [
+          "initiative",
+          "connection"
+        ],
+        "reason": "zodiac",
+        "rhythm": "observe"
+      }
+    ],
+    "element": [
+      {
+        "id": "e-1",
+        "text": "Adjust today's schedule to how your body feels.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "element",
+        "rhythm": "observe"
+      },
+      {
+        "id": "e-2",
+        "text": "Check how far you've gotten with your current task.",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "element",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "e-3",
+        "text": "Plan time to rest, even on a busy day.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "e-4",
+        "text": "Check whether your usual method fits the current task too.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "element",
+        "surprise": "logic",
+        "rhythm": "twist"
+      },
+      {
+        "id": "e-5",
+        "text": "Check whether there's a reason to change your plan.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element",
+        "rhythm": "summary"
+      }
+    ]
+  },
+  "line": {
+    "_comment": "이유 1줄(캡션층). ★키 이름이 `reason` 이면 셀 스키마 필드와 충돌해 contract 가 오인한다(discovery.json 선례). 규칙 발동일 = 규칙을 사실대로 · 무규칙일 = 엔진 정체성 문장. 인과를 지어내지 않는다.",
+    "rule": {
+      "birthdayNear": [
+        "Today is within a week before or after the birthday you entered.",
+        "We're showing your Saju reading first because it's close to your birthday.",
+        "We used your birth month and day to find your nearest birthday.",
+        "We chose your Saju reading because today is within a week of your birthday.",
+        "We found your nearest birthday on the calendar and compared it with today.",
+        "This time, we chose your Saju reading because the date is close to your birthday.",
+        "Your Saju reading appears first because it's close to your birthday.",
+        "Comparing the dates shows that today is within a week before or after your birthday.",
+        "Based on the birthday you entered, today is a nearby date.",
+        "Today and your nearest birthday are no more than a week apart.",
+        "This message may appear on your birthday and during the week before and after it.",
+        "This message appears when today is within a week of your birthday.",
+        "We considered how close today is to your birthday when choosing your reading.",
+        "We compared the month and day of your saved birthday with today's date.",
+        "We chose Saju as the first reading to show you based on your birthday."
+      ],
+      "monthStart": [
+        "Today is one of the first three days of this month.",
+        "We show your numerology reading first from the 1st through the 3rd of each month.",
+        "We chose your numerology reading because it's one of the first three days of this month."
+      ],
+      "weekend": [
+        "We chose your star sign reading first because today is a weekend day.",
+        "This time, our choice took into account that it's Saturday or Sunday."
+      ],
+      "personalDayPivot": [
+        "The number calculated from your birth month and day and today's date is 1 or 9.",
+        "In numerology, 1 means beginnings and 9 means completion."
+      ],
+      "elementStrong": [
+        "Saju characters are grouped into wood, fire, earth, metal, and water. The most common element, counted without your birth time, matches today's date classification.",
+        "Today's date is classified as wood, fire, earth, metal, or water. It matches the most common element in your Saju, calculated using only your birth date and excluding your birth time."
+      ]
+    },
+    "identity": {
+      "_comment": "무규칙일 — 인과 주장 금지. **엔진에 대한** 참인 진술만(동결 §L1 사양 · 괄호 예문은 예시).\n★프레임: `<그 엔진의 **실제 입력**>을 보면/재면 <무엇>이 나온다`.\n  '보는 것'이 아니라 **실제 입력**이다 — 형식만 규정하면 형식만 맞는 문장이 통과한다(실측: '분위기를 읽으면 감정의 거리가…' 는 어순만 바뀌고 별자리가 어디에도 없었다).\n★엔진별 실제 입력(코드에서 확인 · 짐작 금지 · 2026-08-10 재실측으로 둘 정정):\n  saju      sajuProfile(birth, hour) — 태어난 해·달·날. **시각은 입력했을 때만** 더해진다(engine/saju.js:69 hasHour 게이트 · 부재 시 3주 폴백)\n  numerology lifePathNumber(birth) 생년월일 **전부**(:63) · personalDayNumber(birth,date) **생월·생일**(연도 미사용) + **오늘 연·월·일**(:123-137)\n  starsign  starSign(birth) — **태어난 달과 날만**(연도 무관 · engine/starsign.js:30)\n  element   dayElement(date) 그날 천간 · elementOf(birth) **생년 천간** — **둘 다** generateDaily 가 쓴다(engine/fortune.js:202-203)\n★기준선: 사주가 잘 된 이유는 `태어난 때` 가 **사주의 입력 그 자체**이기 때문이다.\n★★내용 조건 2 (2026-08-10 신설 — 프레임을 형식만 규정했더니 20개 중 10개가 통과했다):\n  ①**입력이 둘 이상인 엔진은 한 입력만 주어로 쓴 셀이 풀 전체가 되면 안 된다.** 오행을 그날만 말하면 일진 조회로 읽힌다.\n  ②**그날 쓰지 않은 입력을 주어로 쓰지 않는다.** 생시처럼 선택 입력이면 조건 풀(identityHour)로 가른다 — 안 쓴 것을 이유 자리에 놓으면 birthdayNear 와 같은 거짓 인과다.",
+      "saju": [
+        "We convert your birth date into Saju characters and look at them.",
+        "We interpret the Saju characters that correspond to your birth date.",
+        "We look at the Saju characters for your birth year, month, and day together.",
+        "Saju characters are grouped into wood, fire, earth, metal, and water.",
+        "We use the birth date you entered to look at the types and counts of your Saju characters."
+      ],
+      "numerology": [
+        "We use your birth month and day and today's date to calculate the number for your reading.",
+        "We calculate today's date together with your birth month and day.",
+        "We add and reduce the calculated numbers to get a number from 1 to 9.",
+        "When the date changes, we recalculate the number used for today's reading.",
+        "We also use the numbers in your birth date to choose your birthday-based reading."
+      ],
+      "starsign": [
+        "Your birth month and day tell us your star sign.",
+        "We choose advice for the star sign determined by your birthday.",
+        "We check which star sign's date range includes the birthday you entered.",
+        "We use your birth month and day to determine your star sign.",
+        "We determine your star sign from your birth month and day, regardless of your birth year."
+      ],
+      "element": [
+        "We classify your birth date and today's date as wood, fire, earth, metal, or water.",
+        "We compare today's date classification with your birth date classification.",
+        "The classifications are wood, fire, earth, metal, and water.",
+        "When the date changes, we recalculate today's classification too.",
+        "This reading uses both your birth date and today's date."
+      ]
+    },
+    "identityHour": {
+      "_comment": "★조건 풀 — **생시를 입력한 사람에게만** base `identity` 뒤에 append 한다(풀 5→6).\n왜 base 에 두지 않는가: sajuProfile 은 생시가 없으면 시주를 아예 안 더한다(engine/saju.js:69 · 3주 폴백).\n  그 경로에서 '시각까지 알면 같은 날 태어난 사람과도 갈려요' 는 **쓰지 않은 입력을 이유로 대는 것**이고,\n  더구나 3주만 쓰면 같은 날 태어난 사람의 값이 실제로 **동일**하므로 그 사람에겐 본문이 거짓이다.\n왜 지우지 않는가: 사주의 **네 번째 입력을 이름 부르는 유일한 셀**이다. 지우면 4주 경로가 이유 층에서 사라진다.\n규약 선례: report.dialogWhen · scenario.friend.mentWhen(O6 Rule Composer — base 풀 불변 + 조건 풀 별도).\n⚠️ 미입력자에게 **유인용으로 보여 주지 않는다**. 그게 이 조건이 막는 것이다.\n⚠️ 재현성 하네스 상태 변수 +1(생시 유무). 고정하지 않으면 이유 문장이 흔들린다.",
+      "saju": [
+        "Entering your birth time lets us look at more Saju characters."
+      ]
+    },
+    "context": {
+      "_comment": "★포함 관계 — 상단(어느 엔진이 먼저 말했나)을 **부정하지 않고** 그 안의 선택으로 잇는다. '맥락 때문' (X) / '…중에서, 고른 자리에 맞춰' (O). ★'자리' 대신 **'상황'** — Context 칩 라벨이 '사람을 많이 만나요/혼자 보내요/일이 많아요'라 사용자가 고른 것은 **상황**이다. 화면에 없는 말로 가리키지 않는다.\n★★엔진 이름은 **`{ENGINE}` 슬롯**이다 — 셀에 직접 쓰지 마라(2026-08-10 W3 C5-a 교정).\n  왜: 하드코딩했더니 받침을 사람이 골랐고 **'수비학가'·'오행가' 6셀이 틀려 있었다**(받침 O → '이').\n  해소 경로 = `web/ui/leadBadge.js fillEngineName()` → 라벨 치환으로 **받침을 확정한 뒤**\n  `web/localeText.js applyLocaleText` → `locale/ko/particles.js resolveParticles` 가 `이/가` 를 고른다.\n  → 조사쌍은 **마커로 적는다**(`{ENGINE}이/가`). 신규 받침 로직 금지.\n★엔진별 3셀이 서로 **바이트 동일해선 곤란하다** — 같은 파일 안 exact 중복은 contract 중복 린트가 잡는다.\n  슬롯을 넣어도 동사(본/짚은/살핀/읽은)는 갈라 둔다.",
+      "saju": [
+        "We also considered the situation you selected when choosing your {ENGINE} advice.",
+        "When choosing your {ENGINE} advice, we also consider the situation you've selected.",
+        "Today's {ENGINE} message also reflects the situation you selected."
+      ],
+      "numerology": [
+        "We also consider your selected situation when choosing your {ENGINE} advice.",
+        "We chose your {ENGINE} advice with your currently selected situation in mind too.",
+        "Your {ENGINE} advice may vary depending on the situation you select."
+      ],
+      "starsign": [
+        "Your {ENGINE} advice also reflects the situation you chose.",
+        "Your {ENGINE} advice also takes your currently selected situation into account.",
+        "Since you selected a situation, we considered it when choosing your {ENGINE} message."
+      ],
+      "element": [
+        "We also considered your selected situation when choosing today's {ENGINE} advice.",
+        "Your {ENGINE} message may vary depending on the situation you select.",
+        "We chose your {ENGINE} advice with the situation you've just chosen in mind too."
+      ]
+    }
+  }
+}

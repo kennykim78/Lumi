@@ -1,0 +1,440 @@
+{
+  "_comment": [
+    "L1 리드 엔진 로테이션(DW-2R R1). 엔진 = 그날 히어로 관찰문의 저자.",
+    "★집필량 기준은 발동률이 아니라 **연속 노출 길이**다(tools/lead-sim.mjs 실측 · 3회 md5 동일).",
+    "  hero  saju 16 / numerology 7 / starsign 5 / element 5",
+    "  rule  birthdayNear 15 / monthStart 3 / weekend 2 / personalDayPivot 2 / elementStrong 2",
+    "  identity 엔진당 5",
+    "★리드 엔진 셀은 그 엔진의 reason 만 선언한다(GUIDE §6-1).",
+    "★hero = 제목층(h1) → L7 검사 대상으로 등재. reason 계열은 캡션층이라 등재하지 않았다(3층 모델).",
+    "★rule 문장은 규칙을 정직하게 반영하되 내부 용어를 노출하지 않는다:",
+    "  '월초라서 수비학이' (X · 앱이 자기 작동을 해설) / '달이 막 바뀌었으니까요' (O).",
+    "★context 문장은 포함 관계를 드러낸다 — 상단을 부정하지 않고 그 안의 선택으로 잇는다.",
+    "★집필 자기 점검 3 — (1) 이 문장은 `왜`(엔진이 먼저 말한 까닭)에 답하나 `무엇`(오늘 뭐가 있나)에 답하나. 후자면 hero 로 옮긴다. (2) 용어를 피했어도 **메커니즘을 노출**하면 반려다('숫자가 1부터 다시 시작' = 개인일수 순환 노출). (3) 운명 단정 어미 금지(brand §5)."
+  ],
+  "hero": {
+    "saju": [
+      {
+        "id": "s-1",
+        "text": "写下一件今天想做的事。",
+        "tags": [
+          "timing"
+        ],
+        "reason": "hour",
+        "rhythm": "observe"
+      },
+      {
+        "id": "s-2",
+        "text": "回头看看最近做成的事情。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "hour",
+        "rhythm": "recall"
+      },
+      {
+        "id": "s-3",
+        "text": "用简短的话说说你想要什么。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "hour",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "s-4",
+        "text": "确认一下推迟的决定还需要什么信息。",
+        "tags": [
+          "decision"
+        ],
+        "reason": "hour",
+        "rhythm": "twist"
+      },
+      {
+        "id": "s-5",
+        "text": "用一句话记下一件印象深刻的事。",
+        "tags": [
+          "closure"
+        ],
+        "reason": "hour",
+        "surprise": "logic",
+        "rhythm": "summary"
+      },
+      {
+        "id": "s-6",
+        "text": "分清别人的评价和你自己的想法。",
+        "tags": [
+          "openness"
+        ],
+        "reason": "hour",
+        "rhythm": "twist"
+      },
+      {
+        "id": "s-7",
+        "text": "联系一下你最近想问候的人。",
+        "tags": [
+          "connection"
+        ],
+        "reason": "hour",
+        "rhythm": "observe"
+      },
+      {
+        "id": "s-8",
+        "text": "收到夸奖时，表达一下你的感谢。",
+        "tags": [
+          "openness"
+        ],
+        "reason": "hour",
+        "rhythm": "question"
+      },
+      {
+        "id": "s-9",
+        "text": "开始做事之前，先看看自己的身体状态。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "hour",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "s-10",
+        "text": "分清楚哪些事要继续，哪些事该停下来。",
+        "tags": [
+          "closure"
+        ],
+        "reason": "hour",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "s-11",
+        "text": "把一个人休息的时间写进日程里。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "hour",
+        "rhythm": "observe"
+      },
+      {
+        "id": "s-12",
+        "text": "想想有没有还没兑现的约定。",
+        "tags": [
+          "reflection",
+          "connection"
+        ],
+        "reason": "hour",
+        "rhythm": "recall"
+      },
+      {
+        "id": "s-13",
+        "text": "找一个你比以前做得更好的地方。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "hour",
+        "surprise": "scene",
+        "rhythm": "recall"
+      },
+      {
+        "id": "s-14",
+        "text": "把身边人的话耐心地听完。",
+        "tags": [
+          "connection"
+        ],
+        "reason": "hour",
+        "rhythm": "observe"
+      },
+      {
+        "id": "s-15",
+        "text": "用一句简短的问候，重启搁置已久的联系。",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "hour",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "s-16",
+        "text": "把觉得遗憾的事和做得好的事一起写下来。",
+        "tags": [
+          "openness"
+        ],
+        "reason": "hour",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "s-17",
+        "text": "想想新计划里能参考的过去经验。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "hour",
+        "rhythm": "recall"
+      }
+    ],
+    "numerology": [
+      {
+        "id": "n-1",
+        "text": "看看日程，定好今天要做的事。",
+        "tags": [
+          "timing"
+        ],
+        "reason": "numerology",
+        "rhythm": "observe"
+      },
+      {
+        "id": "n-2",
+        "text": "新事情就从小地方开始做。",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "numerology",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "n-3",
+        "text": "定好开始的时间和要准备的东西。",
+        "tags": [
+          "closure"
+        ],
+        "reason": "numerology",
+        "surprise": "logic",
+        "rhythm": "twist"
+      },
+      {
+        "id": "n-4",
+        "text": "事情太多时，先挑最急的做。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "numerology",
+        "rhythm": "summary"
+      },
+      {
+        "id": "n-5",
+        "text": "在重复做的事情里找一个能改进的地方。",
+        "tags": [
+          "curiosity"
+        ],
+        "reason": "numerology",
+        "surprise": "logic",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "n-6",
+        "text": "就算做过的事，也看看条件有没有变。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "numerology",
+        "surprise": "scene",
+        "rhythm": "recall"
+      },
+      {
+        "id": "n-7",
+        "text": "要整理的东西，想想以后还会不会再用。",
+        "tags": [
+          "closure"
+        ],
+        "reason": "numerology",
+        "rhythm": "summary"
+      }
+    ],
+    "starsign": [
+      {
+        "id": "z-1",
+        "text": "聊天时先听对方把话说完。",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "zodiac",
+        "surprise": "scene",
+        "rhythm": "observe"
+      },
+      {
+        "id": "z-2",
+        "text": "要说的话先从重点说起。",
+        "tags": [
+          "connection"
+        ],
+        "reason": "zodiac",
+        "surprise": "logic",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "z-3",
+        "text": "一起做的事，先问问彼此方不方便。",
+        "tags": [
+          "distance"
+        ],
+        "reason": "zodiac",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "z-4",
+        "text": "开玩笑之前先看看对方的处境。",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "zodiac",
+        "rhythm": "twist"
+      },
+      {
+        "id": "z-5",
+        "text": "先打声招呼，再开始聊天吧。",
+        "tags": [
+          "initiative",
+          "connection"
+        ],
+        "reason": "zodiac",
+        "rhythm": "observe"
+      }
+    ],
+    "element": [
+      {
+        "id": "e-1",
+        "text": "根据身体状态调整今天的日程。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "element",
+        "rhythm": "observe"
+      },
+      {
+        "id": "e-2",
+        "text": "看看正在做的事已经完成到哪一步了。",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "element",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "e-3",
+        "text": "就算再忙的日子，也提前留出休息时间。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element",
+        "rhythm": "contrast"
+      },
+      {
+        "id": "e-4",
+        "text": "看看熟悉的方法还适不适合眼下的事。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "element",
+        "surprise": "logic",
+        "rhythm": "twist"
+      },
+      {
+        "id": "e-5",
+        "text": "确认一下有没有需要改变计划的理由。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element",
+        "rhythm": "summary"
+      }
+    ]
+  },
+  "line": {
+    "_comment": "이유 1줄(캡션층). ★키 이름이 `reason` 이면 셀 스키마 필드와 충돌해 contract 가 오인한다(discovery.json 선례). 규칙 발동일 = 규칙을 사실대로 · 무규칙일 = 엔진 정체성 문장. 인과를 지어내지 않는다.",
+    "rule": {
+      "birthdayNear": [
+        "今天正好在你输入生日的前后一周以内。",
+        "因为临近你的生日，所以先为你展示八字解读。",
+        "已根据你出生的月和日确认了最近的生日日期。",
+        "因为处在生日前后一周内，所以选择了八字解读。",
+        "已在日历上找出最近的生日，并与今天做了比较。",
+        "这次因为日期接近你的生日，所以选择了八字解读。",
+        "先出现八字解读，是因为今天临近你的生日。",
+        "对比日期后，今天正好在生日前后一周内。",
+        "按你输入的生日来看，今天属于临近生日的日期。",
+        "最近的生日和今天的日期相差在一周以内。",
+        "生日当天以及前后一周内可能会出现这条提示。",
+        "当今天和生日相差在一周以内时，会显示这条提示。",
+        "选择解读内容时，考虑到了今天临近你的生日。",
+        "已将登记生日的月、日与今天的日期做了比较。",
+        "配合你的生日，这次先为你选择了八字解读。"
+      ],
+      "monthStart": [
+        "今天属于本月的头三天。",
+        "每月1号到3号会先为你展示生命灵数解读。",
+        "因为是本月开始的头三天，所以选择了生命灵数解读。"
+      ],
+      "weekend": [
+        "因为今天是周末，所以先为你选择了星座解读。",
+        "这次考虑到了今天是周六或周日。"
+      ],
+      "personalDayPivot": [
+        "用出生的月、日和今天的日期算出来的数字是1或9。",
+        "在生命灵数里，1代表开始，9代表收尾。"
+      ],
+      "elementStrong": [
+        "八字的字会分成木、火、土、金、水五类。不计出生时间时，数量最多的一类正好和今天日期的分类相同。",
+        "今天日期会归入木、火、土、金、水其中一类。它正好和不计出生时间、仅凭年月日算出的八字里最多的那一类相同。"
+      ]
+    },
+    "identity": {
+      "_comment": "무규칙일 — 인과 주장 금지. **엔진에 대한** 참인 진술만(동결 §L1 사양 · 괄호 예문은 예시).\n★프레임: `<그 엔진의 **실제 입력**>을 보면/재면 <무엇>이 나온다`.\n  '보는 것'이 아니라 **실제 입력**이다 — 형식만 규정하면 형식만 맞는 문장이 통과한다(실측: '분위기를 읽으면 감정의 거리가…' 는 어순만 바뀌고 별자리가 어디에도 없었다).\n★엔진별 실제 입력(코드에서 확인 · 짐작 금지 · 2026-08-10 재실측으로 둘 정정):\n  saju      sajuProfile(birth, hour) — 태어난 해·달·날. **시각은 입력했을 때만** 더해진다(engine/saju.js:69 hasHour 게이트 · 부재 시 3주 폴백)\n  numerology lifePathNumber(birth) 생년월일 **전부**(:63) · personalDayNumber(birth,date) **생월·생일**(연도 미사용) + **오늘 연·월·일**(:123-137)\n  starsign  starSign(birth) — **태어난 달과 날만**(연도 무관 · engine/starsign.js:30)\n  element   dayElement(date) 그날 천간 · elementOf(birth) **생년 천간** — **둘 다** generateDaily 가 쓴다(engine/fortune.js:202-203)\n★기준선: 사주가 잘 된 이유는 `태어난 때` 가 **사주의 입력 그 자체**이기 때문이다.\n★★내용 조건 2 (2026-08-10 신설 — 프레임을 형식만 규정했더니 20개 중 10개가 통과했다):\n  ①**입력이 둘 이상인 엔진은 한 입력만 주어로 쓴 셀이 풀 전체가 되면 안 된다.** 오행을 그날만 말하면 일진 조회로 읽힌다.\n  ②**그날 쓰지 않은 입력을 주어로 쓰지 않는다.** 생시처럼 선택 입력이면 조건 풀(identityHour)로 가른다 — 안 쓴 것을 이유 자리에 놓으면 birthdayNear 와 같은 거짓 인과다.",
+      "saju": [
+        "把你的出生年月日换成八字用字来查看。",
+        "用与你出生日期对应的八字用字来解读。",
+        "把年、月、日对应的八字用字放在一起看。",
+        "八字的字会分成木、火、土、金、水。",
+        "用你输入的出生年月日来看八字用字的种类和数量。"
+      ],
+      "numerology": [
+        "用出生的月、日和今天的日期算出解读用的数字。",
+        "把今天的日期和生日的月、日放在一起计算。",
+        "把算出来的数字相加并化简，得出1到9中的一个。",
+        "日期一变，就会重新计算今天解读用的数字。",
+        "也会用出生年月日的数字来决定与生日相关的解读。"
+      ],
+      "starsign": [
+        "看出生在几月几日，就能知道对应的星座。",
+        "会根据你的生日星座来挑选建议。",
+        "查看你输入的生日属于哪个星座的日期范围。",
+        "星座分类只使用出生的月和日。",
+        "不管出生年份是什么，都按生日的月和日来定星座。"
+      ],
+      "element": [
+        "把出生日期和今天的日期分成木、火、土、金、水。",
+        "比较今天日期的分类和出生日期的分类。",
+        "分类时使用木、火、土、金、水五种。",
+        "日期一变，就会重新算出今天对应的分类。",
+        "这项解读会同时使用出生年月日和今天的日期。"
+      ]
+    },
+    "identityHour": {
+      "_comment": "★조건 풀 — **생시를 입력한 사람에게만** base `identity` 뒤에 append 한다(풀 5→6).\n왜 base 에 두지 않는가: sajuProfile 은 생시가 없으면 시주를 아예 안 더한다(engine/saju.js:69 · 3주 폴백).\n  그 경로에서 '시각까지 알면 같은 날 태어난 사람과도 갈려요' 는 **쓰지 않은 입력을 이유로 대는 것**이고,\n  더구나 3주만 쓰면 같은 날 태어난 사람의 값이 실제로 **동일**하므로 그 사람에겐 본문이 거짓이다.\n왜 지우지 않는가: 사주의 **네 번째 입력을 이름 부르는 유일한 셀**이다. 지우면 4주 경로가 이유 층에서 사라진다.\n규약 선례: report.dialogWhen · scenario.friend.mentWhen(O6 Rule Composer — base 풀 불변 + 조건 풀 별도).\n⚠️ 미입력자에게 **유인용으로 보여 주지 않는다**. 그게 이 조건이 막는 것이다.\n⚠️ 재현성 하네스 상태 변수 +1(생시 유무). 고정하지 않으면 이유 문장이 흔들린다.",
+      "saju": [
+        "输入出生时间后，可以更仔细地查看八字用字。"
+      ]
+    },
+    "context": {
+      "_comment": "★포함 관계 — 상단(어느 엔진이 먼저 말했나)을 **부정하지 않고** 그 안의 선택으로 잇는다. '맥락 때문' (X) / '…중에서, 고른 자리에 맞춰' (O). ★'자리' 대신 **'상황'** — Context 칩 라벨이 '사람을 많이 만나요/혼자 보내요/일이 많아요'라 사용자가 고른 것은 **상황**이다. 화면에 없는 말로 가리키지 않는다.\n★★엔진 이름은 **`{ENGINE}` 슬롯**이다 — 셀에 직접 쓰지 마라(2026-08-10 W3 C5-a 교정).\n  왜: 하드코딩했더니 받침을 사람이 골랐고 **'수비학가'·'오행가' 6셀이 틀려 있었다**(받침 O → '이').\n  해소 경로 = `web/ui/leadBadge.js fillEngineName()` → 라벨 치환으로 **받침을 확정한 뒤**\n  `web/localeText.js applyLocaleText` → `locale/ko/particles.js resolveParticles` 가 `이/가` 를 고른다.\n  → 조사쌍은 **마커로 적는다**(`{ENGINE}이/가`). 신규 받침 로직 금지.\n★엔진별 3셀이 서로 **바이트 동일해선 곤란하다** — 같은 파일 안 exact 중복은 contract 중복 린트가 잡는다.\n  슬롯을 넣어도 동사(본/짚은/살핀/읽은)는 갈라 둔다.",
+      "saju": [
+        "也结合了你选择的情况来挑选{ENGINE}建议。",
+        "挑选{ENGINE}建议时，会同时参考你现在选择的情况。",
+        "今天的{ENGINE}内容也反映了你选择的情况。"
+      ],
+      "numerology": [
+        "挑选{ENGINE}建议时，也会参考你选择的情况。",
+        "已同时参考你现在选择的情况来挑选{ENGINE}建议。",
+        "根据你选择的情况不同，{ENGINE}建议可能会有所变化。"
+      ],
+      "starsign": [
+        "你选择的情况也反映在了{ENGINE}建议里。",
+        "{ENGINE}建议里也会参考你现在选择的情况。",
+        "谢谢你选择了情况，挑选{ENGINE}内容时已经把它考虑进去了。"
+      ],
+      "element": [
+        "挑选今天的{ENGINE}建议时，也参考了你选择的情况。",
+        "{ENGINE}内容可能会随着你选择的情况而变化。",
+        "也结合了你现在选择的情况来挑选{ENGINE}建议。"
+      ]
+    }
+  }
+}

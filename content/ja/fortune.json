@@ -1,0 +1,2732 @@
+[
+  {
+    "id": "f_overall_good_general_01",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "仕事運が順調で、進めたいことがタイミングよく運びそうです。後回しにしていた一つから始めてみてください。"
+  },
+  {
+    "id": "f_overall_good_general_02",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "金運と人間関係がどちらも良く、人を通して機会が訪れやすい日です。会う予定があったら、今日入れてみてください。"
+  },
+  {
+    "id": "f_overall_good_general_03",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "書類や契約の運が良く、先延ばしにしていた決定もスムーズにまとまりそうです。迷っていた選択を今日中に決めてみてください。"
+  },
+  {
+    "id": "f_overall_good_general_04",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "連絡が空いていた相手と、また近づきやすい日です。先に近況を聞いてみてください。"
+  },
+  {
+    "id": "f_overall_mid_general_01",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "浮き沈みが少なく穏やかな一日です。無理をせず、自分のペースを守りましょう。"
+  },
+  {
+    "id": "f_overall_mid_general_02",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "特別なことはない落ち着いた日です。いつもの日常から小さな満足を見つけてみてください。"
+  },
+  {
+    "id": "f_overall_mid_general_03",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "静かに流れていく一日です。急がなくても、必要なぶんはしっかり進められます。"
+  },
+  {
+    "id": "f_overall_mid_general_04",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "大きな変化はないものの、安定した日です。一つに集中すれば十分です。"
+  },
+  {
+    "id": "f_overall_caution_general_01",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "急ぐとずれやすい日です。ひと呼吸ゆっくり進みましょう。"
+  },
+  {
+    "id": "f_overall_caution_general_02",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "予想と違う流れになることがあります。予定に少し余裕を持たせておきましょう。"
+  },
+  {
+    "id": "f_overall_caution_general_03",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "気持ちが慌ただしくなりやすい一日です。優先したい一つだけに絞ってみてください。"
+  },
+  {
+    "id": "f_overall_caution_general_04",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "小さなミスが目立ちやすい日です。大切なことはもう一度確認しましょう。"
+  },
+  {
+    "id": "f_work_good_general_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "担当していることがスムーズに進みます。先延ばしにしていた決断を下しても良さそうです。"
+  },
+  {
+    "id": "f_work_good_general_02",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "集中しやすい一日です。難しいことから先に手をつけてみてください。"
+  },
+  {
+    "id": "f_work_good_general_03",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "周囲の助けがかみ合いやすい日です。協力が必要なことは今日進めましょう。"
+  },
+  {
+    "id": "f_work_good_general_04",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "努力したぶん認められやすい流れです。成果を素直に伝えても良さそうです。"
+  },
+  {
+    "id": "f_work_mid_general_01",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "大きな変化より仕上げに集中すると、すっきりと終われる一日になります。"
+  },
+  {
+    "id": "f_work_mid_general_02",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "無難に進む仕事運です。広げたことを一つずつ整理してみてください。"
+  },
+  {
+    "id": "f_work_mid_general_03",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "速さより正確さが大切な日です。焦らず丁寧に確認しましょう。"
+  },
+  {
+    "id": "f_work_mid_general_04",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "静かに前進していく一日です。小さな完成が積み上がる手応えがあります。"
+  },
+  {
+    "id": "f_work_caution_general_01",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "午前の会議では結論を急がないでおきましょう。午後に流れがほぐれます。"
+  },
+  {
+    "id": "f_work_caution_general_02",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "連絡が行き違いやすい日です。大切なことは文章でもう一度確認しましょう。"
+  },
+  {
+    "id": "f_work_caution_general_03",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "無理な予定は負担を招きます。今日はやることを少し減らしましょう。"
+  },
+  {
+    "id": "f_work_caution_general_04",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "小さなミスが目立ちやすいかもしれません。締め切りの前にもう一度見直しましょう。"
+  },
+  {
+    "id": "f_money_good_general_01",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "小さなきっかけが入りやすい日です。気になる精算は今日のうちに済ませましょう。"
+  },
+  {
+    "id": "f_money_good_general_02",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "お財布まわりが少し軽くなる流れです。後回しにしていた整理に手をつけてみてください。"
+  },
+  {
+    "id": "f_money_good_general_03",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "思いがけない得があるかもしれません。入ったぶんの半分ほどは残しておきましょう。"
+  },
+  {
+    "id": "f_money_good_general_04",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "お金の巡りが良い流れです。必要な出費は惜しまずに用意しましょう。"
+  },
+  {
+    "id": "f_money_mid_general_01",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "支出と収入のバランスが取れる日です。大きな決断は明日に回しましょう。"
+  },
+  {
+    "id": "f_money_mid_general_02",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "無理のない使い方ができる一日です。ちょっとしたムダ遣いだけ一度見直してみてください。"
+  },
+  {
+    "id": "f_money_mid_general_03",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "大きな変動がない日です。家計簿を軽く眺めてみると安心しやすくなります。"
+  },
+  {
+    "id": "f_money_mid_general_04",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "お金より時間を節約するほうが得になりやすい日です。優先順位を決めてみてください。"
+  },
+  {
+    "id": "f_money_caution_general_01",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "衝動買いに気をつけましょう。カートに入れたものは一日置いてから決めると安心です。"
+  },
+  {
+    "id": "f_money_caution_general_02",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "気づかない出費が出やすい日です。自動引き落としや定期購入の一覧を一度確認しましょう。"
+  },
+  {
+    "id": "f_money_caution_general_03",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "大きな出費の決定は先延ばしにするのが良さそうです。今日は様子見にしましょう。"
+  },
+  {
+    "id": "f_money_caution_general_04",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "お金の話に感情が乗りやすい日です。計算は落ち着いて分けて進めましょう。"
+  },
+  {
+    "id": "f_love_good_general_01",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "会話が弾みやすい日です。先に連絡してみると良い流れがやってきます。"
+  },
+  {
+    "id": "f_love_good_general_02",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "心がやわらかく開きやすい一日です。正直なひとことが長く残ります。"
+  },
+  {
+    "id": "f_love_good_general_03",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "人とのつながりが温まりやすい日です。ちょっとした気持ちを惜しまず伝えてみましょう。"
+  },
+  {
+    "id": "f_love_good_general_04",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "一緒にいると落ち着く日です。ずっと後回しにしていた約束を今日作ってみてください。"
+  },
+  {
+    "id": "f_love_mid_general_01",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "穏やかな安心感がある一日です。小さな気づかいが長く残ります。"
+  },
+  {
+    "id": "f_love_mid_general_02",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "特別な出来事はないものの心地よい日です。身近な人に近況を伝えてみてください。"
+  },
+  {
+    "id": "f_love_mid_general_03",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "関係が無理なく流れていきます。期待を少し下げてみると、もっと楽に過ごせます。"
+  },
+  {
+    "id": "f_love_mid_general_04",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "やわらかく気持ちが通い合う一日です。静かに寄り添うだけで十分です。"
+  },
+  {
+    "id": "f_love_caution_general_01",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "言葉の伝え方をもう一度気にかけてみましょう。誤解は短く解いて次へ進みましょう。"
+  },
+  {
+    "id": "f_love_caution_general_02",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "ちょっとした言葉で傷つきやすい日です。ひと呼吸置いてから返事をしましょう。"
+  },
+  {
+    "id": "f_love_caution_general_03",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "期待とすれ違いやすい日です。今日は聞く側に回ってみてください。"
+  },
+  {
+    "id": "f_love_caution_general_04",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "感情が先に出やすい日です。大切な話は明日に回しましょう。"
+  },
+  {
+    "id": "f_health_good_general_01",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "体が軽くなりやすい日です。軽い散歩で調子をさらに整えましょう。"
+  },
+  {
+    "id": "f_health_good_general_02",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "活力がわきやすい一日です。後回しにしていた運動を再開するのに向いています。"
+  },
+  {
+    "id": "f_health_good_general_03",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "コンディションがすっきりと保たれやすいです。体が求めるリズムに合わせてみてください。"
+  },
+  {
+    "id": "f_health_good_general_04",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "気分の良い日です。外の空気に触れると、一日がもっと心地よくなります。"
+  },
+  {
+    "id": "f_health_mid_general_01",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "まずまずの体調です。水分と休息を意識すれば十分です。"
+  },
+  {
+    "id": "f_health_mid_general_02",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "特に不調も無理もない一日です。規則正しい食事を心がけましょう。"
+  },
+  {
+    "id": "f_health_mid_general_03",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "体調は落ち着いています。無理のない範囲で軽く体を動かしましょう。"
+  },
+  {
+    "id": "f_health_mid_general_04",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "穏やかな体調の日です。目や肩をこまめにほぐすと良さそうです。"
+  },
+  {
+    "id": "f_health_caution_general_01",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "疲れがたまりやすい日です。早めに休むほうが良さそうです。"
+  },
+  {
+    "id": "f_health_caution_general_02",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "体が先にサインを出してくれます。無理な予定は今日減らしましょう。"
+  },
+  {
+    "id": "f_health_caution_general_03",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "緊張が体に残りやすい一日です。温かい飲み物とストレッチを取り入れましょう。"
+  },
+  {
+    "id": "f_health_caution_general_04",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "ちょっとした体調不良が出やすい日です。手洗いと十分な睡眠を心がけましょう。"
+  },
+  {
+    "id": "f_work_good_office_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "office",
+    "text": "報告や協力がかみ合いやすい日です。進めていた件を前に押しても良さそうです。"
+  },
+  {
+    "id": "f_work_caution_office_01",
+    "domain": "work",
+    "band": "caution",
+    "persona": "office",
+    "text": "メールの返信はもう一度確認してから送りましょう。ちょっとしたミスが目立つことがあります。"
+  },
+  {
+    "id": "f_work_good_student_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "student",
+    "text": "集中力が高まりやすい日です。難しい部分から先に手をつけてみてください。"
+  },
+  {
+    "id": "f_overall_good_general_05",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "味方に恵まれる運が入り、周囲の助けを受けやすい日です。一人で抱えていたことを誰か一人に話してみてください。"
+  },
+  {
+    "id": "f_overall_good_general_06",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "全体運は無難で、急がなくても物事が落ち着くところへ収まりやすいです。今日は一つずつ順番に進めてみてください。"
+  },
+  {
+    "id": "f_overall_mid_general_05",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "特別なことはない一日ですが、その穏やかさが今日の贈り物です。"
+  },
+  {
+    "id": "f_overall_mid_general_06",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "大きな浮き沈みなく流れていきます。小さな習慣を一つ丁寧に続けてみてください。"
+  },
+  {
+    "id": "f_overall_caution_general_05",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "今日はひと呼吸ゆっくり進むほうが良さそうです。無理な決断は明日に回しておきましょう。"
+  },
+  {
+    "id": "f_overall_caution_general_06",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "少しタイミングがずれやすい日です。気持ちが焦るときほど息を整えてゆっくり。"
+  },
+  {
+    "id": "f_work_good_general_05",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "手をつけたことがきれいにまとまりやすい日です。集中が必要なことから先に押さえましょう。"
+  },
+  {
+    "id": "f_work_good_general_06",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "同僚との呼吸が合いやすい日です。一緒に進める仕事で成果が出やすくなります。"
+  },
+  {
+    "id": "f_work_mid_general_05",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "無難に回っていく一日です。広げたことを一つずつ整理してみてください。"
+  },
+  {
+    "id": "f_work_mid_general_06",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "目に見える進展がなくても、着実な積み重ねが進む日です。"
+  },
+  {
+    "id": "f_work_caution_general_05",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "急いだ判断がミスを招くことがあります。もう一度確かめてから動きましょう。"
+  },
+  {
+    "id": "f_work_caution_general_06",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "今日は新しく広げるより、仕上げのほうに力を注いでみてください。"
+  },
+  {
+    "id": "f_money_good_general_05",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "思いがけない小さな得があるかもしれません。機会が来たら迷わず受け取ってみましょう。"
+  },
+  {
+    "id": "f_money_good_general_06",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "お金の使い方のバランスが取れる日です。必要なところには気持ちよく使いましょう。"
+  },
+  {
+    "id": "f_money_mid_general_05",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "出入りの落ち着いた一日です。家計簿を軽く見直すのに向いています。"
+  },
+  {
+    "id": "f_money_mid_general_06",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "大きな変動はありません。後回しにしていた整理やサブスクの見直しに合う日です。"
+  },
+  {
+    "id": "f_money_caution_general_05",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "衝動的な出費に気をつけましょう。今日買う予定のものは明日もう一度見ても良さそうです。"
+  },
+  {
+    "id": "f_money_caution_general_06",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "お金の話は気持ちが落ち着いたあとに。急いだ約束は避けましょう。"
+  },
+  {
+    "id": "f_love_good_general_05",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "気持ちが自然と通いやすい日です。先に近づいてみるとさらに温まります。"
+  },
+  {
+    "id": "f_love_good_general_06",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "小さな表現一つが関係を温めます。感謝の気持ちを声にして伝えてみてください。"
+  },
+  {
+    "id": "f_love_mid_general_05",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "穏やかに続いていく関係です。今日は相手の話をもっと聞いてみてください。"
+  },
+  {
+    "id": "f_love_mid_general_06",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "特別なイベントがなくても、そばにいるだけで十分な一日です。"
+  },
+  {
+    "id": "f_love_caution_general_05",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "ささいな言葉が大きく響きやすい日です。言い回しをもう少しやわらかく。"
+  },
+  {
+    "id": "f_love_caution_general_06",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "さみしさや不満がたまりやすい日です。決めつけるより軽く聞いてから流しましょう。"
+  },
+  {
+    "id": "f_health_good_general_05",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "体が軽やかな日です。後回しにしていた散歩やストレッチを楽しんでみてください。"
+  },
+  {
+    "id": "f_health_good_general_06",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "体調が良く保たれやすいです。好きな活動で元気をプラスしましょう。"
+  },
+  {
+    "id": "f_health_mid_general_05",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "無理のない一日です。コップ一杯の水や正しい姿勢など、基本を意識してみてください。"
+  },
+  {
+    "id": "f_health_mid_general_06",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "大きな問題なく流れていきます。規則正しい食事が今日の調子を守ってくれます。"
+  },
+  {
+    "id": "f_health_caution_general_05",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "疲れがたまりやすい日です。無理な予定は減らして早めに休みましょう。"
+  },
+  {
+    "id": "f_health_caution_general_06",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "体が発するサインに耳を傾けましょう。今日は回復を優先に。"
+  },
+  {
+    "id": "f_overall_good_general_07",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "学びの運が良く、新しいことが身につきやすい日です。後回しにしていた登録や申し込みを今日済ませてみてください。",
+    "observe": "新しい試みをすすめる読みです。時間や費用が少なくて済むことから考えてみましょう。",
+    "advise": "学びたいことがあるなら、申し込み条件や費用を調べてみましょう。準備ができてから申し込むか決めましょう。"
+  },
+  {
+    "id": "f_overall_good_general_08",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "仕事運が良く、これまで準備してきたことに成果が出やすいです。まとめた結果を必要な人に伝えてみてください。",
+    "observe": "準備してきたことを実際に試してみようという助言です。終えることと始めることを一緒に見てみましょう。",
+    "advise": "終えたことがあるなら、待っている人に伝えましょう。終わった内容と残っていることを分けて説明しましょう。"
+  },
+  {
+    "id": "f_overall_good_general_09",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "時間にゆとりが生まれやすい一日です。好きなことにその時間を使ってみてください。",
+    "observe": "今日の読みでは、やりたかったことに目を向けてみましょう。決まっている約束を守れる範囲で選びましょう。",
+    "advise": "好きなことをする時間を少し作ってみましょう。ほかの予定に差し支えない時間に決めましょう。"
+  },
+  {
+    "id": "f_overall_good_general_10",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "人間関係の運が上向きになり、止まっていた話がまた動き出しやすいです。後回しにしていた提案があれば今日出してみてください。",
+    "observe": "小さなことから試してみようという意味で読んでみましょう。誰かと一緒なら相手の予定も確認しましょう。",
+    "advise": "提案したいことがあるなら、内容と必要な時間を書き出しましょう。相手に検討できるか先に聞いてみましょう。"
+  },
+  {
+    "id": "f_overall_good_general_11",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "連絡や知らせが重なりやすい日で、人間関係の運も一緒に上がります。感謝したい人に先に連絡してみてください。",
+    "observe": "行動に移せることを探してみようという読みです。大きな計画より今できることを考えてみましょう。",
+    "advise": "感謝したい人に短く連絡してみましょう。どんなところが嬉しかったか具体的に伝えましょう。"
+  },
+  {
+    "id": "f_overall_good_general_12",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "健康運が良く、体が軽くて集中しやすいです。後回しにしていた挑戦を一つ今日始めてみてください。",
+    "observe": "新しくやってみることを決めるのに向いた結果です。時間や準備物は実際の状況に合わせて見ましょう。",
+    "advise": "やってみたいことの中から小さな部分を一つ選びましょう。準備物と必要な時間を確かめてから始めましょう。"
+  },
+  {
+    "id": "f_overall_mid_general_07",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "波のない湖のように静かな一日です。いつものこと一つに気持ちを込めてみてください。",
+    "observe": "全体運は良いも悪いも目立ちません。普段の生活で気にかけることを思い出してみましょう。",
+    "advise": "いつものことをするときは、決まった順番で進めてみましょう。終わったあとに抜けがないか確かめましょう。"
+  },
+  {
+    "id": "f_overall_mid_general_08",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "浮き沈みのない落ち着いた一日が続きます。無理な欲張りは手放して今に目を向けてみてください。",
+    "observe": "今日の読みでは、普段していることを落ち着いて見てみましょう。予定を大きく変えるかは実際の状況で決めましょう。",
+    "advise": "今できることの範囲を決めましょう。時間が足りないときは本当に必要なことから進めましょう。"
+  },
+  {
+    "id": "f_overall_mid_general_09",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "穏やかに自分のペースで一日が流れていきます。小さな片づけ一つで一日をすっきり締めてみてください。",
+    "observe": "進めていることを見守りながら過ごそうという助言です。どこまでやるかは残りの時間を見て決めましょう。",
+    "advise": "片づけるものがあるなら、よく使うものから選びましょう。また見つけやすい場所に置きましょう。"
+  },
+  {
+    "id": "f_overall_mid_general_10",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "静かなリズムが一日を包む日です。好きな音楽を一曲聴いてゆとりを満たしてみてください。",
+    "observe": "特に急ぐようにも止まるようにも出ているわけではありません。予定と体調に合わせて過ごしましょう。",
+    "advise": "少し休むときに好きな音楽を聴いてみましょう。またやることがあるなら、いつ始めるか決めておきましょう。"
+  },
+  {
+    "id": "f_overall_mid_general_11",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "一日が穏やかな流れに沿って進みます。後回しにしていた短い近況を気軽に伝えてみてください。",
+    "observe": "普段の生活を見直すという意味で読んでみましょう。やることだけでなく休む時間も考えてみましょう。",
+    "advise": "近況が気になる人に短く連絡してみましょう。返事が遅くても急かさず待ちましょう。"
+  },
+  {
+    "id": "f_overall_mid_general_12",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "何気なさがかえって心地よく感じられる日です。今日は自分のための小さな休息を取り入れてみてください。",
+    "observe": "大きな計画がなくても普段の生活を整えれば大丈夫です。今日できることから考えてみましょう。",
+    "advise": "予定の中に少し休む時間を入れてみましょう。楽に座ったり、近くを歩いたりしても大丈夫です。"
+  },
+  {
+    "id": "f_overall_caution_general_07",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "タイミングがずれやすい流れです。スピードを落として一歩ずつ確認しながら進みましょう。",
+    "observe": "全体運は少し注意が必要と出ています。今日の予定に無理な部分がないか見直しましょう。",
+    "advise": "物事を始める前に、手順と準備物を確かめましょう。準備が整ったところから一つずつ進めましょう。"
+  },
+  {
+    "id": "f_overall_caution_general_08",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "考えが先に走って足元がぐらつきやすい日です。決断を急がず一晩置いてみましょう。",
+    "observe": "急ぐ前に条件を確かめようという読みです。決まっている期限と残りの準備を一緒に考えてみましょう。",
+    "advise": "決断が急ぎでないなら、検討する時間を取りましょう。期限があるならその間に確認することを決めましょう。"
+  },
+  {
+    "id": "f_overall_caution_general_09",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "ちょっとしたミスが顔を出しやすい一日です。大切なことは始める前にもう一度点検しましょう。",
+    "observe": "大切なことほど準備を確かめようという助言です。運が低いからといってミスが決まっているわけではありません。",
+    "advise": "大切な約束があるなら、日時と場所をもう一度確認しましょう。持っていくものも先に書いておきましょう。"
+  },
+  {
+    "id": "f_overall_caution_general_10",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "周囲が少し慌ただしく感じられます。広げたことを減らして一つに集中してみてください。",
+    "observe": "いくつものことを一度に広げすぎないようにという意味で読んでみましょう。今できる範囲を先に考えてみましょう。",
+    "advise": "同時に進めていることが多いなら、先に終える一つを選びましょう。残りはいつやるか別に書いておきましょう。"
+  },
+  {
+    "id": "f_overall_caution_general_11",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "期待と現実が少しずれやすい日です。今日は欲張らず目の前のことから片づけましょう。",
+    "observe": "期待する結果より実際の条件を先に見てみましょう。注意が必要という読みを点検のきっかけにしましょう。",
+    "advise": "今日は締め切りが近いことから決めましょう。時間が余ったときに足すことは別に書きましょう。"
+  },
+  {
+    "id": "f_overall_caution_general_12",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "焦りがじわじわと上がりやすい日です。息を整えてゆっくり優先順位を決めてみてください。",
+    "observe": "気持ちが急ぐときは、期限が近いことを先に思い出してみましょう。運が低いからといって必要なことまで避ける必要はありません。",
+    "advise": "やることを書き出して、締め切りが近い順に並べましょう。先に片づける一つから始めましょう。"
+  },
+  {
+    "id": "f_work_good_general_07",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "アイデアが次々浮かびやすい一日です。思いついたことはすぐメモしておきましょう。"
+  },
+  {
+    "id": "f_work_good_general_08",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "決断が必要なことに力が乗りやすい日です。先延ばしにしていた選択を今日まとめてみてください。"
+  },
+  {
+    "id": "f_work_good_general_09",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "新しいことを始めるのに良い流れです。長く温めていた計画に最初の一歩を踏み出してみてください。"
+  },
+  {
+    "id": "f_work_good_general_10",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "言葉や文章に説得力が出やすい一日です。提案や発表を今日に当ててみてください。"
+  },
+  {
+    "id": "f_work_good_general_11",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "学んだことが実戦で生きやすい日です。自信のある分野から先に前に出してみてください。"
+  },
+  {
+    "id": "f_work_good_general_12",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "行き詰まっていたことが思いがけずほどけやすい流れです。後回しにしていた難題から見直してみてください。"
+  },
+  {
+    "id": "f_work_mid_general_07",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "急ぐことなく均一に進む一日です。たまっていた資料を落ち着いて整理してみてください。"
+  },
+  {
+    "id": "f_work_mid_general_08",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "目立たなくても進んでいる日です。小さな完成一つに満足感を込めてみてください。"
+  },
+  {
+    "id": "f_work_mid_general_09",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "慣れた作業が手になじみやすい日です。繰り返しの仕事をまとめて片づけてみてください。"
+  },
+  {
+    "id": "f_work_mid_general_10",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "大きな変化より固めることに向いた一日です。続けてきたことの完成度を高めてみてください。"
+  },
+  {
+    "id": "f_work_mid_general_11",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "騒がしさのない落ち着いた仕事の日です。チェックリストを一つずつ消してみてください。"
+  },
+  {
+    "id": "f_work_mid_general_12",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "ペースを守りやすい一日です。無理な欲張りより今やることに集中しましょう。"
+  },
+  {
+    "id": "f_work_caution_general_07",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "相談がたびたびかみ合わなくなりやすい日です。結論は文章にまとめて共有しておきましょう。"
+  },
+  {
+    "id": "f_work_caution_general_08",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "数字や締め切りを見落としやすい一日です。大切な予定は二度確認しましょう。"
+  },
+  {
+    "id": "f_work_caution_general_09",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "欲張ると物事がからみやすい流れです。今日はやることを一つ減らしましょう。"
+  },
+  {
+    "id": "f_work_caution_general_10",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "言葉が先に走るとフォローが長引きやすい日です。返事はひと呼吸遅らせて伝えましょう。"
+  },
+  {
+    "id": "f_work_caution_general_11",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "新しい案件を始めるにはまだ早い一日です。進行中のことから先に仕上げてみてください。"
+  },
+  {
+    "id": "f_work_caution_general_12",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "集中が散りやすい流れです。大きなことは短く区切って分けて進めましょう。"
+  },
+  {
+    "id": "f_money_good_general_07",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "固くなっていたお金の流れが少しほどけやすいです。受け取るものがあれば今日確かめてみてください。"
+  },
+  {
+    "id": "f_money_good_general_08",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "堅実な選択が得になりやすい日です。比べてから選ぶと満足感が大きくなります。"
+  },
+  {
+    "id": "f_money_good_general_09",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "余裕のあるお金に少しゆとりが生まれやすい一日です。半分は残して残りを楽しく使いましょう。"
+  },
+  {
+    "id": "f_money_good_general_10",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "これまでの節約が目に見えて実りやすい日です。小さなごほうびで自分をねぎらってみてください。"
+  },
+  {
+    "id": "f_money_good_general_11",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "思いがけないところから得が入りやすいです。浮かれすぎず落ち着いてまとめましょう。"
+  },
+  {
+    "id": "f_money_good_general_12",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "お金の流れがスムーズな一日です。後回しにしていた精算や振り込みを今済ませましょう。"
+  },
+  {
+    "id": "f_money_mid_general_07",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "出入りが落ち着いた一日です。大きな決断は数日先延ばしにしておきましょう。"
+  },
+  {
+    "id": "f_money_mid_general_08",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "お財布が静かに保たれやすい日です。抜けているところがないか軽く確認してみてください。"
+  },
+  {
+    "id": "f_money_mid_general_09",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "使い方が穏やかな一日です。サブスクの一覧を一度眺めてみるのに向いています。"
+  },
+  {
+    "id": "f_money_mid_general_10",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "数字を見つめるのに良い一日です。今月の予算を軽く整理してみてください。"
+  },
+  {
+    "id": "f_money_mid_general_11",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "浮き沈みが大きくない一日です。細かな出費をまとめて点検してみてください。"
+  },
+  {
+    "id": "f_money_mid_general_12",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "穏やかな一日です。急ぎの出費がないなら口座を少し休ませておきましょう。"
+  },
+  {
+    "id": "f_money_caution_general_07",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "予定外の出費を呼びやすい日です。買おうとしているものは一日置いて決めましょう。"
+  },
+  {
+    "id": "f_money_caution_general_08",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "小さな穴からお金が出ていきやすいです。自動引き落としの一覧を点検してみてください。"
+  },
+  {
+    "id": "f_money_caution_general_09",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "魅力的な提案ほどひと呼吸止めましょう。大きな決断は数日後に回しておきましょう。"
+  },
+  {
+    "id": "f_money_caution_general_10",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "計算を軽く流すと損をしやすい日です。レシートをもう一度確認しましょう。"
+  },
+  {
+    "id": "f_money_caution_general_11",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "貸し借りの話は先送りにしましょう。今日はお財布を静かに閉じておくほうが良さそうです。"
+  },
+  {
+    "id": "f_money_caution_general_12",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "感情がお財布を開かせやすい日です。気分で買うことに特に気をつけましょう。"
+  },
+  {
+    "id": "f_love_good_general_07",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "そばにいる人が改めて大切だと感じられそうです。感謝の気持ちを今日声に出して伝えましょう。"
+  },
+  {
+    "id": "f_love_good_general_08",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "先に近づくと温かく迎えてもらいやすい日です。迷っていた連絡を今送ってみてください。"
+  },
+  {
+    "id": "f_love_good_general_09",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "笑いが行き交いやすい一日です。軽い冗談一つで距離を温めてみてください。"
+  },
+  {
+    "id": "f_love_good_general_10",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "本心が伝わりやすい流れです。心にしまっていた言葉を正直に出してみてください。"
+  },
+  {
+    "id": "f_love_good_general_11",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "新しいご縁の扉が開きやすい日です。開かれた気持ちで出会いに応じてみてください。"
+  },
+  {
+    "id": "f_love_good_general_12",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "古くからの関係に温かみが戻りやすい一日です。思い出のひとことを添えてみてください。"
+  },
+  {
+    "id": "f_love_mid_general_07",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "言葉数が少なくても心地よい一日です。静かにそばにいるだけで十分です。"
+  },
+  {
+    "id": "f_love_mid_general_08",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "馴染みのある安心感を覚えやすい日です。いつもの近況のあいさつを忘れず伝えてみてください。"
+  },
+  {
+    "id": "f_love_mid_general_09",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "大きな出来事はなく落ち着いた関係です。期待を少し下げてみると気持ちが軽くなります。"
+  },
+  {
+    "id": "f_love_mid_general_10",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "お互いのペースを守りやすい日です。それぞれの時間を大切にしてみてください。"
+  },
+  {
+    "id": "f_love_mid_general_11",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "空気が急がず流れていく一日です。ささやかな日常を分かち合うだけで十分です。"
+  },
+  {
+    "id": "f_love_mid_general_12",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "さざ波のように穏やかな関係の日です。軽い近況の一通だけで十分です。"
+  },
+  {
+    "id": "f_love_caution_general_07",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "ひとことが大きく響きやすい日です。言い方をもう一度やわらかく整えましょう。"
+  },
+  {
+    "id": "f_love_caution_general_08",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "誤解が芽生えやすい流れです。決めつけるより軽く聞いてから流しましょう。"
+  },
+  {
+    "id": "f_love_caution_general_09",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "本音がふいに飛び出しやすい日です。重たい話は明日に回しておきましょう。"
+  },
+  {
+    "id": "f_love_caution_general_10",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "小さなしこりが大きくなりやすい一日です。今日は聞く側に回ってみてください。"
+  },
+  {
+    "id": "f_love_caution_general_11",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "期待と違う反応に気持ちが揺れやすいです。判断を少し先送りにしておきましょう。"
+  },
+  {
+    "id": "f_love_caution_general_12",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "繊細さが口調に出やすい日です。返事をする前にひと呼吸置いてみましょう。"
+  },
+  {
+    "id": "f_health_good_general_07",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "すっきり目覚めやすい一日です。朝の光を浴びて一日を始めてみてください。"
+  },
+  {
+    "id": "f_health_good_general_08",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "エネルギーがまんべんなく巡る日です。好きな運動で体を楽しく動かしてみてください。"
+  },
+  {
+    "id": "f_health_good_general_09",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "頭も体も軽くなりやすい一日です。後回しにしていた活動を再開するのに向いています。"
+  },
+  {
+    "id": "f_health_good_general_10",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "回復力が良い流れです。よく寝てよく食べて、調子を整えていきましょう。"
+  },
+  {
+    "id": "f_health_good_general_11",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "呼吸が深くなりやすい一日です。外の空気に触れながら軽く歩いてみてください。"
+  },
+  {
+    "id": "f_health_good_general_12",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "体のリズムが合いやすい日です。体が求めるまま気楽に合わせてみてください。"
+  },
+  {
+    "id": "f_health_mid_general_07",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "大きく悪くない体調です。水分と休息をきちんと意識すれば十分です。"
+  },
+  {
+    "id": "f_health_mid_general_08",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "穏やかに保たれる体調です。目や肩をこまめにほぐしてください。"
+  },
+  {
+    "id": "f_health_mid_general_09",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "無理をしなければ心地よい一日です。軽いストレッチで体をいたわってみてください。"
+  },
+  {
+    "id": "f_health_mid_general_10",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "ふつうの調子の日です。規則正しい食事でリズムを保ってみてください。"
+  },
+  {
+    "id": "f_health_mid_general_11",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "浮きすぎず沈みすぎない一日です。短い散歩で気分を入れ替えてみてください。"
+  },
+  {
+    "id": "f_health_mid_general_12",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "体が淡々と一日を支えてくれます。カフェインを控えて水を多めに飲んでみてください。"
+  },
+  {
+    "id": "f_health_caution_general_07",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "だるさがたまりやすい一日です。無理な予定は減らして早めに休みましょう。"
+  },
+  {
+    "id": "f_health_caution_general_08",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "体調が落ち込みやすい日です。今日は回復を優先にしましょう。"
+  },
+  {
+    "id": "f_health_caution_general_09",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "こわばりが体に残りやすい一日です。温かい飲み物とストレッチを取り入れましょう。"
+  },
+  {
+    "id": "f_health_caution_general_10",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "小さな不調が出やすい日です。手洗いと十分な睡眠を心がけましょう。"
+  },
+  {
+    "id": "f_health_caution_general_11",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "気力が不足しやすい流れです。食事を抜かずにしっかり取りましょう。"
+  },
+  {
+    "id": "f_health_caution_general_12",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "肩や首がこりやすい一日です。こまめに立ち上がって軽くほぐしてください。"
+  },
+  {
+    "id": "f_overall_good_general_13",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "朝から全体運が上向き、物事が進みやすいです。一番小さなことから手をつけてみてください。",
+    "observe": "全体運は良いほうと出ています。今日できる範囲でやってみたいことを選びましょう。",
+    "advise": "急ぎのことを確認したあと、短く終えられることを選びましょう。終わったら次にやることを決めましょう。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_good_general_14",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "力を抜いたほうがうまく進みやすいです。握りしめていた計画の一つは、そのまま置いてみてください。",
+    "observe": "余裕があれば小さな試みを足してみようという助言です。すでに約束していることに使う時間は残しておきましょう。",
+    "advise": "すでに立てた計画があるなら、準備できた部分からやってみましょう。やってみた結果を見て変えたい点を書きましょう。",
+    "tags": [
+      "energy"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_good_general_15",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "大きな集まりより短い出会いで話が広がりやすいです。短いあいさつから始めてみてください。",
+    "observe": "待つより先に試してみようという意味で読んでみましょう。始めるかどうかは自分の状況に合わせて決めましょう。",
+    "advise": "話してみたい人に先にあいさつしてみましょう。今話す時間があるかも聞いてみましょう。",
+    "tags": [
+      "connection"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_overall_good_general_16",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "第一印象が良く残りやすい一日です。気になっていた人に先に声をかけてみてください。",
+    "observe": "選ぶときはやってみたい気持ちも見てみましょう。良い運が出ても相手の気持ちまでは分かりません。",
+    "advise": "気になることがあるなら、関係する人に聞いてみましょう。質問は一度に一つずつ具体的にしましょう。",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_good_general_17",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "普段なら迷っていた提案が今日は軽く感じられそうです。答えを今日中に選んでみてください。",
+    "observe": "決める前に、望んでいることと可能なことを比べてみましょう。読みが良くても合わない条件を受け入れる必要はありません。",
+    "advise": "決めることがあるなら、必要な情報を先に集めましょう。返事をする日付も一緒に確かめましょう。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_good_general_18",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "止まっていた全体運が切り替わり、うまくいかないと感じていたことが向きを変えそうです。先週しまったメモをもう一度開いてみてください。",
+    "observe": "気になっていたことに小さな試みをすすめる読みです。前と変わった事情があるなら一緒に見てみましょう。",
+    "advise": "残しておいたメモがあるなら、今必要な内容を探しましょう。今日できる準備を一つ決めましょう。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_good_general_19",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "一日の良い時間帯は昼より夕方ごろです。大切な電話は夕方に回してみてください。",
+    "observe": "良いほうに出た運を試すきっかけにしてみましょう。いつ始めるかは実際の予定に合わせて決めましょう。",
+    "advise": "電話することがあるなら、相手が都合の良い時間を聞いてみましょう。伝える内容を先に書いて連絡しましょう。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_good_general_20",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "朝の15分が一日全体のスピードを決めます。目が覚めたらやることを一つだけ決めておきましょう。",
+    "observe": "一日の予定に小さな試みを入れてみようという読みです。決まっている予定に差し支えない範囲で選びましょう。",
+    "advise": "仕事を始める前に、先に終える一つを決めましょう。どこまでやれば終わりかも書いてみましょう。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_mid_general_13",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "もしかして今日、大きく良くも悪くもない位置にとどまっていませんか？一日の軸が真ん中に集まっている時期です。大きな決断の一つは明日に回してみてください。",
+    "observe": "今回の全体運はどちらにも偏っていません。大切な選択では実際の条件を先に確認しましょう。",
+    "advise": "大きな決断を控えているなら、期限と必要な情報を確かめましょう。大事な情報が抜けているなら調べてから決めましょう。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_mid_general_14",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "ときには何もない一日が一番心強いものです。今日のリズムが平らに続いています。後回しにしていた整理を一つだけ取り出してみてください。",
+    "observe": "新しい計画を増やすより普段のことを見直そうという助言です。すでに始めたことがあるなら一緒に振り返りましょう。",
+    "advise": "整理できていないメモや資料を一つ選びましょう。また探しやすい名前と保管場所を決めましょう。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_mid_general_15",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "むしろ予定がゆるいほうが心地よい日です。流れがぎっしりした予定より余白になじみやすいです。午後のひと枠は空けておきましょう。",
+    "observe": "予定をいつものように見直してみようという意味で読んでみましょう。減らしたり足したりすることは残りの時間に合わせて決めましょう。",
+    "advise": "予定が詰まっているなら、調整できることを探しましょう。変更が必要なら関係する人に先に伝えましょう。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_overall_mid_general_16",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "今はスピードを上げる場面ではなく保つ場面です。個人の流れの数字が均等に広がっています。昨日していたやり方のままにしてみてください。",
+    "observe": "いつもの生活を落ち着いて続けようという読みです。やりにくい部分があるなら必要なぶんだけ変えてみましょう。",
+    "advise": "慣れたやり方が今の作業にも合うか確認しましょう。不便な点がなければそのまま進めてみましょう。",
+    "tags": [
+      "energy"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_mid_general_17",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "普段なら見過ごしていた小さなサインが今日は目に入りやすいです。感覚がやや繊細なほうへ向かっています。気にかかったことを一つだけ書いておきましょう。",
+    "observe": "心配なことがあるなら、実際どうなのか確かめてみましょう。運の結果だけで問題があるとは言えません。",
+    "advise": "心配なことがあるなら、確認したいことを書いてみましょう。自分で調べられることから確かめましょう。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_mid_general_18",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "最近足踏みしているように感じていたなら、もう半分ほど来ていた自分に今日気づけるかもしれません。最近の流れがゆっくり積み重なっています。ひと月前の自分と今を並べてみてください。",
+    "observe": "最近の生活を振り返りながら今日やることを考えてみましょう。小さなことから始めても大丈夫です。",
+    "advise": "ひと月前の記録があるなら今の状態と比べてみましょう。変わった点と続けたいことを一つずつ書きましょう。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_mid_general_19",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "思ったより今日記憶に残るのは大きな予定ではなく、移動する10分かもしれません。流れがすき間時間にとどまりやすい日です。その10分で聴く音楽を一曲だけ選んでおきましょう。",
+    "observe": "短い時間も自分の都合に合わせて使ってみましょう。無理に何かを終わらせようと頑張らなくても大丈夫です。",
+    "advise": "少し待つときは周りの景色を眺めてみましょう。特に何もせず休んでも大丈夫です。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_mid_general_20",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "お昼すぎの空気が今日の雰囲気を決めます。気運が後半に落ち着きやすい日です。午後の最初の30分は軽く始めてみてください。",
+    "observe": "次の予定をいつもの順番で見直してみようというアドバイスです。やるべきことと休む時間をあわせて考えてみましょう。",
+    "advise": "次にやるべきことがあれば、必要な資料をそろえましょう。急ぎのものから順番を決めて取りかかりましょう。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_caution_general_13",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "もしかして今日、言いたかった言葉が何度も喉でつかえていませんか？一日の流れが少しぎこちない場面を通っています。急ぎの返信一つは、一時間だけ寝かせてみてください。",
+    "observe": "気をつけるべき点に目を向けようという意味で読んでみましょう。まだ分からないことを推測で決めないようにしましょう。",
+    "advise": "急ぎの連絡であっても、送る前に内容を読み返しましょう。返事を待っている人がいれば、いつ返せるかを伝えましょう。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_caution_general_14",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "ときには立ち止まっているほうが前に進める方法です。今日は速さよりも方向が揺れやすい流れだからです。新しく始めること一つは、明日に回してみてください。",
+    "observe": "新しいことを足す前に、今の状況を見直そうというアドバイスです。すでに引き受けていることに使う時間も考えてみましょう。",
+    "advise": "新しいことを始める準備が整っているか確認しましょう。足りないものがあれば、補う日を決めておきましょう。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_caution_general_15",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "意外かもしれませんが、今日いちばん疲れるのは大きな仕事ではなく小さな決断です。判断の軸が細かく散らばっているからです。昼食のメニューのようなものは、隣の人に任せてみてください。",
+    "observe": "一人で抱え込むには重すぎることはないか振り返ってみましょう。負担が大きければ範囲を絞るか、一緒に進める方法を探しましょう。",
+    "advise": "一人で決めにくいことは、関係する人と相談しましょう。決めるときに大事にしている条件から説明しましょう。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_overall_caution_general_16",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "今は広げるより絞るのに向いているときです。個人の流れの数が「整理」を指しています。広げたことの中から一つだけ閉じて席を立ってください。",
+    "observe": "始めていたことを見直そうという意味で読んでみましょう。急いで終わらせるより、必要な手入れに目を向けましょう。",
+    "advise": "進めていることの中から終えられる部分を選びましょう。終えた内容と残っている内容を分けて記録しましょう。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_caution_general_17",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "普段なら笑い飛ばせた言葉が、今日は少し長く心に残ります。心の温度が普段より低めに流れているからです。重い話は明日に移してみてください。",
+    "observe": "確かでないことは見直そうというアドバイスです。相手の意図も推測だけで決めないようにしましょう。",
+    "advise": "デリケートな話は、まず話し合う時間を決めましょう。伝える事実と自分の意見は分けて説明しましょう。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_caution_general_18",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "最近ずっと大変だったなら、昨日から流れが変わっていたことに気づくかもしれません。低い時期の終わりに差し掛かっているからです。今日は踏ん張ること一つだけ残しておきましょう。",
+    "observe": "最近つらかったなら、今日の負担から見直してみましょう。今変えられる部分を考えてみましょう。",
+    "advise": "負担になっていることがあれば、減らしたり分けたりできないか見てみましょう。助けを頼むときは、必要な内容と時間を伝えましょう。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_caution_general_19",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "思いがけず今日の山場は朝ではなく、日が暮れるころにやってきます。気力が後半に薄れやすい日だからです。大事なことは午前中に終えておきましょう。",
+    "observe": "準備に時間をかけようという読み解きです。運の結果だけで特定の時間に問題が起きるとは見ていません。",
+    "advise": "大事なことに必要な時間を予定に入れておきましょう。始める前に必要な資料があるか確認しましょう。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_caution_general_20",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "退勤直前の15分が今日の分かれ道です。締めくくりの流れがあいまいになりやすい日だからです。一つだけ仕上げて、残りは先送りしてみてください。",
+    "observe": "仕上げるときに見落としがないか確認しようというアドバイスです。まだ残っていることがあれば、期限もあわせて考えてみましょう。",
+    "advise": "終えられるものを一つ選んで仕上げましょう。残りのことは期限を確認して、次の予定を入れましょう。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_good_general_13",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "もしかして、言い出す前に相手が先にうなずきませんでしたか？判断の流れが互いにかみ合う日です。先送りしていた提案を一つ先に切り出してみてください。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_good_general_14",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "ときには準備よりもタイミングが話をまとめてくれます。今日は決断のリズムが前に出ているからです。完璧でなくても、下書きのまま渡してみてください。",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_good_general_15",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "意外かもしれませんが、今日いちばん大きな成果は新しいことではなく寝かせておいたことから生まれます。流れが滞っていたところから順に巡るからです。リストの一番下から開いてみてください。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_work_good_general_16",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "今は一人で掘り下げるより、聞いてみるほうが早いです。個人の流れの数が「つながり」を指しています。詰まっているところ一つだけ、隣の席に話してみてください。",
+    "tags": [
+      "connection"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_good_general_17",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "普段なら長引いていた会議が、今日は短く終わります。判断の軸がはっきり立っているからです。最初の一文だけ結論から始めてみてください。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_good_general_18",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "最近成果が見えにくかったなら、積み上がっていたものが今日一気に表れるかもしれません。最近の流れが結果へと移る時期だからです。先月の記録を1枚にまとめてみてください。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_good_general_19",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "思ったより今日の勝負どころは午後ではなく、出勤直後の30分かもしれません。良い気運が早い時間に集まっているからです。いちばん難しいことを朝のうちに取り組んでみてください。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_good_general_20",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "報告直前の3分が今日一日を決めます。決断の流れが前に来ている日だからです。話す順番を3つだけ書き留めておきましょう。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_mid_general_13",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "もしかして仕事が減りも増えもせず、そのままですか？業務の軸が真ん中にとどまっている時期です。新しく広げるより、一つだけ最後まで押し進めてみてください。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_mid_general_14",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "ときには目立たない片づけが来週を助けてくれます。今日のリズムがおだやかに続くからです。散らかったファイル一つだけ整理しておきましょう。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_mid_general_15",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "むしろ忙しくない日のほうがミスが起きやすいです。集中の流れがゆるみやすい時期だからです。送る前にもう一度だけ読み返してみてください。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_work_mid_general_16",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "今は速さを競うときではありません。個人の流れの数が「バランス」の側に立っています。今日の目標は3つではなく1つに減らしてみてください。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_mid_general_17",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "普段ならそのまま読み流していた一文が、今日は違って読めます。判断の温度が少し低めに流れているからです。あいまいな文は聞き返してから進みましょう。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_mid_general_18",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "最近足踏みをしているようだったなら、やり方がもう変わっていたことに今日気づくかもしれません。最近の流れが静かに場所を移している最中だからです。1か月前のやり方と今を比べてみてください。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_mid_general_19",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "思ったより今日の時間を取るのは大きな業務ではなく、返信の数行かもしれません。流れが細かい手間に長く引っかかるからです。返信はまとめて一度に送ってみてください。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_mid_general_20",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "昼食後の最初の30分が今日の温度を決めます。午後の流れがゆっくり温まる日だからです。その時間には軽いことから手をつけてみてください。",
+    "tags": [
+      "energy"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_caution_general_13",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "もしかして一文を何度も書き直していませんか？判断の流れがなめらかでない時期です。完成度より先に締め切り時刻を決めておきましょう。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_caution_general_14",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "ときには手を引くのがいちばんの選択です。今日は押し進めるほど跳ね返ってきやすいリズムだからです。今日できないことは明日に回してみてください。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_caution_general_15",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "意外かもしれませんが、今日足を取られるのは難しいことではなく慣れたことです。手慣れたところほど気がゆるみやすいからです。いつもの作業ほど、もう一度確認してみてください。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_work_caution_general_16",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "今は新しい約束を増やしにくいときです。個人の流れの数が「整理」を指しています。新しい予定一つは来週に回してみてください。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_caution_general_17",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "普段なら軽く受け流せた指摘が、今日は長く残ります。心の軸が敏感なほうに傾いているからです。返事は一日寝かせてからしてみてください。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_caution_general_18",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "最近ずっとぶつかっていたなら、方向がもう変わっていたことに今日気づくかもしれません。大変な時期の終わりに差し掛かっているからです。前回の議事録をもう一度だけ読み返してみてください。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_caution_general_19",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "思いがけず今日の山場は締め切りではなく、その直前の返信一つです。流れが最後の段階で浅くなりやすいからです。送信ボタンの前でひと呼吸おいてみてください。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_caution_general_20",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "会議が始まって最初の5分が今日の空気を決めます。言葉の流れが序盤で固まりやすい日だからです。最初の発言は短く一つだけ残してみてください。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_good_general_13",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "もしかして、先送りしていた精算や返金が思い浮かびませんでしたか？お金の流れが戻ってくる方向に開いています。忘れていた項目を一つ探してみてください。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_good_general_14",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "ときには節約するより整理するほうが得です。今日のリズムが散らばったものをまとめるのに向いているからです。定期購読の一覧を一度だけ見直してみてください。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_good_general_15",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "意外かもしれませんが、今日の得は稼ぐほうではなく減らすほうからやってきます。流れが漏れているところから先に見えるからです。自動決済を一つだけ止めてみてください。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_money_good_general_16",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "今は計画を立てるのにちょうどよい温度です。個人の流れの数が計算の冴えるところに来ています。来月の予算を1枚に書いてみてください。",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_good_general_17",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "普段なら迷っていた出費にも、今日は理由が立ちます。判断の軸がはっきり立っているからです。ずっと迷っていたものを一つだけ選んでみてください。",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_good_general_18",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "最近お金が貯まらないと感じていたなら、減っていた出費に今日気づくかもしれません。最近の流れが静かに整ってくる時期だからです。先月の明細を一度広げてみてください。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_good_general_19",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "思ったより今日のチャンスは大きな決断ではなく、短い電話からやってきます。良い知らせが合間の時間に付いてくるからです。先送りしていた問い合わせの電話を午前中にかけてみてください。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_good_general_20",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "カートを閉じる瞬間が今日の分かれ道です。勘定の流れが最後に冴えてくる日だからです。入れておいたものの中から一つだけ残してみてください。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_mid_general_13",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "もしかして大きな出費も収入もないまま一日が過ぎていませんか？お金の軸が真ん中にとどまっている時期です。今日は新しい契約より記録を残しておきましょう。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_mid_general_14",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "ときには何もしないのがいちばん得です。今日のリズムが平らに続くからです。迷っている決済一つは一日だけ先送りしてみてください。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_mid_general_15",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "むしろ小さな金額で気持ちが揺れやすい日です。判断の流れが細かいお金に長く残るからです。1万ウォン以下は悩まずに流してみてください。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_money_mid_general_16",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "今は増やすより守るのに向いているときです。個人の流れの数が「バランス」を指しています。残高を一度だけ目で確認しておきましょう。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_mid_general_17",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "普段ならそのまま買っていたものを、今日はもう一度考え直します。勘定の温度が落ち着いて下がっているからです。その迷いをそのまま信じてみてください。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_mid_general_18",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "最近変わらないように見えていたなら、習慣がもう変わっていたことに今日気づくかもしれません。最近の流れがゆっくり定着している最中だからです。3か月分の出費を並べてみてください。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_mid_general_19",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "思ったより今日お金が漏れるのは大きな決済ではなく、繰り返される数百ウォンかもしれません。流れが細かい手間に長く引っかかるからです。自動引き落としの一覧を一度だけ開いてみてください。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_mid_general_20",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "給料日の翌朝が今日の基準線です。勘定の流れが序盤に決まる日だからです。今日使う上限を先に決めておきましょう。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_caution_general_13",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "もしかして計算が何度も一度で合いませんか？勘定の流れが少しずれやすい時期です。大きな金額はもう一度確認してから進みましょう。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_caution_general_14",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "ときには買わないことがいちばん大きな得です。今日は気持ちより先に出費が動きやすいリズムだからです。今日カートに入れたものは一日だけ置いてみてください。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_caution_general_15",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "意外かもしれませんが、今日財布を開くのは必要だからではなく気分のせいです。感情の軸が消費のほうへ傾いているからです。気分が高まったら決済画面を閉じて席を立ってください。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_money_caution_general_16",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "今は貸したり借りたりしにくいときです。個人の流れの数が「線引き」を指しています。お金の話は来週に回してみてください。",
+    "tags": [
+      "distance"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_caution_general_17",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "普段なら見過ごしていた条件が、今日は目につきます。判断の温度が低めに流れている日だからです。気になる文があれば署名を先送りしてみてください。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_caution_general_18",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "最近ずっと漏れている気がしていたなら、一か所に集中していた項目に今日気づくかもしれません。最近の流れが原因を見せる時期だからです。大きな項目を3つだけ書き出してみてください。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_caution_general_19",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "思いがけず今日の負担になるのは大きな決済ではなく、夜遅くの小さな注文です。流れが遅い時間にゆるみやすいからです。夜はカートに入れるだけにしてそのまま置いてみてください。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_caution_general_20",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "決済画面の前の3秒が今日の分かれ道です。勘定の流れが最後の瞬間に揺れやすい日だからです。その3秒だけ数えてから押してみてください。",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_good_general_13",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "もしかして、何でもない言葉が長く心に残っていませんか？二人の間の温度が一段上がっています。夕方にその言葉を一度だけ話題にしてみてください。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_good_general_14",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "ときには準備した言葉より、ふっと出た言葉のほうがよく届きます。心のリズムが軽く開いているからです。整えすぎず、そのまま送ってみてください。",
+    "tags": [
+      "openness"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_good_general_15",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "意外かもしれませんが、今日心が動くのは大きな計画ではなくささいな記憶です。流れが過ぎた場面に結びつくからです。昔の写真を一枚一緒に見返してみてください。",
+    "tags": [
+      "connection"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_love_good_general_16",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "今は自分のほうから歩み寄りやすい温度です。個人の流れの数が「つながり」を指しています。迷っていた連絡を一つ、今日送ってみてください。",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_good_general_17",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "普段なら照れくさい褒め言葉も、今日は自然に出ます。言葉の流れがやわらかく続くからです。感謝していることを一つだけ声に出して伝えてみてください。",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_good_general_18",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "最近距離が開いたように感じていたなら、もう縮まっていた距離に今日気づくかもしれません。二人の距離が静かに近づいている時期だからです。最近交わしたやり取りを読み返してみてください。",
+    "tags": [
+      "distance"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_good_general_19",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "思ったより今日記憶に残るのは会っている時間ではなく、別れる直前の数秒かもしれません。心の流れが最後に冴えてくるからです。あいさつだけは急がずにしてみてください。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_good_general_20",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "眠る前の10分が今日の温度を決めます。感情の軸が遅い時間にやわらぐ日だからです。寝る前に一言だけ残してみてください。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_mid_general_13",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "もしかして、特に悪くも良くもない距離にとどまっていませんか？二人の軸が真ん中に置かれている時期です。大きな話は次に回してみてください。",
+    "tags": [
+      "distance"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_mid_general_14",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "ときには何も言わずにそばにいることが会話になります。心のリズムがおだやかに流れているからです。今日は言葉を埋めようとせず、そのままにしてみてください。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_mid_general_15",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "むしろ頑張るほどぎこちなくなる日です。心の流れが自然体のほうについているからです。計画していたサプライズやイベント一つはしまっておきましょう。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_love_mid_general_16",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "今は確認するより待つのに向いているときです。個人の流れの数が「余白」を指しています。返信が遅くても、一度は待ってみてください。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_mid_general_17",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "普段なら笑い飛ばせた言い方が、今日は少し長く残ります。感情の温度が敏感に流れているからです。気になったことは今日ではなく明日に聞いてみてください。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_mid_general_18",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "最近変わらないように見えていたなら、もう気楽になっていた関係に今日気づくかもしれません。二人の関係が静かに熟している最中だからです。初めて会ったころと今を並べて思い浮かべてみてください。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_mid_general_19",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "思ったより今日心が動くのは夜ではなく、昼の短い連絡かもしれません。流れが早い時間に開いているからです。昼ごろに一言だけ送ってみてください。",
+    "tags": [
+      "connection"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_mid_general_20",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "一緒に歩く10分が今日の会話を決めます。言葉の流れが並んでいるときにほぐれる日だからです。向かい合って座るより、隣を歩いてみてください。",
+    "tags": [
+      "openness"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_caution_general_13",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "もしかして、同じことを二度説明していませんか？言葉の流れがかみ合わない時期です。長い説明は明日に回してみてください。",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_caution_general_14",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "ときには沈黙がいちばん安全な答えです。今日は気持ちより先に言葉が出やすいリズムだからです。言いたいこと一つはしまっておきましょう。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_caution_general_15",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "意外かもしれませんが、今日の寂しさは大きな出来事ではなく返信の速さから来ます。心の軸がささいなサインに敏感になるからです。返事が遅くても、先に理由を聞かないようにしてみてください。",
+    "tags": [
+      "distance"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_love_caution_general_16",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "今は結論を出しにくいときです。個人の流れの数が整理より「余白」を指しています。関係の話は週末に回してみてください。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_caution_general_17",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "普段なら何でもなかった冗談が、今日は違って聞こえます。感情の温度が低めに流れている日だからです。今日聞いた言葉は一日だけ寝かせてみてください。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_caution_general_18",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "最近ずっとすれ違っていたなら、流れがもう変わっていたことに今日気づくかもしれません。二人の時期が切り替わるところを通っているからです。最近うまく噛み合った瞬間を一つだけ思い出してみてください。",
+    "tags": [
+      "connection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_caution_general_19",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "思いがけず今日ぶつかりやすい時間は夕方です。心の気力が遅い時間に薄れやすいからです。大事な話は昼のうちに交わしてみてください。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_caution_general_20",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "電話を切る直前の一言が、今日は長く残ります。締めくくりの流れがはっきりしている日だからです。最後の言葉はやわらかいものを選んでみてください。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_good_general_13",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "もしかして階段が普段より短く感じませんでしたか？体のリズムが上向きになっています。先送りしていた運動を一つ、軽く始めてみてください。",
+    "tags": [
+      "energy"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_good_general_14",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "ときには心よりも先に体の準備が整います。今日の流れが回復のほうに開いているからです。やりたかったことを一つだけ体で試してみてください。",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_good_general_15",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "意外かもしれませんが、今日体を助けるのは運動ではなく一杯の水です。流れが小さな習慣に定着しやすいからです。一時間に一度ずつ水を補ってみてください。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_health_good_general_16",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "今は少し無理をしても回復しやすい温度です。個人の流れの数が「活力」を指しています。普段より一駅手前で降りてみてください。",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_good_general_17",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "普段なら面倒だったストレッチが、今日は気持ちよく感じます。体の軸がやわらかくほぐれる日だからです。寝る前に5分だけ伸ばしてみてください。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_good_general_18",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "最近ずっと疲れていたなら、良くなってきていた体に今日気づくかもしれません。回復の流れが静かに上がってきている時期だからです。先週の体と今日を比べてみてください。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_good_general_19",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "思ったより今日の調子が良い時間は朝ではなく夕方遅くです。気力が後半に上がってくるからです。運動は日が暮れるころに回してみてください。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_good_general_20",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "昼食直後の10分が今日の体の向きを決めます。消化の流れが序盤に決まる日だからです。座る前に少しだけ歩いてみてください。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_mid_general_13",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "もしかして、特につらくもすっきりもしませんか？体の軸が真ん中にとどまっている時期です。新しい運動より、続けていたことだけをそのままにしてみてください。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_mid_general_14",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "ときには休むこともトレーニングです。今日のリズムが平らに流れているからです。予定していた運動一つは軽く減らしてみてください。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_mid_general_15",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "むしろしっかり休んだのに重く感じる日があります。回復の流れがゆっくり巡っている時期だからです。横になるより10分だけ歩いてみてください。",
+    "tags": [
+      "energy"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_health_mid_general_16",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "今は増やすより守るのに向いているときです。個人の流れの数が「バランス」を指しています。寝る時間だけ昨日と同じに合わせてみてください。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_mid_general_17",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "普段なら気にしなかったこわばりが、今日は感じられます。体の温度が敏感に流れているからです。気になる箇所を一つだけほぐして進みましょう。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_mid_general_18",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "最近変わらないように見えていたなら、ついていた体力に今日気づくかもしれません。最近の流れがゆっくり積み上がっている最中だからです。1か月前の息遣いと今を比べてみてください。",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_mid_general_19",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "思ったより今日疲れが来る時間は夜ではなく、午前遅くです。気力が途中で一度落ちやすいからです。そのころに10分だけ目を閉じてみてください。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_mid_general_20",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "通勤の10分が今日の体の温度を決めます。一日の流れが移動中に決まる日だからです。一駅分だけ歩いてみてください。",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_caution_general_13",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "もしかして目の乾きや重さを先に感じませんでしたか？体の流れが下向きに落ちている時期です。画面を見る時間を1時間だけ減らしてみてください。",
+    "tags": [
+      "energy"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_caution_general_14",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "ときには何もしないことが回復です。今日は使うほど減っていきやすいリズムだからです。約束一つは次に回してみてください。",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_caution_general_15",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "意外かもしれませんが、今日体を重くするのは仕事ではなく夜遅くの画面です。流れが睡眠のほうで浅くなりやすいからです。今日だけ30分早く明かりを消してみてください。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_health_caution_general_16",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "今は新しく始めにくいときです。個人の流れの数が「回復」を指しています。新しい運動計画は来週に回してみてください。",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_caution_general_17",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "普段なら平気だったカフェインが、今日は長く残ります。体の温度が敏感に流れている日だからです。午後のコーヒー1杯は水に替えてみてください。",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_caution_general_18",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "最近ずっと重かったなら、もう始まっていた回復に今日気づくかもしれません。低い時期の終わりに差し掛かっているからです。今日は踏ん張ること一つだけ残しておきましょう。",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_caution_general_19",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "思いがけず今日疲れやすい時間は夕方ではなく、昼食直後です。気力が途中で一度沈みやすいからです。その時間は重いことを先送りしてみてください。",
+    "tags": [
+      "focus"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_caution_general_20",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "布団に入る瞬間が今日の締めくくりです。回復の流れが遅い時間に決まる日だからです。枕元の画面を一つだけ片づけて横になりましょう。",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  }
+]

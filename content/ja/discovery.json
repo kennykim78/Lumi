@@ -1,0 +1,1928 @@
+{
+  "_comment": "CW-C 발견 경험 통합 도메인(계획 §5-5). W0 = 뼈대 + 최소 시드 · W-B = why 10소스 · tomorrow 5원소 실집필(풀당 4셀) · 본집필 잔여는 W-C. 세 블록: why(C-2 '왜 이렇게 나왔나요' 3줄 중 saw/read 2줄 · 키 = GUIDE §6 reason 소스 10종) · recent(C-4 재계산 기억) · tomorrow(C-6 내일 방향 힌트). ★ 최상위 키가 계획서의 'reason' 이 아니라 'why' 인 이유: 셀 스키마 필드명 reason 과 충돌해 contract 가 최상위 오브젝트를 '셀'로 오인, reason=[object Object] 스키마 위반을 냈다(실측). 규약 — ① '왜 오늘만' 종결구는 콘텐츠가 아니라 i18n 고정 문구(discovery.why.closing) ② tomorrow 셀은 '오늘은 여기까지' 같은 접두 없이 힌트 문장만(접두는 i18n) — 접두를 셀에 넣으면 풀이 커질 때 L2 시작어 편중으로 즉시 FAIL ③ ★tomorrow 는 방향 힌트만: 내일의 점수·등급·구체 사건 스포일러 금지(숫자·'점'·'등급'·단정 어휘 0 — web/discoveryBlocks.test.js 가 전 셀을 기계 스캔한다) ④ ★recent 는 (a)수치·기간 금지('지난 7일'·'+12점' X) (b)**감시 톤 금지**(지시서 v7 C-4): 사용자를 지켜보다 보고하는 관찰자 어휘 — '최근에는'·'며칠째'·'패턴을 보니'·'기록을 보면'·'지켜보니' — 를 쓰지 않고, 지난주와 오늘을 나란히 두는 **비교 화법**('지난주보다 …')으로 쓴다. why.recent 도 같은 계약이다. 기계 강제 = web/recentMemory.test.js 의 어휘 스캔(전 셀) ⑤ 사실 슬롯 {ELEMENT}/{HOUR}/{PERSONAL_DAY}/{ZODIAC}/{DIRECTION} 은 엔진 출력만 주입(웹 파생 수식 금지 · 계획 §7), 슬롯 뒤 조사는 피해 쓴다 — 값이 없으면 그 셀은 건너뛰고 다음 셀을 쓴다(fillSlots→null) ⑥ 셀 스키마는 content/GUIDE.md §11(tags 1~2 · reason 10종) ⑧ ★변형 풀 `why.<source>.<variant>`(DW-2R R1 W3 C4 · 2026-08-10): base 는 **2인 표면 기준**으로 집필돼 있었다(why.zodiac 8셀 전량이 2인 서술 · 전수 감사 80셀). 리드 엔진이 1d 히어로의 저자가 되면서 zodiac·hour 가 처음 솔로 표면에 도달한다 → 변형 풀로 가른다. 계약 셋: (a) **variant 미전달 = base 그대로**(2인 3a/3c·6f·보드 3d 산출 바이트 동일 · web/discoveryBlocks.js whyFoldFor) (b) 변형 풀 부재·빈 풀이면 base 로 **의도된 폴백**(조용한 실패가 아니라 계약 · 유닛으로 잠금) (c) **변형 이름이 참인 표면에서만 넘긴다** — `hour.solo` 는 사주 리드가 히어로의 저자인 1d 전용이다(3b 회사·6f 그사람의 hour 는 타임라인 시간대에서 오므로 base 가 맞다 · 넘기면 거짓 귀속). 변형 셀은 base 와 **같은 reason** 을 선언한다(근거 축은 그대로 · 서술 주어만 바뀐다). ⑦ 풀당 시작어·문말을 서로 다르게 집필한다(§7·§8) — 지금은 풀이 4셀이라 린트 비율 판정 대상이 아니지만, W-C 증량 시 그대로 통과하도록 미리 분산해 둔다. ⑨ ★3층 '왜 오늘만' 풀의 자리 = **형제 최상위 whyOnly**(why.<source>.only 가 아니다 · 2026-08-10 재판정). 처음 뺀 이유는 도구 결함이었지만(tools/reason-reach.mjs whyVariantPools 가 typeof [] === 'object' 때문에 배열을 변형으로 셌다) 그 결함은 고쳤다 — 그런데도 형제가 맞다. 이제 사유는 **설계상 층 구분**이다: why.<source> 의 값 자리는 '왜 이렇게 나왔나' **한 층 안의 역할 슬롯**(saw·read)과 그 역할별 변형(solo…)을 담는 자리다. 3층은 역할 슬롯이 아니라 **다른 층**이고 자체 변형(base·solo)을 품어야 해서, why 아래에 두면 오브젝트라서 여전히 변형으로 잡히고 재고표에 saw 0·read 0 인 **유령 변형**이 뜬다(층을 슬롯 자리에 넣는 형태 충돌 — 가드로 못 막는다). 층은 층끼리 형제로 둔다. 이 판정의 기계 잠금 = tools/reason-reach.test.mjs.",
+  "why": {
+    "element": {
+      "saw": [
+        {
+          "id": "d-saw-el-1",
+          "text": "今日の日付の五行のうち、{ELEMENT}の気質が一番大きく出ていました。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-2",
+          "text": "生まれた日の五行と今日の日付の五行が、ちょうどかみ合う位置にありました。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-3",
+          "text": "もし一日の流れがどちらかに寄っていると感じたなら、{ELEMENT}の性質が前に出ていたからです。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-4",
+          "text": "普段なら均等に広がる五行が、今日は{ELEMENT}のほうに集まっていました。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-el-1",
+          "text": "この流れは安定や仕上げ寄りなので、広げるよりも整える方向で読みました。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-2",
+          "text": "お互いに後押しする配置なので、普段より一歩先に動いてもよい流れと見ました。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-3",
+          "text": "今は一点に集まりやすい流れなので、いくつも広げるより一つに力が乗る一日として解釈しました。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-4",
+          "text": "最近の流れと重ねてみると、押すより受け止めるほうが楽な配置なので、ペースを落として見ました。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "element"
+        }
+      ]
+    },
+    "zodiac": {
+      "saw": [
+        {
+          "id": "d-saw-zo-1",
+          "text": "二人の干支が引き合う位置にありました。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-saw-zo-2",
+          "text": "もし最初から話が弾みやすいと感じたなら、干支どうしがかみ合う配置だったからです。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-saw-zo-3",
+          "text": "ときにはリズムがすれ違う組み合わせもありますが、今日の二人はその位置に近かったです。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-saw-zo-4",
+          "text": "干支の配置が、お互いを映し合うように重なっていました。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-zo-1",
+          "text": "こういう配置では、説明より一緒に過ごす時間が伝わりやすいので、言葉数を減らす方向で見ました。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-read-zo-2",
+          "text": "お互いに違うペースを持つ組み合わせなので、合わせるよりそれぞれのリズムを残す流れとして読みました。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-read-zo-3",
+          "text": "今はぶつかり合いが関心として映りやすい位置なので、距離を広げすぎない方向で解釈しました。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-read-zo-4",
+          "text": "普段なら慎重になるひとことが、今日は軽く届きやすい配置なので、自分から出してよい流れと見ました。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "solo": {
+        "saw": [
+          {
+            "id": "d-saw-zo-solo-1",
+            "text": "生まれた月日が示す星座の性質が、今日は前に出ていました。",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-2",
+            "text": "空のどの位置で生まれたかが、今日一日の姿勢を先に決めていました。",
+            "tags": [
+              "focus"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-3",
+            "text": "もし今日に限って人への接し方が普段と違ったなら、生まれた季節の性質が先に出ていたからです。",
+            "tags": [
+              "connection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-4",
+            "text": "誕生日の季節が持つ性質が、今日の日付と並んで立っていました。",
+            "tags": [
+              "timing"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-5",
+            "text": "生まれ持った気質のほうが、今日のコンディションより大きく表れていました。",
+            "tags": [
+              "energy"
+            ],
+            "reason": "zodiac"
+          }
+        ],
+        "read": [
+          {
+            "id": "d-read-zo-solo-1",
+            "text": "この位置は言葉より目が先に動きやすいので、急がない流れとして読みました。",
+            "tags": [
+              "patience"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-2",
+            "text": "今は慣れない場のほうがかえって落ち着きやすい性質なので、外へ出るほうに重みを置きました。",
+            "tags": [
+              "openness"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-3",
+            "text": "普段なら流していた第一印象が今日は残りやすいので、最初の感覚をそのまま受け取って見ました。",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-4",
+            "text": "ときには生まれ持った気質が一日の予定より先に出ることがあり、今日はその位置として解釈しました。",
+            "tags": [
+              "confidence"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-5",
+            "text": "ここでは広げるより馴染みのあるほうが合うので、範囲を絞って見ました。",
+            "tags": [
+              "focus"
+            ],
+            "reason": "zodiac"
+          }
+        ]
+      }
+    },
+    "date": {
+      "saw": [
+        {
+          "id": "d-saw-dt-1",
+          "text": "今日の日付が、一週間の中でひと息つく位置にありました。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-saw-dt-2",
+          "text": "もし一日がいつもより長く感じられたなら、日付の流れがゆっくり回る時期だったからです。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-saw-dt-3",
+          "text": "今は一週間の流れが向きを少し変える地点に来ていました。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-saw-dt-4",
+          "text": "一日が始まる位置から、流れが前へ傾いていました。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-dt-1",
+          "text": "こういう位置では、新しく広げるより今あることを見直す流れとして読みました。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-read-dt-2",
+          "text": "ここでは決定を先に延ばすことが損にはならないので、一日の後半に重みを置きました。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-read-dt-3",
+          "text": "普段なら分けていたことが今日はまとまりやすい時期なので、順番を前に寄せて見ました。",
+          "tags": [
+            "decision"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-read-dt-4",
+          "text": "ときには流れが人より先に動く日があり、今日はそんな気配として解釈しました。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
+        }
+      ]
+    },
+    "numerology": {
+      "saw": [
+        {
+          "id": "d-saw-nu-1",
+          "text": "今日のパーソナルデイの数字は{PERSONAL_DAY}に位置していました。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-saw-nu-2",
+          "text": "誕生日から続く数字が、{PERSONAL_DAY}の場所へ移ってくる日でした。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-saw-nu-3",
+          "text": "もし昨日と流れが変わったと感じたなら、パーソナルデイの数字が一つ動いていたからです。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-saw-nu-4",
+          "text": "数字の位置が、仕上げよりも始まり寄りでした。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "numerology"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-nu-1",
+          "text": "この位置は広げるよりも選ぶ流れなので、選択肢を絞る方向で読みました。",
+          "tags": [
+            "decision"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-read-nu-2",
+          "text": "今は一人で整理する時間が合いやすい数字なので、内側へ向きを定めました。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-read-nu-3",
+          "text": "普段なら後回しにしていた話が今日は開きやすい数字なので、先に切り出す流れと見ました。",
+          "tags": [
+            "openness"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-read-nu-4",
+          "text": "思ったより広く広がりやすい位置なので、一つに固執せずいくつか扉を開けておく流れとして解釈しました。",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "numerology"
+        }
+      ]
+    },
+    "hour": {
+      "saw": [
+        {
+          "id": "d-saw-hr-1",
+          "text": "一日の中で、流れが一番大きく上向く時間帯が別にありました。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-saw-hr-2",
+          "text": "もし午前と午後で空気が違ったなら、時間帯ごとに流れが分かれていたからです。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-saw-hr-3",
+          "text": "早い時間よりも、一日の後半に重みが乗っていました。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-saw-hr-4",
+          "text": "始まりの時間帯の流れが、残りの一日よりくっきりしていました。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "hour"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-hr-1",
+          "text": "こうして分かれている一日は、大事なことを一つの時間帯にまとめる方向で読みました。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-read-hr-2",
+          "text": "今は急ぐより良い時間帯を待つほうが有利なので、順番を後ろに回しました。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-read-hr-3",
+          "text": "ときには最初の15分が一日全体を決めることがあり、今日はその流れなので前半に力を置きました。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-read-hr-4",
+          "text": "普段なら散りやすい集中が特定の時間帯に集まる配置なので、その時間を空けておく流れとして解釈しました。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        }
+      ],
+      "solo": {
+        "saw": [
+          {
+            "id": "d-saw-hr-solo-1",
+            "text": "生まれた年・月・日が、今日の日付と同じ方向を向いていました。",
+            "tags": [
+              "timing"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-2",
+            "text": "生年月日に含まれる変わりにくい性質が、今日は前に出ていました。",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-3",
+            "text": "もし今日に限って自分らしいと感じたなら、生まれ持った部分が一日を引っ張っていたからです。",
+            "tags": [
+              "emotion"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-4",
+            "text": "長く変わらない性質と、今日という一日が同じ場所で出会いました。",
+            "tags": [
+              "closure"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-5",
+            "text": "その日の気分よりも、生まれ持った重みのほうが大きく表れていました。",
+            "tags": [
+              "energy"
+            ],
+            "reason": "hour"
+          }
+        ],
+        "read": [
+          {
+            "id": "d-read-hr-solo-1",
+            "text": "この土台は一日より長く続くものなので、今日は一つだけ手を入れる流れとして読みました。",
+            "tags": [
+              "focus"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-2",
+            "text": "今は気分より本来の性質のほうが確かなので、いつものやり方に重みを置きました。",
+            "tags": [
+              "confidence"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-3",
+            "text": "普段なら先送りしていた判断が今日は自分のペースに乗りやすいので、順番を前に寄せて見ました。",
+            "tags": [
+              "decision"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-4",
+            "text": "ときには生まれ持った部分が予定を上回ることがあり、今日はその流れとして解釈しました。",
+            "tags": [
+              "patience"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-5",
+            "text": "ここでは新しく覚えるより得意なことを出すほうが合いやすいので、やることを絞っておきました。",
+            "tags": [
+              "closure"
+            ],
+            "reason": "hour"
+          }
+        ]
+      }
+    },
+    "biorhythm": {
+      "saw": [
+        {
+          "id": "d-saw-bi-1",
+          "text": "体と心の曲線が、それぞれ違う高さにありました。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-saw-bi-2",
+          "text": "もし理由もなく気分が沈むと感じたなら、曲線が下を通る時期だったからです。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-saw-bi-3",
+          "text": "思ったより感情のほうが先に上がりやすい位置に来ていました。",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-saw-bi-4",
+          "text": "三つの曲線が、久しぶりに似た高さで交わる日でした。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-bi-1",
+          "text": "こんなときは意志より体のサインのほうが確かなので、無理をしない方向で読みました。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-read-bi-2",
+          "text": "今は感情が判断より半歩先に出る配置なので、決定を一日後に回す流れと見ました。",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-read-bi-3",
+          "text": "普段なら重たく感じた量も今日は軽くこなせる位置なので、少し幅を広げて見ました。",
+          "tags": [
+            "confidence"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-read-bi-4",
+          "text": "ときには回復そのものが成果になる時期があり、今日はその流れとして解釈しました。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "biorhythm"
+        }
+      ]
+    },
+    "distance": {
+      "saw": [
+        {
+          "id": "d-saw-di-1",
+          "text": "二人の距離感が、昨日とは少し変わっていました。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-saw-di-2",
+          "text": "もし昨日より話しやすくなったと感じたなら、間の幅が実際に少し縮まっていたからです。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-saw-di-3",
+          "text": "近づく時期と離れる時期が入れ替わる区間に、二人がいました。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-saw-di-4",
+          "text": "今はお互いの立ち位置が目立って動かない日でした。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-di-1",
+          "text": "このくらいの距離では一歩が大きく感じられるので、小さなあいさつから始める方向で読みました。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-read-di-2",
+          "text": "普段なら負担に感じる連絡も今日は自然に届きやすい位置なので、先に動く流れと見ました。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-read-di-3",
+          "text": "今は縮めようとするほど反発しやすい配置なので、今の距離をそのまま保つ流れとして解釈しました。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-read-di-4",
+          "text": "ときには変化がないことが一番良いサインになることもあり、今日の二人はその時期にいました。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "distance"
+        }
+      ]
+    },
+    "recent": {
+      "saw": [
+        {
+          "id": "d-saw-re-1",
+          "text": "先週と今日のあいだに、似た流れが続いていました。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-saw-re-2",
+          "text": "最近の流れと今日の流れが、同じ方向を向いていました。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-saw-re-3",
+          "text": "もしある時点から流れが変わったと感じたなら、その節目はすでに過ぎていました。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-saw-re-4",
+          "text": "これまでの流れが、今日の位置へそのままつながっている形でした。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "recent"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-re-1",
+          "text": "続く流れでは、新しく始めるより今までのことを前に進める方向で読みました。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-read-re-2",
+          "text": "今は方向がすでに決まっているので、スピードだけ調整する流れと見ました。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-read-re-3",
+          "text": "普段なら焦りを感じる停滞も今日は準備の区間と読めたので、待つ流れとして解釈しました。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-read-re-4",
+          "text": "ときには流れが変わったあとで気づくこともあり、今日はその地点に近かったです。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        }
+      ]
+    },
+    "context": {
+      "saw": [
+        {
+          "id": "d-saw-co-1",
+          "text": "今日選んだ状況が、一日の流れを整えてくれました。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-saw-co-2",
+          "text": "同じ日でも、どこに立っているかで見える場所が変わるからです。",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-saw-co-3",
+          "text": "今いる状況が、一日の重みを片側に寄せていました。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-saw-co-4",
+          "text": "もし普段と違う一日だと感じたなら、スタート地点そのものが違っていたからです。",
+          "tags": [
+            "openness"
+          ],
+          "reason": "context"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-co-1",
+          "text": "この位置では、人に関するサインを先に引き寄せて読みました。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-read-co-2",
+          "text": "今は一人で過ごす時間のほうが大きく出ていたので、内側の流れに重みを置きました。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-read-co-3",
+          "text": "普段なら後回しになる仕事のサインが今日は前に出ていたので、順番を入れ替えて見ました。",
+          "tags": [
+            "decision"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-read-co-4",
+          "text": "ときには状況が結果より先に流れを決めることもあり、今日はその気配として解釈しました。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "context"
+        }
+      ]
+    },
+    "combo": {
+      "saw": [
+        {
+          "id": "d-saw-cb-1",
+          "text": "集まった人たちの気質が、それぞれ違う方向に広がっていました。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-saw-cb-2",
+          "text": "もし場によって空気が違うと感じたなら、組み合わせが実際に分かれていたからです。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-saw-cb-3",
+          "text": "何人かのあいだで、特にうまくかみ合うところがありました。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-saw-cb-4",
+          "text": "中心を埋める気質と、周囲を広げる気質が一緒にありました。",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-cb-1",
+          "text": "こうして広がっている組み合わせでは、誰か一人が橋渡しをする方向で読みました。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-read-cb-2",
+          "text": "今は席の配置を変えるだけでも空気が変わりやすい流れなので、順番を整える方向で見ました。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-read-cb-3",
+          "text": "普段なら外側に居やすい人が今日は中心に入りやすい配置なので、その席を空けておきました。",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-read-cb-4",
+          "text": "ときには人数が増えるほど流れがシンプルになることもあり、今日の集まりをそう解釈しました。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "combo"
+        }
+      ]
+    }
+  },
+  "whyOnly": {
+    "element": {
+      "base": [
+        {
+          "id": "d-only-el-1",
+          "text": "今日の上に乗っている気運は、日付が変わると別のものに切り替わります。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-2",
+          "text": "誕生日は同じでも、かみ合う向きだけが昨日と変わっています。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-3",
+          "text": "明日になると、先頭に立つ順番が一つずれます。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-4",
+          "text": "一日が変わるたびに、何が強まりやすいかが改めて決まります。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-5",
+          "text": "この組み合わせは、今日という一日の中だけで生まれます。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "element"
+        }
+      ]
+    },
+    "zodiac": {
+      "base": [
+        {
+          "id": "d-only-zo-1",
+          "text": "二人の干支は同じでも、今日の日付がその間を違う角度で映します。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-2",
+          "text": "昨日と今日では、近づきやすさの度合いが違います。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-3",
+          "text": "明日は同じ二人を、別の角度から見ることになります。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-4",
+          "text": "日付が変わると、お互いに引き合う力の大きさも一緒に動きます。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-5",
+          "text": "この角度は、今日一日だけのものです。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "solo": [
+        {
+          "id": "d-only-zo-solo-1",
+          "text": "夜空で見える位置は変わりませんが、今日がその上を通る角度だけが変わります。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-2",
+          "text": "昨日と今日で、外に出やすい面が変わりました。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-3",
+          "text": "明日は同じ性格が、少し違う表情で見えるかもしれません。",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-4",
+          "text": "一日が過ぎると、目立ちやすい部分が改めて決まります。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-5",
+          "text": "この重なりは、今日一日だけ生まれます。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "zodiac"
+        }
+      ]
+    },
+    "date": {
+      "base": [
+        {
+          "id": "d-only-dt-1",
+          "text": "今日が一週間の何番目かは、明日になれば変わります。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-2",
+          "text": "同じ曜日でも、前後に並ぶ日は毎回違います。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-3",
+          "text": "明日はこの区間の次のマスへ進みます。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-4",
+          "text": "一日が過ぎると、一週間の重心も一緒に動きます。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-5",
+          "text": "この順番は、今日一日だけに当てはまります。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "date"
+        }
+      ]
+    },
+    "numerology": {
+      "base": [
+        {
+          "id": "d-only-nu-1",
+          "text": "日付が変わると、この値は次のマスへ移ります。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-2",
+          "text": "昨日出た値と今日の値は、別の位置にあります。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-3",
+          "text": "明日になれば、今日の次に来る値が先頭になります。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-4",
+          "text": "一日が過ぎると、このマスに別の値が入ります。",
+          "tags": [
+            "decision"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-5",
+          "text": "生まれた日が同じでも、今日が変われば結果は変わります。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        }
+      ]
+    },
+    "hour": {
+      "base": [
+        {
+          "id": "d-only-hr-1",
+          "text": "一日の中で重みが乗る時間帯は、日ごとに移り変わります。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-2",
+          "text": "同じ時刻でも、日付によって運勢の読み方は変わります。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-3",
+          "text": "明日は良い時間帯が前倒しになるかもしれません。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-4",
+          "text": "今日空けておいた時間は、明日も同じ値にはなりません。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-5",
+          "text": "この時間割は、一日が終わると組み直されます。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "hour"
+        }
+      ],
+      "solo": [
+        {
+          "id": "d-only-hr-solo-1",
+          "text": "日付が変わると、その上に乗る一日が新しくなります。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-2",
+          "text": "昨日と今日が作る組み合わせは同じではありません。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-3",
+          "text": "明日になれば、今日とは違う組み合わせがその上に乗ります。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-4",
+          "text": "一日が変わると、何が前に出るかが改めて決まります。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-5",
+          "text": "この重なりは、今日一日だけ成り立ちます。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "hour"
+        }
+      ]
+    },
+    "biorhythm": {
+      "base": [
+        {
+          "id": "d-only-bi-1",
+          "text": "三つの曲線は、毎日少しずつ違う高さを通ります。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-2",
+          "text": "体が同じでも、昨日と今日では上向いている部分が違います。",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-3",
+          "text": "明日になると、曲線が今とは別の区間へ移ります。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-4",
+          "text": "一日が過ぎると、心と体の距離もまた少し変わります。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-5",
+          "text": "この高さは、今日一日だけ保たれます。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "biorhythm"
+        }
+      ]
+    },
+    "distance": {
+      "base": [
+        {
+          "id": "d-only-di-1",
+          "text": "二人の距離の幅は、日ごとに測り直されます。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-2",
+          "text": "関係は同じでも、昨日と今日では届き方の感覚が違います。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-3",
+          "text": "明日は今日より少し狭まるか、広がっているはずです。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-4",
+          "text": "一日が過ぎると、お互いの立ち位置がまた少し動きます。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-5",
+          "text": "この幅は、今日測った値です。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "distance"
+        }
+      ]
+    },
+    "recent": {
+      "base": [
+        {
+          "id": "d-only-re-1",
+          "text": "比べる基準が、一日ごとに一つずつずれます。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-2",
+          "text": "昨日までと今日までとでは、数え方が違います。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-3",
+          "text": "明日になれば、今日が先週のほうに入ります。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-4",
+          "text": "一日が増えるたびに、比べる対象が変わります。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-5",
+          "text": "この比較は、今朝だけ成り立ちます。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "recent"
+        }
+      ]
+    },
+    "context": {
+      "base": [
+        {
+          "id": "d-only-co-1",
+          "text": "今日選んだ状況と今日の日付が重なって初めて出る結果です。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-2",
+          "text": "同じ状況を選んでも、日が変われば別の答えになります。",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-3",
+          "text": "明日同じ場所に立っても、見えてくるものは変わります。",
+          "tags": [
+            "openness"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-4",
+          "text": "一日が過ぎると、この組み合わせは二度と作れません。",
+          "tags": [
+            "decision"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-5",
+          "text": "この組み合わせは、今日一度だけそろいます。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "context"
+        }
+      ]
+    },
+    "combo": {
+      "base": [
+        {
+          "id": "d-only-cb-1",
+          "text": "同じ人たちが集まっても、日付によって相性の読み方は変わります。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-2",
+          "text": "メンバーが同じでも、明日もう一度集まれば結果は新しく出ます。",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-3",
+          "text": "明日はこの組み合わせを、また違う目で見ることになります。",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-4",
+          "text": "一日が過ぎると、誰が中心に来るかが変わります。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-5",
+          "text": "この並び方は、今日のこの集まりだけで出てきます。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "combo"
+        }
+      ]
+    }
+  },
+  "recent": {
+    "rising": [
+      {
+        "id": "d-rec-up-1",
+        "text": "今日の運勢スコアは、直前の1週間の平均より高いです。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-2",
+        "text": "直前の1週間の平均と比べると、今日のスコアは高いです。",
+        "tags": [
+          "openness"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-3",
+        "text": "運勢を計算してみると、今日のスコアは直前の1週間の平均より高めです。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-4",
+        "text": "同じ条件で直前の1週間の運勢を計算しました。今日のスコアはその平均より高いです。",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-5",
+        "text": "比べたのは、今日のスコアと直前の1週間の平均です。今日のスコアのほうが高く出ました。",
+        "tags": [
+          "closure"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-6",
+        "text": "平均は直前の1週間の運勢スコアで計算します。今日のスコアはそれより高いです。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-7",
+        "text": "今回の比較では、直前の1週間の平均より高く出ました。今日のスコアだけで物事の成功が決まるわけではありません。",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-up-8",
+        "text": "準備できていることがあれば、短く試してみましょう。今日の運勢は直前の1週間の平均より高く出ました。",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-9",
+        "text": "新しくやることは、必要な準備から確かめましょう。直前の1週間の平均より、今日の運勢スコアは高いです。",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-10",
+        "text": "ずっとスコアが上がり続けているという意味ではありません。今日のスコアが直前の1週間の平均より高いという意味です。",
+        "tags": [
+          "decision"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-11",
+        "text": "毎日のスコアを順番に比べた結果ではありません。今日のスコアと直前の1週間の平均を比べると高いです。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-up-12",
+        "text": "結果は直前の1週間の平均より高く出ました。実際にできることから決めてみましょう。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-up-13",
+        "text": "先延ばしにしていたことがあれば、必要な時間を確かめましょう。今日の運勢スコアは直前の1週間の平均より高いです。",
+        "tags": [
+          "timing"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-14",
+        "text": "始めることを決めたなら、準備が整っているか確かめましょう。今日のスコアは直前の1週間の平均より高く出ました。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      }
+    ],
+    "steady": [
+      {
+        "id": "d-rec-mid-1",
+        "text": "今日の運勢スコアは、直前の1週間の平均と近いです。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-2",
+        "text": "直前の1週間の平均と比べると、今日のスコアの差は小さいです。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-3",
+        "text": "運勢を計算してみると、直前の1週間の平均と近く出ました。",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-4",
+        "text": "同じ条件で直前の1週間の運勢を計算しました。今日のスコアはその平均と近いです。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-5",
+        "text": "比べたのは、今日のスコアと直前の1週間の平均です。二つの値の差は大きくありません。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-6",
+        "text": "平均は直前の1週間の運勢スコアで計算します。今日のスコアはそれと近いです。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-mid-7",
+        "text": "今回の比較では、直前の1週間の平均と近く出ました。毎日同じスコアだったという意味ではありません。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-8",
+        "text": "予定していることがあれば、準備する内容を確かめましょう。今日の運勢は直前の1週間の平均と近く出ました。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-9",
+        "text": "新しく引き受けることは、使える時間を確かめましょう。直前の1週間の平均と今日の運勢スコアは近いです。",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-10",
+        "text": "ずっと同じスコアだったという意味ではありません。今日のスコアが直前の1週間の平均と近いという意味です。",
+        "tags": [
+          "closure"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-11",
+        "text": "毎日のスコアを順番に比べた結果ではありません。今日のスコアと直前の1週間の平均の差は小さいです。",
+        "tags": [
+          "distance"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-mid-12",
+        "text": "結果は直前の1週間の平均と近く出ました。やることは実際の予定に合わせて決めましょう。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-mid-13",
+        "text": "仕上げることがあれば、抜けている内容を確かめましょう。今日の運勢スコアは直前の1週間の平均と近いです。",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-14",
+        "text": "進めていることは、次の順番を決めてみましょう。今日のスコアは直前の1週間の平均と近く出ました。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      }
+    ],
+    "falling": [
+      {
+        "id": "d-rec-down-1",
+        "text": "今日の運勢スコアは、直前の1週間の平均より低いです。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-2",
+        "text": "直前の1週間の平均と比べると、今日のスコアは低いです。",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-3",
+        "text": "運勢を計算してみると、今日のスコアは直前の1週間の平均より低めです。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-4",
+        "text": "同じ条件で直前の1週間の運勢を計算しました。今日のスコアはその平均より低いです。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-5",
+        "text": "比べたのは、今日のスコアと直前の1週間の平均です。今日のスコアのほうが低く出ました。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-6",
+        "text": "平均は直前の1週間の運勢スコアで計算します。今日のスコアはそれより低いです。",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-down-7",
+        "text": "今回の比較では、直前の1週間の平均より低く出ました。うまくいかないと決まっているわけではありません。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-8",
+        "text": "負担に感じるなら、必要な助けをお願いしてみましょう。今日の運勢は直前の1週間の平均より低く出ました。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-9",
+        "text": "新しく引き受けることは、準備に使える時間を確かめましょう。直前の1週間の平均より、今日の運勢スコアは低いです。",
+        "tags": [
+          "distance"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-10",
+        "text": "ずっとスコアが下がり続けているという意味ではありません。今日のスコアが直前の1週間の平均より低いという意味です。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-11",
+        "text": "毎日のスコアを順番に比べた結果ではありません。今日のスコアと直前の1週間の平均を比べると低いです。",
+        "tags": [
+          "decision"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-down-12",
+        "text": "結果は直前の1週間の平均より低く出ました。大切な決定は、必要な情報を確かめてから下しましょう。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-down-13",
+        "text": "先延ばしにしても良いことと、急ぎのことを分けてみましょう。今日の運勢スコアは直前の1週間の平均より低いです。",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-14",
+        "text": "予定が厳しいなら、調整できることを探しましょう。今日のスコアは直前の1週間の平均より低く出ました。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      }
+    ]
+  },
+  "tomorrow": {
+    "wood": [
+      {
+        "id": "d-tmr-wood-1",
+        "text": "明日新しくやってみたいことを選びましょう。",
+        "tags": [
+          "openness"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-wood-2",
+        "text": "始めることに必要な持ち物や準備を確かめましょう。",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-wood-3",
+        "text": "先延ばしにしていたことがあれば、明日できそうな部分を決めましょう。",
+        "tags": [
+          "curiosity"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-wood-4",
+        "text": "気になっていることを短く試せる方法を探してみましょう。",
+        "tags": [
+          "openness"
+        ],
+        "reason": "element"
+      }
+    ],
+    "fire": [
+      {
+        "id": "d-tmr-fire-1",
+        "text": "明日、先に連絡したい人がいるか考えてみましょう。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-fire-2",
+        "text": "一緒にやることがあれば、都合の良い時間を聞いてみましょう。",
+        "tags": [
+          "connection"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-fire-3",
+        "text": "伝えたいことを短くまとめてみましょう。",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-fire-4",
+        "text": "提案することがあれば、必要な内容を準備しましょう。",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "element"
+      }
+    ],
+    "earth": [
+      {
+        "id": "d-tmr-earth-1",
+        "text": "明日続けてやることを、順番に書いてみましょう。",
+        "tags": [
+          "closure"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-earth-2",
+        "text": "進めていることで、抜けている準備がないか確かめましょう。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-earth-3",
+        "text": "仕上げることに必要な時間を、余裕をもって決めましょう。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-earth-4",
+        "text": "新しいことを足す前に、進めていることを仕上げましょう。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "element"
+      }
+    ],
+    "metal": [
+      {
+        "id": "d-tmr-metal-1",
+        "text": "明日仕上げられそうなことから選びましょう。",
+        "tags": [
+          "closure"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-metal-2",
+        "text": "必要なものと、もう使わないものを分けてみましょう。",
+        "tags": [
+          "decision"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-metal-3",
+        "text": "やることが多いなら、後回しにしても良いことを分けましょう。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-metal-4",
+        "text": "一緒に進めることで、自分の担当範囲を確かめましょう。",
+        "tags": [
+          "decision"
+        ],
+        "reason": "element"
+      }
+    ],
+    "water": [
+      {
+        "id": "d-tmr-water-1",
+        "text": "明日の予定を決める前に、少し考える時間を取りましょう。",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-water-2",
+        "text": "気にかかることがあるなら、その理由を書いてみましょう。",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-water-3",
+        "text": "すぐ決めにくいときは、もう少し確かめることを決めましょう。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-water-4",
+        "text": "言えていないことがあるなら、伝えたい内容を書いてみましょう。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "element"
+      }
+    ]
+  }
+}

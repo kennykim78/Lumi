@@ -1,0 +1,1250 @@
+[
+  {
+    "id": "c_bestMatch_pos_01",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんが今回の集まりの相性1位です。向かい合って座り、話してみてください。"
+  },
+  {
+    "id": "c_bestMatch_pos_02",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんが今回の集まりの相性1位です。お互いにまずあいさつしてみてください。"
+  },
+  {
+    "id": "c_bestMatch_pos_03",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは、一緒にやってみたいことを話してみてください。二人とも好きなことを見つけてみてください。"
+  },
+  {
+    "id": "c_bestMatch_pos_04",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんが今回の集まりの相性1位です。一人ずつ交代で話してみてください。"
+  },
+  {
+    "id": "c_bestMatch_pos_05",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは気軽に話してみてください。共有したい話を素直に伝えてみてください。"
+  },
+  {
+    "id": "c_bestMatch_pos_06",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんは{B}さんに、助けが必要なことはないか聞いてみてください。お互いに助け合えることを見つけてみてください。"
+  },
+  {
+    "id": "c_bestMatch_pos_07",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは、最近楽しかったことをシェアしてみてください。相手の話も最後まで聞いてくださいね。"
+  },
+  {
+    "id": "c_bestMatch_pos_08",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは{B}さんに、最近好きなことを聞いてみてください。二人の共通点を見つけてみてください。"
+  },
+  {
+    "id": "c_bestMatch_pos_09",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは、望んでいることを言葉で伝えてください。相手の気持ちが気になるときは直接聞いてみてください。"
+  },
+  {
+    "id": "c_seating_pos_01",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは向かい合って座ってみてください。お互いに話したいテーマを選んでみてください。"
+  },
+  {
+    "id": "c_seating_pos_02",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんの隣に{B}さんが座ってみてください。他の人にも一緒に話そうと誘ってみてください。"
+  },
+  {
+    "id": "c_seating_pos_03",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんの近くに座ってみてください。二人に一緒に話そうと誘ってみてください。"
+  },
+  {
+    "id": "c_seating_pos_04",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは真ん中の席に座ってみてください。両隣の人にもまずあいさつしてみてください。"
+  },
+  {
+    "id": "c_seating_pos_05",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは並んで座ってみてください。お互いに話す時間をつくってみてください。"
+  },
+  {
+    "id": "c_seating_pos_06",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんの左側に{B}さんが座ってみてください。二人にとって居心地のいい席か先に確認してくださいね。"
+  },
+  {
+    "id": "c_seating_pos_07",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "窓側の席があれば、{A}さんと{B}さんが座ってみてください。別の席のほうが快適なら替えても大丈夫です。"
+  },
+  {
+    "id": "c_seating_pos_08",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは、お互いの顔が見えるように座ってみてください。楽な姿勢で話してみてください。"
+  },
+  {
+    "id": "c_whoPays_pos_01",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは、費用をどうやって分けるか一緒に決めてみてください。"
+  },
+  {
+    "id": "c_whoPays_pos_02",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんを会計係に選びました。{B}さんと費用をどうやって分けるか話し合ってみてください。"
+  },
+  {
+    "id": "c_whoPays_pos_03",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんを会計係に選びました。{B}さんは一緒に払う金額を確認してくださいね。"
+  },
+  {
+    "id": "c_whoPays_pos_04",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんを会計係に選びました。{B}さんは精算する金額を一緒に確認してくださいね。"
+  },
+  {
+    "id": "c_whoPays_pos_05",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんを会計係に選びました。{B}さんと無理のない金額を先に決めてみてください。"
+  },
+  {
+    "id": "c_whoPays_pos_06",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんを会計係に選びました。{B}さんと費用を割り勘にしても大丈夫です。"
+  },
+  {
+    "id": "c_whoPays_pos_07",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんを会計係に選びました。{B}さんと半分ずつ払うか話し合ってみてください。"
+  },
+  {
+    "id": "c_whoPays_pos_08",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが先に次の集まりを提案してみてください。{B}さんは場所を予約してみてください。"
+  },
+  {
+    "id": "c_mvp_pos_01",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。一緒に話すテーマを選んでみてください。"
+  },
+  {
+    "id": "c_mvp_pos_02",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。他の人にまずあいさつしてみてください。"
+  },
+  {
+    "id": "c_mvp_pos_03",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんは他の人との相性スコアの合計が最も高いです。今回の集まりのMVPに選ばれました。"
+  },
+  {
+    "id": "c_mvp_pos_04",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。みんなに一緒に話そうと提案してみてください。"
+  },
+  {
+    "id": "c_mvp_pos_05",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。他の人の近況を聞いてみてください。"
+  },
+  {
+    "id": "c_mvp_pos_06",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。お互いに初対面の人たちを紹介してくださいね。"
+  },
+  {
+    "id": "c_mvp_pos_07",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。無理のない範囲で会話に参加してみてください。"
+  },
+  {
+    "id": "c_mvp_pos_08",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんは一緒に話すテーマを一つ提案してみてください。"
+  },
+  {
+    "id": "c_game_pos_01",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが最初のゲームを始めてみてください。みんなが知っている簡単なゲームを選んでみてください。"
+  },
+  {
+    "id": "c_game_pos_02",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんはよかったらゲームの進行役をやってみてください。始める前にルールを説明してくださいね。"
+  },
+  {
+    "id": "c_game_pos_03",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんがゲームの進行役をやってみてください。ゲームのルールは参加する人たちと一緒に決めてくださいね。"
+  },
+  {
+    "id": "c_game_pos_04",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんをゲーム開始係に選びました。みんなにどんなゲームをするか聞いてみてください。"
+  },
+  {
+    "id": "c_game_pos_05",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが最初のゲームを提案してみてください。参加したい人たちと始めてみてください。"
+  },
+  {
+    "id": "c_game_pos_06",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんがルーレットゲームの進行役をやってみてください。始める前にルールを一緒に確認してくださいね。"
+  },
+  {
+    "id": "c_game_pos_07",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが先に質問してみてください。他の人たちも会話に参加できるように手助けしてくださいね。"
+  },
+  {
+    "id": "c_game_pos_08",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが一緒にやるゲームを一つ選んでみてください。他の人に参加したいか聞いてみてください。"
+  },
+  {
+    "id": "c_leader_pos_01",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりの進行役をやってみてください。次の場所はみんなの意見を聞いて決めてくださいね。"
+  },
+  {
+    "id": "c_leader_pos_02",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが集まりの進行役をやってみてください。移動するときはみんなに集合場所を伝えてくださいね。"
+  },
+  {
+    "id": "c_leader_pos_03",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりの進行役をやってみてください。次に何をするか一緒に話し合ってくださいね。"
+  },
+  {
+    "id": "c_leader_pos_04",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりの進行役をやってみてください。意見が違うときは一人ずつ順番に聞いてくださいね。"
+  },
+  {
+    "id": "c_leader_pos_05",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが集まりの進行役をやってみてください。決めた順番をみんなに伝えてくださいね。"
+  },
+  {
+    "id": "c_leader_pos_06",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "決めにくいときは{A}さんが意見をまとめてみてください。みんながいいと思っているか確認してくださいね。"
+  },
+  {
+    "id": "c_leader_pos_07",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが集まりの進行役をやってみてください。まだ意見を言っていない人にも聞いてみてください。"
+  },
+  {
+    "id": "c_leader_pos_08",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが次の場所を提案してみてください。移動時間も一緒に決めてくださいね。"
+  },
+  {
+    "id": "c_villain_spicy_01",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんはお茶目な悪役（ヴィラン）をやってみてください。{B}さんと笑える悪役のあいさつを作ってみてください。やりたくない場合はスキップしても大丈夫です。"
+  },
+  {
+    "id": "c_villain_spicy_02",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんはお茶目な悪役（ヴィラン）をやってみてください。{B}さんとからかいすぎない短い寸劇をしてみてください。やりたくない場合はスキップしても大丈夫です。"
+  },
+  {
+    "id": "c_villain_spicy_03",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんはお茶目な悪役（ヴィラン）をやってみてください。{B}さんと突拍子もない悪役計画を一つ考えてみてください。やりたくない場合はスキップしても大丈夫です。"
+  },
+  {
+    "id": "c_villain_spicy_04",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんと{B}さんはお茶目な悪役（ヴィラン）をやってみてください。お互いにやりたいときだけ短い悪役の寸劇をしてみてください。"
+  },
+  {
+    "id": "c_villain_spicy_05",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんはお茶目な悪役（ヴィラン）をやってみてください。{B}さんと笑える悪役の決めぜりふを作ってみてください。やりたくない場合はスキップしても大丈夫です。"
+  },
+  {
+    "id": "c_villain_spicy_06",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんはお茶目な悪役（ヴィラン）をやってみてください。{B}さんと悪役のセリフをひとことずつ掛け合ってみてください。やりたくない場合はスキップしても大丈夫です。"
+  },
+  {
+    "id": "c_villain_spicy_07",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんはお茶目な悪役（ヴィラン）をやってみてください。{B}さんと悪役がいいことをする話を考えてみてください。やりたくない場合はスキップしても大丈夫です。"
+  },
+  {
+    "id": "c_villain_spicy_08",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんはお茶目な悪役（ヴィラン）をやってみてください。{B}さんと二人ともやりたいときだけ寸劇をしてみてください。"
+  },
+  {
+    "id": "c_moodMaker_pos_01",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりを盛り上げる役割をやってみてください。一緒に話すテーマを一つ選んでみてください。"
+  },
+  {
+    "id": "c_moodMaker_pos_02",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりを盛り上げる役割をやってみてください。みんなに一緒にやりたいことを聞いてみてください。"
+  },
+  {
+    "id": "c_moodMaker_pos_03",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりを盛り上げる役割をやってみてください。最近おもしろかったことを話してみてください。"
+  },
+  {
+    "id": "c_moodMaker_pos_04",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは他の人にまず声をかけてみてください。"
+  },
+  {
+    "id": "c_moodMaker_pos_05",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりを盛り上げる役割をやってみてください。会話が落ち着いたら新しいテーマを提案してみてください。"
+  },
+  {
+    "id": "c_breaker_pos_01",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが休憩係をやってみてください。みんなに少し休憩するか聞いてみてください。"
+  },
+  {
+    "id": "c_breaker_pos_02",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが休憩係をやってみてください。休みたい人がいないか確認してくださいね。"
+  },
+  {
+    "id": "c_breaker_pos_03",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが休憩係をやってみてください。活動が長引いたら少し休もうと提案してみてください。"
+  },
+  {
+    "id": "c_breaker_pos_04",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが休憩係をやってみてください。水や飲み物が必要か聞いてみてください。"
+  },
+  {
+    "id": "c_breaker_pos_05",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが休憩係をやってみてください。次の活動の前に少し休憩するか聞いてみてください。"
+  },
+  {
+    "id": "c_bestMatch_pos_10",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんが今回の集まりの相性1位です。お互いの近況から聞いてみてください。"
+  },
+  {
+    "id": "c_bestMatch_pos_11",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが先に話を切り出してみてください。{B}さんがその話を最後まで聞いてあげるとよいです。"
+  },
+  {
+    "id": "c_seating_pos_09",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは同じテーブルに座ってみてください。お互いに話したいことを聞いてみてください。"
+  },
+  {
+    "id": "c_seating_pos_10",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは隣の席に座ってみてください。同席している人にも声をかけてみてください。"
+  },
+  {
+    "id": "c_whoPays_pos_09",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは各自が払う金額を一緒に決めてみてください。"
+  },
+  {
+    "id": "c_whoPays_pos_10",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは支払い方法を一緒に決めてみてください。{B}さんは次の集まりの場所を調べてみてください。"
+  },
+  {
+    "id": "c_mvp_pos_09",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。他の人の話も聞いてくださいね。"
+  },
+  {
+    "id": "c_mvp_pos_10",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。お互いの名前を紹介する時間を提案してみてください。"
+  },
+  {
+    "id": "c_game_pos_09",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは先に話すテーマを提案してみてください。他の人に軽い質問をしてみてください。"
+  },
+  {
+    "id": "c_game_pos_10",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "会話が途切れたら{A}さんが新しい質問をしてみてください。みんなが気軽に答えられる質問を選んでくださいね。"
+  },
+  {
+    "id": "c_leader_pos_09",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは次の集まりの日程を聞いてみてください。参加する人たちが集まれる日を一緒に探してみてください。"
+  },
+  {
+    "id": "c_moodMaker_pos_06",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが他の人にまずあいさつしてみてください。お互いの近況を聞いてみるのもいいですよ。"
+  },
+  {
+    "id": "c_moodMaker_pos_07",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが他の人にまず笑顔であいさつしてみてください。気軽に話せるように手助けしてくださいね。"
+  },
+  {
+    "id": "c_moodMaker_pos_08",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは会話が減ったら新しいテーマを提案してみてください。他の人に意見を聞いてみてください。"
+  },
+  {
+    "id": "c_breaker_pos_06",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが休憩係をやってみてください。みんなが自分のペースで参加できるように手助けしてくださいね。"
+  },
+  {
+    "id": "c_breaker_pos_07",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが休憩係をやってみてください。少し休んでから続けるか一緒に決めてみてください。"
+  },
+  {
+    "id": "c_breaker_pos_08",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが休憩係をやってみてください。休みたい人が気兼ねなく言えるように手助けしてくださいね。"
+  },
+  {
+    "id": "c_missionPair_pos_01",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは、お互いの第一印象でよかった点を言ってみてください。一つずつだけでもいいですよ。"
+  },
+  {
+    "id": "c_missionPair_pos_02",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは、お互いに感謝していたことをシェアしてみてください。一つずつ短く話してみてください。"
+  },
+  {
+    "id": "c_missionPair_pos_03",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが{B}さんに気になることを一つ聞いてみてください。{B}さんは答えたくなければスキップしても大丈夫です。"
+  },
+  {
+    "id": "c_missionPair_pos_04",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんが一緒に乾杯するときに言う言葉を決めてみてください。短いあいさつ一文ならいいですよ。"
+  },
+  {
+    "id": "c_missionPair_spicy_01",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんが{B}さんにおもしろい乾杯のあいさつを提案してみてください。{B}さんもよければ、それぞれ自分の飲み物で乾杯してみてください。"
+  },
+  {
+    "id": "c_missionPair_spicy_02",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんと{B}さんは、よかったら3秒間のにらめっこをしてみてください。先に笑った人が写真を撮るときのポーズを提案してみてください。"
+  },
+  {
+    "id": "c_missionPair_spicy_03",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんが{B}さんに、相手が気に入りそうなニックネームを提案してみてください。{B}さんが気に入ったときだけ呼んでくださいね。"
+  },
+  {
+    "id": "c_missionRole_pos_01",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集合写真の撮影係をやってみてください。写真に入りたい人たちと一緒に撮ってみてください。"
+  },
+  {
+    "id": "c_missionRole_pos_02",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが時間確認係をやってみてください。話が長くなったら別のテーマに変えるか聞いてみてください。"
+  },
+  {
+    "id": "c_missionRole_pos_03",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが初めて来た人を迎える役割をやってみてください。まずあいさつして名前を聞いてみてください。"
+  },
+  {
+    "id": "c_missionRole_pos_04",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが集まりの記録係をやってみてください。みんなで覚えておきたい言葉を一文書き留めてみてください。"
+  },
+  {
+    "id": "c_missionRole_spicy_01",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんが次に食べるものを一つ提案してみてください。みんながいいと言えば、それに決めてみてください。"
+  },
+  {
+    "id": "c_missionRole_spicy_02",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんは30分間、みんなの名前のあとに「さん」を付けて呼んでみてください。やりたくない場合はスキップしても大丈夫です。"
+  },
+  {
+    "id": "c_missionRole_spicy_03",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}さんが次のゲームでやる軽いルールを提案してみてください。ルールは参加する人みんなが同意したときだけ決めてくださいね。"
+  },
+  {
+    "id": "c_bestMatch_pos_12",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは最近おもしろかったことをシェアしてみてください。お互いにどんな点がおもしろかったかも聞いてみてください。"
+  },
+  {
+    "id": "c_bestMatch_pos_13",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは話したいテーマを選んでみてください。話しづらいテーマはスキップしても大丈夫です。"
+  },
+  {
+    "id": "c_bestMatch_pos_14",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんはお互いに話したいことをシェアしてみてください。相手が話すときは最後まで聞いてくださいね。"
+  },
+  {
+    "id": "c_bestMatch_pos_15",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんはお互いに共感できる話をシェアしてみてください。分かりにくい言葉は意味を聞いてみてください。"
+  },
+  {
+    "id": "c_bestMatch_pos_16",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは先に話したいことを話してみてください。{B}さんは聞きながら気になることを聞いてみてください。"
+  },
+  {
+    "id": "c_seating_pos_11",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは隣の席に座ってみてください。一緒に話すテーマを一つ選んでみてください。"
+  },
+  {
+    "id": "c_seating_pos_12",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんの向かいに{B}さんが座ってみてください。お互いにまずあいさつしてみてください。"
+  },
+  {
+    "id": "c_seating_pos_13",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは並んで座ってみてください。隣に座った人にも一緒に話そうと誘ってみてください。"
+  },
+  {
+    "id": "c_seating_pos_14",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんのそばに{B}さんの席を用意してみてください。初めて来た人にも一緒に座ろうと提案してみてください。"
+  },
+  {
+    "id": "c_seating_pos_15",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは同じ側に並んで座ってみてください。他の人の話も順番に聞いてくださいね。"
+  },
+  {
+    "id": "c_seating_pos_16",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは隣の席に座ってみてください。一緒に話したいテーマを聞いてみてください。"
+  },
+  {
+    "id": "c_whoPays_pos_11",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんは最初の会計を担当するか決めてみてください。{B}さんは次のおやつ代を担当するか決めてみてください。"
+  },
+  {
+    "id": "c_whoPays_pos_12",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは費用を分ける方法を話し合ってみてください。負担になる金額なら気軽に言っても大丈夫です。"
+  },
+  {
+    "id": "c_whoPays_pos_13",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは食事代を担当するか決めてみてください。{B}さんはコーヒー代を担当するか決めてみてください。"
+  },
+  {
+    "id": "c_whoPays_pos_14",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは支払い方法を一緒に決めてみてください。{B}さんは次の集まりの場所を提案してみてください。"
+  },
+  {
+    "id": "c_whoPays_pos_15",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんを会計係に選びました。{B}さんと各自が払う金額を先に決めてみてください。"
+  },
+  {
+    "id": "c_whoPays_pos_16",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは会計を担当するか決めてみてください。{B}さんは次の集まりの予約を担当するか決めてみてください。"
+  },
+  {
+    "id": "c_mvp_pos_11",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。みんなで話せるテーマを一つ選んでみてください。"
+  },
+  {
+    "id": "c_mvp_pos_12",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。最近おもしろかったことを話してみてください。"
+  },
+  {
+    "id": "c_mvp_pos_13",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。他の人にも意見を聞いてみてください。"
+  },
+  {
+    "id": "c_mvp_pos_14",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんはまだ話していない人にあいさつしてみてください。お互いに紹介する時間をつくってみてください。"
+  },
+  {
+    "id": "c_mvp_pos_15",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。話したいことを気軽にシェアしてみてください。"
+  },
+  {
+    "id": "c_mvp_pos_16",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "相性スコアの合計が最も高い{A}さんがMVPです。みんなに一緒に楽しみたいことを聞いてみてください。"
+  },
+  {
+    "id": "c_game_pos_11",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが最初のゲームを始めてみてください。ゲームのルールを先に説明してくださいね。"
+  },
+  {
+    "id": "c_game_pos_12",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんがゲームでやるおもしろいアクションを提案してみてください。参加する人みんながいいと言えば決めてくださいね。"
+  },
+  {
+    "id": "c_game_pos_13",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは先に話したいテーマを切り出してみてください。他の人にも考えを聞いてみてください。"
+  },
+  {
+    "id": "c_game_pos_14",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "話が静かになったら{A}さんが新しいテーマを提案してみてください。最近楽しかったことを聞いてみるのもいいですよ。"
+  },
+  {
+    "id": "c_game_pos_15",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが先に簡単な質問をしてみてください。他の人の答えも最後まで聞いてくださいね。"
+  },
+  {
+    "id": "c_game_pos_16",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが先に話すテーマを選んでみてください。みんなに話したいことがないか聞いてみてください。"
+  },
+  {
+    "id": "c_leader_pos_10",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが次の場所を提案してみてください。他の人も行きたいか確認してくださいね。"
+  },
+  {
+    "id": "c_leader_pos_11",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "決めにくいときは{A}さんが選択肢を整理してみてください。みんなの意見を聞いて一緒に選んでくださいね。"
+  },
+  {
+    "id": "c_leader_pos_12",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりの進行役をやってみてください。次の順番をみんなに伝えてくださいね。"
+  },
+  {
+    "id": "c_leader_pos_13",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが次の集まりの日程を聞いてみてください。一緒に会える日を探してみてください。"
+  },
+  {
+    "id": "c_leader_pos_14",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんがこれまでに出た意見を整理してみてください。抜けた意見がないかも聞いてみてください。"
+  },
+  {
+    "id": "c_leader_pos_15",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが集まりの進行役をやってみてください。異なる意見も順番に聞いてくださいね。"
+  },
+  {
+    "id": "c_leader_pos_16",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは決めることがあれば他の人の意見を聞いてみてください。聞いた意見をまとめて話してみてください。"
+  },
+  {
+    "id": "c_moodMaker_pos_09",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりを盛り上げる役割をやってみてください。みんなが参加できるゲームを一つ提案してみてください。"
+  },
+  {
+    "id": "c_moodMaker_pos_10",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりを盛り上げる役割をやってみてください。他の人にまず声をかけてみてください。"
+  },
+  {
+    "id": "c_moodMaker_pos_11",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんはみんなで話すテーマを提案してみてください。"
+  },
+  {
+    "id": "c_moodMaker_pos_12",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりを盛り上げる役割をやってみてください。会話が減ったら簡単なゲームを提案してみてください。"
+  },
+  {
+    "id": "c_moodMaker_pos_13",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは口数の少ない人にも意見を聞いてみてください。答えたくなければ待ってあげてくださいね。"
+  },
+  {
+    "id": "c_moodMaker_pos_14",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが先に簡単な質問をしてみてください。他の人の話も最後まで聞いてくださいね。"
+  },
+  {
+    "id": "c_moodMaker_pos_15",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが他の人に笑顔であいさつしてみてください。一緒に話したいテーマも聞いてみてください。"
+  },
+  {
+    "id": "c_moodMaker_pos_16",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは会話が減ったら新しいテーマを切り出してみてください。"
+  },
+  {
+    "id": "c_breaker_pos_09",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが休憩係をやってみてください。活動を続けるか少し休むか聞いてみてください。"
+  },
+  {
+    "id": "c_breaker_pos_10",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが休憩係をやってみてください。みんなに水を飲んで少し休むか聞いてみてください。"
+  },
+  {
+    "id": "c_breaker_pos_11",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが休憩係をやってみてください。休憩時間はみんなの意見を聞いて決めてくださいね。"
+  },
+  {
+    "id": "c_breaker_pos_12",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんは少し休みたい人がいないか聞いてみてください。"
+  },
+  {
+    "id": "c_breaker_pos_13",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんは話が長くなったら少し休むか聞いてみてください。"
+  },
+  {
+    "id": "c_breaker_pos_14",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが休憩係をやってみてください。次の活動を急がなくて大丈夫か聞いてみてください。"
+  },
+  {
+    "id": "c_breaker_pos_15",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが休憩係をやってみてください。休みたい人の意見も聞いてくださいね。"
+  },
+  {
+    "id": "c_breaker_pos_16",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが休憩係をやってみてください。集まりが長引いたら少し休むか聞いてみてください。"
+  },
+  {
+    "id": "c_missionPair_pos_05",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは、それぞれ今日の気分に合う絵文字を選んでみてください。選んだ理由も話してみてください。"
+  },
+  {
+    "id": "c_missionPair_pos_06",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは、一緒に経験したことを一つ話してみてください。二人とも話して大丈夫なことを選んでくださいね。"
+  },
+  {
+    "id": "c_missionPair_pos_07",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが{B}さんのいいところを一つ言ってみてください。どんな点がよかったか具体的に話してくださいね。"
+  },
+  {
+    "id": "c_missionPair_pos_08",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんが集まりで一緒に叫ぶ言葉を作ってみてください。短い一文で決めてみてください。"
+  },
+  {
+    "id": "c_missionPair_pos_09",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんと{B}さんは、次に一緒にやりたいことを話してみてください。一つずつ交代で話してみてください。"
+  },
+  {
+    "id": "c_missionPair_pos_10",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは、今日相手について新しく知ったことを言ってみてください。一つずつだけでもいいですよ。"
+  },
+  {
+    "id": "c_missionPair_pos_11",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが{B}さんに、最近一番楽しいことを聞いてみてください。相手が話したい分だけ聞いてあげてくださいね。"
+  },
+  {
+    "id": "c_missionPair_pos_12",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは、初めて会ったときによかった点を話してみてください。今新しく好きになった点もシェアしてみてください。"
+  },
+  {
+    "id": "c_missionPair_pos_13",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは、次の集まりで一緒にやることを決めてみてください。二人ともやりたいことを選んでくださいね。"
+  },
+  {
+    "id": "c_missionPair_pos_14",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが{B}さんに、感謝していたことを一つ伝えてみてください。どんな助けがありがたかったか教えてあげてくださいね。"
+  },
+  {
+    "id": "c_missionPair_pos_15",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは、相手のいいところを表す言葉を選んでみてください。その言葉を選んだ理由も話してみてください。"
+  },
+  {
+    "id": "c_missionPair_pos_16",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんと{B}さんは、相手が今日一番気に入った瞬間を当ててみてください。答えが合っているかお互いに聞いてみてください。"
+  },
+  {
+    "id": "c_missionRole_pos_05",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが乾杯のあいさつを提案してみてください。集まりを歓迎する短いあいさつでもいいですよ。"
+  },
+  {
+    "id": "c_missionRole_pos_06",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりの写真撮影係をやってみてください。撮る前に写る人に大丈夫か聞いてみてください。"
+  },
+  {
+    "id": "c_missionRole_pos_07",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが一緒にやるゲームを提案してみてください。会話が減ったら簡単なゲームを選んでみてください。"
+  },
+  {
+    "id": "c_missionRole_pos_08",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが一緒に聴く曲を選んでみてください。他の人にも聴きたい曲を聞いてみてください。"
+  },
+  {
+    "id": "c_missionRole_pos_09",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんが集まりの進行役をやってみてください。次に何をするかみんなに伝えてくださいね。"
+  },
+  {
+    "id": "c_missionRole_pos_10",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}さんがまだ話していない人にまず声をかけてみてください。聞くだけでも大丈夫だと伝えてくださいね。"
+  },
+  {
+    "id": "c_missionRole_pos_11",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが時間確認係をやってみてください。一つのテーマが長引いたら別の話をするか聞いてみてください。"
+  },
+  {
+    "id": "c_missionRole_pos_12",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが集まりの記録係をやってみてください。みんなで覚えておきたい言葉を一文書き留めてみてください。"
+  },
+  {
+    "id": "c_missionRole_pos_13",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんがお互いに初対面の人たちを紹介してくださいね。各自が名前を言う時間をつくってくださいね。"
+  },
+  {
+    "id": "c_missionRole_pos_14",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが質問係をやってみてください。会話が途切れたら新しいテーマを一つ提案してみてください。"
+  },
+  {
+    "id": "c_missionRole_pos_15",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが集まりの締めくくりをやってみてください。解散する前にまた会うか聞いてみてください。"
+  },
+  {
+    "id": "c_missionRole_pos_16",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}さんが話す順番を案内してくださいね。話したい人が一人ずつ話せるように手助けしてくださいね。"
+  }
+]

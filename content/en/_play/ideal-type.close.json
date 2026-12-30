@@ -1,0 +1,785 @@
+{
+  "game": "ideal-type",
+  "buckets": {
+    "close-look": {
+      "next": 52,
+      "items": [
+        {
+          "n": 1,
+          "text": "I check the mirror often.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 2,
+          "text": "My eyes disappear when I smile.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 3,
+          "text": "I can't get out of bed in the morning.",
+          "glyph": "bed"
+        },
+        {
+          "n": 4,
+          "text": "My eyes are closed in every photo.",
+          "glyph": "camera"
+        },
+        {
+          "n": 5,
+          "text": "I take 30 selfies and keep just one.",
+          "glyph": "camera"
+        },
+        {
+          "n": 6,
+          "text": "When I like my hair, I'm happy all day.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 7,
+          "text": "I go out with bedhead.",
+          "glyph": "bed"
+        },
+        {
+          "n": 8,
+          "text": "My arms and legs don't work together when I dance.",
+          "glyph": "spark"
+        },
+        {
+          "n": 9,
+          "text": "I get through the week with one hat.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 10,
+          "text": "My closet is full, but I have nothing to wear.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 11,
+          "text": "I have the same clothes in different colors.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 12,
+          "text": "After running 100 meters, I'm walking.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 13,
+          "text": "My cold hands surprise everyone.",
+          "glyph": "hand"
+        },
+        {
+          "n": 14,
+          "text": "My voice is too loud for whispering.",
+          "glyph": "mic"
+        },
+        {
+          "n": 15,
+          "text": "I remember what I forgot after putting on my shoes.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 16,
+          "text": "I wear my clothes inside out and don't notice for ages.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 17,
+          "text": "When I buy new clothes, I try them on again at home.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 18,
+          "text": "I always strike the same pose in photos.",
+          "glyph": "camera"
+        },
+        {
+          "n": 19,
+          "text": "I clap loudly when I laugh.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 20,
+          "text": "I go out with the price tag still on my clothes.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 21,
+          "text": "I go out without drying my freshly washed hair.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 22,
+          "text": "I keep wearing the same comfortable pair of shoes.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 23,
+          "text": "I always carry a mirror in my bag.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 24,
+          "text": "I go to the convenience store in my pajamas.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 25,
+          "text": "I touch my bangs a hundred times a day.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 26,
+          "text": "I'm the only one looking elsewhere in group photos.",
+          "glyph": "camera"
+        },
+        {
+          "n": 27,
+          "text": "When I laugh really hard, no sound comes out.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 28,
+          "text": "I often spill food on my clothes.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 29,
+          "text": "I wear my favorite jacket even when it's hot.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 30,
+          "text": "My finger often ends up in the photos I take.",
+          "glyph": "camera"
+        },
+        {
+          "n": 31,
+          "text": "I always check my reflection in store windows.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 32,
+          "text": "I walk so fast that I'm always out in front alone.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 33,
+          "text": "I keep wearing shorts even when the season changes.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 34,
+          "text": "When I'm happy to see someone, I grab both their hands and shake them.",
+          "glyph": "hand"
+        },
+        {
+          "n": 35,
+          "text": "I never know where to put my hands in photos.",
+          "glyph": "hand"
+        },
+        {
+          "n": 36,
+          "text": "My face gets very serious when I sing.",
+          "glyph": "mic"
+        },
+        {
+          "n": 37,
+          "text": "I rush to get dressed and leave every morning.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 38,
+          "text": "I want to wear matching outfits with my friends.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 39,
+          "text": "One shoulder always gets wet, even with an umbrella.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 40,
+          "text": "Choosing my outfit makes me late.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 41,
+          "text": "I can't bring myself to wear light-colored clothes because I don't want to ruin them.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 42,
+          "text": "I walk very carefully in new shoes.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 43,
+          "text": "I always check the mirror before a photo.",
+          "glyph": "camera"
+        },
+        {
+          "n": 44,
+          "text": "I get onstage first, even without being called.",
+          "glyph": "spark"
+        },
+        {
+          "n": 45,
+          "text": "I talk faster around someone I like.",
+          "glyph": "heart"
+        },
+        {
+          "n": 46,
+          "text": "I cover my face with my hands when I'm shy.",
+          "glyph": "hand"
+        },
+        {
+          "n": 47,
+          "text": "I always ask where my friends bought their clothes.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 48,
+          "text": "I often get toothpaste on my clothes while brushing.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 49,
+          "text": "I look like a different person in a hat.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 50,
+          "text": "When I change my hairstyle, I wait for someone to notice.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 51,
+          "text": "I've often buttoned my shirt one button off.",
+          "glyph": "hanger"
+        }
+      ]
+    },
+    "close-money": {
+      "next": 52,
+      "items": [
+        {
+          "n": 1,
+          "text": "I get quiet the day before my allowance arrives.",
+          "glyph": "coin"
+        },
+        {
+          "n": 2,
+          "text": "I can't resist a sale.",
+          "glyph": "cart"
+        },
+        {
+          "n": 3,
+          "text": "I split costs equally down to the last won.",
+          "glyph": "coin"
+        },
+        {
+          "n": 4,
+          "text": "When I'm in a good mood, I buy everyone everything.",
+          "glyph": "gift"
+        },
+        {
+          "n": 5,
+          "text": "I fill my shopping cart without buying anything.",
+          "glyph": "cart"
+        },
+        {
+          "n": 6,
+          "text": "I order one more thing because I hate paying for delivery.",
+          "glyph": "cart"
+        },
+        {
+          "n": 7,
+          "text": "I always pick up even a single coin.",
+          "glyph": "coin"
+        },
+        {
+          "n": 8,
+          "text": "I start filling my piggy bank, then empty it myself.",
+          "glyph": "coin"
+        },
+        {
+          "n": 9,
+          "text": "I buy two when they offer one more free.",
+          "glyph": "cart"
+        },
+        {
+          "n": 10,
+          "text": "I check the price tag and quietly put it back.",
+          "glyph": "cart"
+        },
+        {
+          "n": 11,
+          "text": "I fill up every stamp on my rewards card.",
+          "glyph": "coin"
+        },
+        {
+          "n": 12,
+          "text": "I don't skimp on gifts for friends.",
+          "glyph": "gift"
+        },
+        {
+          "n": 13,
+          "text": "I spend a week deciding what to buy, and it sells out.",
+          "glyph": "cart"
+        },
+        {
+          "n": 14,
+          "text": "I check receipts carefully.",
+          "glyph": "note"
+        },
+        {
+          "n": 15,
+          "text": "I get in the checkout line, then grab one more thing.",
+          "glyph": "cart"
+        },
+        {
+          "n": 16,
+          "text": "I always forget to use my coupons.",
+          "glyph": "coin"
+        },
+        {
+          "n": 17,
+          "text": "I go to the convenience store for water and come back with a lot.",
+          "glyph": "cart"
+        },
+        {
+          "n": 18,
+          "text": "I can't walk past a prize machine.",
+          "glyph": "coin"
+        },
+        {
+          "n": 19,
+          "text": "I check three stores before buying something.",
+          "glyph": "cart"
+        },
+        {
+          "n": 20,
+          "text": "I send my share of a meal's cost that same day.",
+          "glyph": "coin"
+        },
+        {
+          "n": 21,
+          "text": "I find it hard to ask people to send me money.",
+          "glyph": "coin"
+        },
+        {
+          "n": 22,
+          "text": "I spend ages deciding whether to buy coffee.",
+          "glyph": "cup"
+        },
+        {
+          "n": 23,
+          "text": "I always buy sweet snacks two at a time.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 24,
+          "text": "I can't leave a stationery store empty-handed.",
+          "glyph": "cart"
+        },
+        {
+          "n": 25,
+          "text": "I buy it right away when I hear it's a limited edition.",
+          "glyph": "cart"
+        },
+        {
+          "n": 26,
+          "text": "I track my spending for three days, then stop.",
+          "glyph": "note"
+        },
+        {
+          "n": 27,
+          "text": "I track my spending down to the last won.",
+          "glyph": "note"
+        },
+        {
+          "n": 28,
+          "text": "When I buy clothes, the price is the first thing I tell people.",
+          "glyph": "coin"
+        },
+        {
+          "n": 29,
+          "text": "I spend a whole day choosing a gift.",
+          "glyph": "gift"
+        },
+        {
+          "n": 30,
+          "text": "I choose gifts with pretty wrapping, too.",
+          "glyph": "gift"
+        },
+        {
+          "n": 31,
+          "text": "I start preparing birthday gifts a month ahead.",
+          "glyph": "gift"
+        },
+        {
+          "n": 32,
+          "text": "After giving a gift, I keep asking if they like it.",
+          "glyph": "gift"
+        },
+        {
+          "n": 33,
+          "text": "I often buy snacks for my friends.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 34,
+          "text": "I'm the first to suggest rock, paper, scissors to decide who pays.",
+          "glyph": "coin"
+        },
+        {
+          "n": 35,
+          "text": "When I lose a bet, I quietly pay.",
+          "glyph": "coin"
+        },
+        {
+          "n": 36,
+          "text": "I put coins straight into my piggy bank.",
+          "glyph": "coin"
+        },
+        {
+          "n": 37,
+          "text": "I put my change in whichever pocket is handy.",
+          "glyph": "coin"
+        },
+        {
+          "n": 38,
+          "text": "I say my rewards number out loud.",
+          "glyph": "coin"
+        },
+        {
+          "n": 39,
+          "text": "I'm comfortable asking stores to throw in something extra.",
+          "glyph": "gift"
+        },
+        {
+          "n": 40,
+          "text": "I'm good at finding nice secondhand things.",
+          "glyph": "cart"
+        },
+        {
+          "n": 41,
+          "text": "I feel proud when I sell things I don't use.",
+          "glyph": "cart"
+        },
+        {
+          "n": 42,
+          "text": "I buy lots of souvenirs when I travel.",
+          "glyph": "gift"
+        },
+        {
+          "n": 43,
+          "text": "I read a hundred reviews before buying one thing.",
+          "glyph": "note"
+        },
+        {
+          "n": 44,
+          "text": "I buy things on impulse and worry about it the next day.",
+          "glyph": "cart"
+        },
+        {
+          "n": 45,
+          "text": "I buy only what's on my grocery list.",
+          "glyph": "note"
+        },
+        {
+          "n": 46,
+          "text": "If I want to eat something, I don't check the price.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 47,
+          "text": "I always end up managing the group's money.",
+          "glyph": "note"
+        },
+        {
+          "n": 48,
+          "text": "Packages often pile up outside my door.",
+          "glyph": "cart"
+        },
+        {
+          "n": 49,
+          "text": "I'm always the first to offer to pay.",
+          "glyph": "coin"
+        },
+        {
+          "n": 50,
+          "text": "I can't pass up free samples at the supermarket.",
+          "glyph": "cart"
+        },
+        {
+          "n": 51,
+          "text": "I always spend money the day I say I'll save.",
+          "glyph": "coin"
+        }
+      ]
+    },
+    "close-health": {
+      "next": 52,
+      "items": [
+        {
+          "n": 1,
+          "text": "When I see stairs, I look for an elevator.",
+          "glyph": "stairs"
+        },
+        {
+          "n": 2,
+          "text": "Signing up is as far as I get with exercise.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 3,
+          "text": "I fall asleep three seconds after lying down.",
+          "glyph": "bed"
+        },
+        {
+          "n": 4,
+          "text": "I buy supplements and don't take them.",
+          "glyph": "cup"
+        },
+        {
+          "n": 5,
+          "text": "I drink something sweet instead of water.",
+          "glyph": "cup"
+        },
+        {
+          "n": 6,
+          "text": "I make a noise every time I sit down.",
+          "glyph": "bed"
+        },
+        {
+          "n": 7,
+          "text": "When I walk 10,000 steps, I tell the whole neighborhood.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 8,
+          "text": "I get more wide awake after midnight.",
+          "glyph": "moon"
+        },
+        {
+          "n": 9,
+          "text": "I skip breakfast but make sure I have snacks.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 10,
+          "text": "I get caught picking out the vegetables.",
+          "glyph": "leaf"
+        },
+        {
+          "n": 11,
+          "text": "I start stretching and end up lying down.",
+          "glyph": "bed"
+        },
+        {
+          "n": 12,
+          "text": "I sweat heavily when I eat spicy food.",
+          "glyph": "fire"
+        },
+        {
+          "n": 13,
+          "text": "I get cold easily, so I bring a jacket even in summer.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 14,
+          "text": "My weekend step count is a hundred.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 15,
+          "text": "I go out in sneakers and come back with only snacks.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 16,
+          "text": "I go to work out, take photos, and come home.",
+          "glyph": "camera"
+        },
+        {
+          "n": 17,
+          "text": "When I nap, I sleep until evening.",
+          "glyph": "bed"
+        },
+        {
+          "n": 18,
+          "text": "On days off, I don't get up until lunchtime.",
+          "glyph": "bed"
+        },
+        {
+          "n": 19,
+          "text": "I spend ages on my phone under the covers at night.",
+          "glyph": "moon"
+        },
+        {
+          "n": 20,
+          "text": "Before bed, I think about what I'll eat tomorrow.",
+          "glyph": "moon"
+        },
+        {
+          "n": 21,
+          "text": "Once I start yawning, I don't stop.",
+          "glyph": "bed"
+        },
+        {
+          "n": 22,
+          "text": "I often forget to drink water.",
+          "glyph": "cup"
+        },
+        {
+          "n": 23,
+          "text": "I always have a cup of tea in the morning.",
+          "glyph": "cup"
+        },
+        {
+          "n": 24,
+          "text": "I can fall asleep right after coffee.",
+          "glyph": "cup"
+        },
+        {
+          "n": 25,
+          "text": "I even chew the ice in my drink.",
+          "glyph": "cup"
+        },
+        {
+          "n": 26,
+          "text": "I can't resist snacks when I see them at night.",
+          "glyph": "moon"
+        },
+        {
+          "n": 27,
+          "text": "Eating something sweet quickly cheers me up.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 28,
+          "text": "I always doze off after lunch.",
+          "glyph": "bed"
+        },
+        {
+          "n": 29,
+          "text": "I stop talking when I climb stairs.",
+          "glyph": "stairs"
+        },
+        {
+          "n": 30,
+          "text": "I watch workout videos lying down.",
+          "glyph": "bed"
+        },
+        {
+          "n": 31,
+          "text": "I suggest a walk, then look for somewhere to sit.",
+          "glyph": "stairs"
+        },
+        {
+          "n": 32,
+          "text": "When I go hiking, my first thought is going back down.",
+          "glyph": "leaf"
+        },
+        {
+          "n": 33,
+          "text": "I always walk the distance of one bus stop.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 34,
+          "text": "I buy new running shoes and run only that day.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 35,
+          "text": "When it's hot, I look for ice first.",
+          "glyph": "cup"
+        },
+        {
+          "n": 36,
+          "text": "In winter, I won't get up from the heated floor.",
+          "glyph": "bed"
+        },
+        {
+          "n": 37,
+          "text": "I look for hot soup even in summer.",
+          "glyph": "fire"
+        },
+        {
+          "n": 38,
+          "text": "I wait until my food has cooled completely before eating.",
+          "glyph": "fire"
+        },
+        {
+          "n": 39,
+          "text": "I say it's spicy but keep eating.",
+          "glyph": "fire"
+        },
+        {
+          "n": 40,
+          "text": "I eat very slowly.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 41,
+          "text": "I eat faster than everyone else.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 42,
+          "text": "I work out with friends when they ask.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 43,
+          "text": "I give myself a huge stretch.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 44,
+          "text": "I'm the first to suggest a nighttime walk.",
+          "glyph": "moon"
+        },
+        {
+          "n": 45,
+          "text": "I wake up early even on days off.",
+          "glyph": "bed"
+        },
+        {
+          "n": 46,
+          "text": "I eat more on days I work out.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 47,
+          "text": "When I see grass, I want to lie down.",
+          "glyph": "leaf"
+        },
+        {
+          "n": 48,
+          "text": "I get quiet when someone brings up gym class.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 49,
+          "text": "When I sleep somewhere new, I look for a pillow first.",
+          "glyph": "bed"
+        },
+        {
+          "n": 50,
+          "text": "I eat snacks and still finish my whole meal.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 51,
+          "text": "I take longer walks when flowers bloom.",
+          "glyph": "leaf"
+        }
+      ]
+    }
+  }
+}

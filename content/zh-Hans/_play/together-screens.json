@@ -1,0 +1,365 @@
+{
+  "game": "together-screens",
+  "buckets": {
+    "label": {
+      "next": 52,
+      "items": [
+        {
+          "n": 33,
+          "key": "tie.split",
+          "text": "两人的想法不同"
+        },
+        {
+          "n": 32,
+          "key": "noun.end",
+          "text": "气"
+        },
+        {
+          "n": 29,
+          "key": "vs",
+          "text": "VS"
+        },
+        {
+          "n": 30,
+          "key": "names.honored",
+          "text": "，"
+        },
+        {
+          "n": 34,
+          "key": "names.and.vowel",
+          "text": "{a}和{b}"
+        },
+        {
+          "n": 1,
+          "key": "title",
+          "text": "决定一起做什么"
+        },
+        {
+          "n": 2,
+          "key": "count",
+          "text": "{n}人"
+        },
+        {
+          "n": 3,
+          "key": "start.button",
+          "text": "抽四张牌！"
+        },
+        {
+          "n": 4,
+          "key": "how.button",
+          "text": "查看玩法"
+        },
+        {
+          "n": 5,
+          "key": "how",
+          "text": "玩法说明"
+        },
+        {
+          "n": 6,
+          "key": "how.done",
+          "text": "知道了"
+        },
+        {
+          "n": 7,
+          "key": "kind.do",
+          "text": "要做的事"
+        },
+        {
+          "n": 8,
+          "key": "kind.where",
+          "text": "地点"
+        },
+        {
+          "n": 9,
+          "key": "kind.how",
+          "text": "装扮"
+        },
+        {
+          "n": 10,
+          "key": "kind.what",
+          "text": "行动"
+        },
+        {
+          "n": 11,
+          "key": "veto",
+          "text": "淘汰它！"
+        },
+        {
+          "n": 12,
+          "key": "pick.button",
+          "text": "悄悄投一票！"
+        },
+        {
+          "n": 13,
+          "key": "final.go",
+          "text": "进入决赛！"
+        },
+        {
+          "n": 14,
+          "key": "two",
+          "text": "两票"
+        },
+        {
+          "n": 15,
+          "key": "either",
+          "text": "哪个都可以"
+        },
+        {
+          "n": 16,
+          "key": "votes",
+          "text": "{n}票"
+        },
+        {
+          "n": 17,
+          "key": "roles.button",
+          "text": "来分配角色吧！"
+        },
+        {
+          "n": 18,
+          "key": "promise.button",
+          "text": "查看约定卡片！"
+        },
+        {
+          "n": 19,
+          "key": "promise.small",
+          "text": "我们的约定"
+        },
+        {
+          "n": 20,
+          "key": "role.guide",
+          "text": "向导"
+        },
+        {
+          "n": 21,
+          "key": "role.mood",
+          "text": "氛围担当"
+        },
+        {
+          "n": 22,
+          "key": "role.seats",
+          "text": "占座担当"
+        },
+        {
+          "n": 23,
+          "key": "pair.button",
+          "text": "看看我们的契合度！"
+        },
+        {
+          "n": 24,
+          "key": "sum.title",
+          "text": "结果一览"
+        },
+        {
+          "n": 25,
+          "key": "sum.how",
+          "text": "是怎么定下来的？"
+        },
+        {
+          "n": 26,
+          "key": "sum.turned",
+          "text": "扭转决赛的人"
+        },
+        {
+          "n": 27,
+          "key": "sum.done",
+          "text": "就这样约定！"
+        },
+        {
+          "n": 28,
+          "key": "sum.other",
+          "text": "再决定一件别的事"
+        },
+        {
+          "n": 35,
+          "key": "names.and.consonant",
+          "text": "{a}和{b}"
+        },
+        {
+          "n": 36,
+          "key": "pick.head",
+          "text": "想做的一个，\n不想做的一个！"
+        },
+        {
+          "n": 37,
+          "key": "drop.head",
+          "text": "{card}，淘汰！"
+        },
+        {
+          "n": 38,
+          "key": "drop.double",
+          "text": "{names}，决赛拥有两票！"
+        },
+        {
+          "n": 39,
+          "key": "num.1",
+          "text": "一"
+        },
+        {
+          "n": 40,
+          "key": "num.2",
+          "text": "二"
+        },
+        {
+          "n": 41,
+          "key": "num.3",
+          "text": "三"
+        },
+        {
+          "n": 42,
+          "key": "num.4",
+          "text": "四"
+        },
+        {
+          "n": 43,
+          "key": "num.5",
+          "text": "五"
+        },
+        {
+          "n": 44,
+          "key": "num.6",
+          "text": "六"
+        },
+        {
+          "n": 45,
+          "key": "num.7",
+          "text": "七"
+        },
+        {
+          "n": 46,
+          "key": "num.8",
+          "text": "八"
+        },
+        {
+          "n": 47,
+          "key": "roles.guide",
+          "text": "{name}当向导"
+        },
+        {
+          "n": 48,
+          "key": "roles.mood",
+          "text": "{name}当氛围担当"
+        },
+        {
+          "n": 49,
+          "key": "roles.seats",
+          "text": "契合度最高的两个人"
+        },
+        {
+          "n": 50,
+          "key": "promise.head",
+          "text": "{card}!"
+        },
+        {
+          "n": 51,
+          "key": "sum.two",
+          "text": "{names}的两票"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 29,
+      "items": [
+        {
+          "n": 1,
+          "key": "start.head",
+          "text": "接下来做什么呢？"
+        },
+        {
+          "n": 2,
+          "key": "start.sub",
+          "text": "会把要做的事、地点和行动混在一起抽出来。"
+        },
+        {
+          "n": 3,
+          "key": "how.pick",
+          "text": "悄悄选一张想做的和一张想去掉的。"
+        },
+        {
+          "n": 4,
+          "key": "how.drop",
+          "text": "被投“淘汰它”最多的卡片会被淘汰。"
+        },
+        {
+          "n": 5,
+          "key": "how.final",
+          "text": "剩下的两张进入决赛。"
+        },
+        {
+          "n": 6,
+          "key": "how.double",
+          "text": "如果你的卡片被淘汰了，决赛时可以投两票！"
+        },
+        {
+          "n": 9,
+          "key": "drop.sub",
+          "text": "有{n}人投了淘汰。"
+        },
+        {
+          "n": 11,
+          "key": "final.head",
+          "text": "最后的选择"
+        },
+        {
+          "n": 12,
+          "key": "reveal.turned",
+          "text": "{names}逆转了结果！"
+        },
+        {
+          "n": 13,
+          "key": "reveal.head",
+          "text": "定下来啦！"
+        },
+        {
+          "n": 14,
+          "key": "reveal.pair",
+          "text": "由两个人选出来了！"
+        },
+        {
+          "n": 15,
+          "key": "reveal.wheel",
+          "text": "转盘选出来了！"
+        },
+        {
+          "n": 16,
+          "key": "reveal.noun",
+          "text": "就决定是{card}了。"
+        },
+        {
+          "n": 17,
+          "key": "reveal.said",
+          "text": "就决定是“{card}”了。"
+        },
+        {
+          "n": 18,
+          "key": "tie.head",
+          "text": "正好平票了！"
+        },
+        {
+          "n": 19,
+          "key": "tie.sub",
+          "text": "请契合度最高的两个人来选吧。"
+        },
+        {
+          "n": 20,
+          "key": "roles.head",
+          "text": "角色也分好了！"
+        },
+        {
+          "n": 22,
+          "key": "roles.guide.sub",
+          "text": "请负责找路。"
+        },
+        {
+          "n": 24,
+          "key": "roles.mood.sub",
+          "text": "请负责挑歌。"
+        },
+        {
+          "n": 26,
+          "key": "roles.seats.sub",
+          "text": "请先去占个位子。"
+        }
+      ]
+    }
+  }
+}

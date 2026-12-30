@@ -1,0 +1,2284 @@
+{
+  "game": "together",
+  "buckets": {
+    "now": {
+      "next": 65,
+      "items": [
+        {
+          "n": 1,
+          "text": "Let's take a group photo."
+        },
+        {
+          "n": 2,
+          "text": "Let's all go to the convenience store."
+        },
+        {
+          "n": 3,
+          "text": "Let's take a walk around the neighborhood."
+        },
+        {
+          "n": 4,
+          "text": "Let's each play one favorite song."
+        },
+        {
+          "n": 5,
+          "text": "Let's each show an old photo."
+        },
+        {
+          "n": 6,
+          "text": "Let's draw each other's faces on paper."
+        },
+        {
+          "n": 7,
+          "text": "Let's take turns sharing the funniest thing that happened lately."
+        },
+        {
+          "n": 8,
+          "text": "Let's all stretch for one minute."
+        },
+        {
+          "n": 9,
+          "text": "Let's give each other nicknames."
+        },
+        {
+          "n": 10,
+          "text": "Let's put our phones face down and just talk for 10 minutes."
+        },
+        {
+          "n": 11,
+          "text": "Let's all strike the same pose for a photo."
+        },
+        {
+          "n": 12,
+          "text": "Let's use rock-paper-scissors to choose who's in charge of snacks."
+        },
+        {
+          "n": 13,
+          "text": "Let's play a word chain game for three rounds, starting each word with the last letter of the previous one."
+        },
+        {
+          "n": 14,
+          "text": "Let's compare hand sizes."
+        },
+        {
+          "n": 15,
+          "text": "Let's make up a story about what we can see outside the window."
+        },
+        {
+          "n": 16,
+          "text": "Let's take turns showing a hidden talent."
+        },
+        {
+          "n": 17,
+          "text": "Let's make up a cheer for this group and shout it."
+        },
+        {
+          "n": 18,
+          "text": "Let's close our eyes, count off one minute, and see who gets closest."
+        },
+        {
+          "n": 19,
+          "text": "Let's each suggest a word and make up a short story together using all of them."
+        },
+        {
+          "n": 20,
+          "text": "Let's have one person silently mouth a song while everyone else guesses it."
+        },
+        {
+          "n": 21,
+          "text": "Let's film a short video of everyone doing the same moves."
+        },
+        {
+          "n": 22,
+          "text": "Let's each show and introduce the most unusual thing in our bag."
+        },
+        {
+          "n": 23,
+          "text": "Let's take turns doing impressions and guessing who they are."
+        },
+        {
+          "n": 24,
+          "text": "Let's draw pigs with our eyes closed and choose the best drawing."
+        },
+        {
+          "n": 25,
+          "text": "Let's line up by height without speaking."
+        },
+        {
+          "n": 26,
+          "text": "Let's each show the funniest photo on our phone."
+        },
+        {
+          "n": 27,
+          "text": "Let's talk for one minute while imitating how the person next to us speaks."
+        },
+        {
+          "n": 28,
+          "text": "Let's all look up and name the shapes in the clouds."
+        },
+        {
+          "n": 29,
+          "text": "Let's have one person be a statue while everyone else arranges their pose."
+        },
+        {
+          "n": 30,
+          "text": "Let's trace letters on each other's backs with a finger and guess the letters."
+        },
+        {
+          "n": 31,
+          "text": "Let's talk for 5 minutes without using words borrowed from another language."
+        },
+        {
+          "n": 32,
+          "text": "Let's all make our biggest laughing faces for a photo."
+        },
+        {
+          "n": 33,
+          "text": "Let's have one person hum while everyone else guesses the song."
+        },
+        {
+          "n": 34,
+          "text": "Let's each show our current mood through gestures."
+        },
+        {
+          "n": 35,
+          "text": "Let's take turns adding one sentence to make a strange fairy tale."
+        },
+        {
+          "n": 36,
+          "text": "Let's line up everyone's shoes and take a photo."
+        },
+        {
+          "n": 37,
+          "text": "Let's draw little pictures on each other's nails with a pen."
+        },
+        {
+          "n": 38,
+          "text": "Let's say a word at the same time and see how many of us match."
+        },
+        {
+          "n": 39,
+          "text": "Let's all close our eyes and each name one sound we can hear."
+        },
+        {
+          "n": 40,
+          "text": "Let's each write a three-line poem using our own name."
+        },
+        {
+          "n": 41,
+          "text": "Let's write a three-line poem using the name of the person next to us."
+        },
+        {
+          "n": 42,
+          "text": "Let's take turns showing the facial expression we do best."
+        },
+        {
+          "n": 43,
+          "text": "Let's create our own greeting gesture."
+        },
+        {
+          "n": 44,
+          "text": "Let's face each other and copy each other's movements like a mirror."
+        },
+        {
+          "n": 45,
+          "text": "Let's each report today's news like an anchor."
+        },
+        {
+          "n": 46,
+          "text": "Let's take turns singing one line of a song we all know."
+        },
+        {
+          "n": 47,
+          "text": "Let's each show the oldest photo on our phone."
+        },
+        {
+          "n": 48,
+          "text": "Let's draw the same subject for one minute and compare."
+        },
+        {
+          "n": 49,
+          "text": "Let's talk for 3 minutes without saying a word chosen by one person."
+        },
+        {
+          "n": 50,
+          "text": "Let's each share a favorite word and say why we like it."
+        },
+        {
+          "n": 51,
+          "text": "Let's race to find something red nearby."
+        },
+        {
+          "n": 52,
+          "text": "Let's look at each other's faces and guess how we're feeling."
+        },
+        {
+          "n": 53,
+          "text": "Let's all recreate a cartoon scene and take a photo."
+        },
+        {
+          "n": 54,
+          "text": "Let's take turns in alphabetical order by name making up funny news."
+        },
+        {
+          "n": 55,
+          "text": "Let's close our eyes and identify the voice of the person next to us."
+        },
+        {
+          "n": 56,
+          "text": "Let's each make a short commercial for something in our pocket."
+        },
+        {
+          "n": 57,
+          "text": "Let's choose a topic and rank things together."
+        },
+        {
+          "n": 58,
+          "text": "Let's each tell three things, with one being a lie, and guess the lie."
+        },
+        {
+          "n": 59,
+          "text": "Let's give our group a new name that suits us."
+        },
+        {
+          "n": 60,
+          "text": "Let's keep a conversation going using only song titles."
+        },
+        {
+          "n": 61,
+          "text": "Let's say words at the same time until we come up with the same one."
+        },
+        {
+          "n": 62,
+          "text": "Let's have one person act out an animal while everyone else guesses."
+        },
+        {
+          "n": 63,
+          "text": "Let's each describe our mood like we're forecasting tomorrow's weather."
+        },
+        {
+          "n": 64,
+          "text": "Let's come up with a title for our group photo."
+        }
+      ]
+    },
+    "eat": {
+      "next": 57,
+      "items": [
+        {
+          "n": 1,
+          "text": "Let's go out for spicy rice cakes."
+        },
+        {
+          "n": 2,
+          "text": "Let's each buy a snack and share."
+        },
+        {
+          "n": 3,
+          "text": "Let's go to a restaurant we've never tried."
+        },
+        {
+          "n": 4,
+          "text": "Let's go find fish-shaped pastries or sweet filled pancakes."
+        },
+        {
+          "n": 5,
+          "text": "Let's cook and eat instant noodles together."
+        },
+        {
+          "n": 6,
+          "text": "Let's share a bowl of shaved ice."
+        },
+        {
+          "n": 7,
+          "text": "Let's get snacks at the market."
+        },
+        {
+          "n": 8,
+          "text": "Let's make seaweed rice rolls together."
+        },
+        {
+          "n": 9,
+          "text": "Let's taste snacks blindfolded and guess the flavors."
+        },
+        {
+          "n": 10,
+          "text": "Let's each bring our favorite bread."
+        },
+        {
+          "n": 11,
+          "text": "Let's make rice balls and see whose shapes are best."
+        },
+        {
+          "n": 12,
+          "text": "Let's create a new dish with convenience store ingredients."
+        },
+        {
+          "n": 13,
+          "text": "Let's see who can make the prettiest rolled omelet."
+        },
+        {
+          "n": 14,
+          "text": "Let's eat ice cream while we walk."
+        },
+        {
+          "n": 15,
+          "text": "Let's join the longest line outside a shop."
+        },
+        {
+          "n": 16,
+          "text": "Let's choose drinks that suit each other."
+        },
+        {
+          "n": 17,
+          "text": "Let's all order the same thing one person chooses."
+        },
+        {
+          "n": 18,
+          "text": "Let's pack lunch and go to the park."
+        },
+        {
+          "n": 19,
+          "text": "Let's go out for hot noodles."
+        },
+        {
+          "n": 20,
+          "text": "Let's visit the oldest snack shop in the neighborhood."
+        },
+        {
+          "n": 21,
+          "text": "Let's each order something different and share bites."
+        },
+        {
+          "n": 22,
+          "text": "Let's make savory pancakes and share them."
+        },
+        {
+          "n": 23,
+          "text": "Let's roast and eat sweet potatoes."
+        },
+        {
+          "n": 24,
+          "text": "Let's each make a sandwich however we like."
+        },
+        {
+          "n": 25,
+          "text": "Let's cut up fruit and make skewers."
+        },
+        {
+          "n": 26,
+          "text": "Let's buy the same bread from three bakeries and compare the taste."
+        },
+        {
+          "n": 27,
+          "text": "Let's go out for wood-fired pizza."
+        },
+        {
+          "n": 28,
+          "text": "Let's make dumplings together."
+        },
+        {
+          "n": 29,
+          "text": "Let's close our eyes and guess the drinks."
+        },
+        {
+          "n": 30,
+          "text": "Let's order the food with the most intriguing name."
+        },
+        {
+          "n": 31,
+          "text": "Let's go out for something warm, like porridge or soup."
+        },
+        {
+          "n": 32,
+          "text": "Let's make pancakes and draw pictures on top."
+        },
+        {
+          "n": 33,
+          "text": "Let's each pick a side dish at the market and make mixed rice bowls."
+        },
+        {
+          "n": 34,
+          "text": "Let's each choose a snack, then close our eyes and swap."
+        },
+        {
+          "n": 35,
+          "text": "Let's build a little house out of snacks, then eat it together."
+        },
+        {
+          "n": 36,
+          "text": "Let's try food from a country whose cuisine we've never had."
+        },
+        {
+          "n": 37,
+          "text": "Let's choose a childhood favorite food and go out for it."
+        },
+        {
+          "n": 38,
+          "text": "Let's take our time talking over warm tea and rice cakes."
+        },
+        {
+          "n": 39,
+          "text": "Let's go out for hand-cut noodle soup or hand-torn dough soup."
+        },
+        {
+          "n": 40,
+          "text": "Let's cook a pot of curry and eat together."
+        },
+        {
+          "n": 41,
+          "text": "Let's make fried rice with ingredients we each choose."
+        },
+        {
+          "n": 42,
+          "text": "Let's make toast and add our favorite toppings."
+        },
+        {
+          "n": 43,
+          "text": "Let's buy freshly baked bread from a neighborhood bakery."
+        },
+        {
+          "n": 44,
+          "text": "Let's go to a snack shop for fish cake broth."
+        },
+        {
+          "n": 45,
+          "text": "Let's make fruit punch and share it from a big bowl."
+        },
+        {
+          "n": 46,
+          "text": "Let's each introduce a convenience store snack we recommend."
+        },
+        {
+          "n": 47,
+          "text": "Let's bake cookies and decorate them however we like."
+        },
+        {
+          "n": 48,
+          "text": "Let's order black bean noodles and spicy seafood noodle soup to share."
+        },
+        {
+          "n": 49,
+          "text": "Let's go out for breaded pork cutlets."
+        },
+        {
+          "n": 50,
+          "text": "Let's steam some corn or potatoes to eat."
+        },
+        {
+          "n": 51,
+          "text": "Let's visit a restaurant a friend went to as a child."
+        },
+        {
+          "n": 52,
+          "text": "Let's fill tofu pockets with rice and pack them for lunch."
+        },
+        {
+          "n": 53,
+          "text": "Let's top yogurt with fruit and snacks."
+        },
+        {
+          "n": 54,
+          "text": "Let's melt chocolate and dip fruit in it."
+        },
+        {
+          "n": 55,
+          "text": "Let's visit a new shop in the neighborhood."
+        },
+        {
+          "n": 56,
+          "text": "Let's make kimchi pancakes and potato pancakes and compare them."
+        }
+      ]
+    },
+    "outside": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Let's spread a picnic mat at the park and lie down."
+        },
+        {
+          "n": 2,
+          "text": "Let's go watch the sunset."
+        },
+        {
+          "n": 3,
+          "text": "Let's walk down an alley we've never visited."
+        },
+        {
+          "n": 4,
+          "text": "Let's go for a bike ride."
+        },
+        {
+          "n": 5,
+          "text": "Let's go to a bookstore and choose books for each other."
+        },
+        {
+          "n": 6,
+          "text": "Let's take a four-shot photo strip at a photo booth shop."
+        },
+        {
+          "n": 7,
+          "text": "Let's ride the swings at a playground."
+        },
+        {
+          "n": 8,
+          "text": "Let's take a bus to the end of the route."
+        },
+        {
+          "n": 9,
+          "text": "Let's walk along a river or the beach."
+        },
+        {
+          "n": 10,
+          "text": "Let's climb to the highest spot in the neighborhood."
+        },
+        {
+          "n": 11,
+          "text": "Let's play badminton."
+        },
+        {
+          "n": 12,
+          "text": "Let's buy each other gifts for 1,000 won at a stationery shop."
+        },
+        {
+          "n": 13,
+          "text": "Let's go to an arcade."
+        },
+        {
+          "n": 14,
+          "text": "Let's go to karaoke."
+        },
+        {
+          "n": 15,
+          "text": "Let's go to the movies."
+        },
+        {
+          "n": 16,
+          "text": "Let's go bowling or play table tennis."
+        },
+        {
+          "n": 17,
+          "text": "Let's take a night walk and look for stars."
+        },
+        {
+          "n": 18,
+          "text": "Let's walk and look up the names of flowers and trees."
+        },
+        {
+          "n": 19,
+          "text": "Let's find neighborhood cats and say hello."
+        },
+        {
+          "n": 20,
+          "text": "Let's visit an exhibition or museum."
+        },
+        {
+          "n": 21,
+          "text": "Let's go fly a kite."
+        },
+        {
+          "n": 22,
+          "text": "Let's go to the library and find the thickest book."
+        },
+        {
+          "n": 23,
+          "text": "Let's go to the zoo and find animals that look like each other."
+        },
+        {
+          "n": 24,
+          "text": "Let's collect fallen leaves or pebbles and see who finds the prettiest one."
+        },
+        {
+          "n": 25,
+          "text": "Let's watch things go by from a bridge."
+        },
+        {
+          "n": 26,
+          "text": "Let's walk through an old market from one end to the other."
+        },
+        {
+          "n": 27,
+          "text": "Let's see who can jump rope the longest."
+        },
+        {
+          "n": 28,
+          "text": "Let's blow bubbles and play."
+        },
+        {
+          "n": 29,
+          "text": "Let's build something with snow or sand."
+        },
+        {
+          "n": 30,
+          "text": "Let's find neighborhood murals or funny signs and take photos."
+        },
+        {
+          "n": 31,
+          "text": "Let's ride the subway and get off at a station with a pretty name."
+        },
+        {
+          "n": 32,
+          "text": "Let's visit a botanical garden or a big flower shop."
+        },
+        {
+          "n": 33,
+          "text": "Let's find a street performance to watch."
+        },
+        {
+          "n": 34,
+          "text": "Let's play tag at the park."
+        },
+        {
+          "n": 35,
+          "text": "Let's have a race on a school field."
+        },
+        {
+          "n": 36,
+          "text": "Let's walk down a street with pretty lights in the evening."
+        },
+        {
+          "n": 37,
+          "text": "Let's dip our feet in a nearby mountain stream or creek."
+        },
+        {
+          "n": 38,
+          "text": "Let's browse a flea market."
+        },
+        {
+          "n": 39,
+          "text": "Let's walk a trail around a nearby hill."
+        },
+        {
+          "n": 40,
+          "text": "Let's go roller-skating or sledding."
+        },
+        {
+          "n": 41,
+          "text": "Let's each take a photo of the sky and choose the best one."
+        },
+        {
+          "n": 42,
+          "text": "Let's choose an unfamiliar bus stop name and go there."
+        },
+        {
+          "n": 43,
+          "text": "Let's toss a flying disc back and forth at the park."
+        },
+        {
+          "n": 44,
+          "text": "Let's see who can find a four-leaf clover first."
+        },
+        {
+          "n": 45,
+          "text": "Let's use rock-paper-scissors to choose our direction at every fork in the path."
+        },
+        {
+          "n": 46,
+          "text": "Let's find the oldest tree in the neighborhood."
+        },
+        {
+          "n": 47,
+          "text": "Let's each collect words from signs and put them together into a sentence."
+        },
+        {
+          "n": 48,
+          "text": "Let's try each piece of outdoor exercise equipment."
+        },
+        {
+          "n": 49,
+          "text": "Let's visit the stationery shop and snack shop near a school."
+        },
+        {
+          "n": 50,
+          "text": "Let's play a shuttlecock kicking game on the grass."
+        },
+        {
+          "n": 51,
+          "text": "Let's take a slow walk and look for signs of summer or winter."
+        },
+        {
+          "n": 52,
+          "text": "Let's go sit in a plaza with a fountain."
+        },
+        {
+          "n": 53,
+          "text": "Let's go to a train station and watch the trains arrive."
+        },
+        {
+          "n": 54,
+          "text": "Let's give a friendly look to dogs out for a walk."
+        },
+        {
+          "n": 55,
+          "text": "Let's look at a neighborhood map and choose somewhere we haven't been."
+        },
+        {
+          "n": 56,
+          "text": "Let's play rock-paper-scissors as we move up a staircase."
+        },
+        {
+          "n": 57,
+          "text": "Let's take an early walk to watch the sunrise."
+        },
+        {
+          "n": 58,
+          "text": "Let's find an outdoor music performance."
+        },
+        {
+          "n": 59,
+          "text": "Let's choose flowers for each other at a flower shop."
+        },
+        {
+          "n": 60,
+          "text": "Let's find as many green things as we can within a time limit."
+        }
+      ]
+    },
+    "inside": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Let's play a board game."
+        },
+        {
+          "n": 2,
+          "text": "Let's choose a movie and watch it together."
+        },
+        {
+          "n": 3,
+          "text": "Let's do a puzzle."
+        },
+        {
+          "n": 4,
+          "text": "Let's each play a cartoon theme song we loved as kids."
+        },
+        {
+          "n": 5,
+          "text": "Let's fold paper airplanes and see how far they fly."
+        },
+        {
+          "n": 6,
+          "text": "Let's write short letters to each other."
+        },
+        {
+          "n": 7,
+          "text": "Let's take turns adding to one drawing."
+        },
+        {
+          "n": 8,
+          "text": "Let's darken the room and tell scary stories."
+        },
+        {
+          "n": 9,
+          "text": "Let's each show a favorite video."
+        },
+        {
+          "n": 10,
+          "text": "Let's keep a balloon from touching the floor."
+        },
+        {
+          "n": 11,
+          "text": "Let's play charades."
+        },
+        {
+          "n": 12,
+          "text": "Let's guess words from their first letters."
+        },
+        {
+          "n": 13,
+          "text": "Let's have a palm-pushing contest to see who's strongest."
+        },
+        {
+          "n": 14,
+          "text": "Let's guess objects while blindfolded."
+        },
+        {
+          "n": 15,
+          "text": "Let's stack paper cups as high as we can."
+        },
+        {
+          "n": 16,
+          "text": "Let's build a secret blanket fort."
+        },
+        {
+          "n": 17,
+          "text": "Let's play twenty questions."
+        },
+        {
+          "n": 18,
+          "text": "Let's each spend 3 minutes talking about something we're into lately."
+        },
+        {
+          "n": 19,
+          "text": "Let's draw just part of an object and guess each other's drawings."
+        },
+        {
+          "n": 20,
+          "text": "Let's put on the funniest fashion show using things around the house."
+        },
+        {
+          "n": 21,
+          "text": "Let's play yut, the Korean stick game."
+        },
+        {
+          "n": 22,
+          "text": "Let's have a game of jacks."
+        },
+        {
+          "n": 23,
+          "text": "Let's build a tower of cards."
+        },
+        {
+          "n": 24,
+          "text": "Let's see how many people can stand on a sheet of newspaper."
+        },
+        {
+          "n": 25,
+          "text": "Let's move a small ball by blowing through straws."
+        },
+        {
+          "n": 26,
+          "text": "Let's draw a flag for our group on paper."
+        },
+        {
+          "n": 27,
+          "text": "Let's make a group playlist with one song from each person."
+        },
+        {
+          "n": 28,
+          "text": "Let's make animal shadows with our hands."
+        },
+        {
+          "n": 29,
+          "text": "Let's play telephone by whispering a message around the group."
+        },
+        {
+          "n": 30,
+          "text": "Let's sculpt each other out of clay or dough."
+        },
+        {
+          "n": 31,
+          "text": "Let's toss rolled-up socks into a basket."
+        },
+        {
+          "n": 32,
+          "text": "Let's have one person describe something while the rest draw it."
+        },
+        {
+          "n": 33,
+          "text": "Let's look through a photo album and talk about those times."
+        },
+        {
+          "n": 34,
+          "text": "Let's take turns naming countries."
+        },
+        {
+          "n": 35,
+          "text": "Let's make paper puppets and put on a short play."
+        },
+        {
+          "n": 36,
+          "text": "Let's mute a movie and make up our own dialogue."
+        },
+        {
+          "n": 37,
+          "text": "Let's see who can fold paper shapes the fastest."
+        },
+        {
+          "n": 38,
+          "text": "Let's have a treasure hunt in the room."
+        },
+        {
+          "n": 39,
+          "text": "Let's have a conversation without saying \"yes\" or \"no.\""
+        },
+        {
+          "n": 40,
+          "text": "Let's use cutouts from the same magazines or paper to make a board of our wishes."
+        },
+        {
+          "n": 41,
+          "text": "Let's have one person make snacks as if they're hosting a cooking show."
+        },
+        {
+          "n": 42,
+          "text": "Let's each read a scene from a favorite book or comic."
+        },
+        {
+          "n": 43,
+          "text": "Let's race to write names, animals, and foods."
+        },
+        {
+          "n": 44,
+          "text": "Let's hold our own quiz contest with questions we make up."
+        },
+        {
+          "n": 45,
+          "text": "Let's guess songs from just the beginning."
+        },
+        {
+          "n": 46,
+          "text": "Let's draw mazes on paper for each other to solve."
+        },
+        {
+          "n": 47,
+          "text": "Let's close our eyes and add to a drawing someone started."
+        },
+        {
+          "n": 48,
+          "text": "Let's try cat's cradle together."
+        },
+        {
+          "n": 49,
+          "text": "Let's fold paper tiles and play a tile-flipping game."
+        },
+        {
+          "n": 50,
+          "text": "Let's each draw our day as a four-panel comic."
+        },
+        {
+          "n": 51,
+          "text": "Let's choose a color and gather objects of that color from the room."
+        },
+        {
+          "n": 52,
+          "text": "Let's act out scenes from favorite movies and guess the titles."
+        },
+        {
+          "n": 53,
+          "text": "Let's hold a three-line poem contest and choose the funniest one."
+        },
+        {
+          "n": 54,
+          "text": "Let's play drop the handkerchief."
+        },
+        {
+          "n": 55,
+          "text": "Let's use blocks to build houses that fit a theme."
+        },
+        {
+          "n": 56,
+          "text": "Let's each write down a word, draw one at random, and explain it with a picture."
+        },
+        {
+          "n": 57,
+          "text": "Let's write letters to open in one year."
+        },
+        {
+          "n": 58,
+          "text": "Let's play a fast card game like Halli Galli."
+        },
+        {
+          "n": 59,
+          "text": "Let's watch a video and learn the dance moves together."
+        },
+        {
+          "n": 60,
+          "text": "Let's turn a story we made up into a picture book."
+        }
+      ]
+    },
+    "next-time": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Next time, let's go on a picnic."
+        },
+        {
+          "n": 2,
+          "text": "Next time, let's each bring a dish we made."
+        },
+        {
+          "n": 3,
+          "text": "Next time, let's wear matching colors."
+        },
+        {
+          "n": 4,
+          "text": "Next time, let's meet early in the morning to watch the sunrise."
+        },
+        {
+          "n": 5,
+          "text": "Next time, let's go to an amusement park."
+        },
+        {
+          "n": 6,
+          "text": "Next time, let's watch each other's movie recommendations beforehand and talk about them."
+        },
+        {
+          "n": 7,
+          "text": "Next time, let's hike a nearby mountain."
+        },
+        {
+          "n": 8,
+          "text": "Next time, let's go see the ocean."
+        },
+        {
+          "n": 9,
+          "text": "Next time, let's explore someone's neighborhood."
+        },
+        {
+          "n": 10,
+          "text": "Next time, let's have a sports match."
+        },
+        {
+          "n": 11,
+          "text": "Next time, let's bring childhood photos."
+        },
+        {
+          "n": 12,
+          "text": "Next time, let's exchange gifts worth 1,000 won."
+        },
+        {
+          "n": 13,
+          "text": "Next time, let's learn to cook together."
+        },
+        {
+          "n": 14,
+          "text": "Next time, let's go camping."
+        },
+        {
+          "n": 15,
+          "text": "Next time, let's all read the same book before we meet."
+        },
+        {
+          "n": 16,
+          "text": "Next time, let's go on a long bike ride."
+        },
+        {
+          "n": 17,
+          "text": "Next time, let's meet as soon as it snows."
+        },
+        {
+          "n": 18,
+          "text": "Next time, let's each bring someone new."
+        },
+        {
+          "n": 19,
+          "text": "Next time, let's all meet in pajamas."
+        },
+        {
+          "n": 20,
+          "text": "Next time, let's draw roles at random and stay in them all day."
+        },
+        {
+          "n": 21,
+          "text": "Next time, let's go strawberry or apple picking."
+        },
+        {
+          "n": 22,
+          "text": "Next time, let's go make pottery."
+        },
+        {
+          "n": 23,
+          "text": "Next time, let's all take a train trip together."
+        },
+        {
+          "n": 24,
+          "text": "Next time, let's take turns guiding everyone around our neighborhoods."
+        },
+        {
+          "n": 25,
+          "text": "Next time, let's make kimchi or jam together."
+        },
+        {
+          "n": 26,
+          "text": "Next time, let's go sledding or ice-skating."
+        },
+        {
+          "n": 27,
+          "text": "Next time, let's go watch a baseball or soccer game."
+        },
+        {
+          "n": 28,
+          "text": "Next time, let's go to a small performance."
+        },
+        {
+          "n": 29,
+          "text": "Next time, let's each prepare something for a talent show."
+        },
+        {
+          "n": 30,
+          "text": "Next time, let's meet at night to watch the stars."
+        },
+        {
+          "n": 31,
+          "text": "Next time, let's go see the blossoms."
+        },
+        {
+          "n": 32,
+          "text": "Next time, let's go see the fall leaves."
+        },
+        {
+          "n": 33,
+          "text": "Next time, let's visit places we used to go as kids."
+        },
+        {
+          "n": 34,
+          "text": "Next time, let's bring clothes or accessories we no longer wear and swap them."
+        },
+        {
+          "n": 35,
+          "text": "Next time, let's try each other's hobbies."
+        },
+        {
+          "n": 36,
+          "text": "Next time, let's each wear an accessory in the same color."
+        },
+        {
+          "n": 37,
+          "text": "Next time, let's walk 10,000 steps together."
+        },
+        {
+          "n": 38,
+          "text": "Next time, let's plant little pots together."
+        },
+        {
+          "n": 39,
+          "text": "Next time, let's volunteer together."
+        },
+        {
+          "n": 40,
+          "text": "Next time, let's each bring a game we invented."
+        },
+        {
+          "n": 41,
+          "text": "Next time, let's take a boat to an island."
+        },
+        {
+          "n": 42,
+          "text": "Next time, let's bring prints of today's photos to share."
+        },
+        {
+          "n": 43,
+          "text": "Next time, let's visit restaurants we each recommend."
+        },
+        {
+          "n": 44,
+          "text": "Next time, let's take a bread-making class."
+        },
+        {
+          "n": 45,
+          "text": "Next time, let's follow a secret plan made by one person."
+        },
+        {
+          "n": 46,
+          "text": "Next time, let's meet at the neighborhood library."
+        },
+        {
+          "n": 47,
+          "text": "Next time, let's exchange our favorite books to read."
+        },
+        {
+          "n": 48,
+          "text": "Next time, let's go to an aquarium."
+        },
+        {
+          "n": 49,
+          "text": "Next time, let's go to an observatory where we can see the stars."
+        },
+        {
+          "n": 50,
+          "text": "Next time, let's visit a local festival."
+        },
+        {
+          "n": 51,
+          "text": "Next time, let's hold our own little sports day."
+        },
+        {
+          "n": 52,
+          "text": "Next time, let's go make scented candles or soap."
+        },
+        {
+          "n": 53,
+          "text": "Next time, let's try an escape room."
+        },
+        {
+          "n": 54,
+          "text": "Next time, let's recreate the outfits and poses from an old school uniform photo."
+        },
+        {
+          "n": 55,
+          "text": "Next time, let's visit an early-morning market."
+        },
+        {
+          "n": 56,
+          "text": "Next time, let's explore the areas around each other's schools or workplaces."
+        },
+        {
+          "n": 57,
+          "text": "Next time, let's record video messages to watch in a year."
+        },
+        {
+          "n": 58,
+          "text": "Next time, let's go somewhere we pick with our eyes closed."
+        },
+        {
+          "n": 59,
+          "text": "Next time, let's practice the same song beforehand and sing it together."
+        },
+        {
+          "n": 60,
+          "text": "Next time, let's take a trip that lasts just half a day."
+        }
+      ]
+    },
+    "bet": {
+      "next": 39,
+      "items": [
+        {
+          "n": 1,
+          "text": "The loser of rock-paper-scissors takes out the trash."
+        },
+        {
+          "n": 2,
+          "text": "Let's see who can hold back laughter the longest for one minute."
+        },
+        {
+          "n": 3,
+          "text": "Let's flip a coin to choose the next game."
+        },
+        {
+          "n": 4,
+          "text": "Let's use a staring contest to choose who's washing dishes."
+        },
+        {
+          "n": 5,
+          "text": "Whoever flies a piece of paper the farthest chooses the next song."
+        },
+        {
+          "n": 6,
+          "text": "Let's use standing long jumps to decide the order for choosing seats."
+        },
+        {
+          "n": 7,
+          "text": "Let's see who can hold an \"ah\" sound the longest."
+        },
+        {
+          "n": 8,
+          "text": "Whoever stands on one foot the longest chooses the next game."
+        },
+        {
+          "n": 9,
+          "text": "Let's split into teams by showing palms up or down."
+        },
+        {
+          "n": 10,
+          "text": "Let's draw a ladder game to decide the order for choosing snacks."
+        },
+        {
+          "n": 11,
+          "text": "Let's crown a champion in an attack-and-defend version of rock-paper-scissors."
+        },
+        {
+          "n": 12,
+          "text": "The first person to yawn cleans up."
+        },
+        {
+          "n": 13,
+          "text": "Whoever lasts longest without blinking chooses what to eat first."
+        },
+        {
+          "n": 14,
+          "text": "Whoever moves the fewest beans with chopsticks wipes the table."
+        },
+        {
+          "n": 15,
+          "text": "Whoever flicks a bottle cap closest to the target chooses a seat."
+        },
+        {
+          "n": 16,
+          "text": "Whoever gets stuck in the word chain game fetches water."
+        },
+        {
+          "n": 17,
+          "text": "Let's count upward one person at a time. If two people speak at once, they clean up."
+        },
+        {
+          "n": 18,
+          "text": "Whoever misses the clapping rhythm sings the next song."
+        },
+        {
+          "n": 19,
+          "text": "The last person to raise their hand takes the photo."
+        },
+        {
+          "n": 20,
+          "text": "Whoever rolls the lowest number opens the door."
+        },
+        {
+          "n": 21,
+          "text": "Whoever can't guess an impression seen only from behind does a dance."
+        },
+        {
+          "n": 22,
+          "text": "The team that loses at rolling a ball between their legs tidies up."
+        },
+        {
+          "n": 23,
+          "text": "The loser of the point-and-look game gives three compliments."
+        },
+        {
+          "n": 24,
+          "text": "Whoever makes the most mistakes in a tongue twister makes a cute face."
+        },
+        {
+          "n": 25,
+          "text": "Whoever tosses a shoe closest to the target chooses which way to go."
+        },
+        {
+          "n": 26,
+          "text": "Whoever makes a mistake saying names backward arranges our next get-together date."
+        },
+        {
+          "n": 27,
+          "text": "The last person standing in rock-paper-scissors chooses the next game."
+        },
+        {
+          "n": 28,
+          "text": "Whoever guesses a coin toss wrong does an impression."
+        },
+        {
+          "n": 29,
+          "text": "Whoever can't guess a word from its first letters makes the next puzzle."
+        },
+        {
+          "n": 30,
+          "text": "Anyone who calls out a number at the same time as someone else in the counting game sings a line of a song."
+        },
+        {
+          "n": 31,
+          "text": "Whoever makes a mistake in the count-and-clap game for 3, 6, and 9 gives everyone a compliment."
+        },
+        {
+          "n": 32,
+          "text": "Whoever draws the slip with a star becomes the photographer."
+        },
+        {
+          "n": 33,
+          "text": "Whoever folds the smallest paper airplane becomes the referee."
+        },
+        {
+          "n": 34,
+          "text": "Whoever gets stuck naming countries does a dance."
+        },
+        {
+          "n": 35,
+          "text": "The first person to drop the ball from their spoon cleans up."
+        },
+        {
+          "n": 36,
+          "text": "The team that loses at guessing titles pours the drinks."
+        },
+        {
+          "n": 37,
+          "text": "The arm-wrestling winner chooses a seat first."
+        },
+        {
+          "n": 38,
+          "text": "The first person to burst out laughing chooses our greeting for the next get-together."
+        }
+      ]
+    },
+    "share": {
+      "next": 47,
+      "items": [
+        {
+          "n": 1,
+          "text": "Let's each share the best thing that happened this year."
+        },
+        {
+          "n": 2,
+          "text": "Let's honestly share our first impressions of each other."
+        },
+        {
+          "n": 3,
+          "text": "Let's tell the person next to us one thing we're grateful for."
+        },
+        {
+          "n": 4,
+          "text": "Let's each talk about our biggest interest lately."
+        },
+        {
+          "n": 5,
+          "text": "Let's choose the most memorable day we've had as a group."
+        },
+        {
+          "n": 6,
+          "text": "Let's each leave a line for ourselves to read in a year."
+        },
+        {
+          "n": 7,
+          "text": "Let's invent a movie title starring the person next to us."
+        },
+        {
+          "n": 8,
+          "text": "Let's take turns sharing our childhood dreams."
+        },
+        {
+          "n": 9,
+          "text": "Let's say the words each of us most wants to hear lately."
+        },
+        {
+          "n": 10,
+          "text": "Let's each share one thing we really want to try this year."
+        },
+        {
+          "n": 11,
+          "text": "Let's write down each other's strengths, fold the notes, and give them to each other."
+        },
+        {
+          "n": 12,
+          "text": "Let's share our favorite moments in this group."
+        },
+        {
+          "n": 13,
+          "text": "Let's each recall something we tried for the first time together."
+        },
+        {
+          "n": 14,
+          "text": "Let's each share a funny secret we've kept until now."
+        },
+        {
+          "n": 15,
+          "text": "Let's tell the person next to us one thing we'd like to learn from them."
+        },
+        {
+          "n": 16,
+          "text": "Let's each share something we've done well lately."
+        },
+        {
+          "n": 17,
+          "text": "Let's choose songs we think suit each other."
+        },
+        {
+          "n": 18,
+          "text": "Let's each share how we remember the moment we first became close."
+        },
+        {
+          "n": 19,
+          "text": "Let's share something memorable someone said to us during a hard time."
+        },
+        {
+          "n": 20,
+          "text": "Let's imagine what we'll be doing ten years from now and share it."
+        },
+        {
+          "n": 21,
+          "text": "Let's invent a little award for the person next to us and present it."
+        },
+        {
+          "n": 22,
+          "text": "Let's talk about someone we felt grateful to this week."
+        },
+        {
+          "n": 23,
+          "text": "Let's each introduce our favorite childhood place."
+        },
+        {
+          "n": 24,
+          "text": "Let's each ask one thing we don't yet know about each other."
+        },
+        {
+          "n": 25,
+          "text": "Let's take turns sharing when we feel most at ease."
+        },
+        {
+          "n": 26,
+          "text": "Let's each name a place we'd like to go together someday."
+        },
+        {
+          "n": 27,
+          "text": "Let's describe the person next to us as a color and explain why."
+        },
+        {
+          "n": 28,
+          "text": "Let's share a little thing we felt sorry about but never said."
+        },
+        {
+          "n": 29,
+          "text": "Let's write down what we want to do together before the year ends."
+        },
+        {
+          "n": 30,
+          "text": "Let's each share a good moment from today's get-together."
+        },
+        {
+          "n": 31,
+          "text": "Let's each share something we learned recently."
+        },
+        {
+          "n": 32,
+          "text": "Let's recall a day the person next to us made us laugh."
+        },
+        {
+          "n": 33,
+          "text": "Let's each choose and describe one moment from this year."
+        },
+        {
+          "n": 34,
+          "text": "Let's talk about our most treasured childhood possessions."
+        },
+        {
+          "n": 35,
+          "text": "Let's each share something we'd like encouragement for lately."
+        },
+        {
+          "n": 36,
+          "text": "Let's leave each other a few words of encouragement for next month."
+        },
+        {
+          "n": 37,
+          "text": "Let's share what we'd like to learn and why."
+        },
+        {
+          "n": 38,
+          "text": "Let's talk about our favorite teacher or grown-up."
+        },
+        {
+          "n": 39,
+          "text": "Let's share song lyrics that have stayed with us lately."
+        },
+        {
+          "n": 40,
+          "text": "Let's share good qualities in each other that we didn't notice at first."
+        },
+        {
+          "n": 41,
+          "text": "Let's each choose a shared memory we'd like to experience again."
+        },
+        {
+          "n": 42,
+          "text": "Let's each share a time we were brave recently."
+        },
+        {
+          "n": 43,
+          "text": "Let's tell the person next to us which of their abilities we'd like to borrow."
+        },
+        {
+          "n": 44,
+          "text": "Let's each share what we do when we want to rest."
+        },
+        {
+          "n": 45,
+          "text": "Let's each say one good thing about having this group."
+        },
+        {
+          "n": 46,
+          "text": "Let's share what we'd like to ask ourselves five years from now."
+        }
+      ]
+    },
+    "decided": {
+      "next": 31,
+      "items": [
+        {
+          "n": 1,
+          "text": "It's decided. No backing out now."
+        },
+        {
+          "n": 2,
+          "text": "All right, let's get up now."
+        },
+        {
+          "n": 3,
+          "text": "This is what we'll do this time."
+        },
+        {
+          "n": 4,
+          "text": "It won by one vote. We'll do the other option next time."
+        },
+        {
+          "n": 5,
+          "text": "The votes are tied. The spinner will choose for you."
+        },
+        {
+          "n": 6,
+          "text": "It seems everyone was waiting for this."
+        },
+        {
+          "n": 7,
+          "text": "You've made a plan. Put it on your calendar."
+        },
+        {
+          "n": 8,
+          "text": "Let's see who gets up first."
+        },
+        {
+          "n": 9,
+          "text": "It's decided. Have fun out there."
+        },
+        {
+          "n": 10,
+          "text": "You all chose it together, so it should be fun."
+        },
+        {
+          "n": 11,
+          "text": "Even the person who voted against it will enjoy it most once you start."
+        },
+        {
+          "n": 12,
+          "text": "You have one new plan for today."
+        },
+        {
+          "n": 13,
+          "text": "While we're talking about it, let's set a date."
+        },
+        {
+          "n": 14,
+          "text": "All that's left now is to enjoy it."
+        },
+        {
+          "n": 15,
+          "text": "Save the other finalist for next time."
+        },
+        {
+          "n": 16,
+          "text": "Everyone, clap once and let's start."
+        },
+        {
+          "n": 17,
+          "text": "Be sure to take a photo to remember it."
+        },
+        {
+          "n": 18,
+          "text": "The time for hesitation is over."
+        },
+        {
+          "n": 19,
+          "text": "All right, let's put our shoes on first."
+        },
+        {
+          "n": 20,
+          "text": "Today's activity is settled."
+        },
+        {
+          "n": 21,
+          "text": "Getting started is half the work. Let's try it right now."
+        },
+        {
+          "n": 22,
+          "text": "Let's see who gets ready first."
+        },
+        {
+          "n": 23,
+          "text": "Good choice. Enjoy yourselves."
+        },
+        {
+          "n": 24,
+          "text": "You'll have one more thing to talk about."
+        },
+        {
+          "n": 25,
+          "text": "When you're done, take turns sharing how it went."
+        },
+        {
+          "n": 26,
+          "text": "Ready? Let's head out together."
+        },
+        {
+          "n": 27,
+          "text": "Let's enjoy what we decided to do."
+        },
+        {
+          "n": 28,
+          "text": "We decided together, so let's do it together."
+        },
+        {
+          "n": 29,
+          "text": "Let's try this one this time."
+        },
+        {
+          "n": 30,
+          "text": "Decide together when you'll do it, too."
+        }
+      ]
+    },
+    "where": {
+      "next": 49,
+      "items": [
+        {
+          "n": 1,
+          "text": "Meet by the river"
+        },
+        {
+          "n": 2,
+          "text": "Meet on the park lawn"
+        },
+        {
+          "n": 3,
+          "text": "Meet outside the station"
+        },
+        {
+          "n": 4,
+          "text": "Meet at the neighborhood playground"
+        },
+        {
+          "n": 5,
+          "text": "Meet at the market entrance"
+        },
+        {
+          "n": 6,
+          "text": "Meet outside the library"
+        },
+        {
+          "n": 7,
+          "text": "Meet at the bookstore"
+        },
+        {
+          "n": 8,
+          "text": "Meet at the beach"
+        },
+        {
+          "n": 9,
+          "text": "Meet at the foot of the mountain"
+        },
+        {
+          "n": 10,
+          "text": "Meet on the school field"
+        },
+        {
+          "n": 11,
+          "text": "Meet at a snack shop"
+        },
+        {
+          "n": 12,
+          "text": "Meet outside the bakery"
+        },
+        {
+          "n": 13,
+          "text": "Gather at someone's home"
+        },
+        {
+          "n": 14,
+          "text": "Meet outside the movie theater"
+        },
+        {
+          "n": 15,
+          "text": "Meet at the amusement park entrance"
+        },
+        {
+          "n": 16,
+          "text": "Meet outside the museum"
+        },
+        {
+          "n": 17,
+          "text": "Meet at the bus stop"
+        },
+        {
+          "n": 18,
+          "text": "Meet on a flower-lined path"
+        },
+        {
+          "n": 19,
+          "text": "Meet by the lake"
+        },
+        {
+          "n": 20,
+          "text": "Meet under a big tree"
+        },
+        {
+          "n": 21,
+          "text": "Meet outside the zoo"
+        },
+        {
+          "n": 22,
+          "text": "Gather on the rooftop"
+        },
+        {
+          "n": 23,
+          "text": "Gather in the yard or on the balcony"
+        },
+        {
+          "n": 24,
+          "text": "Meet at the seats outside the convenience store"
+        },
+        {
+          "n": 25,
+          "text": "Meet on a bridge"
+        },
+        {
+          "n": 26,
+          "text": "Meet at the gym"
+        },
+        {
+          "n": 27,
+          "text": "Meet outside the arcade"
+        },
+        {
+          "n": 28,
+          "text": "Meet outside the karaoke place"
+        },
+        {
+          "n": 29,
+          "text": "Meet in a quiet alley"
+        },
+        {
+          "n": 30,
+          "text": "Meet under the train station clock"
+        },
+        {
+          "n": 31,
+          "text": "Meet somewhere with a good view"
+        },
+        {
+          "n": 32,
+          "text": "Meet on a walking path with benches"
+        },
+        {
+          "n": 33,
+          "text": "Meet in a neighborhood we've never visited"
+        },
+        {
+          "n": 34,
+          "text": "Go to where we first met"
+        },
+        {
+          "n": 35,
+          "text": "Meet somewhere snow piles up"
+        },
+        {
+          "n": 36,
+          "text": "Meet under a roof sheltered from the rain"
+        },
+        {
+          "n": 37,
+          "text": "Meet outside the aquarium"
+        },
+        {
+          "n": 38,
+          "text": "Meet outside the stationery shop"
+        },
+        {
+          "n": 39,
+          "text": "Meet by the fountain"
+        },
+        {
+          "n": 40,
+          "text": "Meet at the subway exit"
+        },
+        {
+          "n": 41,
+          "text": "Meet outside the flower shop"
+        },
+        {
+          "n": 42,
+          "text": "Meet at the exhibition entrance"
+        },
+        {
+          "n": 43,
+          "text": "Meet at the school's main gate"
+        },
+        {
+          "n": 44,
+          "text": "Meet at a neighborhood tea shop"
+        },
+        {
+          "n": 45,
+          "text": "Meet at the walking trail entrance"
+        },
+        {
+          "n": 46,
+          "text": "Meet at a comic lounge"
+        },
+        {
+          "n": 47,
+          "text": "Meet outside the ice cream shop"
+        },
+        {
+          "n": 48,
+          "text": "Meet at the start of the bike path"
+        }
+      ]
+    },
+    "how": {
+      "next": 43,
+      "items": [
+        {
+          "n": 1,
+          "text": "Walk in pairs"
+        },
+        {
+          "n": 2,
+          "text": "Walk side by side in one line"
+        },
+        {
+          "n": 3,
+          "text": "Wear matching colors"
+        },
+        {
+          "n": 4,
+          "text": "Each wear a hat"
+        },
+        {
+          "n": 5,
+          "text": "Meet in comfortable workout clothes"
+        },
+        {
+          "n": 6,
+          "text": "Meet in pajamas"
+        },
+        {
+          "n": 7,
+          "text": "Wear your favorite outfit"
+        },
+        {
+          "n": 8,
+          "text": "Sit in a circle on a picnic mat"
+        },
+        {
+          "n": 9,
+          "text": "Split into two teams and compete"
+        },
+        {
+          "n": 10,
+          "text": "Take turns being the leader"
+        },
+        {
+          "n": 11,
+          "text": "Draw names to choose pairs"
+        },
+        {
+          "n": 12,
+          "text": "Set a speaking order and take turns"
+        },
+        {
+          "n": 13,
+          "text": "Keep phones in our bags"
+        },
+        {
+          "n": 14,
+          "text": "Use only nicknames for each other"
+        },
+        {
+          "n": 15,
+          "text": "Speak formally and politely to each other"
+        },
+        {
+          "n": 16,
+          "text": "All wear matching socks"
+        },
+        {
+          "n": 17,
+          "text": "Have one person be the guide"
+        },
+        {
+          "n": 18,
+          "text": "Start early in the morning"
+        },
+        {
+          "n": 19,
+          "text": "Start around sunset"
+        },
+        {
+          "n": 20,
+          "text": "Meet at a relaxed pace after lunch"
+        },
+        {
+          "n": 21,
+          "text": "Make the most of exactly one hour together"
+        },
+        {
+          "n": 22,
+          "text": "Hang out without a time limit"
+        },
+        {
+          "n": 23,
+          "text": "Each bring one needed item"
+        },
+        {
+          "n": 24,
+          "text": "Walk everywhere from start to finish"
+        },
+        {
+          "n": 25,
+          "text": "Get around by bike together"
+        },
+        {
+          "n": 26,
+          "text": "Each hold a balloon"
+        },
+        {
+          "n": 27,
+          "text": "Wear a flower or clip in your hair"
+        },
+        {
+          "n": 28,
+          "text": "Bring your biggest bag"
+        },
+        {
+          "n": 29,
+          "text": "Wear something in a bright, noticeable color"
+        },
+        {
+          "n": 30,
+          "text": "Pair up and look after each other"
+        },
+        {
+          "n": 31,
+          "text": "Wear sneakers and travel light"
+        },
+        {
+          "n": 32,
+          "text": "Each bring a snack"
+        },
+        {
+          "n": 33,
+          "text": "Choose one photographer for today"
+        },
+        {
+          "n": 34,
+          "text": "Let everyone choose the route once"
+        },
+        {
+          "n": 35,
+          "text": "Start by complimenting each other"
+        },
+        {
+          "n": 36,
+          "text": "Meet five minutes early"
+        },
+        {
+          "n": 37,
+          "text": "Make a schedule together before heading out"
+        },
+        {
+          "n": 38,
+          "text": "Use rock-paper-scissors to decide the order"
+        },
+        {
+          "n": 39,
+          "text": "Each wear something striped"
+        },
+        {
+          "n": 40,
+          "text": "Start with our own cheer"
+        },
+        {
+          "n": 41,
+          "text": "Take it slow and enjoy breaks"
+        },
+        {
+          "n": 42,
+          "text": "Take turns keeping everyone posted on the time"
+        }
+      ]
+    },
+    "what": {
+      "next": 53,
+      "items": [
+        {
+          "n": 1,
+          "text": "Take a group photo"
+        },
+        {
+          "n": 2,
+          "text": "Eat spicy rice cakes"
+        },
+        {
+          "n": 3,
+          "text": "Eat ice cream"
+        },
+        {
+          "n": 4,
+          "text": "Share packed lunches"
+        },
+        {
+          "n": 5,
+          "text": "Take turns singing"
+        },
+        {
+          "n": 6,
+          "text": "Do a dance together"
+        },
+        {
+          "n": 7,
+          "text": "Take photos of each other"
+        },
+        {
+          "n": 8,
+          "text": "Record a short video"
+        },
+        {
+          "n": 9,
+          "text": "Exchange handwritten letters"
+        },
+        {
+          "n": 10,
+          "text": "Draw pictures to give as gifts"
+        },
+        {
+          "n": 11,
+          "text": "Play a board game"
+        },
+        {
+          "n": 12,
+          "text": "Play a word chain game"
+        },
+        {
+          "n": 13,
+          "text": "Play hide-and-seek"
+        },
+        {
+          "n": 14,
+          "text": "Play badminton"
+        },
+        {
+          "n": 15,
+          "text": "Play catch"
+        },
+        {
+          "n": 16,
+          "text": "Jump rope together"
+        },
+        {
+          "n": 17,
+          "text": "Blow bubbles"
+        },
+        {
+          "n": 18,
+          "text": "Fly a kite"
+        },
+        {
+          "n": 19,
+          "text": "Look up flower names"
+        },
+        {
+          "n": 20,
+          "text": "Watch the clouds"
+        },
+        {
+          "n": 21,
+          "text": "Watch the stars"
+        },
+        {
+          "n": 22,
+          "text": "Watch the sunset"
+        },
+        {
+          "n": 23,
+          "text": "Pick up litter while walking"
+        },
+        {
+          "n": 24,
+          "text": "Choose books for each other"
+        },
+        {
+          "n": 25,
+          "text": "Exchange little gifts"
+        },
+        {
+          "n": 26,
+          "text": "Each share a wish"
+        },
+        {
+          "n": 27,
+          "text": "Share good things from this year"
+        },
+        {
+          "n": 28,
+          "text": "Try something new"
+        },
+        {
+          "n": 29,
+          "text": "Hold a rock-paper-scissors tournament"
+        },
+        {
+          "n": 30,
+          "text": "Shout our cheer"
+        },
+        {
+          "n": 31,
+          "text": "Take a nap"
+        },
+        {
+          "n": 32,
+          "text": "Read comics"
+        },
+        {
+          "n": 33,
+          "text": "Make seaweed rice rolls"
+        },
+        {
+          "n": 34,
+          "text": "Choose bread to eat"
+        },
+        {
+          "n": 35,
+          "text": "Choose a song for our group"
+        },
+        {
+          "n": 36,
+          "text": "Set a date for our next get-together"
+        },
+        {
+          "n": 37,
+          "text": "Do a puzzle together"
+        },
+        {
+          "n": 38,
+          "text": "Fly paper airplanes"
+        },
+        {
+          "n": 39,
+          "text": "Play a shuttlecock kicking game"
+        },
+        {
+          "n": 40,
+          "text": "Throw a flying disc"
+        },
+        {
+          "n": 41,
+          "text": "Guess words from their first letters"
+        },
+        {
+          "n": 42,
+          "text": "Play twenty questions"
+        },
+        {
+          "n": 43,
+          "text": "Make and eat savory pancakes"
+        },
+        {
+          "n": 44,
+          "text": "Buy fish-shaped pastries"
+        },
+        {
+          "n": 45,
+          "text": "Watch a movie"
+        },
+        {
+          "n": 46,
+          "text": "Take a four-shot photo strip"
+        },
+        {
+          "n": 47,
+          "text": "Draw our flag"
+        },
+        {
+          "n": 48,
+          "text": "Play a round of yut"
+        },
+        {
+          "n": 49,
+          "text": "Explore the alleys"
+        },
+        {
+          "n": 50,
+          "text": "Share stories from the past"
+        },
+        {
+          "n": 51,
+          "text": "Give each other awards"
+        },
+        {
+          "n": 52,
+          "text": "Write down wishes for this year"
+        }
+      ]
+    }
+  }
+}

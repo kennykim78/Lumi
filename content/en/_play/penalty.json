@@ -1,0 +1,1108 @@
+{
+  "game": "penalty",
+  "buckets": {
+    "body": {
+      "next": 35,
+      "items": [
+        {
+          "n": 1,
+          "text": "Dance however you like for 10 seconds."
+        },
+        {
+          "n": 2,
+          "text": "Walk around the room like a chicken."
+        },
+        {
+          "n": 3,
+          "text": "Spell your name with your hips."
+        },
+        {
+          "n": 4,
+          "text": "Stay still like a statue for 10 seconds."
+        },
+        {
+          "n": 5,
+          "text": "Stand on one foot and count to ten."
+        },
+        {
+          "n": 6,
+          "text": "Walk sideways like a crab back to your seat."
+        },
+        {
+          "n": 7,
+          "text": "Pretend to run in slow motion."
+        },
+        {
+          "n": 8,
+          "text": "Walk like a penguin to get some water and come back."
+        },
+        {
+          "n": 9,
+          "text": "Spin around five times, then walk in a straight line."
+        },
+        {
+          "n": 10,
+          "text": "Do the robot dance for 10 seconds."
+        },
+        {
+          "n": 11,
+          "text": "Jump an invisible rope twenty times."
+        },
+        {
+          "n": 12,
+          "text": "Spin once like a ballet dancer and take a bow."
+        },
+        {
+          "n": 13,
+          "text": "Stand on one foot with your eyes closed for 5 seconds."
+        },
+        {
+          "n": 14,
+          "text": "Pretend to swim across the room."
+        },
+        {
+          "n": 15,
+          "text": "Act like you're lifting a heavy rock for 10 seconds."
+        },
+        {
+          "n": 16,
+          "text": "Stretch like a cat and meow."
+        },
+        {
+          "n": 17,
+          "text": "Mirror the person next to you for 10 seconds."
+        },
+        {
+          "n": 18,
+          "text": "Greet everyone with a shoulder dance."
+        },
+        {
+          "n": 19,
+          "text": "Put something on your head and walk five steps."
+        },
+        {
+          "n": 20,
+          "text": "Walk backward as if you're on the moon."
+        },
+        {
+          "n": 21,
+          "text": "Use only your hands to show a balloon growing and shrinking."
+        },
+        {
+          "n": 22,
+          "text": "Pick something up with tiny arms like a T. rex."
+        },
+        {
+          "n": 23,
+          "text": "Wobble to your feet like a newborn giraffe."
+        },
+        {
+          "n": 24,
+          "text": "Walk an invisible dog. The dog is very strong."
+        },
+        {
+          "n": 25,
+          "text": "Pretend you're a mannequin and change poses when no one is looking."
+        },
+        {
+          "n": 26,
+          "text": "Slowly sink to the floor like an inflatable figure losing air."
+        },
+        {
+          "n": 27,
+          "text": "Slowly turn around once like a dumpling in a microwave."
+        },
+        {
+          "n": 28,
+          "text": "Walk over like a zombie, then shake hands politely."
+        },
+        {
+          "n": 29,
+          "text": "Put on a ballet performance with two fingers."
+        },
+        {
+          "n": 30,
+          "text": "Cross the room like the world's quietest thief."
+        },
+        {
+          "n": 31,
+          "text": "Act like you're trapped behind invisible walls for 10 seconds."
+        },
+        {
+          "n": 32,
+          "text": "Make an entrance like a singer taking the stage, then just sit down."
+        },
+        {
+          "n": 33,
+          "text": "Act out fighting a mosquito and losing."
+        },
+        {
+          "n": 34,
+          "text": "Waddle like a duck, touch the door, and come back."
+        }
+      ]
+    },
+    "act": {
+      "next": 35,
+      "items": [
+        {
+          "n": 1,
+          "text": "Make a funny face for a group photo."
+        },
+        {
+          "n": 2,
+          "text": "Make the world's saddest face for 5 seconds."
+        },
+        {
+          "n": 3,
+          "text": "Make a face like you just ate a lemon."
+        },
+        {
+          "n": 4,
+          "text": "Give an acceptance speech as if you've won an award."
+        },
+        {
+          "n": 5,
+          "text": "Report on today's get-together like a news anchor."
+        },
+        {
+          "n": 6,
+          "text": "Present something nearby like you're in a commercial."
+        },
+        {
+          "n": 7,
+          "text": "Act out saying \"Don't go\" like the lead in a TV drama."
+        },
+        {
+          "n": 8,
+          "text": "Give an evil laugh for 3 seconds."
+        },
+        {
+          "n": 9,
+          "text": "Say \"Feed me, please\" like a baby."
+        },
+        {
+          "n": 10,
+          "text": "React as if you've seen a ghost."
+        },
+        {
+          "n": 11,
+          "text": "Act like a puppy seeing snow for the first time."
+        },
+        {
+          "n": 12,
+          "text": "Give everyone one command like a king."
+        },
+        {
+          "n": 13,
+          "text": "Introduce yourself in a robot voice."
+        },
+        {
+          "n": 14,
+          "text": "Say \"Good evening\" in an overly smooth voice."
+        },
+        {
+          "n": 15,
+          "text": "Act out a transformation scene like a cartoon hero."
+        },
+        {
+          "n": 16,
+          "text": "Don't laugh for 30 seconds. Everyone else can try to make you laugh."
+        },
+        {
+          "n": 17,
+          "text": "Point out one suspicious thing in this room like a detective."
+        },
+        {
+          "n": 18,
+          "text": "Report your current mood like a weather forecast."
+        },
+        {
+          "n": 19,
+          "text": "Explain how to drink water like you're hosting a cooking show."
+        },
+        {
+          "n": 20,
+          "text": "Raise both arms and turn around once like an athlete who just won."
+        },
+        {
+          "n": 21,
+          "text": "Present an exhibit on your empty palm like a museum guide."
+        },
+        {
+          "n": 22,
+          "text": "Pretend to eat spicy rice cakes and act like they're not spicy at all."
+        },
+        {
+          "n": 23,
+          "text": "Shout \"I hunger, Your Majesty!\" like an actor in a historical drama."
+        },
+        {
+          "n": 24,
+          "text": "Sell your socks like a home shopping host."
+        },
+        {
+          "n": 25,
+          "text": "Introduce tonight's dinner in a movie trailer voice."
+        },
+        {
+          "n": 26,
+          "text": "Act like a student caught eating snacks by a teacher."
+        },
+        {
+          "n": 27,
+          "text": "Act like a cat owner being ignored by their cat."
+        },
+        {
+          "n": 28,
+          "text": "Act angry with a smile on your face."
+        },
+        {
+          "n": 29,
+          "text": "Pretend to eat the world's worst food and say it's delicious."
+        },
+        {
+          "n": 30,
+          "text": "Act like someone standing in front of an automatic door that won't open."
+        },
+        {
+          "n": 31,
+          "text": "React to a phone like you've just woken up after 100 years."
+        },
+        {
+          "n": 32,
+          "text": "Show joy, sadness, and surprise using only your eyebrows."
+        },
+        {
+          "n": 33,
+          "text": "Be a robot vacuum and change direction when you reach a wall."
+        },
+        {
+          "n": 34,
+          "text": "Introduce yourself like a pop star making their first TV appearance."
+        }
+      ]
+    },
+    "sound": {
+      "next": 30,
+      "items": [
+        {
+          "n": 1,
+          "text": "Sing a line from your favorite song."
+        },
+        {
+          "n": 2,
+          "text": "Sing a children's song in a serious voice."
+        },
+        {
+          "n": 3,
+          "text": "Sing the birthday song as fast as you can."
+        },
+        {
+          "n": 4,
+          "text": "Say \"She sells seashells\" three times."
+        },
+        {
+          "n": 5,
+          "text": "Say hello in your highest voice."
+        },
+        {
+          "n": 6,
+          "text": "Make drum sounds with your mouth as you return to your seat."
+        },
+        {
+          "n": 7,
+          "text": "Make up a cheer using your name and shout it."
+        },
+        {
+          "n": 8,
+          "text": "Announce morning with a rooster crow."
+        },
+        {
+          "n": 9,
+          "text": "Sing your favorite song using only \"la.\""
+        },
+        {
+          "n": 10,
+          "text": "Tell one line of an old story in a grandpa voice."
+        },
+        {
+          "n": 11,
+          "text": "Introduce the next game in a whisper."
+        },
+        {
+          "n": 12,
+          "text": "Describe what just happened like a soccer commentator."
+        },
+        {
+          "n": 13,
+          "text": "Imitate the sound of brushing your teeth."
+        },
+        {
+          "n": 14,
+          "text": "Make three animal sounds in a row."
+        },
+        {
+          "n": 15,
+          "text": "Sing a cartoon theme song like a love song."
+        },
+        {
+          "n": 16,
+          "text": "Invent an arrival chime for an imaginary elevator."
+        },
+        {
+          "n": 17,
+          "text": "Sing a line of a song in a goat voice."
+        },
+        {
+          "n": 18,
+          "text": "Introduce yourself with a rap."
+        },
+        {
+          "n": 19,
+          "text": "Make up a song line about what you ate today."
+        },
+        {
+          "n": 20,
+          "text": "Sing both the backing music and the vocals with your mouth."
+        },
+        {
+          "n": 21,
+          "text": "Hum a song and have everyone guess the title."
+        },
+        {
+          "n": 22,
+          "text": "Announce that you got a penalty like a subway announcement."
+        },
+        {
+          "n": 23,
+          "text": "Sing \"Water, please\" like an opera singer."
+        },
+        {
+          "n": 24,
+          "text": "Make rain, thunder, and startled cat sounds in a row."
+        },
+        {
+          "n": 25,
+          "text": "Sing a lullaby like a cheering song."
+        },
+        {
+          "n": 26,
+          "text": "Make the sound of a microwave running and finishing."
+        },
+        {
+          "n": 27,
+          "text": "Make three different fart sounds with your mouth."
+        },
+        {
+          "n": 28,
+          "text": "Sing in broken bursts like a singer with a faulty microphone."
+        },
+        {
+          "n": 29,
+          "text": "Make a phone ringing sound with your mouth, then answer it."
+        }
+      ]
+    },
+    "each-other": {
+      "next": 30,
+      "items": [
+        {
+          "n": 1,
+          "text": "Make heart shapes with your hands for everyone."
+        },
+        {
+          "n": 2,
+          "text": "Bring a glass of water to the person nearest you."
+        },
+        {
+          "n": 3,
+          "text": "Compliment the person on your right for 30 seconds."
+        },
+        {
+          "n": 4,
+          "text": "Say one good thing about each person."
+        },
+        {
+          "n": 5,
+          "text": "Give the person on your left ten shoulder squeezes."
+        },
+        {
+          "n": 6,
+          "text": "Have a staring contest with someone you choose. The first to laugh loses."
+        },
+        {
+          "n": 7,
+          "text": "Give everyone a high five."
+        },
+        {
+          "n": 8,
+          "text": "Give the person next to you a nickname and say it three times."
+        },
+        {
+          "n": 9,
+          "text": "Do one errand for the person next to you during the next game."
+        },
+        {
+          "n": 10,
+          "text": "Tell everyone, \"Thanks for coming today.\""
+        },
+        {
+          "n": 11,
+          "text": "Imitate the person across from you. They get to score your impression."
+        },
+        {
+          "n": 12,
+          "text": "Thank the person you most recently felt grateful to."
+        },
+        {
+          "n": 13,
+          "text": "Line up everyone's shoes neatly."
+        },
+        {
+          "n": 14,
+          "text": "Choose someone and cheer for them like you're their biggest fan."
+        },
+        {
+          "n": 15,
+          "text": "Play rock-paper-scissors with the person next to you until you win."
+        },
+        {
+          "n": 16,
+          "text": "Introduce the next person's turn like you're at an awards ceremony."
+        },
+        {
+          "n": 17,
+          "text": "Take turns adding one word with the person next to you to finish a short sentence."
+        },
+        {
+          "n": 18,
+          "text": "Make up a silly award for the person next to you and read it aloud."
+        },
+        {
+          "n": 19,
+          "text": "Act as everyone's manager and give each person a grand introduction."
+        },
+        {
+          "n": 20,
+          "text": "Translate what the person next to you says into an alien language."
+        },
+        {
+          "n": 21,
+          "text": "Choose someone and try to make them laugh for 10 seconds. You're done as soon as they laugh."
+        },
+        {
+          "n": 22,
+          "text": "Greet the person on your left like a celebrity and get their autograph."
+        },
+        {
+          "n": 23,
+          "text": "Have a thumb wrestling match with the person next to you."
+        },
+        {
+          "n": 24,
+          "text": "Greet each person in a different way."
+        },
+        {
+          "n": 25,
+          "text": "Create an entrance pose with the person across from you."
+        },
+        {
+          "n": 26,
+          "text": "Ask the person next to you how they're doing in the style of a historical drama."
+        },
+        {
+          "n": 27,
+          "text": "Write and sing one line of a cheer song for someone."
+        },
+        {
+          "n": 28,
+          "text": "Be the shadow of the person on your right and copy them for 30 seconds."
+        },
+        {
+          "n": 29,
+          "text": "Create a three-step secret handshake with someone."
+        }
+      ]
+    },
+    "until-next": {
+      "next": 30,
+      "items": [
+        {
+          "n": 1,
+          "text": "Go by a nickname until the game ends."
+        },
+        {
+          "n": 2,
+          "text": "Take off one sock for the next game."
+        },
+        {
+          "n": 3,
+          "text": "Choose last in the next game."
+        },
+        {
+          "n": 4,
+          "text": "End every sentence with \"meow\" during the next game."
+        },
+        {
+          "n": 5,
+          "text": "Use only formal, polite language during the next game."
+        },
+        {
+          "n": 6,
+          "text": "Stand up throughout the next game."
+        },
+        {
+          "n": 7,
+          "text": "Use only one hand during the next game."
+        },
+        {
+          "n": 8,
+          "text": "Wear a hat or a towel on your head during the next game."
+        },
+        {
+          "n": 9,
+          "text": "Call everyone \"Captain\" instead of their name during the next game."
+        },
+        {
+          "n": 10,
+          "text": "Cover your mouth with your hand whenever you laugh until the next game ends."
+        },
+        {
+          "n": 11,
+          "text": "Sing your answers during the next game."
+        },
+        {
+          "n": 12,
+          "text": "Be the assistant to whoever holds the phone during the next game."
+        },
+        {
+          "n": 13,
+          "text": "Shout \"Start!\" when the next round begins."
+        },
+        {
+          "n": 14,
+          "text": "Swap seats with the person next to you for the next game."
+        },
+        {
+          "n": 15,
+          "text": "Talk like a king for 5 minutes."
+        },
+        {
+          "n": 16,
+          "text": "Make an entrance sound effect each time it's your turn in the next game."
+        },
+        {
+          "n": 17,
+          "text": "End every sentence with \"Your Majesty\" during the next game."
+        },
+        {
+          "n": 18,
+          "text": "Clap whenever someone laughs during the next game."
+        },
+        {
+          "n": 19,
+          "text": "Hold an invisible cat during the next game."
+        },
+        {
+          "n": 20,
+          "text": "Give a victory speech in the next game even if you lose."
+        },
+        {
+          "n": 21,
+          "text": "Refer to yourself by name during the next game."
+        },
+        {
+          "n": 22,
+          "text": "Speak formally and politely to every object during the next game."
+        },
+        {
+          "n": 23,
+          "text": "Move like a robot during the next game."
+        },
+        {
+          "n": 24,
+          "text": "Do a shoulder dance whenever you say \"I\" during the next game."
+        },
+        {
+          "n": 25,
+          "text": "Be the commentator for the next game."
+        },
+        {
+          "n": 26,
+          "text": "Be the bodyguard for the person next to you during the next game."
+        },
+        {
+          "n": 27,
+          "text": "Report the results as breaking news when the next game ends."
+        },
+        {
+          "n": 28,
+          "text": "Shout \"Oh my goodness!\" whenever you're surprised during the next game."
+        },
+        {
+          "n": 29,
+          "text": "Answer in a cartoon fairy voice during the next game."
+        }
+      ]
+    },
+    "draw": {
+      "next": 27,
+      "items": [
+        {
+          "n": 1,
+          "text": "Draw your face with your eyes closed."
+        },
+        {
+          "n": 2,
+          "text": "Show the funniest photo of yourself."
+        },
+        {
+          "n": 3,
+          "text": "Draw the person next to you with your left hand."
+        },
+        {
+          "n": 4,
+          "text": "Show the oldest photo on your phone."
+        },
+        {
+          "n": 5,
+          "text": "Draw this group in 10 seconds."
+        },
+        {
+          "n": 6,
+          "text": "Explain the tenth photo in your photo library."
+        },
+        {
+          "n": 7,
+          "text": "Show off your most recent food photo."
+        },
+        {
+          "n": 8,
+          "text": "Introduce one item from your pencil case or bag."
+        },
+        {
+          "n": 9,
+          "text": "Draw a dog with your eyes closed and give the drawing a title."
+        },
+        {
+          "n": 10,
+          "text": "Hold a pen with your toes and write one letter of your name."
+        },
+        {
+          "n": 11,
+          "text": "Show your three favorite emojis."
+        },
+        {
+          "n": 12,
+          "text": "Draw a smiley face on the back of your hand and play the next game."
+        },
+        {
+          "n": 13,
+          "text": "Start with one square and draw a new animal."
+        },
+        {
+          "n": 14,
+          "text": "Draw only the first panel of a three-panel comic, then tell what happens next."
+        },
+        {
+          "n": 15,
+          "text": "Draw the world's most useless button and explain what it does."
+        },
+        {
+          "n": 16,
+          "text": "Draw yourself as a vegetable."
+        },
+        {
+          "n": 17,
+          "text": "Draw a whole fried chicken in 10 seconds."
+        },
+        {
+          "n": 18,
+          "text": "Draw an elephant inside a refrigerator."
+        },
+        {
+          "n": 19,
+          "text": "Draw a bicycle without lifting your pen."
+        },
+        {
+          "n": 20,
+          "text": "Draw your current mood as a potato face."
+        },
+        {
+          "n": 21,
+          "text": "Draw what everyone tells you to, one instruction at a time."
+        },
+        {
+          "n": 22,
+          "text": "Show your phone wallpaper and tell its story."
+        },
+        {
+          "n": 23,
+          "text": "Draw your favorite cartoon character and have everyone guess who it is."
+        },
+        {
+          "n": 24,
+          "text": "Draw in the air with your finger and have everyone guess what it is."
+        },
+        {
+          "n": 25,
+          "text": "Draw a monster to represent our group."
+        },
+        {
+          "n": 26,
+          "text": "Draw a cute ghost that might live in this room."
+        }
+      ]
+    },
+    "talk": {
+      "next": 28,
+      "items": [
+        {
+          "n": 1,
+          "text": "Write a three-line poem praising this group."
+        },
+        {
+          "n": 2,
+          "text": "Advertise today's get-together for 30 seconds."
+        },
+        {
+          "n": 3,
+          "text": "Defend why you lost like a lawyer."
+        },
+        {
+          "n": 4,
+          "text": "Write a two-line poem about the good qualities of the person next to you."
+        },
+        {
+          "n": 5,
+          "text": "Tell a three-line story starting with \"I'm actually an alien.\""
+        },
+        {
+          "n": 6,
+          "text": "Describe your favorite food without naming it."
+        },
+        {
+          "n": 7,
+          "text": "Say something to yourself ten years from now."
+        },
+        {
+          "n": 8,
+          "text": "Say your childhood dream out loud."
+        },
+        {
+          "n": 9,
+          "text": "Shout today's resolution like you're taking an oath."
+        },
+        {
+          "n": 10,
+          "text": "Apologize to an object in this room."
+        },
+        {
+          "n": 11,
+          "text": "Describe how you feel about your penalty in three words."
+        },
+        {
+          "n": 12,
+          "text": "Show off the world's most useless talent."
+        },
+        {
+          "n": 13,
+          "text": "Say a three-line love letter to fried chicken."
+        },
+        {
+          "n": 14,
+          "text": "Be a mosquito's lawyer and defend it."
+        },
+        {
+          "n": 15,
+          "text": "Prove you're not a robot."
+        },
+        {
+          "n": 16,
+          "text": "Tell the story of your day like an old folktale."
+        },
+        {
+          "n": 17,
+          "text": "Explain to an alien what a penalty is."
+        },
+        {
+          "n": 18,
+          "text": "Thank your pillow for everything it's done."
+        },
+        {
+          "n": 19,
+          "text": "Announce who's responsible for a missing sock."
+        },
+        {
+          "n": 20,
+          "text": "Announce three laws for a country you founded."
+        },
+        {
+          "n": 21,
+          "text": "Give a speech about why Mondays should be abolished."
+        },
+        {
+          "n": 22,
+          "text": "Convince a ghost why it shouldn't visit at night."
+        },
+        {
+          "n": 23,
+          "text": "Introduce a bread named after you."
+        },
+        {
+          "n": 24,
+          "text": "Say a final goodbye as you break up with spicy rice cakes."
+        },
+        {
+          "n": 25,
+          "text": "Make up the real reason dinosaurs disappeared."
+        },
+        {
+          "n": 26,
+          "text": "Give a sip of water a star rating and review."
+        },
+        {
+          "n": 27,
+          "text": "Give a lost pigeon directions home."
+        }
+      ]
+    },
+    "lucky": {
+      "next": 7,
+      "items": [
+        {
+          "n": 1,
+          "text": "Nothing! No penalty for you. You get applause instead."
+        },
+        {
+          "n": 2,
+          "text": "Pass the penalty to the person next to you."
+        },
+        {
+          "n": 3,
+          "text": "Everyone does it together. Spin again and all do whatever comes up."
+        },
+        {
+          "n": 4,
+          "text": "Spin again. This time, you get two."
+        },
+        {
+          "n": 5,
+          "text": "The person receiving the penalty chooses the next penalty."
+        },
+        {
+          "n": 6,
+          "text": "Use rock-paper-scissors to pick someone to join you."
+        }
+      ]
+    },
+    "nickname-head": {
+      "next": 21,
+      "items": [
+        {
+          "n": 1,
+          "text": "Sleepy"
+        },
+        {
+          "n": 2,
+          "text": "Dancing"
+        },
+        {
+          "n": 3,
+          "text": "Lost"
+        },
+        {
+          "n": 4,
+          "text": "Hungry"
+        },
+        {
+          "n": 5,
+          "text": "Talkative"
+        },
+        {
+          "n": 6,
+          "text": "Shy"
+        },
+        {
+          "n": 7,
+          "text": "Brave"
+        },
+        {
+          "n": 8,
+          "text": "Sulking"
+        },
+        {
+          "n": 9,
+          "text": "Sparkling"
+        },
+        {
+          "n": 10,
+          "text": "Easygoing"
+        },
+        {
+          "n": 11,
+          "text": "Busy"
+        },
+        {
+          "n": 12,
+          "text": "Quirky"
+        },
+        {
+          "n": 13,
+          "text": "Sleepless"
+        },
+        {
+          "n": 14,
+          "text": "Snack-Hiding"
+        },
+        {
+          "n": 15,
+          "text": "Just-Awake"
+        },
+        {
+          "n": 16,
+          "text": "Singing"
+        },
+        {
+          "n": 17,
+          "text": "Timid"
+        },
+        {
+          "n": 18,
+          "text": "Spirited"
+        },
+        {
+          "n": 19,
+          "text": "Rolling"
+        },
+        {
+          "n": 20,
+          "text": "Yawning"
+        }
+      ]
+    },
+    "nickname-tail": {
+      "next": 21,
+      "items": [
+        {
+          "n": 1,
+          "text": "Tiger"
+        },
+        {
+          "n": 2,
+          "text": "Potato"
+        },
+        {
+          "n": 3,
+          "text": "Cactus"
+        },
+        {
+          "n": 4,
+          "text": "Penguin"
+        },
+        {
+          "n": 5,
+          "text": "Ghost"
+        },
+        {
+          "n": 6,
+          "text": "Pebble"
+        },
+        {
+          "n": 7,
+          "text": "Dumpling"
+        },
+        {
+          "n": 8,
+          "text": "Sweet Potato"
+        },
+        {
+          "n": 9,
+          "text": "Squirrel"
+        },
+        {
+          "n": 10,
+          "text": "Cloud"
+        },
+        {
+          "n": 11,
+          "text": "Kettle"
+        },
+        {
+          "n": 12,
+          "text": "Fish-Shaped Pastry"
+        },
+        {
+          "n": 13,
+          "text": "Cotton Candy"
+        },
+        {
+          "n": 14,
+          "text": "Otter"
+        },
+        {
+          "n": 15,
+          "text": "Sock"
+        },
+        {
+          "n": 16,
+          "text": "Acorn"
+        },
+        {
+          "n": 17,
+          "text": "Jellyfish"
+        },
+        {
+          "n": 18,
+          "text": "Bread Loaf"
+        },
+        {
+          "n": 19,
+          "text": "Owl"
+        },
+        {
+          "n": 20,
+          "text": "Bean Sprout"
+        }
+      ]
+    },
+    "picked": {
+      "next": 9,
+      "items": [
+        {
+          "n": 1,
+          "text": "Drumroll... {name} was picked!"
+        },
+        {
+          "n": 2,
+          "text": "The spinner stopped at {name}."
+        },
+        {
+          "n": 3,
+          "text": "{name}, are you ready? Everyone is waiting."
+        },
+        {
+          "n": 4,
+          "text": "{name} is today's star."
+        },
+        {
+          "n": 5,
+          "text": "{name}, there's no use running away."
+        },
+        {
+          "n": 6,
+          "text": "Fate pointed to {name}."
+        },
+        {
+          "n": 7,
+          "text": "{name} is coming to center stage."
+        },
+        {
+          "n": 8,
+          "text": "Give them a hand! {name} can do this."
+        }
+      ]
+    }
+  }
+}

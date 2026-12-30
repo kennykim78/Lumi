@@ -1,0 +1,2208 @@
+{
+  "game": "gauge",
+  "buckets": {
+    "life": {
+      "next": 55,
+      "items": [
+        {
+          "n": 1,
+          "text": "Think about when you reply to messages.",
+          "options": [
+            "Reply right away",
+            "Reply later"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Think about going to meet someone.",
+          "options": [
+            "Arrive early",
+            "A little late"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Think about when your alarm goes off in the morning.",
+          "options": [
+            "Get up right away",
+            "Sleep more"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Think about a day off.",
+          "options": [
+            "Stay home",
+            "Go out"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Think about going on a trip.",
+          "options": [
+            "Follow a plan",
+            "Decide as I go"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Think about getting lost.",
+          "options": [
+            "Ask right away",
+            "Find my own way"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Think about doing homework.",
+          "options": [
+            "The day it's assigned",
+            "Right before it's due"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Think about tidying your room.",
+          "options": [
+            "A little every day",
+            "All at once"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Think about when you usually wash up.",
+          "options": [
+            "In the morning",
+            "Before bed"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Think about when you usually go to bed.",
+          "options": [
+            "Go to bed early",
+            "Go to bed late"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Think about packing for a trip.",
+          "options": [
+            "Pack everything",
+            "Just the essentials"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Think about buying something new.",
+          "options": [
+            "Read the manual first",
+            "Try the buttons first"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Think about riding a bus.",
+          "options": [
+            "Look out the window",
+            "Look at my phone"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Think about sending a text.",
+          "options": [
+            "One long message",
+            "Several short messages"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Think about getting a phone call.",
+          "options": [
+            "Answer right away",
+            "Check and hesitate"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Think about finding a long line.",
+          "options": [
+            "Wait",
+            "Go somewhere else"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Think about a day when you're taking photos.",
+          "options": [
+            "Be in the photos",
+            "Take the photos"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Think about when it's raining lightly.",
+          "options": [
+            "Use an umbrella",
+            "Just get wet"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Think about walking down the street.",
+          "options": [
+            "Walk fast",
+            "Walk slowly"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Think about choosing a seat at a movie theater.",
+          "options": [
+            "In the middle",
+            "In the back row"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Think about reading books.",
+          "options": [
+            "One at a time",
+            "Several at once"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Think about keeping a diary.",
+          "options": [
+            "Keep it up",
+            "Only at first"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Think about listening to music.",
+          "options": [
+            "One song on repeat",
+            "Always a new song"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Think about starting a new game.",
+          "options": [
+            "Hear the rules first",
+            "Learn as I play"
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Think about when plans get canceled.",
+          "options": [
+            "I'm disappointed",
+            "I'm a little happy"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Think about going to a restaurant for the first time.",
+          "options": [
+            "A popular dish",
+            "Something unfamiliar"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Think about having several things to do.",
+          "options": [
+            "Easy things first",
+            "Important things first"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Think about getting out of bed in the morning.",
+          "options": [
+            "Jump right up",
+            "Take my time"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Think about getting a package.",
+          "options": [
+            "Open it right away",
+            "Open it later"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Think about the night before a test.",
+          "options": [
+            "Start studying",
+            "Tidy my desk"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Think about oversleeping.",
+          "options": [
+            "Full speed",
+            "Take it easy"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Think about seeing someone you know in an elevator.",
+          "options": [
+            "Say hi first",
+            "Look at my phone"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Think about a night when a mosquito gets into your room.",
+          "options": [
+            "Keep trying to catch it",
+            "Hide under the covers"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Think about choosing your first karaoke song.",
+          "options": [
+            "An upbeat song",
+            "A mellow song"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Think about when your battery is low.",
+          "options": [
+            "Charge right away",
+            "It's still fine"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Think about losing one sock.",
+          "options": [
+            "Keep looking",
+            "Wear mismatched socks"
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Think about taking a shower.",
+          "options": [
+            "Sing",
+            "Think"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Think about a night when you can't sleep.",
+          "options": [
+            "Keep my eyes closed",
+            "Watch videos"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Think about feeling sleepy on a bus.",
+          "options": [
+            "Sleep soundly",
+            "Fight the sleepiness"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Think about making a schedule for school break.",
+          "options": [
+            "Plan every detail",
+            "Keep it in my head"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Think about when a bug appears.",
+          "options": [
+            "Catch it myself",
+            "Run far away"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Think about visiting a friend's home.",
+          "options": [
+            "Browse the bookshelf",
+            "Look in the fridge"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Think about a chat full of unread messages.",
+          "options": [
+            "Read them all",
+            "Read only the latest"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Think about finding hidden snacks.",
+          "options": [
+            "Eat them alone",
+            "Share them"
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Think about your seat on a school trip bus.",
+          "options": [
+            "The noisy back seats",
+            "The quiet front seats"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Think about choosing photos to keep.",
+          "options": [
+            "Flattering photos",
+            "Funny photos"
+          ]
+        },
+        {
+          "n": 47,
+          "text": "Think about a day when you're bored.",
+          "options": [
+            "Invite a friend over",
+            "Have fun on my own"
+          ]
+        },
+        {
+          "n": 48,
+          "text": "Think about choosing an alarm sound.",
+          "options": [
+            "Loud",
+            "Gentle"
+          ]
+        },
+        {
+          "n": 49,
+          "text": "Think about the first snowfall.",
+          "options": [
+            "Go outside",
+            "Look out the window"
+          ]
+        },
+        {
+          "n": 50,
+          "text": "Think about the last day of a trip.",
+          "options": [
+            "Go exploring",
+            "Rest where I'm staying"
+          ]
+        },
+        {
+          "n": 51,
+          "text": "Think about someone calling you the wrong name.",
+          "options": [
+            "Correct them right away",
+            "Let it go"
+          ]
+        },
+        {
+          "n": 52,
+          "text": "Think about falling down in front of people.",
+          "options": [
+            "Get up laughing",
+            "Act like nothing happened"
+          ]
+        },
+        {
+          "n": 53,
+          "text": "Think about when your bus is just pulling in.",
+          "options": [
+            "Start running",
+            "Take the next bus"
+          ]
+        },
+        {
+          "n": 54,
+          "text": "Think about finding a funny video.",
+          "options": [
+            "Send it right away",
+            "Watch it together in person"
+          ]
+        }
+      ]
+    },
+    "food": {
+      "next": 49,
+      "items": [
+        {
+          "n": 1,
+          "text": "Think about when there's one piece left.",
+          "options": [
+            "Eat it myself",
+            "Let someone else have it"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Imagine eating only one of these for the rest of your life.",
+          "options": [
+            "Ramen",
+            "Spicy rice cakes"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Think about eating sweet-and-sour pork.",
+          "options": [
+            "Pour the sauce over it",
+            "Dip it in the sauce"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Think about ordering at a Chinese restaurant.",
+          "options": [
+            "Black bean noodles",
+            "Spicy seafood noodle soup"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Think about ordering fried chicken.",
+          "options": [
+            "Plain fried chicken",
+            "Fried chicken with sweet-spicy sauce"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Think about eating a fish-shaped pastry.",
+          "options": [
+            "Head first",
+            "Tail first"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Think about the taste of mint chocolate.",
+          "options": [
+            "I like it",
+            "I dislike it"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Think about having a delicious side dish.",
+          "options": [
+            "Eat it first",
+            "Savor it slowly"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Think about cooking ramen.",
+          "options": [
+            "Firm and chewy",
+            "Cook until soft"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Think about eating a fried egg.",
+          "options": [
+            "Break the yolk",
+            "Keep the yolk intact"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Think about choosing breakfast.",
+          "options": [
+            "Rice",
+            "Bread"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Think about choosing a snack.",
+          "options": [
+            "Something sweet",
+            "Something salty"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Think about lunch on a hot summer day.",
+          "options": [
+            "Cold noodles",
+            "Hot soup"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Think about choosing the cakes for a spicy rice cake dish.",
+          "options": [
+            "Rice cakes",
+            "Wheat cakes"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Think about the end piece of a seaweed rice roll being left.",
+          "options": [
+            "I'll take it first",
+            "Give it to someone else"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Think about pineapple on pizza.",
+          "options": [
+            "I like it",
+            "I don't like it"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Think about eating french fries.",
+          "options": [
+            "Dip them",
+            "Eat them plain"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Think about eating fruit.",
+          "options": [
+            "Peel it",
+            "Eat it with the peel"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Think about eating an ice pop.",
+          "options": [
+            "Lick it",
+            "Bite it"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Think about being served an unfamiliar food.",
+          "options": [
+            "Try it right away",
+            "Watch others first"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Think about when your food arrives.",
+          "options": [
+            "Take a photo first",
+            "Eat right away"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Think about eating cereal with milk.",
+          "options": [
+            "While it's crunchy",
+            "When it's soggy"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Think about sharing food.",
+          "options": [
+            "Split it equally",
+            "Take as much as I want"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Think about choosing food at a restaurant.",
+          "options": [
+            "Choose quickly",
+            "Take a long time"
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Think about what to have with steamed dumplings.",
+          "options": [
+            "Soy sauce",
+            "Pickled radish"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Think about eating a burger.",
+          "options": [
+            "Crunchy vegetables",
+            "Melted cheese"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Think about making fried rice.",
+          "options": [
+            "Fluffy, separate grains",
+            "A little crispy on the bottom"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Think about choosing a waffle.",
+          "options": [
+            "Fluffy",
+            "Crispy"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Think about choosing a chocolate filling.",
+          "options": [
+            "Crunchy cookie",
+            "Chewy caramel"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Think about choosing pudding.",
+          "options": [
+            "Firm pudding",
+            "Soft pudding"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Think about finishing your ramen.",
+          "options": [
+            "Add rice to the broth",
+            "Stop eating"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Think about your first bite of a spicy rice cake dish.",
+          "options": [
+            "Rice cake",
+            "Fish cake"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Think about choosing a piece of chicken.",
+          "options": [
+            "Drumstick",
+            "Wing"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Think about choosing a steamed bun in winter.",
+          "options": [
+            "Sweet red bean bun",
+            "Vegetable bun"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Think about choosing a boiled egg.",
+          "options": [
+            "Hard-boiled",
+            "Soft-boiled"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Think about mixing a bibimbap rice bowl.",
+          "options": [
+            "Mix vigorously",
+            "Mix gently"
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Think about eating a roasted sweet potato.",
+          "options": [
+            "With kimchi",
+            "With milk"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Think about what to eat after your exams end.",
+          "options": [
+            "Spicy rice cakes",
+            "Sweet cake"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Think about choosing just one thing at a convenience store.",
+          "options": [
+            "Triangular rice ball",
+            "Cup noodles"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Think about choosing a popcorn flavor.",
+          "options": [
+            "Salty",
+            "Sweet"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Think about eating popcorn at a movie theater.",
+          "options": [
+            "Finish before the movie starts",
+            "Make it last until the end"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Think about eating shaved ice.",
+          "options": [
+            "Mix it all together",
+            "Scoop it as it is"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Think about ordering cold noodles.",
+          "options": [
+            "Cold noodles in broth",
+            "Cold noodles in spicy sauce"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Think about having pizza crust left over.",
+          "options": [
+            "Eat it all",
+            "Leave it"
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Think about having snack crumbs left over.",
+          "options": [
+            "Tip them into my mouth",
+            "Just throw them away"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Think about spicy food making your eyes water.",
+          "options": [
+            "Keep eating",
+            "Look for milk"
+          ]
+        },
+        {
+          "n": 47,
+          "text": "Think about a school lunch with your favorite side dish.",
+          "options": [
+            "Go early",
+            "Go later"
+          ]
+        },
+        {
+          "n": 48,
+          "text": "Think about a new snack with a strange flavor.",
+          "options": [
+            "I'll try it first",
+            "My friend can try it first"
+          ]
+        }
+      ]
+    },
+    "heart": {
+      "next": 47,
+      "items": [
+        {
+          "n": 1,
+          "text": "Think about when you're angry.",
+          "options": [
+            "Show it with words",
+            "Show it on my face"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Think about a friend telling an unfunny joke.",
+          "options": [
+            "Laugh for them",
+            "Be honest"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Think about a friend crying.",
+          "options": [
+            "Cry with them",
+            "Make them laugh"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Think about learning a secret.",
+          "options": [
+            "Never tell anyone",
+            "Tell just one person"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Think about after an argument with a friend.",
+          "options": [
+            "Apologize first",
+            "Wait"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Think about having something on your mind.",
+          "options": [
+            "Talk about it",
+            "Think it over alone"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Think about getting a compliment.",
+          "options": [
+            "Say thank you",
+            "Deny it"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Think about going to a get-together.",
+          "options": [
+            "Do the talking",
+            "Do the listening"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Think about meeting someone for the first time.",
+          "options": [
+            "Start the conversation",
+            "Wait"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Think about your birthday.",
+          "options": [
+            "Have a big celebration",
+            "Keep it quiet"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Think about choosing a gift.",
+          "options": [
+            "Something useful",
+            "Something pretty"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Think about being asked for a favor.",
+          "options": [
+            "Say yes for now",
+            "Say no right away"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Think about what makes a good friend.",
+          "options": [
+            "Someone I see often",
+            "Someone I've known a long time"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Think about having your feelings hurt.",
+          "options": [
+            "Work it out right away",
+            "Give it time"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Think about losing a game.",
+          "options": [
+            "Laugh it off",
+            "Play until I win"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Think about a friend calling in the middle of the night.",
+          "options": [
+            "Answer right away",
+            "Call in the morning"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Think about showing your gratitude.",
+          "options": [
+            "With words",
+            "With food"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Think about a friend's hair looking strange.",
+          "options": [
+            "Be honest",
+            "Say it looks good"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Think about a surprise party.",
+          "options": [
+            "Be the guest of honor",
+            "Plan it"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Think about someone suddenly trying to scare you.",
+          "options": [
+            "I startle easily",
+            "I don't get startled"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Think about an inside joke with a friend.",
+          "options": [
+            "Bring it up often",
+            "Bring it up sometimes"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Imagine making a tradition just for your group.",
+          "options": [
+            "The same greeting every time",
+            "A new game every time"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Think about a friend with a chili flake in their teeth.",
+          "options": [
+            "Tell them right away",
+            "Signal with my eyes"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Think about a friend telling the same story again.",
+          "options": [
+            "Act like it's new to me",
+            "Say I've heard it"
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Think about a friend singing badly.",
+          "options": [
+            "Sing badly with them",
+            "Drown them out"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Think about a friend getting startled.",
+          "options": [
+            "Laugh first",
+            "Comfort them first"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Think about a friend sulking.",
+          "options": [
+            "Give them a snack",
+            "Make a funny face"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Think about wearing the same outfit as a friend.",
+          "options": [
+            "Show it off excitedly",
+            "Put on a jacket"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Think about a friend about to tell you a secret.",
+          "options": [
+            "I'm curious",
+            "I feel burdened"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Think about nobody replying to your chat message.",
+          "options": [
+            "Say something again",
+            "Quietly delete it"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Think about what a friend might say when you're upset.",
+          "options": [
+            "Who did that to you?",
+            "Let's get something tasty"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Think about a friend saying they saw a celebrity.",
+          "options": [
+            "Scream with them",
+            "Look for photos"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Think about making up with a friend after an argument.",
+          "options": [
+            "Talk in person",
+            "Send a funny video"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Think about a friend being late to meet you.",
+          "options": [
+            "Forgive them right away",
+            "Keep teasing them about it"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Think about a friend's birthday.",
+          "options": [
+            "Wish them happy birthday at midnight",
+            "Celebrate in person"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Think about finding out who your friend has a crush on.",
+          "options": [
+            "Make a plan together",
+            "Quietly support them"
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Think about a friend asking you to go on a scary ride.",
+          "options": [
+            "Ride with them",
+            "Cheer from below"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Think about being hungry after arguing with a friend.",
+          "options": [
+            "Eat, then make up",
+            "Make up, then eat"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Think about a friend imitating you.",
+          "options": [
+            "Imitate them back",
+            "Clap"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Think about being alone with someone you feel awkward around.",
+          "options": [
+            "Say anything",
+            "Stay quiet"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Think about a compliment you'd like to hear.",
+          "options": [
+            "You're so funny",
+            "I can really count on you"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Think about traveling with a friend.",
+          "options": [
+            "Stay together the whole time",
+            "Split up sometimes"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Think about a friend sending a video in the middle of the night.",
+          "options": [
+            "Watch it right away",
+            "Watch it in the morning"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Think about catching a friend in a cute little lie.",
+          "options": [
+            "Pretend I don't know",
+            "Keep teasing them"
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Think about saying goodbye to a friend.",
+          "options": [
+            "Keep waving",
+            "Turn around right away"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Think about a friend secretly eating your snack.",
+          "options": [
+            "Make them pay back double",
+            "Let it go"
+          ]
+        }
+      ]
+    },
+    "taste": {
+      "next": 47,
+      "items": [
+        {
+          "n": 1,
+          "text": "Think about choosing a movie to watch.",
+          "options": [
+            "A scary movie",
+            "A funny movie"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Think about your favorite season.",
+          "options": [
+            "Summer",
+            "Winter"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Think about choosing somewhere to go for fun.",
+          "options": [
+            "The beach",
+            "The mountains"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Think about an animal you'd live with.",
+          "options": [
+            "A dog",
+            "A cat"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Imagine becoming an animal for a day.",
+          "options": [
+            "A bird in the sky",
+            "A whale in the ocean"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Think about the kind of story ending you like.",
+          "options": [
+            "A happy ending",
+            "An ending that stays with me"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Think about a day at an amusement park.",
+          "options": [
+            "Go on rides",
+            "Check out the food"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Think about holding the microphone at karaoke.",
+          "options": [
+            "Keep singing",
+            "Pass it right away"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Think about your favorite time of day.",
+          "options": [
+            "Morning",
+            "Night"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Think about your favorite weather.",
+          "options": [
+            "Sunny days",
+            "Rainy days"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Think about where you'd like to live.",
+          "options": [
+            "The city",
+            "The countryside"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Think about choosing clothes.",
+          "options": [
+            "Comfortable clothes",
+            "Stylish clothes"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Think about watching a movie on your day off.",
+          "options": [
+            "At a theater",
+            "At home"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Think about exercise you'd like to do.",
+          "options": [
+            "With a group",
+            "Alone"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Think about the games you like.",
+          "options": [
+            "Use my brain",
+            "Use my body"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Think about drawing a picture.",
+          "options": [
+            "Carefully",
+            "Boldly"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Think about New Year's morning.",
+          "options": [
+            "Watch the sunrise",
+            "Sleep in"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Think about how you enjoy stories.",
+          "options": [
+            "Books",
+            "Movies"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Think about what catches your ear in a song.",
+          "options": [
+            "The lyrics",
+            "The melody"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Think about decorating your room.",
+          "options": [
+            "Keep it simple",
+            "Fill it up"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Think about choosing a doll.",
+          "options": [
+            "An expressive doll",
+            "A straight-faced doll"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Imagine choosing a fairy-tale house.",
+          "options": [
+            "A house with many rooms",
+            "A wide-open house"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Think about a day at a festival.",
+          "options": [
+            "Watch performances",
+            "Eat the food"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Think about listening to a scary story.",
+          "options": [
+            "Listen with the lights off",
+            "Listen with my ears covered"
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Think about seeing novelty headbands at an amusement park.",
+          "options": [
+            "Wear one myself",
+            "Put one on my friend"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Imagine becoming a dinosaur.",
+          "options": [
+            "A strong dinosaur",
+            "A laid-back dinosaur"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Think about your role when playing a game together.",
+          "options": [
+            "Fight up front",
+            "Help from the back"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Think about the characters you're drawn to in stories.",
+          "options": [
+            "A villain with a complicated past",
+            "A brave main character"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Think about the last song at karaoke.",
+          "options": [
+            "An upbeat song",
+            "A moving song"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Think about choosing your phone wallpaper.",
+          "options": [
+            "A photo of friends",
+            "A photo of an animal"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Think about the stage at a school festival.",
+          "options": [
+            "Dance onstage",
+            "Help backstage"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Think about when a movie has just ended.",
+          "options": [
+            "Start chatting right away",
+            "Quietly take it in"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Think about the joys of winter.",
+          "options": [
+            "Snowball fights",
+            "Tangerines under the covers"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Think about the joys of summer.",
+          "options": [
+            "Playing in the water",
+            "A nap somewhere cool"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Think about choosing a souvenir.",
+          "options": [
+            "A cute decoration",
+            "A tasty snack"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Think about a nickname you'd like.",
+          "options": [
+            "A funny nickname",
+            "A cool nickname"
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Imagine being the main character in a comic.",
+          "options": [
+            "A school story",
+            "A magical story"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Think about an unusual animal you'd like as a pet.",
+          "options": [
+            "A capybara",
+            "A penguin"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Think about standing at a claw machine.",
+          "options": [
+            "Play it myself",
+            "Give advice from the sidelines"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Imagine adding one more thing to your room.",
+          "options": [
+            "A giant teddy bear",
+            "A snack pantry"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Think about what excites you during a game.",
+          "options": [
+            "A last-minute comeback",
+            "Leading from the start"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Think about what you say when taking a photo.",
+          "options": [
+            "Kimchi",
+            "Cheese"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Think about choosing sleepwear.",
+          "options": [
+            "Cute pajamas",
+            "An old T-shirt"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Think about where you'd sleep on a trip.",
+          "options": [
+            "A tent with a view of the stars",
+            "A soft bed"
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Imagine building a secret hideout.",
+          "options": [
+            "In a tree",
+            "Underground"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Think about playing an escape room game.",
+          "options": [
+            "Figure out the locks",
+            "Search every corner"
+          ]
+        }
+      ]
+    },
+    "if": {
+      "next": 45,
+      "items": [
+        {
+          "n": 1,
+          "text": "Imagine having one superpower.",
+          "options": [
+            "Flying",
+            "Teleporting"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Imagine traveling through time.",
+          "options": [
+            "To the past",
+            "To the future"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Imagine choosing one amazing power.",
+          "options": [
+            "Invisibility",
+            "Mind reading"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Imagine there were only one season.",
+          "options": [
+            "Always summer",
+            "Always winter"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Imagine having a talking animal.",
+          "options": [
+            "A chatty dog",
+            "A nagging cat"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Imagine going to a remote island.",
+          "options": [
+            "Quietly on my own",
+            "Loud and lively with friends"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Imagine meeting an alien.",
+          "options": [
+            "Say hello",
+            "Hide"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Imagine becoming famous.",
+          "options": [
+            "Everyone knows my face",
+            "Only my name is famous"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Imagine the day became longer.",
+          "options": [
+            "Longer daylight",
+            "Longer nights"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Imagine giving up one food forever.",
+          "options": [
+            "Give up ramen",
+            "Give up fried chicken"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Imagine keeping a legendary creature as a pet.",
+          "options": [
+            "A dragon",
+            "A dinosaur"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Imagine spending a day at a different age.",
+          "options": [
+            "A grown adult",
+            "A five-year-old"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Imagine finding a treasure chest.",
+          "options": [
+            "Open it right away",
+            "Find its owner"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Imagine entering a haunted house.",
+          "options": [
+            "Lead the way",
+            "Stay at the very back"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Imagine gaining one talent.",
+          "options": [
+            "Singing",
+            "Dancing"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Imagine keeping only one of these for the rest of your life.",
+          "options": [
+            "My phone",
+            "Snacks"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Imagine building a house somewhere amazing.",
+          "options": [
+            "Above the clouds",
+            "Under the sea"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Imagine a world full of zombies.",
+          "options": [
+            "Be the leader",
+            "Hide really well"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Imagine a path appeared in the sky.",
+          "options": [
+            "A walking path on clouds",
+            "Stepping stones made of stars"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Imagine one object could shrink.",
+          "options": [
+            "A shrinking bed",
+            "A shrinking bicycle"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Imagine changing the rain however you like.",
+          "options": [
+            "Colorful rain",
+            "Singing rain"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Imagine developing a strange habit.",
+          "options": [
+            "Sing instead of speaking",
+            "Dance while walking"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Imagine being able to talk with mosquitoes.",
+          "options": [
+            "Talk things out",
+            "Catch them anyway"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Imagine becoming a cat for a day.",
+          "options": [
+            "Nap all day",
+            "Explore the neighborhood"
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Imagine the sound of your farts changed.",
+          "options": [
+            "A clear bell chime",
+            "Loud applause"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Imagine food falling from the sky.",
+          "options": [
+            "Spicy rice cakes",
+            "Cotton candy"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Imagine a robot came to do things for you.",
+          "options": [
+            "Wake me up in the morning",
+            "Do the dishes"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Imagine a dragon came to your home.",
+          "options": [
+            "Ride on its back",
+            "Have it grill meat"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Imagine there were another person exactly like you.",
+          "options": [
+            "Have them run errands",
+            "Have fun together"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Imagine something grew out of your head.",
+          "options": [
+            "Flowers",
+            "Mushrooms"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Imagine growing a tail.",
+          "options": [
+            "A fox tail",
+            "A dinosaur tail"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Imagine turning back time a little.",
+          "options": [
+            "Undo something I said",
+            "Save my snack"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Imagine living with a ghost.",
+          "options": [
+            "A chatty ghost",
+            "A ghost that cleans"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Imagine teaching an alien one thing.",
+          "options": [
+            "Using chopsticks",
+            "Rock-paper-scissors"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Imagine being the school principal for a day.",
+          "options": [
+            "Recess all day",
+            "Lunch all day"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Imagine your voice changed for a day.",
+          "options": [
+            "A duck's voice",
+            "A voice actor's voice"
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Imagine your first day on a remote island.",
+          "options": [
+            "Build a shelter",
+            "Find food"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Imagine borrowing Santa's sleigh.",
+          "options": [
+            "Deliver presents",
+            "Travel the world"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Imagine becoming a ghost for a day.",
+          "options": [
+            "Play tricks on friends",
+            "Watch movies for free"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Imagine becoming an enormous giant.",
+          "options": [
+            "Eat clouds",
+            "Splash in the ocean"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Imagine shrinking to the size of a thumb.",
+          "options": [
+            "Explore inside a snack",
+            "Ride a cat"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Imagine having a talking fridge.",
+          "options": [
+            "A fridge that tells me to stop eating",
+            "A fridge that encourages me to eat"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Imagine choosing something to fend off zombies.",
+          "options": [
+            "A frying pan",
+            "A broom"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Imagine making a sound with every step.",
+          "options": [
+            "A chick's peep",
+            "A drumbeat"
+          ]
+        }
+      ]
+    },
+    "romance": {
+      "next": 23,
+      "items": [
+        {
+          "n": 1,
+          "text": "Think about telling someone you have feelings for them.",
+          "options": [
+            "Be the one to say it",
+            "Be the one to hear it"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Think about having a crush.",
+          "options": [
+            "Let it show",
+            "Keep it completely hidden"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Think about what you notice when you first meet someone.",
+          "options": [
+            "Their smile",
+            "How they speak"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Think about choosing a place for a date.",
+          "options": [
+            "Somewhere exciting",
+            "A quiet walking path"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Think about staying in touch with someone you like.",
+          "options": [
+            "Often and briefly",
+            "Less often, but longer"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Think about expressing your feelings.",
+          "options": [
+            "By speaking",
+            "In a letter"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Think about how you develop feelings for someone.",
+          "options": [
+            "At first sight",
+            "Slowly"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Think about celebrating relationship milestones.",
+          "options": [
+            "Every single one",
+            "Only the big ones"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Think about dating a friend.",
+          "options": [
+            "I'd like that",
+            "I'd rather stay friends"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Think about developing a crush.",
+          "options": [
+            "Tell a friend",
+            "Keep it to myself"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Think about getting a text from someone you like.",
+          "options": [
+            "Reply right away",
+            "Reply a little later"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Think about running into someone you like.",
+          "options": [
+            "Go up to them first",
+            "Hide a little"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Think about someone you like calling your name.",
+          "options": [
+            "I start smiling",
+            "I can't find the words"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Think about walking someone you like home.",
+          "options": [
+            "Take the quick route",
+            "Take the long way"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Think about someone you like telling a corny joke.",
+          "options": [
+            "Laugh out loud",
+            "Tease them"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Think about that nervous first phone call.",
+          "options": [
+            "I start talking faster",
+            "Write down what to say"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Think about the most exciting moment of eye contact.",
+          "options": [
+            "Look straight at each other",
+            "Quickly look away"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Think about a movie to watch with someone you like.",
+          "options": [
+            "A scary movie",
+            "A sweet romantic movie"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Think about the night before you tell someone you like them.",
+          "options": [
+            "Practice what to say",
+            "Kick the covers in embarrassment"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Think about nicknames you'd call each other.",
+          "options": [
+            "Silly nicknames",
+            "Secret nicknames"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Think about choosing the same snack as someone you like.",
+          "options": [
+            "Say it's fate",
+            "Steal a bite of theirs"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Think about choosing songs to listen to together.",
+          "options": [
+            "Take turns choosing",
+            "Choose together"
+          ]
+        }
+      ]
+    }
+  },
+  "ui": {
+    "label": {
+      "title": "Feelings Scale",
+      "count": "{n} people",
+      "start.button": "Pick the first featured player!",
+      "how.button": "See how to play",
+      "how": "How to play",
+      "how.done": "Got it",
+      "turn.label": "{name}'s turn, person {n} of {total}",
+      "turn.rounds": "{name}'s turn, round {n} of {total}",
+      "scale": "Scale",
+      "pin.left": "Move the pin left",
+      "pin.right": "Move the pin right",
+      "pin.tap": "Tap to move",
+      "hide.button": "Hide it here!",
+      "guess.button": "Place my pin here!",
+      "average": "The group's average",
+      "hint.left": "It's farther left",
+      "hint.right": "It's farther right",
+      "hint.middle": "It's right in the middle",
+      "move.button": "Move my pin",
+      "stay.button": "Stay put",
+      "moved.button": "Move it here!",
+      "open.button": "Reveal it!",
+      "next.button": "{name} is next!",
+      "lost.button": "I'll get it next time!",
+      "last.button": "Play the last round!",
+      "final.button": "See compatibility now!",
+      "pair.title": "{name}'s compatibility",
+      "pair.button": "See the next card",
+      "dots.label": "Card {n} of {total}",
+      "sum.title": "Results at a glance",
+      "sum.who": "{name}'s results",
+      "sum.mine": "{name}'s position",
+      "sum.score": "Score",
+      "sum.both": "Scale and compatibility side by side",
+      "sum.scale.small": "The scale's choice",
+      "sum.pair.small": "The compatibility reading's choice",
+      "sum.person": "{name}",
+      "sum.again": "Play again with a new scale!",
+      "sum.best.note": "You also guessed their feelings best!",
+      "sum.other": "Choose another game",
+      "sum.decide": "Decide what to do next",
+      "points": "{n} points"
+    },
+    "sentence": {
+      "start.head": "Where do my feelings fall?",
+      "start.sub": "Guess where your friend's feelings fall.",
+      "how.hide": "The featured player secretly places a pin at their position.",
+      "how.guess": "Everyone else guesses the featured player's position and places a pin.",
+      "how.hint": "The featured player only says whether it's to the left or right.",
+      "how.double": "Stay put and guess correctly to earn double points.",
+      "hide.head": "{name}, which side are you on?",
+      "hide.sub": "The more honestly you place your pin, the better your chances.",
+      "guess.head": "Where does {name} fall on the scale?",
+      "split.head": "Opinions were really split!",
+      "close.head": "Everyone has placed their pin!",
+      "hint.sub": "Which side is {name} on?",
+      "clue.left": "{name} says they're farther left!",
+      "clue.right": "{name} says they're farther right!",
+      "clue.middle": "{name} says they're right in the middle!",
+      "stay.head": "Stay put and get it right for double points!",
+      "drum.head": "Where is {name}'s actual position?",
+      "reveal.head": "It was here!",
+      "opened.main": "{name} is at position {n} out of {total}.",
+      "opened.guess": "{name} placed a pin at position {n}.",
+      "reveal.held": "{name} stayed put and earned double points!",
+      "reveal.near": "{name} was closest!",
+      "reveal.far": "Nobody came close this time.",
+      "lost.head": "{name}, your compass is lost!",
+      "lost.sub": "You had {name} figured out completely backward.",
+      "last.head": "Double points for everyone in the last round!",
+      "last.sub": "Guess {name}'s position.",
+      "final.exact": "{name} got it exactly right!",
+      "final.turned": "{name} moved into first place!",
+      "final.kept": "{name} held on to first place!",
+      "final.tie": "{n} people are tied for first!",
+      "final.comeback": "You went from tied for last to first place.",
+      "final.low": "You went from last to first place.",
+      "pair.agree": "Both the scale and compatibility say {name}!",
+      "pair.differ": "The compatibility reading says something different.",
+      "pair.scale": "According to the scale, it's {name}.",
+      "pair.sub": "{name} understands {main}'s feelings best.",
+      "pair.sub.named": "You understand {main}'s feelings best.",
+      "sum.knows": "{name} understands\n{main}'s feelings well.",
+      "sum.knew": "{name} understood\n{main}'s feelings.",
+      "sum.exact": "You got the exact spot.",
+      "sum.close": "You placed your pin closest.",
+      "sum.said": "The compatibility reading said {name}.",
+      "sum.agree": "The scale showed a connection,\nand the compatibility reading agrees!",
+      "sum.differ": "The scale and compatibility reading\ngive different answers."
+    }
+  }
+}

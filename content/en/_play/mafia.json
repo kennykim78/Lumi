@@ -1,0 +1,1567 @@
+{
+  "game": "mafia",
+  "buckets": {
+    "trust": {
+      "next": 33,
+      "items": [
+        {
+          "n": 1,
+          "text": "Who would come out if you called them at two in the morning?"
+        },
+        {
+          "n": 2,
+          "text": "Who would you want beside you on a hard day?"
+        },
+        {
+          "n": 3,
+          "text": "Who would you trust with one of your secrets?"
+        },
+        {
+          "n": 4,
+          "text": "Who seems like they'd know how you feel without you saying anything?"
+        },
+        {
+          "n": 5,
+          "text": "Who seems likely to remember your birthday?"
+        },
+        {
+          "n": 6,
+          "text": "Who could you leave your house keys with without worrying?"
+        },
+        {
+          "n": 7,
+          "text": "Who would quietly tell you when you're wrong?"
+        },
+        {
+          "n": 8,
+          "text": "Who would you call first if something serious happened?"
+        },
+        {
+          "n": 9,
+          "text": "Who would you leave your dog with for a day?"
+        },
+        {
+          "n": 10,
+          "text": "Who would take your side even when you're not there?"
+        },
+        {
+          "n": 11,
+          "text": "Who seems certain to keep a promise?"
+        },
+        {
+          "n": 12,
+          "text": "Who wouldn't read your diary even if they found it?"
+        },
+        {
+          "n": 13,
+          "text": "Who would come find you if you called because you were lost?"
+        },
+        {
+          "n": 14,
+          "text": "Who would keep searching for the owner of a wallet they found?"
+        },
+        {
+          "n": 15,
+          "text": "Who wouldn't tease you after hearing something embarrassing about you?"
+        },
+        {
+          "n": 16,
+          "text": "Who would help without asking why?"
+        },
+        {
+          "n": 17,
+          "text": "Who would protect your last snack?"
+        },
+        {
+          "n": 18,
+          "text": "Who would keep waiting for you even if you were late?"
+        },
+        {
+          "n": 19,
+          "text": "Who would walk with you on a scary road at night?"
+        },
+        {
+          "n": 20,
+          "text": "Who do you most want to trust tonight?"
+        },
+        {
+          "n": 21,
+          "text": "Who could you leave your phone with without them posting a prank message?"
+        },
+        {
+          "n": 22,
+          "text": "Who would leave your spicy rice cakes untouched while you stepped away?"
+        },
+        {
+          "n": 23,
+          "text": "Who would safely lead you by the hand if you were blindfolded?"
+        },
+        {
+          "n": 24,
+          "text": "Who would smile and smooth things over if you said the wrong thing?"
+        },
+        {
+          "n": 25,
+          "text": "Who would buy you a snack without asking questions after you did badly on a test?"
+        },
+        {
+          "n": 26,
+          "text": "Who would keep a surprise birthday party secret until the end?"
+        },
+        {
+          "n": 27,
+          "text": "Who would join in if you did a weird dance?"
+        },
+        {
+          "n": 28,
+          "text": "Who would understand you and come running even if you called in tears?"
+        },
+        {
+          "n": 29,
+          "text": "Who could you leave your favorite stuffed toy with for a week?"
+        },
+        {
+          "n": 30,
+          "text": "Who wouldn't leave you behind and run away in a haunted house?"
+        },
+        {
+          "n": 31,
+          "text": "Who would stop a friend from drawing on your face while you slept?"
+        },
+        {
+          "n": 32,
+          "text": "Who would hold your hand tightly on a scary ride?"
+        }
+      ]
+    },
+    "together": {
+      "next": 32,
+      "items": [
+        {
+          "n": 1,
+          "text": "Who would make getting lost together fun?"
+        },
+        {
+          "n": 2,
+          "text": "Who would you like to sing with?"
+        },
+        {
+          "n": 3,
+          "text": "If you could take just one person to a deserted island, who would it be?"
+        },
+        {
+          "n": 4,
+          "text": "If you were in the same class, who would you want as your seatmate?"
+        },
+        {
+          "n": 5,
+          "text": "Who would you like to go home with today?"
+        },
+        {
+          "n": 6,
+          "text": "Who would you like to see more often?"
+        },
+        {
+          "n": 7,
+          "text": "Who would you like to talk with all night?"
+        },
+        {
+          "n": 8,
+          "text": "Who would keep you from getting bored in line at a popular restaurant?"
+        },
+        {
+          "n": 9,
+          "text": "Who would you want beside you on an amusement park ride?"
+        },
+        {
+          "n": 10,
+          "text": "Who would be fun to cook with?"
+        },
+        {
+          "n": 11,
+          "text": "Who would you want beside you on a long train trip?"
+        },
+        {
+          "n": 12,
+          "text": "Who would you like to start exercising with?"
+        },
+        {
+          "n": 13,
+          "text": "Who would you like to go eat spicy rice cakes with, just the two of you?"
+        },
+        {
+          "n": 14,
+          "text": "Who would you like to learn a new hobby with?"
+        },
+        {
+          "n": 15,
+          "text": "Who would you like to take a photo with?"
+        },
+        {
+          "n": 16,
+          "text": "Who would you like to eat savory pancakes with on a rainy day?"
+        },
+        {
+          "n": 17,
+          "text": "Who would you like to team up with for a quiz contest?"
+        },
+        {
+          "n": 18,
+          "text": "Who would you like to watch the sunrise with?"
+        },
+        {
+          "n": 19,
+          "text": "Who would you like to talk with for a long time after a movie?"
+        },
+        {
+          "n": 20,
+          "text": "Who would you want to share a tent with on a camping trip?"
+        },
+        {
+          "n": 21,
+          "text": "Who would you ask to come along on an errand?"
+        },
+        {
+          "n": 22,
+          "text": "Who would you like to do school-break homework with?"
+        },
+        {
+          "n": 23,
+          "text": "Who would you like to play board games with all night?"
+        },
+        {
+          "n": 24,
+          "text": "Who would you like to film a dance video with?"
+        },
+        {
+          "n": 25,
+          "text": "Who would you like to try every new convenience store snack with?"
+        },
+        {
+          "n": 26,
+          "text": "Who would you want on your team in a snowball fight?"
+        },
+        {
+          "n": 27,
+          "text": "Who would make it fun even if you missed the last bus or train?"
+        },
+        {
+          "n": 28,
+          "text": "Who would you like to split a song with, each singing half?"
+        },
+        {
+          "n": 29,
+          "text": "Who would you like to hide under a blanket and listen to scary stories with?"
+        },
+        {
+          "n": 30,
+          "text": "Who would you like to dress up as ghosts with at a festival?"
+        },
+        {
+          "n": 31,
+          "text": "Who would you like to go around trying all kinds of street snacks with?"
+        }
+      ]
+    },
+    "thanks": {
+      "next": 32,
+      "items": [
+        {
+          "n": 1,
+          "text": "Who made you laugh the most today?"
+        },
+        {
+          "n": 2,
+          "text": "Who responds best to your jokes?"
+        },
+        {
+          "n": 3,
+          "text": "Who would you like to give a compliment to?"
+        },
+        {
+          "n": 4,
+          "text": "Who would you let have the last piece?"
+        },
+        {
+          "n": 5,
+          "text": "Who seems to be trying the hardest lately?"
+        },
+        {
+          "n": 6,
+          "text": "Who would you like to treat to something delicious?"
+        },
+        {
+          "n": 7,
+          "text": "Who would you like to write a letter to by hand?"
+        },
+        {
+          "n": 8,
+          "text": "Whose absence would you feel most in this group?"
+        },
+        {
+          "n": 9,
+          "text": "Who said the most memorable thing today?"
+        },
+        {
+          "n": 10,
+          "text": "If you gave one small gift, who would you give it to?"
+        },
+        {
+          "n": 11,
+          "text": "Who would you like to give a round of applause?"
+        },
+        {
+          "n": 12,
+          "text": "Who has a habit you'd like to learn?"
+        },
+        {
+          "n": 13,
+          "text": "Whose smiling face comes to mind first?"
+        },
+        {
+          "n": 14,
+          "text": "Who do you feel much more comfortable with than before?"
+        },
+        {
+          "n": 15,
+          "text": "Who do you actually owe an apology to for something?"
+        },
+        {
+          "n": 16,
+          "text": "Who would you like to tell, \"You made today fun\"?"
+        },
+        {
+          "n": 17,
+          "text": "Who would you like to give a cup of hot cocoa?"
+        },
+        {
+          "n": 18,
+          "text": "Who would you like to give a pat on the shoulder?"
+        },
+        {
+          "n": 19,
+          "text": "Whose voice puts you at ease?"
+        },
+        {
+          "n": 20,
+          "text": "Who livened things up today?"
+        },
+        {
+          "n": 21,
+          "text": "Who helps you see unfamiliar things as fun?"
+        },
+        {
+          "n": 22,
+          "text": "Who are you thankful to for laughing even at your corny jokes?"
+        },
+        {
+          "n": 23,
+          "text": "Who makes you laugh until your stomach hurts?"
+        },
+        {
+          "n": 24,
+          "text": "Who seems likely to send you a funny video on a hard day?"
+        },
+        {
+          "n": 25,
+          "text": "Who are you thankful to but still too shy to tell?"
+        },
+        {
+          "n": 26,
+          "text": "If you made one award certificate, who would you give it to?"
+        },
+        {
+          "n": 27,
+          "text": "Who brightens the room just by walking in?"
+        },
+        {
+          "n": 28,
+          "text": "Who gives the most convincing surprised reactions to your stories?"
+        },
+        {
+          "n": 29,
+          "text": "Who do you remember sharing something delicious with you?"
+        },
+        {
+          "n": 30,
+          "text": "Who would you secretly hang a banner for to cheer them on?"
+        },
+        {
+          "n": 31,
+          "text": "Who do you hope gets good news first thing tomorrow morning?"
+        }
+      ]
+    },
+    "imagine": {
+      "next": 32,
+      "items": [
+        {
+          "n": 1,
+          "text": "Who would you like to swap lives with for a day?"
+        },
+        {
+          "n": 2,
+          "text": "Who would you hide behind if a monster showed up in town?"
+        },
+        {
+          "n": 3,
+          "text": "Who would you share half a treasure map with?"
+        },
+        {
+          "n": 4,
+          "text": "If you could take just one person on a spaceship, who would you take?"
+        },
+        {
+          "n": 5,
+          "text": "If you were a king, who would you want by your side first?"
+        },
+        {
+          "n": 6,
+          "text": "Who would you work with if you opened a detective agency?"
+        },
+        {
+          "n": 7,
+          "text": "Who would you want as your roommate at a magic school?"
+        },
+        {
+          "n": 8,
+          "text": "Who would you trust to watch your back in a world full of zombies?"
+        },
+        {
+          "n": 9,
+          "text": "If there were one seat left in a time machine, who would you invite?"
+        },
+        {
+          "n": 10,
+          "text": "Who would you choose to direct a movie about your life?"
+        },
+        {
+          "n": 11,
+          "text": "Who would you want as captain if you sailed on a pirate ship?"
+        },
+        {
+          "n": 12,
+          "text": "Who seems likely to pack lunch for a picnic on the moon?"
+        },
+        {
+          "n": 13,
+          "text": "If you could share one of your superpowers, who would you give it to?"
+        },
+        {
+          "n": 14,
+          "text": "Who would you invite first if you started a band?"
+        },
+        {
+          "n": 15,
+          "text": "Who would you want to open a shop with?"
+        },
+        {
+          "n": 16,
+          "text": "Whose hand would you want to hold in a haunted house?"
+        },
+        {
+          "n": 17,
+          "text": "Who would you share a bottle of water with in the desert?"
+        },
+        {
+          "n": 18,
+          "text": "Who feels like someone you were friends with in a past life?"
+        },
+        {
+          "n": 19,
+          "text": "Who would you give the last life jacket to?"
+        },
+        {
+          "n": 20,
+          "text": "Who would you take along to catch a dragon?"
+        },
+        {
+          "n": 21,
+          "text": "Who would you name places with on a newly discovered island?"
+        },
+        {
+          "n": 22,
+          "text": "If you became a giant, who would you carry on your shoulder?"
+        },
+        {
+          "n": 23,
+          "text": "If a talking cat wanted a friend, who would you introduce it to?"
+        },
+        {
+          "n": 24,
+          "text": "Who would you like to ride in Santa's sleigh with?"
+        },
+        {
+          "n": 25,
+          "text": "Who would make an escape room fun even if you got stuck inside?"
+        },
+        {
+          "n": 26,
+          "text": "If you found a dragon egg, who would you want to raise it with?"
+        },
+        {
+          "n": 27,
+          "text": "If you became a ghost, who would you go scare first?"
+        },
+        {
+          "n": 28,
+          "text": "Who would you want to live with in a house made of sweets?"
+        },
+        {
+          "n": 29,
+          "text": "Who would you introduce to aliens as Earth's representative?"
+        },
+        {
+          "n": 30,
+          "text": "If you became a hero saving the world, who would you want as your teammate?"
+        },
+        {
+          "n": 31,
+          "text": "Who would you take to a feast in an underwater kingdom?"
+        }
+      ]
+    },
+    "tonight": {
+      "next": 32,
+      "items": [
+        {
+          "n": 1,
+          "text": "Who looks most like a Citizen right now?"
+        },
+        {
+          "n": 2,
+          "text": "Who do you want to protect tonight?"
+        },
+        {
+          "n": 3,
+          "text": "Whose words during the day seemed most trustworthy?"
+        },
+        {
+          "n": 4,
+          "text": "Who do you hope to see safe and sound in the morning?"
+        },
+        {
+          "n": 5,
+          "text": "Who would you choose as this village's leader?"
+        },
+        {
+          "n": 6,
+          "text": "Who seems most likely to be trembling right now?"
+        },
+        {
+          "n": 7,
+          "text": "Who do you think will show up in your dreams tonight?"
+        },
+        {
+          "n": 8,
+          "text": "Who couldn't you hate even if they were Mafia?"
+        },
+        {
+          "n": 9,
+          "text": "Who do you hope survives to the end?"
+        },
+        {
+          "n": 10,
+          "text": "Who will be on your side tomorrow during the day?"
+        },
+        {
+          "n": 11,
+          "text": "Who seems like the worst actor in this village? Because they're too nice."
+        },
+        {
+          "n": 12,
+          "text": "Who seems likely to guard the village all night?"
+        },
+        {
+          "n": 13,
+          "text": "Who is probably squeezing their eyes shut the tightest right now?"
+        },
+        {
+          "n": 14,
+          "text": "Who seems likely to have breakfast ready and waiting?"
+        },
+        {
+          "n": 15,
+          "text": "Who would you choose to host a village party?"
+        },
+        {
+          "n": 16,
+          "text": "Who would you want to defend first if they were falsely accused?"
+        },
+        {
+          "n": 17,
+          "text": "Who do you think felt most unfairly treated today?"
+        },
+        {
+          "n": 18,
+          "text": "Who would you want to leave the village with?"
+        },
+        {
+          "n": 19,
+          "text": "Who would you be happy to see knocking on your window in the middle of the night?"
+        },
+        {
+          "n": 20,
+          "text": "Who would you want to hide in a wardrobe with?"
+        },
+        {
+          "n": 21,
+          "text": "If you sneezed while hiding, who would say it was them?"
+        },
+        {
+          "n": 22,
+          "text": "Who would share their blanket if you said you were scared?"
+        },
+        {
+          "n": 23,
+          "text": "Who will get up with the most energy tomorrow morning?"
+        },
+        {
+          "n": 24,
+          "text": "Who is probably trying hard not to laugh right now?"
+        },
+        {
+          "n": 25,
+          "text": "Who would you put in charge of the village's late-night snacks?"
+        },
+        {
+          "n": 26,
+          "text": "If there were only one flashlight, who would you give it to?"
+        },
+        {
+          "n": 27,
+          "text": "Who seems likely to sing you a lullaby tonight?"
+        },
+        {
+          "n": 28,
+          "text": "Who would buy a magnifying glass first if they became a detective?"
+        },
+        {
+          "n": 29,
+          "text": "Who could talk the Mafia into leaving?"
+        },
+        {
+          "n": 30,
+          "text": "Who seems likely to be tomorrow's hero in the village newspaper?"
+        },
+        {
+          "n": 31,
+          "text": "Who would smell instant noodles cooking before dawn and come out for some?"
+        }
+      ]
+    },
+    "stage": {
+      "next": 53,
+      "items": [
+        {
+          "n": 1,
+          "text": "Moonlit Village",
+          "intro": "On a dark night, the Mafia has come to Moonlit Village.",
+          "night": "Lock your door and stay very quiet."
+        },
+        {
+          "n": 2,
+          "text": "Dorm at Midnight",
+          "intro": "Footsteps echo through the dark dorm.",
+          "night": "Pull the blanket over your head and close your eyes."
+        },
+        {
+          "n": 3,
+          "text": "Snowbound Cabin",
+          "intro": "A blizzard has cut off the road to the cabin, and someone is lying.",
+          "night": "The fire has gone out. Hide now."
+        },
+        {
+          "n": 4,
+          "text": "Night Train",
+          "intro": "The Mafia has boarded a night train that won't stop until the last station.",
+          "night": "The train is entering a tunnel where the lights go out. Close your eyes."
+        },
+        {
+          "n": 5,
+          "text": "Summer Night Campsite",
+          "intro": "The forest went quiet when the campfire went out.",
+          "night": "Close your tent flap and hide."
+        },
+        {
+          "n": 6,
+          "text": "School Trip Lodging",
+          "intro": "The teachers are asleep, and someone is walking down the hallway.",
+          "night": "Pretend you're asleep. Right now."
+        },
+        {
+          "n": 7,
+          "text": "Remote Island Lighthouse",
+          "intro": "The boats have stopped running, and only the lighthouse beam sweeps across the island.",
+          "night": "Hide when the beam passes."
+        },
+        {
+          "n": 8,
+          "text": "Old Theater",
+          "intro": "The curtain has fallen, but one audience member is still here.",
+          "night": "The lights have gone out. Hide under a seat."
+        },
+        {
+          "n": 9,
+          "text": "Space Station",
+          "intro": "There's a suspicious crew member in the room farthest from Earth.",
+          "night": "Only the emergency lights are on. Hold your breath."
+        },
+        {
+          "n": 10,
+          "text": "Night Before Market Day",
+          "intro": "Tomorrow is market day, but the village's rice cakes have disappeared. The culprit is among us.",
+          "night": "Put out the lantern and close your eyes."
+        },
+        {
+          "n": 11,
+          "text": "School Library",
+          "intro": "Someone is turning pages in the closed library.",
+          "night": "Hide behind the books."
+        },
+        {
+          "n": 12,
+          "text": "Rainy Inn",
+          "intro": "No one can leave until the rain stops.",
+          "night": "Close your eyes when the thunder rolls."
+        },
+        {
+          "n": 13,
+          "text": "Amusement Park at Midnight",
+          "intro": "The amusement park is closed, but the carousel has started turning on its own.",
+          "night": "Hide behind a carousel horse when the music stops."
+        },
+        {
+          "n": 14,
+          "text": "Convenience Store at Dawn",
+          "intro": "There are no customers, but the rice balls are disappearing one by one.",
+          "night": "The lights are flickering. Hide behind the snack shelves."
+        },
+        {
+          "n": 15,
+          "text": "Claw Machine Arcade",
+          "intro": "One of the toys in the machine just blinked.",
+          "night": "The machine's lights have gone out. Pretend you're a toy."
+        },
+        {
+          "n": 16,
+          "text": "Snack Shop After Closing",
+          "intro": "There are suspicious footprints in the spicy rice cake sauce.",
+          "night": "The sign's light has gone out. Close your eyes."
+        },
+        {
+          "n": 17,
+          "text": "Doll Workshop",
+          "intro": "There's one more doll now. Everyone says they didn't make it.",
+          "night": "The work light is going out. Don't move."
+        },
+        {
+          "n": 18,
+          "text": "Cloud Post Office",
+          "intro": "A letter arrived with no sender. \"The culprit is among us.\"",
+          "night": "The counter is closing. Close your eyes."
+        },
+        {
+          "n": 19,
+          "text": "Underwater Submarine",
+          "intro": "Someone is secretly handing our snacks to an octopus.",
+          "night": "The lights are going out. Hold your breath."
+        },
+        {
+          "n": 20,
+          "text": "Toy Repair Shop",
+          "intro": "The windup soldier gets one step closer every night.",
+          "night": "The ticking has stopped. Pull the blanket over you."
+        },
+        {
+          "n": 21,
+          "text": "Old Photo Studio",
+          "intro": "An unfamiliar face appeared in the group photo.",
+          "night": "Flash! The lights went out. Close your eyes."
+        },
+        {
+          "n": 22,
+          "text": "Mountaintop Observatory",
+          "intro": "We're watching the stars, and the stars are watching us.",
+          "night": "The dome is closing. Stay very quiet."
+        },
+        {
+          "n": 23,
+          "text": "Neighborhood Bakery",
+          "intro": "Every loaf baked before dawn has a bite taken out of it.",
+          "night": "The oven light has gone out. Hide behind the flour sacks."
+        },
+        {
+          "n": 24,
+          "text": "Shadow Theater Company",
+          "intro": "There's one more shadow onstage than there are actors.",
+          "night": "The curtain is coming down. Hide your shadow, too."
+        },
+        {
+          "n": 25,
+          "text": "Clock Tower",
+          "intro": "It's midnight, but the bell rang thirteen times.",
+          "night": "The last bell has stopped ringing. Close your eyes."
+        },
+        {
+          "n": 26,
+          "text": "Kingdom in the Wardrobe",
+          "intro": "You opened the wardrobe and found a kingdom. But they say the crown has disappeared.",
+          "night": "The door is closing. Hide among the coats."
+        },
+        {
+          "n": 27,
+          "text": "Paper City",
+          "intro": "Someone has sneaked scissors into a city made of paper.",
+          "night": "The streetlights are folding up. Lie flat and hide."
+        },
+        {
+          "n": 28,
+          "text": "Mirror Maze",
+          "intro": "Your reflection just smiled before you did.",
+          "night": "The lights are going out. Don't look in the mirrors."
+        },
+        {
+          "n": 29,
+          "text": "Closed Swimming Pool",
+          "intro": "Splashing comes from an empty pool.",
+          "night": "The ripples have stopped. Hide behind a swim ring."
+        },
+        {
+          "n": 30,
+          "text": "Museum at Midnight",
+          "intro": "The dinosaur skeleton is standing in a different pose than yesterday.",
+          "night": "The flashlight has gone out. Hide behind the bones."
+        },
+        {
+          "n": 31,
+          "text": "School Cafeteria at Night",
+          "intro": "All the breaded pork cutlets for tomorrow have disappeared.",
+          "night": "Cover your face with a lunch tray and close your eyes."
+        },
+        {
+          "n": 32,
+          "text": "Pirate Ship",
+          "intro": "Half the treasure map is missing. The culprit is on board.",
+          "night": "A wave put out the lantern. Hide in a barrel."
+        },
+        {
+          "n": 33,
+          "text": "Abandoned TV Station",
+          "intro": "A TV that's turned off is telling our story.",
+          "night": "The screen is crackling with static. Close your eyes."
+        },
+        {
+          "n": 34,
+          "text": "Hot Air Balloon Trip",
+          "intro": "Someone untied a rope while we were high in the sky.",
+          "night": "We're heading into a cloud. Hide in the basket."
+        },
+        {
+          "n": 35,
+          "text": "Mountain Hot Spring Village",
+          "intro": "As the steam clears, there's an extra pair of shoes with no owner.",
+          "night": "The lantern is growing dim. Hide in the steam."
+        },
+        {
+          "n": 36,
+          "text": "Magic School",
+          "intro": "Someone wearing an invisibility cloak just passed by.",
+          "night": "Turn off your wand's light and hide."
+        },
+        {
+          "n": 37,
+          "text": "Zoo at Midnight",
+          "intro": "The cage door is open, but the lion is snoring inside. Then who got out?",
+          "night": "There are footsteps. Pretend you're a zebra."
+        },
+        {
+          "n": 38,
+          "text": "Neighborhood Dry Cleaner",
+          "intro": "A black cloak is hanging here, but no one ever dropped it off.",
+          "night": "The washing machine has stopped. Hide in the laundry pile."
+        },
+        {
+          "n": 39,
+          "text": "Desert Inn",
+          "intro": "The footprints in the sand end inside the inn.",
+          "night": "Sand is blowing in the wind. Close your eyes tight."
+        },
+        {
+          "n": 40,
+          "text": "Dinosaur Island Lab",
+          "intro": "A huge egg has cracked open, and it's empty inside.",
+          "night": "The power has gone out. Don't even make a sound as you breathe."
+        },
+        {
+          "n": 41,
+          "text": "Late-Night Comic Lounge",
+          "intro": "Our faces are drawn on the next page of the comic.",
+          "night": "Close the book and close your eyes."
+        },
+        {
+          "n": 42,
+          "text": "Pizza Shop",
+          "intro": "The delivery address is here, but no one ordered anything.",
+          "night": "The doorbell is ringing. Pretend no one's here."
+        },
+        {
+          "n": 43,
+          "text": "Foggy Harbor",
+          "intro": "A ship that looks just like ours is approaching through the fog.",
+          "night": "The bell has stopped ringing. Hide below deck."
+        },
+        {
+          "n": 44,
+          "text": "House Made of Sweets",
+          "intro": "A bite of the wall disappears every night. Whoever ate it is among us.",
+          "night": "The candy lantern is going out. Wipe your mouth and close your eyes."
+        },
+        {
+          "n": 45,
+          "text": "Rooftop Campsite",
+          "intro": "We came back from counting stars, and there's an extra tent.",
+          "night": "Turn off your flashlight and hide in your sleeping bag."
+        },
+        {
+          "n": 46,
+          "text": "King's Feast",
+          "intro": "The person who stole the king's rice cakes is sitting here looking perfectly calm.",
+          "night": "The candles have gone out. Hide your expression first."
+        },
+        {
+          "n": 47,
+          "text": "Robot Factory",
+          "intro": "One robot pretending to be human is among us.",
+          "night": "The power is shutting off. Don't even beep."
+        },
+        {
+          "n": 48,
+          "text": "Strange Elevator",
+          "intro": "The elevator stopped at a floor that doesn't exist.",
+          "night": "The doors are opening. Press against the wall and close your eyes."
+        },
+        {
+          "n": 49,
+          "text": "Snowman Village",
+          "intro": "All the snowmen we made this morning are looking at our house.",
+          "night": "Close the curtains and hide."
+        },
+        {
+          "n": 50,
+          "text": "Moonlit Strawberry Field",
+          "intro": "All the strawberries are gone. We need to find someone with red fingertips.",
+          "night": "The moon has hidden behind a cloud. Pretend you're a scarecrow."
+        },
+        {
+          "n": 51,
+          "text": "Music Room at Midnight",
+          "intro": "The piano played a single note in the empty music room.",
+          "night": "The lid slammed shut. Hide behind a chair."
+        },
+        {
+          "n": 52,
+          "text": "Last Karaoke Room",
+          "intro": "A song no one requested is playing.",
+          "night": "The backing track suddenly stopped. Hug your tambourine and hide."
+        }
+      ]
+    },
+    "first-night": {
+      "next": 15,
+      "items": [
+        {
+          "n": 1,
+          "text": "On the first night, just get to know everyone's faces. No one is eliminated."
+        },
+        {
+          "n": 2,
+          "text": "Tonight, the Mafia just watches."
+        },
+        {
+          "n": 3,
+          "text": "It's the first night. Even the Mafia doesn't know the way around yet."
+        },
+        {
+          "n": 4,
+          "text": "Tonight is just for sizing each other up."
+        },
+        {
+          "n": 5,
+          "text": "Everyone should tap one name on the first night, too."
+        },
+        {
+          "n": 6,
+          "text": "Take your time reading the question, then choose a name."
+        },
+        {
+          "n": 7,
+          "text": "The first night passes quietly."
+        },
+        {
+          "n": 8,
+          "text": "Look at the screen privately, then pass it to the next person."
+        },
+        {
+          "n": 9,
+          "text": "You'll all see each other again tomorrow morning."
+        },
+        {
+          "n": 10,
+          "text": "Don't tell the person next to you your role."
+        },
+        {
+          "n": 11,
+          "text": "Keep your expression the same when you get the phone."
+        },
+        {
+          "n": 12,
+          "text": "Please don't look at the next person's screen."
+        },
+        {
+          "n": 13,
+          "text": "Starting next night, someone may be eliminated."
+        },
+        {
+          "n": 14,
+          "text": "Take a good look at each other tonight."
+        }
+      ]
+    },
+    "morning-safe": {
+      "next": 7,
+      "items": [
+        {
+          "n": 1,
+          "text": "Morning has come. Nothing happened last night."
+        },
+        {
+          "n": 2,
+          "text": "Everyone is safe. Someone must have watched over you all night."
+        },
+        {
+          "n": 3,
+          "text": "The Mafia came up empty. Everyone is still alive."
+        },
+        {
+          "n": 4,
+          "text": "It was a quiet night. That makes it even more suspicious."
+        },
+        {
+          "n": 5,
+          "text": "The rooster crowed. Everyone woke up, with no one missing."
+        },
+        {
+          "n": 6,
+          "text": "The Mafia must have overslept."
+        }
+      ]
+    },
+    "morning-out": {
+      "next": 7,
+      "items": [
+        {
+          "n": 1,
+          "text": "Morning has come. {name}'s seat is empty."
+        },
+        {
+          "n": 2,
+          "text": "{name} left the village last night."
+        },
+        {
+          "n": 3,
+          "text": "{name} is nowhere to be seen. Only their shoes remain."
+        },
+        {
+          "n": 4,
+          "text": "The Mafia chose {name}."
+        },
+        {
+          "n": 5,
+          "text": "From today on, {name} is a spectator."
+        },
+        {
+          "n": 6,
+          "text": "Only {name}'s spoon remains at the breakfast table."
+        }
+      ]
+    },
+    "day-out": {
+      "next": 38,
+      "items": [
+        {
+          "n": 1,
+          "text": "{name} was Mafia. The village can breathe a little easier."
+        },
+        {
+          "n": 2,
+          "text": "{name} wasn't Mafia. The village has gone quiet."
+        },
+        {
+          "n": 3,
+          "text": "{name} left looking unfairly accused. And they really were."
+        },
+        {
+          "n": 4,
+          "text": "{name}'s act ends here."
+        },
+        {
+          "n": 5,
+          "text": "You got it right. {name} is leaving with a round of applause."
+        },
+        {
+          "n": 6,
+          "text": "Sorry, {name}. Everyone said your eyes looked suspicious."
+        },
+        {
+          "n": 7,
+          "text": "The villagers were right this time."
+        },
+        {
+          "n": 8,
+          "text": "{name} doesn't have to hide anymore."
+        },
+        {
+          "n": 9,
+          "text": "{name}, tell us how you fooled everyone."
+        },
+        {
+          "n": 10,
+          "text": "{name} stayed well hidden until the end."
+        },
+        {
+          "n": 11,
+          "text": "{name} did well, but the villagers were even better at finding them."
+        },
+        {
+          "n": 12,
+          "text": "Say you're sorry to {name}."
+        },
+        {
+          "n": 13,
+          "text": "{name} was right. You picked the wrong person this time."
+        },
+        {
+          "n": 14,
+          "text": "The Mafia is still in the village."
+        },
+        {
+          "n": 15,
+          "text": "The Mafia is probably smiling quietly right now."
+        },
+        {
+          "n": 16,
+          "text": "{name} was on the village's side."
+        },
+        {
+          "n": 17,
+          "text": "You chose an innocent person this time."
+        },
+        {
+          "n": 18,
+          "text": "Next time, listen more carefully to {name}."
+        },
+        {
+          "n": 19,
+          "text": "Everyone, give {name} a round of applause after all that suspicion."
+        },
+        {
+          "n": 20,
+          "text": "The village found {name} hiding among them."
+        },
+        {
+          "n": 21,
+          "text": "{name}, you can relax and watch now."
+        },
+        {
+          "n": 22,
+          "text": "{name}'s secret has finally been revealed."
+        },
+        {
+          "n": 23,
+          "text": "The villagers spotted the right person."
+        },
+        {
+          "n": 24,
+          "text": "{name}, you worked hard to fool everyone."
+        },
+        {
+          "n": 25,
+          "text": "That was excellent detective work."
+        },
+        {
+          "n": 26,
+          "text": "{name} is leaving with a sheepish smile."
+        },
+        {
+          "n": 27,
+          "text": "{name} was quietly protecting the village."
+        },
+        {
+          "n": 28,
+          "text": "The real Mafia is someone else."
+        },
+        {
+          "n": 29,
+          "text": "{name}, we're sorry we didn't believe you."
+        },
+        {
+          "n": 30,
+          "text": "{name} left as an innocent person."
+        },
+        {
+          "n": 31,
+          "text": "Unfortunately, your guess was off this time."
+        },
+        {
+          "n": 32,
+          "text": "Say something comforting to {name}."
+        },
+        {
+          "n": 33,
+          "text": "The Mafia might be secretly feeling relieved."
+        },
+        {
+          "n": 34,
+          "text": "We already miss {name} a lot."
+        },
+        {
+          "n": 35,
+          "text": "Take a little more time choosing next time."
+        },
+        {
+          "n": 36,
+          "text": "{name}, relax and watch the rest of the round."
+        },
+        {
+          "n": 37,
+          "text": "The village has to search for the Mafia again."
+        }
+      ]
+    },
+    "tie": {
+      "next": 4,
+      "items": [
+        {
+          "n": 1,
+          "text": "The votes are tied. Choose between the two again."
+        },
+        {
+          "n": 2,
+          "text": "It's tied again. No one is eliminated today."
+        },
+        {
+          "n": 3,
+          "text": "The village is split in two. We'll ask one more time."
+        }
+      ]
+    },
+    "to-out": {
+      "next": 5,
+      "items": [
+        {
+          "n": 1,
+          "text": "You can open your eyes and see everything now. Please keep quiet."
+        },
+        {
+          "n": 2,
+          "text": "Guess who the Mafia is. We'll tell you when it's over."
+        },
+        {
+          "n": 3,
+          "text": "Don't give anything away with your expression. Try not to laugh, either."
+        },
+        {
+          "n": 4,
+          "text": "Watching is actually the most fun."
+        }
+      ]
+    },
+    "town-wins": {
+      "next": 5,
+      "items": [
+        {
+          "n": 1,
+          "text": "Peace has returned to the village. The Citizens win."
+        },
+        {
+          "n": 2,
+          "text": "All the Mafia have been caught. Sleep well tonight."
+        },
+        {
+          "n": 3,
+          "text": "The Mafia couldn't fool the Citizens."
+        },
+        {
+          "n": 4,
+          "text": "The truth won. Mafia, practice your acting some more."
+        }
+      ]
+    },
+    "mafia-wins": {
+      "next": 5,
+      "items": [
+        {
+          "n": 1,
+          "text": "The Mafia has taken over the village."
+        },
+        {
+          "n": 2,
+          "text": "No one knew. Give the Mafia a hand for their acting."
+        },
+        {
+          "n": 3,
+          "text": "The game ended with the Citizens only suspecting each other."
+        },
+        {
+          "n": 4,
+          "text": "The Mafia takes off their masks with a smile."
+        }
+      ]
+    },
+    "title": {
+      "next": 13,
+      "items": [
+        {
+          "n": 1,
+          "text": "Most Suspected Citizen"
+        },
+        {
+          "n": 2,
+          "text": "Mafia No One Suspected"
+        },
+        {
+          "n": 3,
+          "text": "Most Trusted Person"
+        },
+        {
+          "n": 4,
+          "text": "First to Spot the Mafia"
+        },
+        {
+          "n": 5,
+          "text": "The Shadow Who Never Got a Vote"
+        },
+        {
+          "n": 6,
+          "text": "Today's Most Unfairly Accused"
+        },
+        {
+          "n": 7,
+          "text": "The Innocent Soul Who Trusted the Mafia to the End"
+        },
+        {
+          "n": 8,
+          "text": "The Loyal Protector Who Guarded the Same Person Every Night"
+        },
+        {
+          "n": 9,
+          "text": "The Easily Swayed Voter Who Changed Votes Most"
+        },
+        {
+          "n": 10,
+          "text": "The Spectator Who Spotted the Mafia After Elimination"
+        },
+        {
+          "n": 11,
+          "text": "The Unlucky Detective Who Only Investigated Citizens"
+        },
+        {
+          "n": 12,
+          "text": "The Mafia's Worst Liar"
+        }
+      ]
+    }
+  },
+  "ui": {
+    "label": {
+      "title": "The Mafia Among Us",
+      "count": "{n} people",
+      "start.button": "Let's start!",
+      "how.button": "See how to play",
+      "how": "How to play",
+      "how.done": "Got it",
+      "role.mafia": "Mafia",
+      "role.detective": "Detective",
+      "role.doctor": "Doctor",
+      "role.citizen": "Citizen",
+      "scene.night": "On a dark night,\nthe Mafia has arrived.",
+      "scene.hide": "Shh!\nEveryone, hide.",
+      "scene.skip": "Skip",
+      "art.night": "The Mafia appearing above the village rooftops at night",
+      "art.hide": "Friends hiding behind bushes and boxes",
+      "art.deal": "Yeona dealing {cards} cards",
+      "cards.4": "four",
+      "cards.5": "five",
+      "cards.6": "six",
+      "cards.7": "seven",
+      "cards.8": "eight",
+      "hold.press": "Press and hold to see your role.",
+      "night.1": "Night 1",
+      "night.2": "Night 2",
+      "night.3": "Night 3",
+      "night.4": "Night 4",
+      "night.5": "Night 5",
+      "night.6": "Night 6",
+      "night.7": "Night 7",
+      "night.8": "Night 8",
+      "night.9": "Night 9",
+      "night.10": "Night 10",
+      "ask.mafia.first": "Who seems easiest to fool?",
+      "person": "{name}",
+      "morning.2": "Morning 2",
+      "morning.3": "Morning 3",
+      "morning.4": "Morning 4",
+      "morning.5": "Morning 5",
+      "morning.6": "Morning 6",
+      "morning.7": "Morning 7",
+      "morning.8": "Morning 8",
+      "morning.9": "Morning 9",
+      "morning.10": "Morning 10",
+      "morning.11": "Morning 11",
+      "noon.2": "Day 2",
+      "noon.3": "Day 3",
+      "noon.4": "Day 4",
+      "noon.5": "Day 5",
+      "noon.6": "Day 6",
+      "noon.7": "Day 7",
+      "noon.8": "Day 8",
+      "noon.9": "Day 9",
+      "noon.10": "Day 10",
+      "noon.11": "Day 11",
+      "times.2": "two",
+      "times.3": "three",
+      "times.4": "four",
+      "times.5": "five",
+      "times.6": "six",
+      "times.7": "seven",
+      "times.8": "eight",
+      "times.9": "nine",
+      "times.10": "ten",
+      "art.safe": "The village in the morning, with everyone safe",
+      "art.gone": "The village in the morning, with one person missing",
+      "art.saved": "The Doctor who protected the village",
+      "art.out": "{name} standing in the light",
+      "art.out.mafia": "The Mafia standing in the light",
+      "art.tie": "{a} and {b} facing each other",
+      "art.win.citizens": "The Citizens, Detective, and Doctor celebrating",
+      "art.win.small": "The Citizens and Detective celebrating",
+      "art.win.mafia": "The Mafia smiling",
+      "art.pair": "{a} and {b}",
+      "day.start": "Let's find the Mafia!",
+      "clue.again": "See the clue again",
+      "suspect.none": "I don't suspect anyone",
+      "drum.open": "Reveal who it is!",
+      "votes": "{n} votes",
+      "votes.show": "See who chose whom",
+      "votes.back": "Back to results",
+      "go.night": "Go to night {n}",
+      "go.end": "See everyone's roles",
+      "end.title": "The game is over.",
+      "end.button": "See compatibility",
+      "pair.title": "{name}'s compatibility",
+      "pair.dots": "1 of {total} cards",
+      "pair.next": "See the next card",
+      "sum.title": "Results at a glance",
+      "sum.who": "{name}'s results",
+      "sum.roles": "Everyone's roles",
+      "sum.eye": "{name}'s eye for clues",
+      "sum.days": "Here's what happened.",
+      "sum.times": "{n} times",
+      "sum.suspect": "Person you suspected most",
+      "sum.trust": "Person you trusted most",
+      "sum.by": "Person who suspected you most",
+      "sum.guess": "Your Mafia guess after elimination",
+      "sum.again": "Play again with new roles!",
+      "sum.other": "Choose another game"
+    },
+    "sentence": {
+      "start.head": "There's Mafia among us.",
+      "start.sub": "Keep a straight face.",
+      "how.roles": "Roles are assigned automatically.",
+      "how.night": "At night, everyone taps one person.",
+      "how.night.first": "No one is eliminated on the first night.",
+      "how.day": "During the day, choose someone you suspect.",
+      "deal.head": "Roles have been assigned.",
+      "deal.sub": "Take a secret look, starting with {name}.",
+      "role.citizen.text": "Find all the Mafia.",
+      "role.mafia.text": "You're on the same team as {name}.",
+      "role.mafia.alone": "Stay hidden so you don't get caught.",
+      "role.detective.text": "Find out one person's identity each night.",
+      "role.doctor.text": "Protect one person each night.",
+      "ask.detective": "Whose identity would you like to check?",
+      "ask.mafia": "Who will you eliminate tonight?",
+      "ask.doctor": "Who will you protect?",
+      "ask.out": "Who is the remaining Mafia?",
+      "ask.out.sub": "Guess right and you'll get your revenge.",
+      "blocked.mafia": "You can't choose your teammate. Please choose someone else.",
+      "blocked.doctor": "You protected this person last night. Please choose someone else.",
+      "done.head": "Good choice.",
+      "done.text": "You chose {name}.",
+      "check.mafia": "Yes, they're Mafia.",
+      "check.clear": "They're not Mafia.",
+      "check.text": "This is {name}'s identity.",
+      "first.head": "Everyone is safe on the first night.",
+      "first.sub": "But the Mafia is hiding among you.",
+      "gone.head": "{name} has disappeared.",
+      "gone.sub": "They weren't Mafia.",
+      "saved.head": "No one disappeared.",
+      "saved.sub": "The Doctor protected them.",
+      "clue.one-of-three": "Among {names},\none person is Mafia.",
+      "clue.answered": "Among {names}, at least\none person is a Citizen.",
+      "clue.next-to": "There's Mafia sitting\nright next to {names}.",
+      "ask.trust": "Who do you trust?",
+      "ask.suspect": "Who seems like Mafia?",
+      "same.person": "You just chose this person as someone you trust. Please choose someone else.",
+      "drum.line": "Who got the most suspicion?",
+      "tie.head.1": "It's a tie with one vote each!",
+      "tie.head.2": "It's a tie with two votes each!",
+      "tie.head.3": "It's a tie with three votes each!",
+      "tie.head.4": "It's a tie with four votes each!",
+      "tie.sub": "Please choose one more time.",
+      "tie.self": "You can't choose yourself. Please choose someone else.",
+      "tie.again": "It's tied again.",
+      "nobody.head": "No one was suspected.",
+      "nobody.sub": "No one is eliminated today.",
+      "out.mafia": "{name} was Mafia!",
+      "out.other": "{name} wasn't Mafia.",
+      "out.left": "There's still one left.",
+      "votes.head": "Who suspected whom?",
+      "votes.none": "No one was suspected.",
+      "win.citizens": "The Citizens' team wins!",
+      "win.mafia": "The Mafia's team wins!",
+      "win.even": "The game ended because the Citizens no longer outnumber the Mafia.",
+      "win.cap": "You didn't find all the Mafia by the end of the tenth night.",
+      "pair.suspect.1": "You suspected {name} once.",
+      "pair.suspect": "You suspected {name} a whole {n} times.",
+      "pair.trust": "You trusted {name} the most.",
+      "pair.more": "Next, let's look at the connection between you two.",
+      "pair.only": "Now talk about why you chose them.",
+      "sum.was.citizen": "{name} was a Citizen.",
+      "sum.was.mafia": "{name} was Mafia.",
+      "sum.was.detective": "{name} was the Detective.",
+      "sum.was.doctor": "{name} was the Doctor.",
+      "suspect.mafia": "They really were Mafia!",
+      "suspect.citizen": "They were actually a Citizen.",
+      "suspect.detective": "They were actually the Detective.",
+      "suspect.doctor": "They were actually the Doctor.",
+      "trust.mafia": "They were actually Mafia!",
+      "trust.citizen": "They really were a Citizen.",
+      "trust.detective": "They were the Detective looking for the Mafia.",
+      "trust.doctor": "They were the Doctor who protected us.",
+      "by.both": "You two really had a staring contest.",
+      "by.one": "Ask why they suspected you.",
+      "guess.hit": "You got it right. Revenge is yours!",
+      "guess.miss": "Unfortunately, they weren't Mafia.",
+      "best.note": "They're also the person you trusted most!",
+      "log.safe": "Everyone was safe.",
+      "log.gone": "{name} disappeared.",
+      "log.saved": "The Doctor protected someone.",
+      "log.caught": "You caught {name}, who was Mafia.",
+      "log.caught.too": "You also caught {name}, who was Mafia.",
+      "log.voted": "{name} was unfairly eliminated.",
+      "log.tie": "The votes tied, so no one was eliminated.",
+      "log.nobody": "No one was suspected."
+    }
+  }
+}

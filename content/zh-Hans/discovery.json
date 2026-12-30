@@ -1,0 +1,1928 @@
+{
+  "_comment": "CW-C 발견 경험 통합 도메인(계획 §5-5). W0 = 뼈대 + 최소 시드 · W-B = why 10소스 · tomorrow 5원소 실집필(풀당 4셀) · 본집필 잔여는 W-C. 세 블록: why(C-2 '왜 이렇게 나왔나요' 3줄 중 saw/read 2줄 · 키 = GUIDE §6 reason 소스 10종) · recent(C-4 재계산 기억) · tomorrow(C-6 내일 방향 힌트). ★ 최상위 키가 계획서의 'reason' 이 아니라 'why' 인 이유: 셀 스키마 필드명 reason 과 충돌해 contract 가 최상위 오브젝트를 '셀'로 오인, reason=[object Object] 스키마 위반을 냈다(실측). 규약 — ① '왜 오늘만' 종결구는 콘텐츠가 아니라 i18n 고정 문구(discovery.why.closing) ② tomorrow 셀은 '오늘은 여기까지' 같은 접두 없이 힌트 문장만(접두는 i18n) — 접두를 셀에 넣으면 풀이 커질 때 L2 시작어 편중으로 즉시 FAIL ③ ★tomorrow 는 방향 힌트만: 내일의 점수·등급·구체 사건 스포일러 금지(숫자·'점'·'등급'·단정 어휘 0 — web/discoveryBlocks.test.js 가 전 셀을 기계 스캔한다) ④ ★recent 는 (a)수치·기간 금지('지난 7일'·'+12점' X) (b)**감시 톤 금지**(지시서 v7 C-4): 사용자를 지켜보다 보고하는 관찰자 어휘 — '최근에는'·'며칠째'·'패턴을 보니'·'기록을 보면'·'지켜보니' — 를 쓰지 않고, 지난주와 오늘을 나란히 두는 **비교 화법**('지난주보다 …')으로 쓴다. why.recent 도 같은 계약이다. 기계 강제 = web/recentMemory.test.js 의 어휘 스캔(전 셀) ⑤ 사실 슬롯 {ELEMENT}/{HOUR}/{PERSONAL_DAY}/{ZODIAC}/{DIRECTION} 은 엔진 출력만 주입(웹 파생 수식 금지 · 계획 §7), 슬롯 뒤 조사는 피해 쓴다 — 값이 없으면 그 셀은 건너뛰고 다음 셀을 쓴다(fillSlots→null) ⑥ 셀 스키마는 content/GUIDE.md §11(tags 1~2 · reason 10종) ⑧ ★변형 풀 `why.<source>.<variant>`(DW-2R R1 W3 C4 · 2026-08-10): base 는 **2인 표면 기준**으로 집필돼 있었다(why.zodiac 8셀 전량이 2인 서술 · 전수 감사 80셀). 리드 엔진이 1d 히어로의 저자가 되면서 zodiac·hour 가 처음 솔로 표면에 도달한다 → 변형 풀로 가른다. 계약 셋: (a) **variant 미전달 = base 그대로**(2인 3a/3c·6f·보드 3d 산출 바이트 동일 · web/discoveryBlocks.js whyFoldFor) (b) 변형 풀 부재·빈 풀이면 base 로 **의도된 폴백**(조용한 실패가 아니라 계약 · 유닛으로 잠금) (c) **변형 이름이 참인 표면에서만 넘긴다** — `hour.solo` 는 사주 리드가 히어로의 저자인 1d 전용이다(3b 회사·6f 그사람의 hour 는 타임라인 시간대에서 오므로 base 가 맞다 · 넘기면 거짓 귀속). 변형 셀은 base 와 **같은 reason** 을 선언한다(근거 축은 그대로 · 서술 주어만 바뀐다). ⑦ 풀당 시작어·문말을 서로 다르게 집필한다(§7·§8) — 지금은 풀이 4셀이라 린트 비율 판정 대상이 아니지만, W-C 증량 시 그대로 통과하도록 미리 분산해 둔다. ⑨ ★3층 '왜 오늘만' 풀의 자리 = **형제 최상위 whyOnly**(why.<source>.only 가 아니다 · 2026-08-10 재판정). 처음 뺀 이유는 도구 결함이었지만(tools/reason-reach.mjs whyVariantPools 가 typeof [] === 'object' 때문에 배열을 변형으로 셌다) 그 결함은 고쳤다 — 그런데도 형제가 맞다. 이제 사유는 **설계상 층 구분**이다: why.<source> 의 값 자리는 '왜 이렇게 나왔나' **한 층 안의 역할 슬롯**(saw·read)과 그 역할별 변형(solo…)을 담는 자리다. 3층은 역할 슬롯이 아니라 **다른 층**이고 자체 변형(base·solo)을 품어야 해서, why 아래에 두면 오브젝트라서 여전히 변형으로 잡히고 재고표에 saw 0·read 0 인 **유령 변형**이 뜬다(층을 슬롯 자리에 넣는 형태 충돌 — 가드로 못 막는다). 층은 층끼리 형제로 둔다. 이 판정의 기계 잠금 = tools/reason-reach.test.mjs.",
+  "why": {
+    "element": {
+      "saw": [
+        {
+          "id": "d-saw-el-1",
+          "text": "在今天的五行之中，{ELEMENT}的气息最明显。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-2",
+          "text": "出生那一天的五行和今天日期的五行刚好呼应在一起。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-3",
+          "text": "如果你觉得今天有点偏向某一边，那是因为{ELEMENT}排在了最前面。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-4",
+          "text": "平时分散得比较均匀的五行，今天集中到了{ELEMENT}这一边。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-el-1",
+          "text": "这种气息更偏向稳定和收尾，所以我读成适合巩固、而不是急着扩展。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-2",
+          "text": "这是互相助力的排列，所以我看成可以比平时主动往前迈一步的走势。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-3",
+          "text": "因为现在力量都聚在一处，我把它解读成与其多头兼顾、不如集中精力做好一件事的一天。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-4",
+          "text": "结合最近的走势来看，比起硬推，接住并顺势而为更轻松，所以我把节奏放慢了一点。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "element"
+        }
+      ]
+    },
+    "zodiac": {
+      "saw": [
+        {
+          "id": "d-saw-zo-1",
+          "text": "两个人的生肖正处在彼此吸引的位置上。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-saw-zo-2",
+          "text": "如果你觉得一开始就挺聊得来，那是因为你们的生肖正好合得来。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-saw-zo-3",
+          "text": "有些组合偶尔会不太同步，今天你们俩就接近这样的位置。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-saw-zo-4",
+          "text": "生肖的排列刚好呈现出彼此呼应的状态。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-zo-1",
+          "text": "在这样的排列下，与其多解释，不如多待在一起，所以我看成适合少说多陪伴的走向。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-read-zo-2",
+          "text": "你们是节奏不同的组合，所以我读成与其硬凑到一起，不如各自保留节奏。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-read-zo-3",
+          "text": "现在连小摩擦都容易被看作在意彼此，所以我解读成不必刻意拉开距离。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-read-zo-4",
+          "text": "平时可能会有点谨慎的话，今天却容易轻松说出口，所以我看成适合先开口的走势。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "solo": {
+        "saw": [
+          {
+            "id": "d-saw-zo-solo-1",
+            "text": "你出生月日所对应的星座特质，今天显现得比较明显。",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-2",
+            "text": "你在星空中所属的位置，提前定下了你今天的基调。",
+            "tags": [
+              "focus"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-3",
+            "text": "如果你觉得今天待人接物和平时不太一样，那是因为你出生季节的特质先走在了前面。",
+            "tags": [
+              "connection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-4",
+            "text": "你生日所在季节的特质，今天正好和当日的气息并排在了一起。",
+            "tags": [
+              "timing"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-5",
+            "text": "你天生的气质，今天比当下的状态更占上风。",
+            "tags": [
+              "energy"
+            ],
+            "reason": "zodiac"
+          }
+        ],
+        "read": [
+          {
+            "id": "d-read-zo-solo-1",
+            "text": "这个位置更偏重观察而不是开口，所以我读成不急着行动的走势。",
+            "tags": [
+              "patience"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-2",
+            "text": "你现在的特质反而在陌生的场合更自在，所以我把重心放在了往外走一走上。",
+            "tags": [
+              "openness"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-3",
+            "text": "平时容易一闪而过的第一印象，今天会留得比较久，所以我建议先保留最初的感觉。",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-4",
+            "text": "有时候天生的气质会跑在当天计划前面，今天我就把它解读成这样的状态。",
+            "tags": [
+              "confidence"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-5",
+            "text": "在这里与其往外扩展，不如守住熟悉的部分，所以我把范围收窄了一些。",
+            "tags": [
+              "focus"
+            ],
+            "reason": "zodiac"
+          }
+        ]
+      }
+    },
+    "date": {
+      "saw": [
+        {
+          "id": "d-saw-dt-1",
+          "text": "今天的日期正处在一周里适合喘口气的节点上。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-saw-dt-2",
+          "text": "如果你觉得今天格外漫长，那是因为今天的节奏转得比较慢。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-saw-dt-3",
+          "text": "今天正好来到了一周里稍微换个方向的拐点。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-saw-dt-4",
+          "text": "从一天开始的时候起，走势就已经往前倾斜了。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-dt-1",
+          "text": "在这样的节点上，我读成与其开新摊子，不如先顾好已经开始的事情。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-read-dt-2",
+          "text": "在这里，推迟决定并不是吃亏，所以我把重心放在了一天的后半段。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-read-dt-3",
+          "text": "平时可能会分开做的事，今天适合一气呵成，所以我把顺序往前提前了一些。",
+          "tags": [
+            "decision"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-read-dt-4",
+          "text": "有时候走势会走在人的前面，今天我就按这样的节奏来解读了。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
+        }
+      ]
+    },
+    "numerology": {
+      "saw": [
+        {
+          "id": "d-saw-nu-1",
+          "text": "今天的个人日数落在{PERSONAL_DAY}。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-saw-nu-2",
+          "text": "从生日一路延续下来的数字，今天走到了{PERSONAL_DAY}的位置。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-saw-nu-3",
+          "text": "如果你觉得今天和昨天有点不一样，那是因为个人日数往前挪了一格。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-saw-nu-4",
+          "text": "数字的位置更接近开始，而不是收尾。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "numerology"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-nu-1",
+          "text": "这个位置更适合挑选而不是铺开，所以我读成适合减少选项的方向。",
+          "tags": [
+            "decision"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-read-nu-2",
+          "text": "这是一个更适合独处整理的数字，所以我把方向往内收了一些。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-read-nu-3",
+          "text": "平时可能会往后拖的话题，今天更容易打开，所以我读成适合先提出来。",
+          "tags": [
+            "openness"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-read-nu-4",
+          "text": "这个位置比想象中更发散，所以我解读成与其死盯一件事，不如多留几扇门。",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "numerology"
+        }
+      ]
+    },
+    "hour": {
+      "saw": [
+        {
+          "id": "d-saw-hr-1",
+          "text": "一天之中，有一个走势特别容易往上升的时间段。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-saw-hr-2",
+          "text": "如果你觉得上午和下午的气氛不太一样，那是因为不同时段的气息分开了。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-saw-hr-3",
+          "text": "比起早上的时段，今天一天的重心更落在后半段。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-saw-hr-4",
+          "text": "开头那段时间的气息，比一天里其他时候更清晰。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "hour"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-hr-1",
+          "text": "像这样分界明显的一天，我读成适合把重要的事集中在一个时段里做。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-read-hr-2",
+          "text": "现在比起赶时间，不如等一个更好的时段，所以我把顺序往后排了排。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-read-hr-3",
+          "text": "有时候开头十五分钟就决定了一整天的节奏，今天就是这样，所以我把重心放在了前面。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-read-hr-4",
+          "text": "平时容易分散的注意力，今天只集中在特定时段，所以我解读成适合把那段时间空出来。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        }
+      ],
+      "solo": {
+        "saw": [
+          {
+            "id": "d-saw-hr-solo-1",
+            "text": "你出生的年月日，今天和当日日期看着同一个方向。",
+            "tags": [
+              "timing"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-2",
+            "text": "藏在你出生日期里、不太容易改变的特质，今天走到了前面。",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-3",
+            "text": "如果你觉得今天特别像自己，那是因为你天生的那一面带着你走了一天。",
+            "tags": [
+              "emotion"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-4",
+            "text": "你身上长期不变的特质，今天和当下的日子碰在了一起。",
+            "tags": [
+              "closure"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-5",
+            "text": "比起一天的心情，你天生自带的分量今天占了更大的比重。",
+            "tags": [
+              "energy"
+            ],
+            "reason": "hour"
+          }
+        ],
+        "read": [
+          {
+            "id": "d-read-hr-solo-1",
+            "text": "这股底色比一天更长久，所以我读成今天只需要微调一件事。",
+            "tags": [
+              "focus"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-2",
+            "text": "现在比起一时心情，你原本的性子更准，所以我把重心放在了你习惯的做法上。",
+            "tags": [
+              "confidence"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-3",
+            "text": "平时可能会拖延的判断，今天能按你的节奏落下来，所以我把顺序往前调了一些。",
+            "tags": [
+              "decision"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-4",
+            "text": "有时候天生的性子会赢过当天的计划，今天我就按这样的走向来解读了。",
+            "tags": [
+              "patience"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-5",
+            "text": "在这里与其学新东西，不如拿出你本来就擅长的本事，所以我把要做的事减了减。",
+            "tags": [
+              "closure"
+            ],
+            "reason": "hour"
+          }
+        ]
+      }
+    },
+    "biorhythm": {
+      "saw": [
+        {
+          "id": "d-saw-bi-1",
+          "text": "身体和情绪的曲线，今天正处在不同的高度。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-saw-bi-2",
+          "text": "如果你觉得莫名有点提不起劲，那是因为曲线正好走到了低处。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-saw-bi-3",
+          "text": "情绪那一侧，今天比你想象中更早往上升了。",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-saw-bi-4",
+          "text": "三条曲线难得在今天碰到了差不多的高度。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-bi-1",
+          "text": "这种时候身体给的信号比意志力更准，所以我读成适合不要硬撑。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-read-bi-2",
+          "text": "现在情绪比判断快了半拍，所以我读成适合把决定放到明天。",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-read-bi-3",
+          "text": "平时觉得有点吃力的量，今天能轻松应付过去，所以我把幅度放宽了一点。",
+          "tags": [
+            "confidence"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-read-bi-4",
+          "text": "有时候好好恢复本身就是收获，今天我就把它解读成了这样的时段。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "biorhythm"
+        }
+      ]
+    },
+    "distance": {
+      "saw": [
+        {
+          "id": "d-saw-di-1",
+          "text": "两个人之间的距离，今天和昨天稍微有点不一样。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-saw-di-2",
+          "text": "如果你觉得今天比昨天更自在，那是因为你们之间的距离确实拉近了。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-saw-di-3",
+          "text": "你们俩正处在亲近和疏离交替出现的区间里。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-saw-di-4",
+          "text": "今天彼此的位置没有出现什么明显的变化。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-di-1",
+          "text": "在这样的距离里，往前一步也会显得很明显，所以我读成适合先从一句小问候开始。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-read-di-2",
+          "text": "平时可能会让人有压力的联系，今天却容易自然传达到，所以我读成适合先主动。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-read-di-3",
+          "text": "现在越想硬拉近越容易弹开，所以我解读成保持现在的距离就好。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-read-di-4",
+          "text": "有时候没有变化就是最好的信号，今天你们俩就处在这个区间里。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "distance"
+        }
+      ]
+    },
+    "recent": {
+      "saw": [
+        {
+          "id": "d-saw-re-1",
+          "text": "上周和今天之间，延续着相似的气息。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-saw-re-2",
+          "text": "最近的走势和今天的走向看着同一个方向。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-saw-re-3",
+          "text": "如果你觉得从某个时候起风向变了，那其实那个拐点已经过去了。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-saw-re-4",
+          "text": "之前的走势正在一路延续到今天。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "recent"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-re-1",
+          "text": "在延续的走势里，我读成与其重新开始，不如继续推着正在做的事往前走。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-read-re-2",
+          "text": "现在方向已经定好了，所以我读成只需要调整一下速度。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-read-re-3",
+          "text": "平时可能会让人心急的停滞，今天读起来像是准备阶段，所以我解读成适合耐心等待。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-read-re-4",
+          "text": "有时候要等风向变了之后才反应过来，今天就很接近这个位置。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        }
+      ]
+    },
+    "context": {
+      "saw": [
+        {
+          "id": "d-saw-co-1",
+          "text": "你今天选择的情境，重新定下了一天的走向。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-saw-co-2",
+          "text": "就算是同一天，站在不同的位置上，看到的景致也会不一样。",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-saw-co-3",
+          "text": "你此刻身处的处境，把一天的重心挪到了某一边。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-saw-co-4",
+          "text": "如果你觉得今天和平时不一样，那是因为起点本身就不同。",
+          "tags": [
+            "openness"
+          ],
+          "reason": "context"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-co-1",
+          "text": "在这个情境下，我把与人有关的信号往前提前来读了。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-read-co-2",
+          "text": "现在你独处的时间占了更大的比重，所以我把重心放在了内在的走势上。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-read-co-3",
+          "text": "平时会往后放的工作信号，今天排到了前面，所以我把顺序调换了一下。",
+          "tags": [
+            "decision"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-read-co-4",
+          "text": "有时候处境会比结果更早决定走势，今天我就把它解读成了这样。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "context"
+        }
+      ]
+    },
+    "combo": {
+      "saw": [
+        {
+          "id": "d-saw-cb-1",
+          "text": "聚在一起的人，彼此的气息朝不同的方向散开了。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-saw-cb-2",
+          "text": "如果你觉得每个人之间的温度不一样，那是因为这组搭配确实分开了。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-saw-cb-3",
+          "text": "其中有几个人之间，气息格外合拍。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-saw-cb-4",
+          "text": "聚会里既有撑住中间的人，也有打开外围气氛的人。",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-cb-1",
+          "text": "在这样分散的组合里，我读成适合由一个人来搭桥牵线。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-read-cb-2",
+          "text": "现在只要稍微换一下座位或安排，气氛就会不一样，所以我读成适合调整一下顺序。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-read-cb-3",
+          "text": "平时容易融不进去的人，今天反而会走到中间来，所以我把那个位置留了出来。",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-read-cb-4",
+          "text": "有时候人越多，气氛反而越简单，今天的聚会我就按这样解读了。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "combo"
+        }
+      ]
+    }
+  },
+  "whyOnly": {
+    "element": {
+      "base": [
+        {
+          "id": "d-only-el-1",
+          "text": "落在今天的这股气，过了午夜就会换成别的。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-2",
+          "text": "生日没变，但今天呼应的方向已经和昨天不同了。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-3",
+          "text": "到了明天，排在最前面的顺序又会往后挪一格。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-4",
+          "text": "每过一天，哪一方面会更强都会重新决定。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-5",
+          "text": "这样的组合，只会在今天这一天里出现。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "element"
+        }
+      ]
+    },
+    "zodiac": {
+      "base": [
+        {
+          "id": "d-only-zo-1",
+          "text": "两个人的生肖没变，但今天的日期把你们之间的距离照出了不同的样子。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-2",
+          "text": "昨天和今天，彼此拉近的程度不一样。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-3",
+          "text": "明天再看同样的两个人，角度又会不一样。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-4",
+          "text": "日期一换，互相吸引的力量大小也会跟着变。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-5",
+          "text": "这个角度只在今天这一天里保持。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "solo": [
+        {
+          "id": "d-only-zo-solo-1",
+          "text": "你在夜空里对应的位置不会变，变的只是今天经过它的角度。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-2",
+          "text": "昨天和今天之间，外显出来的那一面变了。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-3",
+          "text": "到了明天，同样的性格可能会显得不一样。",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-4",
+          "text": "每过一天，更显眼的部分都会重新洗牌。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-5",
+          "text": "这种重叠只在今天这一天里出现。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "zodiac"
+        }
+      ]
+    },
+    "date": {
+      "base": [
+        {
+          "id": "d-only-dt-1",
+          "text": "今天是一周里的第几天，到了明天就会变。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-2",
+          "text": "就算星期几一样，前前后后接的日子每次也不同。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-3",
+          "text": "明天就会走到这一段的下一格。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-4",
+          "text": "每过一天，一周的重心也会跟着移动。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-5",
+          "text": "这个顺序只适用于今天这一天。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "date"
+        }
+      ]
+    },
+    "numerology": {
+      "base": [
+        {
+          "id": "d-only-nu-1",
+          "text": "过了午夜，这个数字就会跳到下一格。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-2",
+          "text": "昨天算出的值和今天的值不在同一格里。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-3",
+          "text": "到了明天，今天后面的那个值就会站到前面来。",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-4",
+          "text": "每过一天，这一格里就会换成另一个值。",
+          "tags": [
+            "decision"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-5",
+          "text": "就算出生日期相同，只要今天的日期变了，结果也会不一样。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        }
+      ]
+    },
+    "hour": {
+      "base": [
+        {
+          "id": "d-only-hr-1",
+          "text": "一天之中更有分量的时段，每天都会移动。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-2",
+          "text": "就算是同一个时间，日期不同，运势解读也会不一样。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-3",
+          "text": "明天的好时段说不定会提前到前面。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-4",
+          "text": "今天空出来的这段时间，明天就不会是同样的值了。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-5",
+          "text": "这张时间表一到当天结束就会重新排一遍。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "hour"
+        }
+      ],
+      "solo": [
+        {
+          "id": "d-only-hr-solo-1",
+          "text": "过了午夜，叠在上面的那一天就会换成新的。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-2",
+          "text": "昨天和今天拼出来的组合不一样。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-3",
+          "text": "到了明天，上面又会换成另一组搭配。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-4",
+          "text": "每过一天，哪一面会先站出来就会重新决定。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-5",
+          "text": "这样的相遇只会在今天这一天成立。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "hour"
+        }
+      ]
+    },
+    "biorhythm": {
+      "base": [
+        {
+          "id": "d-only-bi-1",
+          "text": "三条曲线每天都会经过稍微不同的高度。",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-2",
+          "text": "就算身体没变，昨天和今天往上走的那一条也不一样。",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-3",
+          "text": "明天曲线就会进入和现在不同的区间。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-4",
+          "text": "每过一天，身心之间的间隔又会重新拉开。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-5",
+          "text": "这个高度只在今天这一天里保持。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "biorhythm"
+        }
+      ]
+    },
+    "distance": {
+      "base": [
+        {
+          "id": "d-only-di-1",
+          "text": "两个人之间的距离每天都会重新量一次。",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-2",
+          "text": "就算关系没变，昨天和今天的感受也不一样。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-3",
+          "text": "明天应该会比今天再近一点，或者再远一点。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-4",
+          "text": "每过一天，彼此的位置又会动一动。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-5",
+          "text": "这个距离是今天量出来的值。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "distance"
+        }
+      ]
+    },
+    "recent": {
+      "base": [
+        {
+          "id": "d-only-re-1",
+          "text": "用来对比的基准，每天都会往前挪一格。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-2",
+          "text": "到昨天为止和到今天为止，算出来的账不一样。",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-3",
+          "text": "到了明天，今天就会被归进上周那一边。",
+          "tags": [
+            "timing"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-4",
+          "text": "每多一天，用来对比的对象就会换一个。",
+          "tags": [
+            "patience"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-5",
+          "text": "这个对比只在今天早上成立。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "recent"
+        }
+      ]
+    },
+    "context": {
+      "base": [
+        {
+          "id": "d-only-co-1",
+          "text": "今天选的情境和今天的日期叠在一起，才会有这个结果。",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-2",
+          "text": "就算选了同样的情境，换一天也会得出不一样的答案。",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-3",
+          "text": "明天就算站在同一个地方，看到的东西也会不一样。",
+          "tags": [
+            "openness"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-4",
+          "text": "过了今天，这个组合就没法再凑一次了。",
+          "tags": [
+            "decision"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-5",
+          "text": "这组搭配只在今天这一次刚好对上。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "context"
+        }
+      ]
+    },
+    "combo": {
+      "base": [
+        {
+          "id": "d-only-cb-1",
+          "text": "就算是同一批人聚在一起，日期不同，合盘解读也会不一样。",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-2",
+          "text": "就算成员没变，明天再聚一次，结果也会重新生成。",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-3",
+          "text": "明天再看这组搭配，角度会不一样。",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-4",
+          "text": "每过一天，谁会站到中间就会变。",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-5",
+          "text": "这个排列只会在今天的这场聚会里出现。",
+          "tags": [
+            "closure"
+          ],
+          "reason": "combo"
+        }
+      ]
+    }
+  },
+  "recent": {
+    "rising": [
+      {
+        "id": "d-rec-up-1",
+        "text": "今天的运势分数比前一周的平均值高。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-2",
+        "text": "和前一周的平均值相比，今天的分数更高。",
+        "tags": [
+          "openness"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-3",
+        "text": "算下来，今天的运势分数比前一周平均值偏高。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-4",
+        "text": "用同样的条件算了前一周的运势。今天的分数比那个平均值高。",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-5",
+        "text": "比较的是今天的分数和前一周的平均值。今天的分数更高一些。",
+        "tags": [
+          "closure"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-6",
+        "text": "平均值是按前一周的运势分数算出来的。今天的分数比它高。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-7",
+        "text": "这次对比比前一周的平均值高。不过单凭今天的分数，并不能决定事情会不会成功。",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-up-8",
+        "text": "如果有准备好的事，可以简单试一试。今天的运势比前一周的平均值高。",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-9",
+        "text": "新要做的事，先确认好需要的准备。今天的运势分数比前一周的平均值高。",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-10",
+        "text": "这并不是说分数一直在往上升，而是今天的分数比前一周的平均值高。",
+        "tags": [
+          "decision"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-11",
+        "text": "这不是按每天顺序逐日比较的结果。把今天的分数和前一周的平均值相比，今天偏高。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-up-12",
+        "text": "结果比前一周的平均值高。先从你实际能做的事定下来吧。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-up-13",
+        "text": "如果有一直拖着的事，先确认一下需要多少时间。今天的运势分数比前一周的平均值高。",
+        "tags": [
+          "timing"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-14",
+        "text": "如果定好了要开始的事，先确认准备好了没有。今天的分数比前一周的平均值高。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      }
+    ],
+    "steady": [
+      {
+        "id": "d-rec-mid-1",
+        "text": "今天的运势分数和前一周的平均值差不多。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-2",
+        "text": "和前一周的平均值相比，今天的分数差距很小。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-3",
+        "text": "算下来，今天的运势和前一周平均值差不多。",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-4",
+        "text": "用同样的条件算了前一周的运势。今天的分数和那个平均值差不多。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-5",
+        "text": "比较的是今天的分数和前一周的平均值。两个数字相差不大。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-6",
+        "text": "平均值是按前一周的运势分数算出来的。今天的分数和它差不多。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-mid-7",
+        "text": "这次对比和前一周的平均值差不多。但这并不是说每天的分数都一样。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-8",
+        "text": "如果有计划好的事，先确认一下要准备的内容。今天的运势和前一周的平均值差不多。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-9",
+        "text": "如果有新要接手的事，先确认一下有没有时间。今天的运势分数和前一周的平均值差不多。",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-10",
+        "text": "这并不是说分数一直没变，而是今天的分数和前一周的平均值差不多。",
+        "tags": [
+          "closure"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-11",
+        "text": "这不是按每天顺序逐日比较的结果。今天的分数和前一周的平均值差距很小。",
+        "tags": [
+          "distance"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-mid-12",
+        "text": "结果和前一周的平均值差不多。要做的事就按实际日程来安排吧。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-mid-13",
+        "text": "如果有要收尾的事，先确认有没有漏掉的地方。今天的运势分数和前一周的平均值差不多。",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-14",
+        "text": "正在进行的事，先定好下一步的顺序吧。今天的分数和前一周的平均值差不多。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      }
+    ],
+    "falling": [
+      {
+        "id": "d-rec-down-1",
+        "text": "今天的运势分数比前一周的平均值低。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-2",
+        "text": "和前一周的平均值相比，今天的分数更低。",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-3",
+        "text": "算下来，今天的运势分数比前一周平均值偏低。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-4",
+        "text": "用同样的条件算了前一周的运势。今天的分数比那个平均值低。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-5",
+        "text": "比较的是今天的分数和前一周的平均值。今天的分数更低一些。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-6",
+        "text": "平均值是按前一周的运势分数算出来的。今天的分数比它低。",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-down-7",
+        "text": "这次对比比前一周的平均值低。但这并不意味着事情一定会出错。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-8",
+        "text": "如果有觉得吃力的事，就开口寻求需要的帮助吧。今天的运势比前一周的平均值低。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-9",
+        "text": "如果有新要接手的事，先确认好准备时间。今天的运势分数比前一周的平均值低。",
+        "tags": [
+          "distance"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-10",
+        "text": "这并不是说分数一直在往下降，而是今天的分数比前一周的平均值低。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-11",
+        "text": "这不是按每天顺序逐日比较的结果。把今天的分数和前一周的平均值相比，今天偏低。",
+        "tags": [
+          "decision"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-down-12",
+        "text": "结果比前一周的平均值低。重要的决定，等确认好需要的信息后再做吧。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-down-13",
+        "text": "把可以往后放的事和急着办的事分开吧。今天的运势分数比前一周的平均值低。",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-14",
+        "text": "如果日程太满，就找找能调整的事吧。今天的分数比前一周的平均值低。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      }
+    ]
+  },
+  "tomorrow": {
+    "wood": [
+      {
+        "id": "d-tmr-wood-1",
+        "text": "挑一件明天想尝试的新鲜事吧。",
+        "tags": [
+          "openness"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-wood-2",
+        "text": "确认一下要开始的事需要准备什么。",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-wood-3",
+        "text": "如果有拖着没做的事，定一下明天能做的那一部分。",
+        "tags": [
+          "curiosity"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-wood-4",
+        "text": "找个办法，简单体验一下你感兴趣的事吧。",
+        "tags": [
+          "openness"
+        ],
+        "reason": "element"
+      }
+    ],
+    "fire": [
+      {
+        "id": "d-tmr-fire-1",
+        "text": "想想明天有没有想先联系的人。",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-fire-2",
+        "text": "如果有要一起做的事，问问对方方便的时间。",
+        "tags": [
+          "connection"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-fire-3",
+        "text": "把想说的话简短地整理一下。",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-fire-4",
+        "text": "如果有想提议的事，先把需要的内容准备好。",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "element"
+      }
+    ],
+    "earth": [
+      {
+        "id": "d-tmr-earth-1",
+        "text": "把明天要接着做的事按顺序写下来。",
+        "tags": [
+          "closure"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-earth-2",
+        "text": "确认一下正在进行的事有没有漏掉什么准备。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-earth-3",
+        "text": "给要收尾的事留足充足的时间。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-earth-4",
+        "text": "在加新工作之前，先把手里在做的收个尾。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "element"
+      }
+    ],
+    "metal": [
+      {
+        "id": "d-tmr-metal-1",
+        "text": "先挑明天能做完的事开始。",
+        "tags": [
+          "closure"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-metal-2",
+        "text": "把用得着的和不再用的东西分开。",
+        "tags": [
+          "decision"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-metal-3",
+        "text": "如果事情多，就把可以先往后放的区分出来。",
+        "tags": [
+          "focus"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-metal-4",
+        "text": "确认一下合作的事里自己负责的范围。",
+        "tags": [
+          "decision"
+        ],
+        "reason": "element"
+      }
+    ],
+    "water": [
+      {
+        "id": "d-tmr-water-1",
+        "text": "定明天计划之前，先抽点时间静一静想一想。",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-water-2",
+        "text": "如果有放在心上的事，把原因写下来。",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-water-3",
+        "text": "如果不好马上决定，就先定好还要再确认什么。",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-water-4",
+        "text": "如果有没说出口的事，把想传达的内容写下来。",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "element"
+      }
+    ]
+  }
+}

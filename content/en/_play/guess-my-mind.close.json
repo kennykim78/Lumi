@@ -1,0 +1,510 @@
+{
+  "game": "guess-my-mind",
+  "buckets": {
+    "close": {
+      "next": 51,
+      "items": [
+        {
+          "n": 1,
+          "text": "You have 10,000 won left in your bank account. What do you do?",
+          "options": [
+            "I buy spicy rice cakes and regret it.",
+            "I do nothing but breathe until my next allowance.",
+            "I text a friend that I'm hungry.",
+            "I think having 10,000 won makes me rich."
+          ]
+        },
+        {
+          "n": 2,
+          "text": "What's the first thing you do when you look in a mirror?",
+          "options": [
+            "I fix my hair.",
+            "I try out different expressions.",
+            "I admire myself.",
+            "I pretend I didn't see myself."
+          ]
+        },
+        {
+          "n": 3,
+          "text": "If you start exercising, how long do you keep it up?",
+          "options": [
+            "One day",
+            "Three days",
+            "One month",
+            "I already do it every day."
+          ]
+        },
+        {
+          "n": 4,
+          "text": "What do you do when you can't get yourself out of bed in the morning?",
+          "options": [
+            "I roll out of bed.",
+            "I sleep for five more minutes.",
+            "I wait for someone to wake me.",
+            "I pretend I'm jumping right up."
+          ]
+        },
+        {
+          "n": 5,
+          "text": "What's the first thing you do when you get your allowance?",
+          "options": [
+            "I buy food I've been craving.",
+            "I save it.",
+            "I pay back what I owe first.",
+            "It's gone before I even realize I got it."
+          ]
+        },
+        {
+          "n": 6,
+          "text": "How many selfies do you take?",
+          "options": [
+            "One is enough.",
+            "About ten",
+            "I take thirty and keep one.",
+            "I don't take any."
+          ]
+        },
+        {
+          "n": 7,
+          "text": "What do you do when you see something on sale?",
+          "options": [
+            "I buy it even if I don't need it.",
+            "I think it over three times before buying.",
+            "I just browse.",
+            "I tell a friend to buy it."
+          ]
+        },
+        {
+          "n": 8,
+          "text": "What's the first thing you check when buying clothes?",
+          "options": [
+            "The price tag",
+            "The color",
+            "Whether they're comfortable",
+            "Whether they're different from what others wear"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "What do you do when there are stairs and an elevator?",
+          "options": [
+            "Take the elevator, even for one floor",
+            "Take the stairs up to the third floor",
+            "Always take the stairs",
+            "Go with my mood that day"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "What do you do when you don't like your haircut?",
+          "options": [
+            "I wear a hat.",
+            "I pretend it's fine.",
+            "I avoid mirrors for three days.",
+            "I comfort myself by saying it'll grow back soon."
+          ]
+        },
+        {
+          "n": 11,
+          "text": "What do you do when you're hungry late at night?",
+          "options": [
+            "I put up with it and go to sleep.",
+            "I drink water.",
+            "I put water on for ramen.",
+            "I open the fridge five times."
+          ]
+        },
+        {
+          "n": 12,
+          "text": "What do you do when splitting the bill with friends?",
+          "options": [
+            "I split it down to the last won.",
+            "I pay roughly my share.",
+            "I say this one's on me.",
+            "I wait for a friend to pull out a calculator."
+          ]
+        },
+        {
+          "n": 13,
+          "text": "What side of you only comes out around friends?",
+          "options": [
+            "Baby talk",
+            "Weird dancing",
+            "Endless whining",
+            "Loud laughter"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "What do you do when no one is watching?",
+          "options": [
+            "I sing loudly.",
+            "I act in front of the mirror.",
+            "I talk to myself.",
+            "I roll around on the floor."
+          ]
+        },
+        {
+          "n": 15,
+          "text": "What do you do when someone finds your hidden snacks?",
+          "options": [
+            "I offer to share.",
+            "I say they aren't mine.",
+            "I quickly put them in my mouth.",
+            "I hide them somewhere else."
+          ]
+        },
+        {
+          "n": 16,
+          "text": "What are you like when a friend tells you a secret?",
+          "options": [
+            "My eyes light up.",
+            "I pull my chair closer.",
+            "My mind wanders while I listen.",
+            "I hear them out, then give lots of advice."
+          ]
+        },
+        {
+          "n": 17,
+          "text": "How does an argument with a friend end?",
+          "options": [
+            "I apologize first.",
+            "I hold out until they come to me.",
+            "We burst out laughing, and it's over.",
+            "I forget why we were fighting."
+          ]
+        },
+        {
+          "n": 18,
+          "text": "What do you do when you don't feel like washing up?",
+          "options": [
+            "I wash up right away anyway.",
+            "I lie there putting it off for an hour.",
+            "I only wash my face.",
+            "I convince myself I've already washed up."
+          ]
+        },
+        {
+          "n": 19,
+          "text": "What do you secretly do before falling asleep?",
+          "options": [
+            "Imagine how cool I am",
+            "Reread old conversations",
+            "Eat snacks",
+            "Watch videos endlessly"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "What do you do when you hear from a friend less often?",
+          "options": [
+            "I reach out with a joke.",
+            "I tell them my feelings are hurt.",
+            "I quietly wait too.",
+            "I show up outside their home."
+          ]
+        },
+        {
+          "n": 21,
+          "text": "What do you put off most often?",
+          "options": [
+            "Folding laundry",
+            "Writing replies",
+            "Cleaning my room",
+            "Going to bed early"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "What do you do when you hear a strange noise while you're alone?",
+          "options": [
+            "I bravely go check.",
+            "I pull the covers over my head.",
+            "I call a friend.",
+            "I turn the music up loud."
+          ]
+        },
+        {
+          "n": 23,
+          "text": "What do you do when a friend brings up an embarrassing memory?",
+          "options": [
+            "I laugh with them.",
+            "I cover their mouth.",
+            "I immediately bring up one of theirs.",
+            "I say I don't remember."
+          ]
+        },
+        {
+          "n": 24,
+          "text": "What's the first thing you do when you're sulking?",
+          "options": [
+            "I give short replies.",
+            "I pout.",
+            "I only look at my phone.",
+            "I announce loudly that I'm upset."
+          ]
+        },
+        {
+          "n": 25,
+          "text": "What's the first thing you do at a friend's home?",
+          "options": [
+            "Lie down somewhere comfortable",
+            "Browse the bookshelf",
+            "Look in the fridge",
+            "Sit quietly"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "What do you do when you're caught pretending to know something?",
+          "options": [
+            "I laugh and own up to it.",
+            "I make up a more convincing explanation.",
+            "I change the subject.",
+            "I say I never did that."
+          ]
+        },
+        {
+          "n": 27,
+          "text": "What do you do when a friend steals some of your food?",
+          "options": [
+            "I give them more.",
+            "I open my eyes wide.",
+            "I steal some of theirs too.",
+            "I remember it forever."
+          ]
+        },
+        {
+          "n": 28,
+          "text": "What do you do when a friend suddenly starts singing?",
+          "options": [
+            "I sing along even louder.",
+            "I join in by dancing.",
+            "I quietly look away.",
+            "I tease them until they finish."
+          ]
+        },
+        {
+          "n": 29,
+          "text": "How do you respond when a friend teases you?",
+          "options": [
+            "I tease them even harder.",
+            "I pretend to cry.",
+            "I pretend I didn't hear.",
+            "I only think of a comeback the next day."
+          ]
+        },
+        {
+          "n": 30,
+          "text": "What do you do when you don't feel like going to a planned get-together?",
+          "options": [
+            "I go anyway and have the most fun.",
+            "I'm honest and suggest meeting another time.",
+            "I wait for someone to cancel.",
+            "I lie there thinking about it for ages."
+          ]
+        },
+        {
+          "n": 31,
+          "text": "What's the first thing you think of when you unexpectedly get some spending money?",
+          "options": [
+            "A friend to eat with",
+            "Something I've wanted",
+            "My piggy bank",
+            "Money I owe"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "What are you like the day after staying up all night?",
+          "options": [
+            "I go quiet.",
+            "I'm extra energetic for no reason.",
+            "I doze off anywhere.",
+            "I pretend I'm fine."
+          ]
+        },
+        {
+          "n": 33,
+          "text": "How do you change when you're really hungry?",
+          "options": [
+            "I talk less.",
+            "I get a little irritable.",
+            "Anything sounds good to me.",
+            "I only talk about food."
+          ]
+        },
+        {
+          "n": 34,
+          "text": "What do you do when a friend shows off something they just bought?",
+          "options": [
+            "I admire it with them.",
+            "I ask how much it cost.",
+            "I want to buy one too.",
+            "I say I know something better."
+          ]
+        },
+        {
+          "n": 35,
+          "text": "What do you do that evening after saying you're going to lose weight?",
+          "options": [
+            "I actually resist eating.",
+            "I say I'll only have a little, then eat it all.",
+            "I say I'll start tomorrow.",
+            "I say I never said that."
+          ]
+        },
+        {
+          "n": 36,
+          "text": "What do you do when your hair is sticking up in the morning?",
+          "options": [
+            "I wet it down.",
+            "I wear a hat.",
+            "I go out as I am.",
+            "I wash it again."
+          ]
+        },
+        {
+          "n": 37,
+          "text": "What do you do when you think you're getting a cold?",
+          "options": [
+            "I rest right away.",
+            "I tell people I'm sick.",
+            "I say I'm fine and go out for fun.",
+            "I look for something warm."
+          ]
+        },
+        {
+          "n": 38,
+          "text": "How do you pay a friend back when you borrow money?",
+          "options": [
+            "I pay them back right away.",
+            "I write down a date and pay them back then.",
+            "I pay them back when they remind me.",
+            "I buy them a meal."
+          ]
+        },
+        {
+          "n": 39,
+          "text": "What do you do when you look strange in a photo?",
+          "options": [
+            "I ask them to delete it.",
+            "I laugh and keep it.",
+            "I ask to take another one.",
+            "I collect funny photos of my friends too."
+          ]
+        },
+        {
+          "n": 40,
+          "text": "What do you do when a friend is coming over and your room is messy?",
+          "options": [
+            "I shove everything under the bed.",
+            "I welcome them as it is.",
+            "I suggest meeting outside.",
+            "I suggest cleaning up together."
+          ]
+        },
+        {
+          "n": 41,
+          "text": "What would I do if I sang a wrong note?",
+          "options": [
+            "I'd sing louder.",
+            "I'd laugh and try again.",
+            "I'd pass the mic.",
+            "I'd say that's how the song goes."
+          ]
+        },
+        {
+          "n": 42,
+          "text": "What would I do if a friend imitated me?",
+          "options": [
+            "I'd do an even bigger version.",
+            "I'd insist I'm not like that.",
+            "I'd imitate them too.",
+            "I'd get embarrassed and ask them to stop."
+          ]
+        },
+        {
+          "n": 43,
+          "text": "What would I do if I suddenly farted?",
+          "options": [
+            "I'd laugh without embarrassment.",
+            "I'd look at the person next to me.",
+            "I'd act like nothing happened.",
+            "I'd quickly change the subject."
+          ]
+        },
+        {
+          "n": 44,
+          "text": "What would I do if I spilled food on clothes I borrowed from a friend?",
+          "options": [
+            "I'd tell them right away and wash the clothes.",
+            "I'd secretly try to clean the stain.",
+            "I'd return them with a snack.",
+            "I'd look for the same clothes."
+          ]
+        },
+        {
+          "n": 45,
+          "text": "How would I spend a weekend with no spending money left?",
+          "options": [
+            "I'd lounge around at home.",
+            "I'd take a walk.",
+            "I'd invite a friend over.",
+            "I'd get out things I used to collect."
+          ]
+        },
+        {
+          "n": 46,
+          "text": "What have I practiced without my friends knowing?",
+          "options": [
+            "Dancing",
+            "A cool greeting",
+            "Singing",
+            "Funny faces"
+          ]
+        },
+        {
+          "n": 47,
+          "text": "What do I think when a friend takes a long time to reply?",
+          "options": [
+            "They must be busy.",
+            "Did I do something wrong?",
+            "They're doing this on purpose, right?",
+            "I'll take my time replying too."
+          ]
+        },
+        {
+          "n": 48,
+          "text": "What would I do if I were served food I didn't like?",
+          "options": [
+            "I'd put it on my friend's plate.",
+            "I'd close my eyes and eat it.",
+            "I'd leave it uneaten.",
+            "I'd pretend to like it."
+          ]
+        },
+        {
+          "n": 49,
+          "text": "How do I act when I'm sleepy, but only around friends?",
+          "options": [
+            "I mumble.",
+            "I get a little cranky.",
+            "I say, \"Just five more minutes.\"",
+            "I won't let go of the blanket."
+          ]
+        },
+        {
+          "n": 50,
+          "text": "What would I do if I took a big fall in front of my friends?",
+          "options": [
+            "I'd laugh the loudest.",
+            "I'd pretend it didn't hurt.",
+            "I'd ask them to help me up.",
+            "I'd blame the floor."
+          ]
+        }
+      ]
+    }
+  }
+}

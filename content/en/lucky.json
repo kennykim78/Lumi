@@ -1,0 +1,38 @@
+{
+  "colors": [
+    "Teal",
+    "Apricot",
+    "Lavender",
+    "Light green",
+    "Coral",
+    "Ivory",
+    "Mustard",
+    "Indigo",
+    "Rose",
+    "Mint"
+  ],
+  "numbers": [
+    3,
+    7,
+    9,
+    12,
+    18,
+    21,
+    27,
+    33,
+    45,
+    52
+  ],
+  "menus": [
+    "Rice bowl with mixed vegetables",
+    "Noodles",
+    "Salad",
+    "Seaweed rice rolls",
+    "Soybean paste stew",
+    "Curry",
+    "Udon noodles",
+    "Spicy stir-fried pork",
+    "Sandwich",
+    "Seaweed soup"
+  ]
+}

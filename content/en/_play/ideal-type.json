@@ -1,0 +1,7417 @@
+{
+  "game": "ideal-type",
+  "buckets": {
+    "strength": {
+      "next": 261,
+      "items": [
+        {
+          "n": 1,
+          "text": "I'm a good listener.",
+          "glyph": "ear"
+        },
+        {
+          "n": 2,
+          "text": "I'm the first to laugh at my own jokes.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 3,
+          "text": "I'm incredibly good at finding great places to eat.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 4,
+          "text": "I remember a route after taking it once.",
+          "glyph": "map"
+        },
+        {
+          "n": 5,
+          "text": "I reach out first.",
+          "glyph": "phone"
+        },
+        {
+          "n": 6,
+          "text": "I take my friends' best-ever photos.",
+          "glyph": "camera"
+        },
+        {
+          "n": 7,
+          "text": "I keep secrets for life.",
+          "glyph": "lock"
+        },
+        {
+          "n": 8,
+          "text": "I'm good at grilling meat.",
+          "glyph": "fire"
+        },
+        {
+          "n": 9,
+          "text": "I never forget birthdays.",
+          "glyph": "cake"
+        },
+        {
+          "n": 10,
+          "text": "I give new things a try.",
+          "glyph": "rocket"
+        },
+        {
+          "n": 11,
+          "text": "I always keep my promises.",
+          "glyph": "clock"
+        },
+        {
+          "n": 12,
+          "text": "I offer to carry things first.",
+          "glyph": "bag"
+        },
+        {
+          "n": 13,
+          "text": "I'm thoughtful about giving little gifts.",
+          "glyph": "gift"
+        },
+        {
+          "n": 14,
+          "text": "I liven things up when the mood gets dull.",
+          "glyph": "spark"
+        },
+        {
+          "n": 15,
+          "text": "I catch bugs with my bare hands.",
+          "glyph": "bug"
+        },
+        {
+          "n": 16,
+          "text": "I get over my anger quickly.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 17,
+          "text": "I can tidy a completely wrecked room in 10 minutes.",
+          "glyph": "broom"
+        },
+        {
+          "n": 18,
+          "text": "I apologize first.",
+          "glyph": "hand"
+        },
+        {
+          "n": 19,
+          "text": "I get excited about other people's good news.",
+          "glyph": "spark"
+        },
+        {
+          "n": 20,
+          "text": "I keep karaoke fun.",
+          "glyph": "mic"
+        },
+        {
+          "n": 21,
+          "text": "I never forget a name I've heard once.",
+          "glyph": "ear"
+        },
+        {
+          "n": 22,
+          "text": "I can tell how someone feels from their face.",
+          "glyph": "face"
+        },
+        {
+          "n": 23,
+          "text": "I get the water just right for instant noodles.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 24,
+          "text": "I pick the fastest checkout line.",
+          "glyph": "cart"
+        },
+        {
+          "n": 25,
+          "text": "I break an awkward silence within three seconds.",
+          "glyph": "spark"
+        },
+        {
+          "n": 26,
+          "text": "I hold a heavy door until everyone is through.",
+          "glyph": "hand"
+        },
+        {
+          "n": 27,
+          "text": "I give specific compliments.",
+          "glyph": "heart"
+        },
+        {
+          "n": 28,
+          "text": "I enjoy whatever food I'm served.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 29,
+          "text": "I quickly make friends with dogs I meet outside.",
+          "glyph": "paw"
+        },
+        {
+          "n": 30,
+          "text": "I explain even difficult math using spicy rice cakes as examples.",
+          "glyph": "note"
+        },
+        {
+          "n": 31,
+          "text": "I pack for a trip in 10 minutes.",
+          "glyph": "bag"
+        },
+        {
+          "n": 32,
+          "text": "I park on the first try.",
+          "glyph": "wheel"
+        },
+        {
+          "n": 33,
+          "text": "When a friend cries, I find tissues first.",
+          "glyph": "heart"
+        },
+        {
+          "n": 34,
+          "text": "I sleep well anywhere.",
+          "glyph": "bed"
+        },
+        {
+          "n": 35,
+          "text": "My laugh is so loud it makes everyone around me laugh.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 36,
+          "text": "I help two friends make up after a fight.",
+          "glyph": "hand"
+        },
+        {
+          "n": 37,
+          "text": "When I don't know something, I proudly say so.",
+          "glyph": "note"
+        },
+        {
+          "n": 38,
+          "text": "My diary even has what I ate for lunch a year ago today.",
+          "glyph": "note"
+        },
+        {
+          "n": 39,
+          "text": "I'm quick with my hands and peel fruit beautifully.",
+          "glyph": "fruit"
+        },
+        {
+          "n": 40,
+          "text": "I'm good at impressions.",
+          "glyph": "mic"
+        },
+        {
+          "n": 41,
+          "text": "I always put my thanks into words.",
+          "glyph": "heart"
+        },
+        {
+          "n": 42,
+          "text": "I decide what to order in three seconds.",
+          "glyph": "menu"
+        },
+        {
+          "n": 43,
+          "text": "I check out our meeting place ahead of time.",
+          "glyph": "map"
+        },
+        {
+          "n": 44,
+          "text": "Even when I've been stubborn, I admit defeat if I'm wrong.",
+          "glyph": "hand"
+        },
+        {
+          "n": 45,
+          "text": "I greet my friends' parents politely.",
+          "glyph": "hand"
+        },
+        {
+          "n": 46,
+          "text": "I fix broken things in no time.",
+          "glyph": "wrench"
+        },
+        {
+          "n": 47,
+          "text": "I have beautiful handwriting.",
+          "glyph": "note"
+        },
+        {
+          "n": 48,
+          "text": "I wait in long lines without complaining.",
+          "glyph": "clock"
+        },
+        {
+          "n": 49,
+          "text": "I don't pass on other people's private business.",
+          "glyph": "lock"
+        },
+        {
+          "n": 50,
+          "text": "I go on scary rides with friends.",
+          "glyph": "rocket"
+        },
+        {
+          "n": 51,
+          "text": "I make everyone smile for photos.",
+          "glyph": "camera"
+        },
+        {
+          "n": 52,
+          "text": "I can politely turn down even difficult requests.",
+          "glyph": "hand"
+        },
+        {
+          "n": 53,
+          "text": "I finish what I start.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 54,
+          "text": "I'm good at growing plants.",
+          "glyph": "leaf"
+        },
+        {
+          "n": 55,
+          "text": "I give clear directions to people who are lost.",
+          "glyph": "map"
+        },
+        {
+          "n": 56,
+          "text": "I remember what my friends like and get it for them.",
+          "glyph": "gift"
+        },
+        {
+          "n": 57,
+          "text": "When the food arrives, I serve others first.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 58,
+          "text": "I take losing with a smile.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 59,
+          "text": "I put a blanket over a sleeping friend.",
+          "glyph": "bed"
+        },
+        {
+          "n": 60,
+          "text": "When someone shares a worry, I help look for a solution.",
+          "glyph": "ear"
+        },
+        {
+          "n": 61,
+          "text": "I get up early.",
+          "glyph": "alarm"
+        },
+        {
+          "n": 62,
+          "text": "I make movie plots fun to hear about.",
+          "glyph": "tv"
+        },
+        {
+          "n": 63,
+          "text": "I'm good at writing letters.",
+          "glyph": "note"
+        },
+        {
+          "n": 64,
+          "text": "I say hello first, even to people I've just met.",
+          "glyph": "hand"
+        },
+        {
+          "n": 65,
+          "text": "I quickly soothe a crying child.",
+          "glyph": "heart"
+        },
+        {
+          "n": 66,
+          "text": "I always include snack time in travel plans.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 67,
+          "text": "I turn leftovers into a new dish.",
+          "glyph": "fire"
+        },
+        {
+          "n": 68,
+          "text": "I always give advance notice if I'll keep someone waiting.",
+          "glyph": "phone"
+        },
+        {
+          "n": 69,
+          "text": "I tie someone's shoelaces for them.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 70,
+          "text": "I don't tease friends for making mistakes.",
+          "glyph": "heart"
+        },
+        {
+          "n": 71,
+          "text": "I'm good at thinking up fun games.",
+          "glyph": "spark"
+        },
+        {
+          "n": 72,
+          "text": "I always share my snacks.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 73,
+          "text": "Older people find me endearing.",
+          "glyph": "heart"
+        },
+        {
+          "n": 74,
+          "text": "I'm not afraid in unfamiliar places.",
+          "glyph": "map"
+        },
+        {
+          "n": 75,
+          "text": "I arrive 10 minutes early.",
+          "glyph": "clock"
+        },
+        {
+          "n": 76,
+          "text": "I cheer until my voice is hoarse.",
+          "glyph": "mic"
+        },
+        {
+          "n": 77,
+          "text": "My eyes light up when I talk about what I love.",
+          "glyph": "spark"
+        },
+        {
+          "n": 78,
+          "text": "I gladly lend even my most treasured comic book.",
+          "glyph": "book"
+        },
+        {
+          "n": 79,
+          "text": "When someone jokes with me, I come back twice as funny.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 80,
+          "text": "I keep waving until the very end of a goodbye.",
+          "glyph": "hand"
+        },
+        {
+          "n": 81,
+          "text": "I tap watermelons to pick a ripe one.",
+          "glyph": "fruit"
+        },
+        {
+          "n": 82,
+          "text": "I'm unusually good at winning rock, paper, scissors.",
+          "glyph": "hand"
+        },
+        {
+          "n": 83,
+          "text": "I watch scary movies without covering my eyes.",
+          "glyph": "tv"
+        },
+        {
+          "n": 84,
+          "text": "Stray cats approach me first.",
+          "glyph": "paw"
+        },
+        {
+          "n": 85,
+          "text": "I open bottle caps on the first try.",
+          "glyph": "cup"
+        },
+        {
+          "n": 86,
+          "text": "I run fast enough to never miss the bus.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 87,
+          "text": "I'm good at finding things people have lost.",
+          "glyph": "bag"
+        },
+        {
+          "n": 88,
+          "text": "I style my friends' hair beautifully when tying it up.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 89,
+          "text": "I recognize a song from its first line.",
+          "glyph": "mic"
+        },
+        {
+          "n": 90,
+          "text": "I smile through presentations, even when I'm nervous.",
+          "glyph": "mic"
+        },
+        {
+          "n": 91,
+          "text": "I wrap gifts like a professional.",
+          "glyph": "gift"
+        },
+        {
+          "n": 92,
+          "text": "When someone buys me snacks, I return the favor double.",
+          "glyph": "gift"
+        },
+        {
+          "n": 93,
+          "text": "I handle spicy food well.",
+          "glyph": "fire"
+        },
+        {
+          "n": 94,
+          "text": "I catch a mosquito on the first try.",
+          "glyph": "bug"
+        },
+        {
+          "n": 95,
+          "text": "I crack eggs with one hand.",
+          "glyph": "fire"
+        },
+        {
+          "n": 96,
+          "text": "I make amazing snowmen.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 97,
+          "text": "I don't get angry when a friend forgets our plans.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 98,
+          "text": "No matter how sleepy I am, I reply before bed.",
+          "glyph": "phone"
+        },
+        {
+          "n": 99,
+          "text": "When I find something delicious, I always ask someone to go with me.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 100,
+          "text": "I quickly find a seat anywhere.",
+          "glyph": "map"
+        },
+        {
+          "n": 101,
+          "text": "I blow up the biggest balloons.",
+          "glyph": "spark"
+        },
+        {
+          "n": 102,
+          "text": "I quietly point out a stain on someone's clothes.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 103,
+          "text": "I pick up new games quickly.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 104,
+          "text": "When someone asks for help, I'm up before they finish asking.",
+          "glyph": "clock"
+        },
+        {
+          "n": 105,
+          "text": "I close my friend's bag if it's open.",
+          "glyph": "bag"
+        },
+        {
+          "n": 106,
+          "text": "I always have the biggest smile in photos.",
+          "glyph": "camera"
+        },
+        {
+          "n": 107,
+          "text": "I gently say when I don't like something.",
+          "glyph": "note"
+        },
+        {
+          "n": 108,
+          "text": "I bring enough umbrellas to share.",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 109,
+          "text": "I hear out even unfunny jokes.",
+          "glyph": "ear"
+        },
+        {
+          "n": 110,
+          "text": "I cry along with others during sad movies.",
+          "glyph": "tv"
+        },
+        {
+          "n": 111,
+          "text": "I roll seaweed rice rolls without splitting them.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 112,
+          "text": "I find a restroom quickly, even in an unfamiliar neighborhood.",
+          "glyph": "map"
+        },
+        {
+          "n": 113,
+          "text": "I can understand what you're saying even in a noisy place.",
+          "glyph": "ear"
+        },
+        {
+          "n": 114,
+          "text": "I can pass a jump rope under my feet twice in one jump.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 115,
+          "text": "I'm the first to notice a friend's new hairstyle.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 116,
+          "text": "I charge a friend's phone after they've fallen asleep.",
+          "glyph": "plug"
+        },
+        {
+          "n": 117,
+          "text": "I don't cut in line, even for school lunch.",
+          "glyph": "clock"
+        },
+        {
+          "n": 118,
+          "text": "I even remember pets' names.",
+          "glyph": "paw"
+        },
+        {
+          "n": 119,
+          "text": "When I discover a good song, I always share it.",
+          "glyph": "loop"
+        },
+        {
+          "n": 120,
+          "text": "I don't brag when I win a game.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 121,
+          "text": "I flip savory pancakes without tearing them.",
+          "glyph": "fire"
+        },
+        {
+          "n": 122,
+          "text": "I make rice balls in cute shapes.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 123,
+          "text": "I make amazing fried rice with leftover spicy rice cake sauce.",
+          "glyph": "fire"
+        },
+        {
+          "n": 124,
+          "text": "I know how to let someone else have the chicken drumstick.",
+          "glyph": "fire"
+        },
+        {
+          "n": 125,
+          "text": "I make leftover pizza taste freshly baked.",
+          "glyph": "bread"
+        },
+        {
+          "n": 126,
+          "text": "When I grill meat, I eat the burned pieces myself.",
+          "glyph": "fire"
+        },
+        {
+          "n": 127,
+          "text": "I toss popcorn and catch it in my mouth.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 128,
+          "text": "I cut pizza into exactly equal slices.",
+          "glyph": "bread"
+        },
+        {
+          "n": 129,
+          "text": "I open snack bags without spilling anything.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 130,
+          "text": "I make a full meal with just what's in the fridge.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 131,
+          "text": "I time cup noodles for exactly three minutes without a clock.",
+          "glyph": "clock"
+        },
+        {
+          "n": 132,
+          "text": "I peel tangerines for others and even remove the white strings.",
+          "glyph": "fruit"
+        },
+        {
+          "n": 133,
+          "text": "I peel shrimp and put them on my friend's plate.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 134,
+          "text": "I get the bottom of fried rice perfectly crispy.",
+          "glyph": "fire"
+        },
+        {
+          "n": 135,
+          "text": "I eat shaved ice without making it collapse.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 136,
+          "text": "I make something special with convenience store ingredients.",
+          "glyph": "cart"
+        },
+        {
+          "n": 137,
+          "text": "I can tell what's for school lunch just by the smell.",
+          "glyph": "menu"
+        },
+        {
+          "n": 138,
+          "text": "I never make a bad plate at a buffet.",
+          "glyph": "menu"
+        },
+        {
+          "n": 139,
+          "text": "I say the fish-shaped pastries are delicious, even when they're cold.",
+          "glyph": "bread"
+        },
+        {
+          "n": 140,
+          "text": "I eat ice cream just in time before it melts.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 141,
+          "text": "I make neat lettuce wraps and give them to my friends first.",
+          "glyph": "leaf"
+        },
+        {
+          "n": 142,
+          "text": "I blow on roasted sweet potatoes, peel them, and share.",
+          "glyph": "fire"
+        },
+        {
+          "n": 143,
+          "text": "I can name a snack by taste with my eyes closed.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 144,
+          "text": "I make the other person laugh in three seconds in a straight-face contest.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 145,
+          "text": "I imitate my teacher's way of talking perfectly.",
+          "glyph": "mic"
+        },
+        {
+          "n": 146,
+          "text": "I describe ordinary events like movie trailers.",
+          "glyph": "tv"
+        },
+        {
+          "n": 147,
+          "text": "I come up with great team names.",
+          "glyph": "note"
+        },
+        {
+          "n": 148,
+          "text": "I give any random object a convincing name.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 149,
+          "text": "I add a funny follow-up to a finished story.",
+          "glyph": "book"
+        },
+        {
+          "n": 150,
+          "text": "The nicknames I make up last 10 years.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 151,
+          "text": "My facial expressions make even corny jokes funny.",
+          "glyph": "face"
+        },
+        {
+          "n": 152,
+          "text": "I clap for a joke even when no one else laughs.",
+          "glyph": "hand"
+        },
+        {
+          "n": 153,
+          "text": "I act out what a dog is thinking in a funny voice.",
+          "glyph": "paw"
+        },
+        {
+          "n": 154,
+          "text": "My scary stories make everyone scream.",
+          "glyph": "moon"
+        },
+        {
+          "n": 155,
+          "text": "I liven up karaoke with just a tambourine.",
+          "glyph": "mic"
+        },
+        {
+          "n": 156,
+          "text": "I add harmonies even to songs I don't know.",
+          "glyph": "mic"
+        },
+        {
+          "n": 157,
+          "text": "I make it feel like a party just by clapping.",
+          "glyph": "hand"
+        },
+        {
+          "n": 158,
+          "text": "I make a short beat out of sounds around me.",
+          "glyph": "ear"
+        },
+        {
+          "n": 159,
+          "text": "I can copy any dance after watching it three times.",
+          "glyph": "spark"
+        },
+        {
+          "n": 160,
+          "text": "Nobody can beat my silly freestyle dancing.",
+          "glyph": "spark"
+        },
+        {
+          "n": 161,
+          "text": "I make up a three-line acrostic in three seconds.",
+          "glyph": "note"
+        },
+        {
+          "n": 162,
+          "text": "I almost never lose at word-chain games.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 163,
+          "text": "Even a boring line feels shorter when you stand next to me.",
+          "glyph": "clock"
+        },
+        {
+          "n": 164,
+          "text": "When I fall, I get up gracefully like a gymnast.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 165,
+          "text": "I ease an awkward elevator silence with one comment.",
+          "glyph": "door"
+        },
+        {
+          "n": 166,
+          "text": "If I fart, I own up to it.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 167,
+          "text": "I can whistle a whole song.",
+          "glyph": "mic"
+        },
+        {
+          "n": 168,
+          "text": "I memorize entire movie speeches and act them out.",
+          "glyph": "tv"
+        },
+        {
+          "n": 169,
+          "text": "I count down for photos in the funniest way.",
+          "glyph": "camera"
+        },
+        {
+          "n": 170,
+          "text": "When a friend is upset, I get even angrier on their behalf.",
+          "glyph": "fire"
+        },
+        {
+          "n": 171,
+          "text": "Even if I see a friend's password, I forget it in three seconds.",
+          "glyph": "lock"
+        },
+        {
+          "n": 172,
+          "text": "When a friend falls, I sit down beside them.",
+          "glyph": "heart"
+        },
+        {
+          "n": 173,
+          "text": "I nod most enthusiastically when my friend gives a presentation.",
+          "glyph": "face"
+        },
+        {
+          "n": 174,
+          "text": "I discreetly signal when someone has chili flakes in their teeth.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 175,
+          "text": "I protect a late friend's share of the fried food until they arrive.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 176,
+          "text": "I wake a dozing friend at their stop.",
+          "glyph": "wheel"
+        },
+        {
+          "n": 177,
+          "text": "I stop joking around as soon as someone asks.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 178,
+          "text": "I lower the camera right away if someone asks not to be photographed.",
+          "glyph": "camera"
+        },
+        {
+          "n": 179,
+          "text": "When a friend wants to be alone, I just leave snacks beside them.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 180,
+          "text": "I listen to a friend's crush story for the tenth time like it's the first.",
+          "glyph": "heart"
+        },
+        {
+          "n": 181,
+          "text": "When my friend finishes singing, I call for an encore even if no one else does.",
+          "glyph": "mic"
+        },
+        {
+          "n": 182,
+          "text": "When my friend wins, I cheer louder than they do.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 183,
+          "text": "I make a crying friend laugh until they cry.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 184,
+          "text": "I liven up a quiet group chat with a funny message.",
+          "glyph": "phone"
+        },
+        {
+          "n": 185,
+          "text": "I'm the first to volunteer for a friend's oddball plan.",
+          "glyph": "hand"
+        },
+        {
+          "n": 186,
+          "text": "If a friend says they're outside my house, I put on slippers and go right out.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 187,
+          "text": "I don't tease a friend even if their movie choice is boring.",
+          "glyph": "tv"
+        },
+        {
+          "n": 188,
+          "text": "My friend's mom gives me extra side dishes when I visit.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 189,
+          "text": "I bring two hand warmers and give one to a friend.",
+          "glyph": "hand"
+        },
+        {
+          "n": 190,
+          "text": "I hold the umbrella over my friend even if my shoulder gets wet.",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 191,
+          "text": "I find my friend's missing earbud.",
+          "glyph": "ear"
+        },
+        {
+          "n": 192,
+          "text": "I put chocolate in a friend's hand after a bad test.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 193,
+          "text": "I sit beside the new friend first.",
+          "glyph": "hand"
+        },
+        {
+          "n": 194,
+          "text": "Wherever I go, I start by bragging about my friends.",
+          "glyph": "heart"
+        },
+        {
+          "n": 195,
+          "text": "If I accidentally see the answer, I admit it.",
+          "glyph": "hand"
+        },
+        {
+          "n": 196,
+          "text": "I suggest fun strategies even for a losing team.",
+          "glyph": "spark"
+        },
+        {
+          "n": 197,
+          "text": "I join in on a new challenge instead of just watching.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 198,
+          "text": "I laugh the loudest even when I finish last.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 199,
+          "text": "I untangle earphone cords in three seconds.",
+          "glyph": "loop"
+        },
+        {
+          "n": 200,
+          "text": "I put on a shadow show with just a flashlight.",
+          "glyph": "spark"
+        },
+        {
+          "n": 201,
+          "text": "I'm good at spotting differences between similar pictures.",
+          "glyph": "camera"
+        },
+        {
+          "n": 202,
+          "text": "I bring doodles to life by giving them expressions.",
+          "glyph": "face"
+        },
+        {
+          "n": 203,
+          "text": "I win a claw-machine prize within three tries.",
+          "glyph": "gift"
+        },
+        {
+          "n": 204,
+          "text": "I'm unusually good at finding four-leaf clovers.",
+          "glyph": "leaf"
+        },
+        {
+          "n": 205,
+          "text": "I recognize friends just from behind.",
+          "glyph": "face"
+        },
+        {
+          "n": 206,
+          "text": "I know who's coming just by their footsteps.",
+          "glyph": "ear"
+        },
+        {
+          "n": 207,
+          "text": "I can make every sound from a chick to a dinosaur.",
+          "glyph": "paw"
+        },
+        {
+          "n": 208,
+          "text": "I skip a stone five times.",
+          "glyph": "wave"
+        },
+        {
+          "n": 209,
+          "text": "I fly paper airplanes across the whole classroom.",
+          "glyph": "note"
+        },
+        {
+          "n": 210,
+          "text": "I'm a legend at eraser-flicking battles.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 211,
+          "text": "I can pick up even a single bean with chopsticks.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 212,
+          "text": "I can predict exactly when a traffic light will change.",
+          "glyph": "wheel"
+        },
+        {
+          "n": 213,
+          "text": "I can smell when rain is coming.",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 214,
+          "text": "I get a stubborn remote working with a few pats.",
+          "glyph": "wrench"
+        },
+        {
+          "n": 215,
+          "text": "I toss tissues into the trash on the first try.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 216,
+          "text": "I can guess when the bus will arrive.",
+          "glyph": "wheel"
+        },
+        {
+          "n": 217,
+          "text": "I pick out the smoothest-writing pen at the stationery store.",
+          "glyph": "note"
+        },
+        {
+          "n": 218,
+          "text": "I can roll myself up tightly in a blanket in three seconds.",
+          "glyph": "bed"
+        },
+        {
+          "n": 219,
+          "text": "I never get hit in a snowball fight.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 220,
+          "text": "I build sandcastles faster than the waves come in.",
+          "glyph": "wave"
+        },
+        {
+          "n": 221,
+          "text": "I make balloon dogs.",
+          "glyph": "paw"
+        },
+        {
+          "n": 222,
+          "text": "No one can find me in hide-and-seek.",
+          "glyph": "door"
+        },
+        {
+          "n": 223,
+          "text": "I always make a comeback in the last round.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 224,
+          "text": "I explain complicated game rules in one minute.",
+          "glyph": "book"
+        },
+        {
+          "n": 225,
+          "text": "I apply phone screen protectors without bubbles.",
+          "glyph": "phone"
+        },
+        {
+          "n": 226,
+          "text": "I draw the monsters from my dreams.",
+          "glyph": "moon"
+        },
+        {
+          "n": 227,
+          "text": "I eat snacks silently when someone next to me is sleeping.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 228,
+          "text": "I find the missing remote right away.",
+          "glyph": "tv"
+        },
+        {
+          "n": 229,
+          "text": "I flip water bottles and land them upright.",
+          "glyph": "cup"
+        },
+        {
+          "n": 230,
+          "text": "I snap my fingers unusually loudly.",
+          "glyph": "hand"
+        },
+        {
+          "n": 231,
+          "text": "I keep a spinning top going the longest.",
+          "glyph": "loop"
+        },
+        {
+          "n": 232,
+          "text": "I'm unusually lucky at prize draws.",
+          "glyph": "gift"
+        },
+        {
+          "n": 233,
+          "text": "I let my friend place the last puzzle piece.",
+          "glyph": "spark"
+        },
+        {
+          "n": 234,
+          "text": "I greet people cheerfully even on Monday mornings.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 235,
+          "text": "I can call a failed dish a new menu item.",
+          "glyph": "fire"
+        },
+        {
+          "n": 236,
+          "text": "When I get lost, I say the adventure has begun.",
+          "glyph": "map"
+        },
+        {
+          "n": 237,
+          "text": "I make friends with the grandmas in every neighborhood.",
+          "glyph": "heart"
+        },
+        {
+          "n": 238,
+          "text": "When I make a mistake, I'm the first to laugh.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 239,
+          "text": "I say what I want to say, even when I'm nervous.",
+          "glyph": "mic"
+        },
+        {
+          "n": 240,
+          "text": "I'm scared too, but I lead the way for my friends.",
+          "glyph": "door"
+        },
+        {
+          "n": 241,
+          "text": "I speak up about missing side dishes at a restaurant for others.",
+          "glyph": "menu"
+        },
+        {
+          "n": 242,
+          "text": "When no one volunteers to present, I raise my hand.",
+          "glyph": "hand"
+        },
+        {
+          "n": 243,
+          "text": "I thank the ghosts in a haunted house for their hard work.",
+          "glyph": "moon"
+        },
+        {
+          "n": 244,
+          "text": "Even if we fought yesterday, we eat spicy rice cakes together today.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 245,
+          "text": "I treasure even photos where I look weird.",
+          "glyph": "camera"
+        },
+        {
+          "n": 246,
+          "text": "On rainy days, I head straight for the puddles.",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 247,
+          "text": "I get even more excited when plans go wrong.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 248,
+          "text": "I give it my all, even when doing a game penalty.",
+          "glyph": "spark"
+        },
+        {
+          "n": 249,
+          "text": "I run around the amusement park until it closes.",
+          "glyph": "rocket"
+        },
+        {
+          "n": 250,
+          "text": "I come out humming even when we leave before dawn.",
+          "glyph": "alarm"
+        },
+        {
+          "n": 251,
+          "text": "I celebrate even the little things.",
+          "glyph": "cake"
+        },
+        {
+          "n": 252,
+          "text": "I proudly share what I love instead of hiding it.",
+          "glyph": "heart"
+        },
+        {
+          "n": 253,
+          "text": "I turn a boring day into an adventure.",
+          "glyph": "rocket"
+        },
+        {
+          "n": 254,
+          "text": "When everyone hesitates, I'm the first to start eating.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 255,
+          "text": "I confidently say thank you when I'm complimented.",
+          "glyph": "heart"
+        },
+        {
+          "n": 256,
+          "text": "If I like something, I do it even if it's not trendy.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 257,
+          "text": "I make even an uneventful day fun to hear about.",
+          "glyph": "book"
+        },
+        {
+          "n": 258,
+          "text": "I set the group photo timer and run back in a flash.",
+          "glyph": "camera"
+        },
+        {
+          "n": 259,
+          "text": "I warm up my voice for my friend while they choose a song.",
+          "glyph": "mic"
+        },
+        {
+          "n": 260,
+          "text": "I use rock, paper, scissors to fairly decide who gets the last rice cake.",
+          "glyph": "hand"
+        }
+      ]
+    },
+    "flaw": {
+      "next": 261,
+      "items": [
+        {
+          "n": 1,
+          "text": "I say I'm five minutes away when I'm still at home.",
+          "glyph": "clock"
+        },
+        {
+          "n": 2,
+          "text": "I reply only in my head.",
+          "glyph": "phone"
+        },
+        {
+          "n": 3,
+          "text": "I lead the way even though I have no sense of direction.",
+          "glyph": "map"
+        },
+        {
+          "n": 4,
+          "text": "I say I don't want any, then steal some.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 5,
+          "text": "I set 10 alarms and turn them all off.",
+          "glyph": "alarm"
+        },
+        {
+          "n": 6,
+          "text": "When I'm sulking, it's written all over my face.",
+          "glyph": "face"
+        },
+        {
+          "n": 7,
+          "text": "I give away the ending of a TV show.",
+          "glyph": "tv"
+        },
+        {
+          "n": 8,
+          "text": "I say any food is fine, then reject everything.",
+          "glyph": "menu"
+        },
+        {
+          "n": 9,
+          "text": "I tell the same story again as if it's new.",
+          "glyph": "loop"
+        },
+        {
+          "n": 10,
+          "text": "I look for the phone I'm holding.",
+          "glyph": "phone"
+        },
+        {
+          "n": 11,
+          "text": "I lose every umbrella I buy.",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 12,
+          "text": "I can't stand losing.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 13,
+          "text": "I sing one line of a song all day.",
+          "glyph": "mic"
+        },
+        {
+          "n": 14,
+          "text": "I make plans and don't follow them.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 15,
+          "text": "I suddenly disappear from group chats.",
+          "glyph": "phone"
+        },
+        {
+          "n": 16,
+          "text": "My mind wanders while others talk.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 17,
+          "text": "I ask for one bite and eat half.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 18,
+          "text": "I fall asleep 10 minutes into a movie.",
+          "glyph": "tv"
+        },
+        {
+          "n": 19,
+          "text": "I leave doors open behind me.",
+          "glyph": "door"
+        },
+        {
+          "n": 20,
+          "text": "I leave my socks inside out after taking them off.",
+          "glyph": "sock"
+        },
+        {
+          "n": 21,
+          "text": "I'm always borrowing a charger.",
+          "glyph": "plug"
+        },
+        {
+          "n": 22,
+          "text": "I often mix up people's names.",
+          "glyph": "note"
+        },
+        {
+          "n": 23,
+          "text": "I start homework the night before it's due.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 24,
+          "text": "I can't sleep alone after a scary story.",
+          "glyph": "bed"
+        },
+        {
+          "n": 25,
+          "text": "I save the best bite for last, then someone takes it.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 26,
+          "text": "I don't read instructions.",
+          "glyph": "wrench"
+        },
+        {
+          "n": 27,
+          "text": "I put off cleaning my room until tomorrow.",
+          "glyph": "broom"
+        },
+        {
+          "n": 28,
+          "text": "I can't stop laughing, so my pranks always get discovered.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 29,
+          "text": "I reply with just \"Yep.\"",
+          "glyph": "phone"
+        },
+        {
+          "n": 30,
+          "text": "I always close my eyes when someone takes a photo.",
+          "glyph": "camera"
+        },
+        {
+          "n": 31,
+          "text": "I say I'll be there soon, then take an hour.",
+          "glyph": "clock"
+        },
+        {
+          "n": 32,
+          "text": "I borrow things and forget about them.",
+          "glyph": "bag"
+        },
+        {
+          "n": 33,
+          "text": "I read every sign as I walk down the street.",
+          "glyph": "map"
+        },
+        {
+          "n": 34,
+          "text": "I change song lyrics however I like.",
+          "glyph": "mic"
+        },
+        {
+          "n": 35,
+          "text": "I hide snacks and forget where I put them.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 36,
+          "text": "When I hear a secret, I can hardly keep it to myself.",
+          "glyph": "lock"
+        },
+        {
+          "n": 37,
+          "text": "I keep my screen at full brightness.",
+          "glyph": "phone"
+        },
+        {
+          "n": 38,
+          "text": "I say random things when I'm sleepy.",
+          "glyph": "bed"
+        },
+        {
+          "n": 39,
+          "text": "I can't decide, so I flip a coin.",
+          "glyph": "coin"
+        },
+        {
+          "n": 40,
+          "text": "I'm so jumpy that even popping balloons scare me.",
+          "glyph": "spark"
+        },
+        {
+          "n": 41,
+          "text": "My voice gets twice as loud when I'm excited.",
+          "glyph": "mic"
+        },
+        {
+          "n": 42,
+          "text": "I talk to myself like I'm having a conversation.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 43,
+          "text": "I write messages and forget to send them.",
+          "glyph": "phone"
+        },
+        {
+          "n": 44,
+          "text": "I doze off on the bus and miss my stop.",
+          "glyph": "wheel"
+        },
+        {
+          "n": 45,
+          "text": "I stand in front of the open fridge for ages.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 46,
+          "text": "I answer questions with questions.",
+          "glyph": "note"
+        },
+        {
+          "n": 47,
+          "text": "I get the date of our plans wrong by a day.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 48,
+          "text": "I remember game rules in whatever way benefits me.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 49,
+          "text": "I take all the blankets when I sleep.",
+          "glyph": "bed"
+        },
+        {
+          "n": 50,
+          "text": "Once I like a food, it's all I eat.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 51,
+          "text": "I can't find things I've put away.",
+          "glyph": "broom"
+        },
+        {
+          "n": 52,
+          "text": "I sneeze unusually loudly.",
+          "glyph": "spark"
+        },
+        {
+          "n": 53,
+          "text": "I keep asking questions during movies.",
+          "glyph": "tv"
+        },
+        {
+          "n": 54,
+          "text": "I say we should go home five times and don't leave.",
+          "glyph": "door"
+        },
+        {
+          "n": 55,
+          "text": "I forget a scolding after three minutes.",
+          "glyph": "ear"
+        },
+        {
+          "n": 56,
+          "text": "I don't understand abbreviations.",
+          "glyph": "note"
+        },
+        {
+          "n": 57,
+          "text": "I eat all the snacks I bought on the way home.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 58,
+          "text": "My phone battery always has one bar left.",
+          "glyph": "plug"
+        },
+        {
+          "n": 59,
+          "text": "My bag is always a mess inside.",
+          "glyph": "bag"
+        },
+        {
+          "n": 60,
+          "text": "I make strange noises when I get compliments.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 61,
+          "text": "I'm shy around new people, so I'm quiet at first.",
+          "glyph": "face"
+        },
+        {
+          "n": 62,
+          "text": "I tell long stories about my dreams every morning.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 63,
+          "text": "I'm secretly happy when plans get canceled.",
+          "glyph": "bed"
+        },
+        {
+          "n": 64,
+          "text": "I grab the next person's arm when I'm startled.",
+          "glyph": "hand"
+        },
+        {
+          "n": 65,
+          "text": "Once I start gaming, I forget mealtimes.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 66,
+          "text": "I always learn about trends a year late.",
+          "glyph": "tv"
+        },
+        {
+          "n": 67,
+          "text": "I go the wrong way even with a map.",
+          "glyph": "map"
+        },
+        {
+          "n": 68,
+          "text": "I can't wait for hot food and burn my mouth.",
+          "glyph": "fire"
+        },
+        {
+          "n": 69,
+          "text": "I say hello, then can't remember their name.",
+          "glyph": "face"
+        },
+        {
+          "n": 70,
+          "text": "I explain my own jokes.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 71,
+          "text": "I make my move late in rock, paper, scissors.",
+          "glyph": "hand"
+        },
+        {
+          "n": 72,
+          "text": "I leave lids off.",
+          "glyph": "cup"
+        },
+        {
+          "n": 73,
+          "text": "I take a borrowed pen as if it's mine.",
+          "glyph": "note"
+        },
+        {
+          "n": 74,
+          "text": "When the sky looks pretty, I stop talking to take a photo.",
+          "glyph": "camera"
+        },
+        {
+          "n": 75,
+          "text": "I say I know it all, then secretly look it up.",
+          "glyph": "phone"
+        },
+        {
+          "n": 76,
+          "text": "I'm extremely ticklish.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 77,
+          "text": "I watch long videos at double speed.",
+          "glyph": "tv"
+        },
+        {
+          "n": 78,
+          "text": "I always use my phone for calculations.",
+          "glyph": "coin"
+        },
+        {
+          "n": 79,
+          "text": "I let out the highest-pitched scream when I see a bug.",
+          "glyph": "bug"
+        },
+        {
+          "n": 80,
+          "text": "I leave a half-eaten snack bag open and forget it.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 81,
+          "text": "I stack clothes on my chair like a tower.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 82,
+          "text": "I mix up the meeting place and end up somewhere else.",
+          "glyph": "map"
+        },
+        {
+          "n": 83,
+          "text": "Once I start laughing, I can't stop for five minutes.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 84,
+          "text": "I forget my password every time.",
+          "glyph": "lock"
+        },
+        {
+          "n": 85,
+          "text": "I only start looking for my wallet when it's time to get off.",
+          "glyph": "bag"
+        },
+        {
+          "n": 86,
+          "text": "When I lose a game, I ask for one more round.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 87,
+          "text": "I queue up karaoke songs and don't sing them.",
+          "glyph": "mic"
+        },
+        {
+          "n": 88,
+          "text": "I say I'll lie down for a moment and wake up in the morning.",
+          "glyph": "bed"
+        },
+        {
+          "n": 89,
+          "text": "I get quiet when I'm hungry.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 90,
+          "text": "I buy books and read only the first page.",
+          "glyph": "book"
+        },
+        {
+          "n": 91,
+          "text": "I suggest watching scary things even though I can't handle them.",
+          "glyph": "tv"
+        },
+        {
+          "n": 92,
+          "text": "I can't remember an object's name, so I call it \"that thing.\"",
+          "glyph": "cloud"
+        },
+        {
+          "n": 93,
+          "text": "My shoelaces are always untied.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 94,
+          "text": "I take a hundred photos and never organize them.",
+          "glyph": "camera"
+        },
+        {
+          "n": 95,
+          "text": "I pull doors that say push.",
+          "glyph": "door"
+        },
+        {
+          "n": 96,
+          "text": "I don't give way when food is involved.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 97,
+          "text": "I often lose one earbud.",
+          "glyph": "plug"
+        },
+        {
+          "n": 98,
+          "text": "If I'm curious, I can't wait to ask.",
+          "glyph": "note"
+        },
+        {
+          "n": 99,
+          "text": "I drink only cold drinks, even in winter.",
+          "glyph": "cup"
+        },
+        {
+          "n": 100,
+          "text": "I turn the calendar page a month late.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 101,
+          "text": "I forget what I was going to say while talking.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 102,
+          "text": "I ask for directions, then don't listen.",
+          "glyph": "ear"
+        },
+        {
+          "n": 103,
+          "text": "Once I open a bag of snacks, I finish it.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 104,
+          "text": "I bounce my leg when I sit.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 105,
+          "text": "I prepare a surprise gift, then give it away by talking.",
+          "glyph": "gift"
+        },
+        {
+          "n": 106,
+          "text": "In the morning, I answer only with \"Mm.\"",
+          "glyph": "alarm"
+        },
+        {
+          "n": 107,
+          "text": "I take out the milk and forget to put it back.",
+          "glyph": "cup"
+        },
+        {
+          "n": 108,
+          "text": "I can't sleep the night before an outing.",
+          "glyph": "moon"
+        },
+        {
+          "n": 109,
+          "text": "Other people's food looks tastier.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 110,
+          "text": "I always pick the slow line.",
+          "glyph": "cart"
+        },
+        {
+          "n": 111,
+          "text": "I can't bring myself to use pretty stickers, so I save them.",
+          "glyph": "gift"
+        },
+        {
+          "n": 112,
+          "text": "When I underline things, I end up underlining almost everything.",
+          "glyph": "book"
+        },
+        {
+          "n": 113,
+          "text": "I always leave new folders named \"New Folder.\"",
+          "glyph": "phone"
+        },
+        {
+          "n": 114,
+          "text": "I take a screenshot, then search for it again.",
+          "glyph": "camera"
+        },
+        {
+          "n": 115,
+          "text": "I spend so long choosing wallpaper that evening comes.",
+          "glyph": "phone"
+        },
+        {
+          "n": 116,
+          "text": "I make a new typo while fixing one.",
+          "glyph": "note"
+        },
+        {
+          "n": 117,
+          "text": "I always talk to the dice before rolling them.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 118,
+          "text": "My strategy is too elaborate to carry out.",
+          "glyph": "spark"
+        },
+        {
+          "n": 119,
+          "text": "If practice goes well, I start planning my victory speech.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 120,
+          "text": "When I know the answer, my hand goes up before I speak.",
+          "glyph": "hand"
+        },
+        {
+          "n": 121,
+          "text": "I make my own sound effects when opening my lunchbox.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 122,
+          "text": "I chase down the very last noodle.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 123,
+          "text": "Reading food descriptions makes me feel full just imagining them.",
+          "glyph": "menu"
+        },
+        {
+          "n": 124,
+          "text": "I go to throw out a box, then keep it because it's a good size.",
+          "glyph": "bag"
+        },
+        {
+          "n": 125,
+          "text": "I feel proud when I find \"You are here\" on a map.",
+          "glyph": "map"
+        },
+        {
+          "n": 126,
+          "text": "I make up stories from bus stop names.",
+          "glyph": "wheel"
+        },
+        {
+          "n": 127,
+          "text": "I talk to the animal pictures on park signs.",
+          "glyph": "leaf"
+        },
+        {
+          "n": 128,
+          "text": "When I move a stuffed toy, I ask if it likes its new spot.",
+          "glyph": "paw"
+        },
+        {
+          "n": 129,
+          "text": "I give my plants names that are far too long.",
+          "glyph": "leaf"
+        },
+        {
+          "n": 130,
+          "text": "I apologize to little objects when I drop them.",
+          "glyph": "heart"
+        },
+        {
+          "n": 131,
+          "text": "When automatic doors open, I feel welcomed.",
+          "glyph": "door"
+        },
+        {
+          "n": 132,
+          "text": "I say I'll make one quick comment, then add an introduction.",
+          "glyph": "mic"
+        },
+        {
+          "n": 133,
+          "text": "When I describe a scene, I make the background sounds too.",
+          "glyph": "mic"
+        },
+        {
+          "n": 134,
+          "text": "I schedule free time, then make plans for that time too.",
+          "glyph": "clock"
+        },
+        {
+          "n": 135,
+          "text": "I add completed tasks to my list just to check them off.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 136,
+          "text": "I watch a trailer and invent the whole movie's story.",
+          "glyph": "tv"
+        },
+        {
+          "n": 137,
+          "text": "I write congratulations so big that I run out of room at the end.",
+          "glyph": "note"
+        },
+        {
+          "n": 138,
+          "text": "When asked to pick one of two things, I combine their names.",
+          "glyph": "loop"
+        },
+        {
+          "n": 139,
+          "text": "Even for a simple vote, I want to announce the count like a broadcaster.",
+          "glyph": "mic"
+        },
+        {
+          "n": 140,
+          "text": "I order spicy food even though I can't handle it.",
+          "glyph": "fire"
+        },
+        {
+          "n": 141,
+          "text": "Even when I'm full, I have room for dessert.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 142,
+          "text": "When I order fried chicken, I wait by the door.",
+          "glyph": "door"
+        },
+        {
+          "n": 143,
+          "text": "I check my delivery's location every minute.",
+          "glyph": "map"
+        },
+        {
+          "n": 144,
+          "text": "Kimchi juice always splashes on my white clothes.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 145,
+          "text": "I ask for one fry and eat 10.",
+          "glyph": "fire"
+        },
+        {
+          "n": 146,
+          "text": "I stand at the ice cream freezer for 10 minutes.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 147,
+          "text": "The smell of instant noodles makes my resolve disappear.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 148,
+          "text": "I memorize the school lunch menu but not my class schedule.",
+          "glyph": "menu"
+        },
+        {
+          "n": 149,
+          "text": "The smell of bread makes me forget where I'm going.",
+          "glyph": "bread"
+        },
+        {
+          "n": 150,
+          "text": "I'm the only one silently competing for the last dumpling.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 151,
+          "text": "Follow the snack crumbs and you'll find me.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 152,
+          "text": "I'm full after the first plate at a buffet.",
+          "glyph": "menu"
+        },
+        {
+          "n": 153,
+          "text": "I open soda without knowing it's been shaken.",
+          "glyph": "cup"
+        },
+        {
+          "n": 154,
+          "text": "I open snack bags and send the contents flying.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 155,
+          "text": "I say I'm checking the seasoning and eat half.",
+          "glyph": "fire"
+        },
+        {
+          "n": 156,
+          "text": "I insist burned toast is just crispy.",
+          "glyph": "bread"
+        },
+        {
+          "n": 157,
+          "text": "I finish my food and stare at the next plate.",
+          "glyph": "face"
+        },
+        {
+          "n": 158,
+          "text": "I say \"Just this last bite\" three times.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 159,
+          "text": "Once I start eating tangerines, my fingertips turn yellow.",
+          "glyph": "fruit"
+        },
+        {
+          "n": 160,
+          "text": "I always miss once when putting a straw in.",
+          "glyph": "cup"
+        },
+        {
+          "n": 161,
+          "text": "I worry that a swallowed watermelon seed will sprout.",
+          "glyph": "fruit"
+        },
+        {
+          "n": 162,
+          "text": "I send messages to the wrong chat.",
+          "glyph": "phone"
+        },
+        {
+          "n": 163,
+          "text": "I have a thousand cat photos alone in my photo library.",
+          "glyph": "paw"
+        },
+        {
+          "n": 164,
+          "text": "When my phone rings, I just watch it with everyone until it stops.",
+          "glyph": "phone"
+        },
+        {
+          "n": 165,
+          "text": "I seriously consider how many \"ha\"s to type.",
+          "glyph": "phone"
+        },
+        {
+          "n": 166,
+          "text": "I reread my own messages and laugh to myself.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 167,
+          "text": "I say I'll watch just one video and finish at sunrise.",
+          "glyph": "moon"
+        },
+        {
+          "n": 168,
+          "text": "Hearing my recorded voice shocks me.",
+          "glyph": "mic"
+        },
+        {
+          "n": 169,
+          "text": "I accidentally tap a heart and hide under the covers.",
+          "glyph": "bed"
+        },
+        {
+          "n": 170,
+          "text": "I turn on my phone and forget why.",
+          "glyph": "lock"
+        },
+        {
+          "n": 171,
+          "text": "Only my forehead shows on video calls.",
+          "glyph": "camera"
+        },
+        {
+          "n": 172,
+          "text": "I plug in my charger, but not into the wall.",
+          "glyph": "plug"
+        },
+        {
+          "n": 173,
+          "text": "I wake up from naps not knowing what day it is.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 174,
+          "text": "When I wake up early, I tell the whole neighborhood.",
+          "glyph": "alarm"
+        },
+        {
+          "n": 175,
+          "text": "My New Year's resolutions end on January 3.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 176,
+          "text": "I plan to start on the hour, miss it by a minute, and wait for the next hour.",
+          "glyph": "clock"
+        },
+        {
+          "n": 177,
+          "text": "I get ready to go out, then lie down again.",
+          "glyph": "bed"
+        },
+        {
+          "n": 178,
+          "text": "My school-break schedule is perfect only on the first day.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 179,
+          "text": "During exams, organizing my desk is the most fun.",
+          "glyph": "broom"
+        },
+        {
+          "n": 180,
+          "text": "Getting out from under the covers takes serious determination.",
+          "glyph": "bed"
+        },
+        {
+          "n": 181,
+          "text": "I go to school in my dreams, then have to go again.",
+          "glyph": "moon"
+        },
+        {
+          "n": 182,
+          "text": "I say I'm listening with my eyes closed, then snore.",
+          "glyph": "ear"
+        },
+        {
+          "n": 183,
+          "text": "I reveal secrets in my sleep.",
+          "glyph": "lock"
+        },
+        {
+          "n": 184,
+          "text": "I blame traffic lights when I'm late.",
+          "glyph": "wheel"
+        },
+        {
+          "n": 185,
+          "text": "When I miss the bus, I pretend I was just out running.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 186,
+          "text": "I wave back, then realize they weren't waving at me.",
+          "glyph": "hand"
+        },
+        {
+          "n": 187,
+          "text": "I say \"Thanks for the meal\" when leaving a store.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 188,
+          "text": "I say goodbye, then walk in the same direction.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 189,
+          "text": "I don't notice how loud I am with earphones in.",
+          "glyph": "ear"
+        },
+        {
+          "n": 190,
+          "text": "I think of something funny and laugh too hard to explain.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 191,
+          "text": "My whisper can be heard in the next classroom.",
+          "glyph": "mic"
+        },
+        {
+          "n": 192,
+          "text": "I pretend I'm fine, but my face gives me away.",
+          "glyph": "face"
+        },
+        {
+          "n": 193,
+          "text": "I say I'm not jealous three times.",
+          "glyph": "heart"
+        },
+        {
+          "n": 194,
+          "text": "When my crush walks by, I say hello facing the wall.",
+          "glyph": "door"
+        },
+        {
+          "n": 195,
+          "text": "I stop sulking as soon as someone gives me a snack.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 196,
+          "text": "I forget why I'm sulking but keep sulking anyway.",
+          "glyph": "face"
+        },
+        {
+          "n": 197,
+          "text": "I ask what a gift is before unwrapping it.",
+          "glyph": "gift"
+        },
+        {
+          "n": 198,
+          "text": "I go on an errand and come back with only my own snacks.",
+          "glyph": "cart"
+        },
+        {
+          "n": 199,
+          "text": "I count the people before my presentation and forget what to say.",
+          "glyph": "note"
+        },
+        {
+          "n": 200,
+          "text": "I laugh at jokes half a beat late.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 201,
+          "text": "I stop talking when a song I know comes on.",
+          "glyph": "mic"
+        },
+        {
+          "n": 202,
+          "text": "I hide to scare someone and get scared first.",
+          "glyph": "door"
+        },
+        {
+          "n": 203,
+          "text": "I talk about winning a game for three days.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 204,
+          "text": "When I lose, I blame the chair.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 205,
+          "text": "When I lose rock, paper, scissors, I say it's best of three.",
+          "glyph": "hand"
+        },
+        {
+          "n": 206,
+          "text": "I clap once more after everyone else stops.",
+          "glyph": "hand"
+        },
+        {
+          "n": 207,
+          "text": "I'm always half cut off in group photos.",
+          "glyph": "camera"
+        },
+        {
+          "n": 208,
+          "text": "I give a friend a nickname, then forget it.",
+          "glyph": "note"
+        },
+        {
+          "n": 209,
+          "text": "I apologize to a mannequin, thinking it's a person.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 210,
+          "text": "It rains only on days I wear new shoes.",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 211,
+          "text": "My socks rarely match.",
+          "glyph": "sock"
+        },
+        {
+          "n": 212,
+          "text": "I enter a room and forget why.",
+          "glyph": "door"
+        },
+        {
+          "n": 213,
+          "text": "I scream at what I think is a bug, but it's dust.",
+          "glyph": "bug"
+        },
+        {
+          "n": 214,
+          "text": "I battle one mosquito all night.",
+          "glyph": "bug"
+        },
+        {
+          "n": 215,
+          "text": "I find a comic while cleaning and read the whole thing.",
+          "glyph": "book"
+        },
+        {
+          "n": 216,
+          "text": "It's always sunny when I bring an umbrella.",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 217,
+          "text": "Rain reminds me it's time to water my plants.",
+          "glyph": "leaf"
+        },
+        {
+          "n": 218,
+          "text": "I always have one screw left after assembling something.",
+          "glyph": "wrench"
+        },
+        {
+          "n": 219,
+          "text": "Instead of folding my bedding, I spread it out neatly.",
+          "glyph": "bed"
+        },
+        {
+          "n": 220,
+          "text": "When I open my closet, the clothes fall out to greet me.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 221,
+          "text": "I've put the remote in the fridge before.",
+          "glyph": "tv"
+        },
+        {
+          "n": 222,
+          "text": "I forget where I parked my bike.",
+          "glyph": "wheel"
+        },
+        {
+          "n": 223,
+          "text": "I think there's one more stair and step into thin air.",
+          "glyph": "stairs"
+        },
+        {
+          "n": 224,
+          "text": "When everyone dances together, I go the opposite way.",
+          "glyph": "spark"
+        },
+        {
+          "n": 225,
+          "text": "I blow balloons up only halfway, afraid they'll pop.",
+          "glyph": "spark"
+        },
+        {
+          "n": 226,
+          "text": "My paper cranes always turn into dinosaurs.",
+          "glyph": "note"
+        },
+        {
+          "n": 227,
+          "text": "Everyone says the dog I drew is a horse.",
+          "glyph": "paw"
+        },
+        {
+          "n": 228,
+          "text": "I know only the first verse and hum from the second on.",
+          "glyph": "mic"
+        },
+        {
+          "n": 229,
+          "text": "I put on a concert in the shower.",
+          "glyph": "mic"
+        },
+        {
+          "n": 230,
+          "text": "When I lie down to sleep, I remember something embarrassing I said three years ago.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 231,
+          "text": "The winning comeback always comes to me at night.",
+          "glyph": "moon"
+        },
+        {
+          "n": 232,
+          "text": "When I get into a historical drama, I start talking like it.",
+          "glyph": "tv"
+        },
+        {
+          "n": 233,
+          "text": "After a scary movie, I ask someone to come to the bathroom with me.",
+          "glyph": "tv"
+        },
+        {
+          "n": 234,
+          "text": "I cry while watching commercials.",
+          "glyph": "tv"
+        },
+        {
+          "n": 235,
+          "text": "When I'm alone, I gaze out the window like a movie character.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 236,
+          "text": "As soon as I put in earphones, I act like I'm in a music video.",
+          "glyph": "ear"
+        },
+        {
+          "n": 237,
+          "text": "I speak very formally to my robot vacuum.",
+          "glyph": "broom"
+        },
+        {
+          "n": 238,
+          "text": "I ask my dog for advice about my worries.",
+          "glyph": "paw"
+        },
+        {
+          "n": 239,
+          "text": "If a cat ignores me, I feel hurt all day.",
+          "glyph": "paw"
+        },
+        {
+          "n": 240,
+          "text": "I shout at movie characters not to open the door.",
+          "glyph": "door"
+        },
+        {
+          "n": 241,
+          "text": "I have an escape plan for a zombie attack.",
+          "glyph": "rocket"
+        },
+        {
+          "n": 242,
+          "text": "When a package arrives, I can't remember what I ordered.",
+          "glyph": "gift"
+        },
+        {
+          "n": 243,
+          "text": "I won't get up until I've popped all the bubble wrap.",
+          "glyph": "gift"
+        },
+        {
+          "n": 244,
+          "text": "I'm passionate about a new hobby for exactly three days.",
+          "glyph": "fire"
+        },
+        {
+          "n": 245,
+          "text": "I pass the microphone only when the high notes come.",
+          "glyph": "mic"
+        },
+        {
+          "n": 246,
+          "text": "I shout answers at the screen during quiz shows.",
+          "glyph": "tv"
+        },
+        {
+          "n": 247,
+          "text": "I can't pass up a new convenience store product.",
+          "glyph": "cart"
+        },
+        {
+          "n": 248,
+          "text": "I hold a spoon and sing like a professional singer.",
+          "glyph": "mic"
+        },
+        {
+          "n": 249,
+          "text": "I insist it's a shortcut and go in a complete circle.",
+          "glyph": "map"
+        },
+        {
+          "n": 250,
+          "text": "I spend so long choosing photos that I miss the moment to post.",
+          "glyph": "camera"
+        },
+        {
+          "n": 251,
+          "text": "I eat gummies slowly because I eat them in color order.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 252,
+          "text": "Buying a new pencil case makes me feel like I've studied.",
+          "glyph": "bag"
+        },
+        {
+          "n": 253,
+          "text": "I take an umbrella out even the day after it rains.",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 254,
+          "text": "I always ask again after hearing what time we're meeting.",
+          "glyph": "clock"
+        },
+        {
+          "n": 255,
+          "text": "I barely listen to the rules and get eliminated in the first round.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 256,
+          "text": "I try to call a friend and end up calling the teacher \"Mom.\"",
+          "glyph": "face"
+        },
+        {
+          "n": 257,
+          "text": "I give my scarf to a snowman and come back shivering.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 258,
+          "text": "I spend ages deciding whether to eat a fish-shaped pastry headfirst.",
+          "glyph": "bread"
+        },
+        {
+          "n": 259,
+          "text": "My dance practice is perfect only in front of a mirror.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 260,
+          "text": "I start solving a problem and get serious about rolling my pencil instead.",
+          "glyph": "note"
+        }
+      ]
+    },
+    "habit": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "I spin a pen when I'm thinking.",
+          "glyph": "note"
+        },
+        {
+          "n": 2,
+          "text": "I walk around the room while on the phone.",
+          "glyph": "phone"
+        },
+        {
+          "n": 3,
+          "text": "I take a photo before eating.",
+          "glyph": "camera"
+        },
+        {
+          "n": 4,
+          "text": "I choose tomorrow's clothes before bed.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 5,
+          "text": "I tap my foot to the beat when music plays.",
+          "glyph": "mic"
+        },
+        {
+          "n": 6,
+          "text": "I step only on the cracks when I walk.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 7,
+          "text": "I hit the person next to me when I laugh.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 8,
+          "text": "I sort snacks by type before eating them.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 9,
+          "text": "I flip through books from the back.",
+          "glyph": "book"
+        },
+        {
+          "n": 10,
+          "text": "I take off my socks first when I get home.",
+          "glyph": "sock"
+        },
+        {
+          "n": 11,
+          "text": "I touch my hair when I'm nervous.",
+          "glyph": "face"
+        },
+        {
+          "n": 12,
+          "text": "My eyes water when I yawn.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 13,
+          "text": "I listen to my favorite songs a hundred times.",
+          "glyph": "loop"
+        },
+        {
+          "n": 14,
+          "text": "I circle lots of dates on my calendar.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 15,
+          "text": "I check twice that I locked the door.",
+          "glyph": "lock"
+        },
+        {
+          "n": 16,
+          "text": "I do a little shoulder dance when food tastes good.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 17,
+          "text": "I blurt out \"Oh my!\" when I'm startled.",
+          "glyph": "spark"
+        },
+        {
+          "n": 18,
+          "text": "I always add an emoji to messages.",
+          "glyph": "phone"
+        },
+        {
+          "n": 19,
+          "text": "I always drink a glass of water before bed.",
+          "glyph": "cup"
+        },
+        {
+          "n": 20,
+          "text": "I take the stairs two at a time.",
+          "glyph": "stairs"
+        },
+        {
+          "n": 21,
+          "text": "I watch all the credits after a movie.",
+          "glyph": "tv"
+        },
+        {
+          "n": 22,
+          "text": "I always dip something in spicy rice cake sauce.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 23,
+          "text": "I make up songs and sing them when I'm alone.",
+          "glyph": "mic"
+        },
+        {
+          "n": 24,
+          "text": "I always take a window seat on the bus.",
+          "glyph": "wheel"
+        },
+        {
+          "n": 25,
+          "text": "My handwriting is neat only on the first page of a new notebook.",
+          "glyph": "note"
+        },
+        {
+          "n": 26,
+          "text": "I finish the milk and put the empty carton back.",
+          "glyph": "cup"
+        },
+        {
+          "n": 27,
+          "text": "I chew on straws.",
+          "glyph": "cup"
+        },
+        {
+          "n": 28,
+          "text": "Before sleep, I rehearse what I'll say tomorrow.",
+          "glyph": "bed"
+        },
+        {
+          "n": 29,
+          "text": "I practice facial expressions in the elevator mirror.",
+          "glyph": "mirror"
+        },
+        {
+          "n": 30,
+          "text": "When I can't be bothered, I answer with a nod.",
+          "glyph": "face"
+        },
+        {
+          "n": 31,
+          "text": "I close my eyes when I eat something delicious.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 32,
+          "text": "I always eat fruit with the skin on.",
+          "glyph": "fruit"
+        },
+        {
+          "n": 33,
+          "text": "I bite into ice cream.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 34,
+          "text": "I whistle while walking.",
+          "glyph": "mic"
+        },
+        {
+          "n": 35,
+          "text": "My hand gestures get bigger as I talk.",
+          "glyph": "hand"
+        },
+        {
+          "n": 36,
+          "text": "I count on my fingers.",
+          "glyph": "hand"
+        },
+        {
+          "n": 37,
+          "text": "I drum on the desk when I'm excited.",
+          "glyph": "hand"
+        },
+        {
+          "n": 38,
+          "text": "I rest my chin on my hand when deep in thought.",
+          "glyph": "face"
+        },
+        {
+          "n": 39,
+          "text": "I mumble questions aloud while reading them.",
+          "glyph": "note"
+        },
+        {
+          "n": 40,
+          "text": "I keep the boxes when I buy new things.",
+          "glyph": "gift"
+        },
+        {
+          "n": 41,
+          "text": "When something's funny, I lean back as if I'm about to fall.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 42,
+          "text": "I always put my right shoe on first.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 43,
+          "text": "I hang lots of keychains on my bag.",
+          "glyph": "bag"
+        },
+        {
+          "n": 44,
+          "text": "I save my favorite side dish for last.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 45,
+          "text": "I deliberately step on fallen leaves while walking.",
+          "glyph": "leaf"
+        },
+        {
+          "n": 46,
+          "text": "I doodle on paper while on the phone.",
+          "glyph": "note"
+        },
+        {
+          "n": 47,
+          "text": "I always push in my chair before leaving.",
+          "glyph": "hand"
+        },
+        {
+          "n": 48,
+          "text": "I rub my hands together before starting.",
+          "glyph": "hand"
+        },
+        {
+          "n": 49,
+          "text": "I sway in place while waiting for the light.",
+          "glyph": "wheel"
+        },
+        {
+          "n": 50,
+          "text": "I always hold cups with both hands.",
+          "glyph": "cup"
+        },
+        {
+          "n": 51,
+          "text": "I hum when I see a question I know.",
+          "glyph": "mic"
+        },
+        {
+          "n": 52,
+          "text": "I always hug a cushion during movies.",
+          "glyph": "tv"
+        },
+        {
+          "n": 53,
+          "text": "I hop when I'm happy.",
+          "glyph": "spark"
+        },
+        {
+          "n": 54,
+          "text": "I neatly fold the receipts in my wallet.",
+          "glyph": "coin"
+        },
+        {
+          "n": 55,
+          "text": "I leave one foot outside the covers when falling asleep.",
+          "glyph": "bed"
+        },
+        {
+          "n": 56,
+          "text": "I open the window first every morning.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 57,
+          "text": "I start with \"You know...\" before speaking.",
+          "glyph": "face"
+        },
+        {
+          "n": 58,
+          "text": "I tear off little pieces of bread to eat.",
+          "glyph": "bread"
+        },
+        {
+          "n": 59,
+          "text": "I look at the ceiling while thinking of an answer.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 60,
+          "text": "I make a small mark on the calendar at the end of each day.",
+          "glyph": "calendar"
+        }
+      ]
+    },
+    "contact": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "I reply within a minute.",
+          "glyph": "phone"
+        },
+        {
+          "n": 2,
+          "text": "I'm more comfortable calling than texting.",
+          "glyph": "phone"
+        },
+        {
+          "n": 3,
+          "text": "I answer everything with a single image.",
+          "glyph": "camera"
+        },
+        {
+          "n": 4,
+          "text": "I send one long message.",
+          "glyph": "note"
+        },
+        {
+          "n": 5,
+          "text": "I split one line into five messages.",
+          "glyph": "phone"
+        },
+        {
+          "n": 6,
+          "text": "I remember to reply in the middle of the night.",
+          "glyph": "alarm"
+        },
+        {
+          "n": 7,
+          "text": "I read a message and think for a long time before replying.",
+          "glyph": "clock"
+        },
+        {
+          "n": 8,
+          "text": "I send voice recordings.",
+          "glyph": "mic"
+        },
+        {
+          "n": 9,
+          "text": "I'm the first to ask how you're doing.",
+          "glyph": "heart"
+        },
+        {
+          "n": 10,
+          "text": "When I see something funny, I send it right away.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 11,
+          "text": "I like talking in person best.",
+          "glyph": "face"
+        },
+        {
+          "n": 12,
+          "text": "I'm slow to reply, but I always show up for our plans.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 13,
+          "text": "Saying goodbye on the phone takes me five minutes.",
+          "glyph": "phone"
+        },
+        {
+          "n": 14,
+          "text": "I only read messages in group chats.",
+          "glyph": "ear"
+        },
+        {
+          "n": 15,
+          "text": "I send photos the same day I take them.",
+          "glyph": "camera"
+        },
+        {
+          "n": 16,
+          "text": "I use three question marks at a time.",
+          "glyph": "note"
+        },
+        {
+          "n": 17,
+          "text": "I'm the first to send a good-morning message.",
+          "glyph": "alarm"
+        },
+        {
+          "n": 18,
+          "text": "I always say good night before bed.",
+          "glyph": "moon"
+        },
+        {
+          "n": 19,
+          "text": "I check in with a photo of the sky.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 20,
+          "text": "I start by sending a photo of my lunch.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 21,
+          "text": "I use plenty of exclamation points.",
+          "glyph": "note"
+        },
+        {
+          "n": 22,
+          "text": "I keep messages short and to the point.",
+          "glyph": "phone"
+        },
+        {
+          "n": 23,
+          "text": "I send enough laughter to fill the screen.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 24,
+          "text": "I share my mood with a song link.",
+          "glyph": "loop"
+        },
+        {
+          "n": 25,
+          "text": "I make video calls out of the blue.",
+          "glyph": "camera"
+        },
+        {
+          "n": 26,
+          "text": "I like talking on the phone while walking.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 27,
+          "text": "Instead of replying, I call right away.",
+          "glyph": "phone"
+        },
+        {
+          "n": 28,
+          "text": "I let people know ahead of time when I'm busy.",
+          "glyph": "clock"
+        },
+        {
+          "n": 29,
+          "text": "I answer every question without missing one.",
+          "glyph": "note"
+        },
+        {
+          "n": 30,
+          "text": "I remember past conversations and ask what happened next.",
+          "glyph": "ear"
+        },
+        {
+          "n": 31,
+          "text": "I start conversations with cute animal photos.",
+          "glyph": "paw"
+        },
+        {
+          "n": 32,
+          "text": "I send birthday wishes right at midnight.",
+          "glyph": "cake"
+        },
+        {
+          "n": 33,
+          "text": "If I miss you, I say so.",
+          "glyph": "heart"
+        },
+        {
+          "n": 34,
+          "text": "When I'm bored, I start with \"What are you doing?\"",
+          "glyph": "phone"
+        },
+        {
+          "n": 35,
+          "text": "I confirm our plans again the day before.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 36,
+          "text": "I let people know when I've arrived.",
+          "glyph": "map"
+        },
+        {
+          "n": 37,
+          "text": "I send photos of handwritten notes.",
+          "glyph": "note"
+        },
+        {
+          "n": 38,
+          "text": "When the conversation gets long, I suggest meeting up.",
+          "glyph": "face"
+        },
+        {
+          "n": 39,
+          "text": "I start conversations with a word-chain game.",
+          "glyph": "note"
+        },
+        {
+          "n": 40,
+          "text": "I randomly ask people to guess a phrase from its initials.",
+          "glyph": "spark"
+        },
+        {
+          "n": 41,
+          "text": "I tell you everything that happened today, in order.",
+          "glyph": "book"
+        },
+        {
+          "n": 42,
+          "text": "I photograph funny signs and send them.",
+          "glyph": "camera"
+        },
+        {
+          "n": 43,
+          "text": "I change the chat name often.",
+          "glyph": "loop"
+        },
+        {
+          "n": 44,
+          "text": "I'm the first to react with an emoji.",
+          "glyph": "spark"
+        },
+        {
+          "n": 45,
+          "text": "I get more talkative at night.",
+          "glyph": "moon"
+        },
+        {
+          "n": 46,
+          "text": "I'm the first to ask about weekend plans.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 47,
+          "text": "I share a good dream right away.",
+          "glyph": "bed"
+        },
+        {
+          "n": 48,
+          "text": "When I find a great restaurant, I send the location first.",
+          "glyph": "map"
+        },
+        {
+          "n": 49,
+          "text": "I call and say I wanted to hear your voice.",
+          "glyph": "mic"
+        },
+        {
+          "n": 50,
+          "text": "I start with a greeting and end with a goodbye, like a letter.",
+          "glyph": "note"
+        },
+        {
+          "n": 51,
+          "text": "When a reply is slow, I nudge with a cute image.",
+          "glyph": "paw"
+        },
+        {
+          "n": 52,
+          "text": "When it rains, I remind people to bring an umbrella.",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 53,
+          "text": "I send encouragement on the morning of a test.",
+          "glyph": "heart"
+        },
+        {
+          "n": 54,
+          "text": "I quickly delete messages sent by mistake.",
+          "glyph": "phone"
+        },
+        {
+          "n": 55,
+          "text": "I send a screenshot instead of explaining.",
+          "glyph": "camera"
+        },
+        {
+          "n": 56,
+          "text": "I send a dancing image instead of words.",
+          "glyph": "spark"
+        },
+        {
+          "n": 57,
+          "text": "I start a story, then say I'll finish it next time we meet.",
+          "glyph": "lock"
+        },
+        {
+          "n": 58,
+          "text": "I send snack photos and tell you to come over.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 59,
+          "text": "I fall asleep first during a bedtime phone call.",
+          "glyph": "bed"
+        },
+        {
+          "n": 60,
+          "text": "As soon as we part, I text that I had fun today.",
+          "glyph": "heart"
+        }
+      ]
+    },
+    "friend": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "I'm the one who makes plans first.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 2,
+          "text": "I'm the one who goes anywhere when invited.",
+          "glyph": "shoe"
+        },
+        {
+          "n": 3,
+          "text": "I'm the one who listens.",
+          "glyph": "ear"
+        },
+        {
+          "n": 4,
+          "text": "I'm the one who makes people laugh.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 5,
+          "text": "I'm the one who finds the way.",
+          "glyph": "map"
+        },
+        {
+          "n": 6,
+          "text": "I'm the one who takes the photos.",
+          "glyph": "camera"
+        },
+        {
+          "n": 7,
+          "text": "I'm the one who brings food.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 8,
+          "text": "I'm the one who quietly takes care of things.",
+          "glyph": "heart"
+        },
+        {
+          "n": 9,
+          "text": "I'm the one who breaks up fights.",
+          "glyph": "hand"
+        },
+        {
+          "n": 10,
+          "text": "I'm the one who brings new games.",
+          "glyph": "spark"
+        },
+        {
+          "n": 11,
+          "text": "I'm the one who sorts out the bill.",
+          "glyph": "note"
+        },
+        {
+          "n": 12,
+          "text": "I'm the one who stays until the end to clean up.",
+          "glyph": "broom"
+        },
+        {
+          "n": 13,
+          "text": "I'm the one who asks if everyone got home safely.",
+          "glyph": "phone"
+        },
+        {
+          "n": 14,
+          "text": "I'm the one who tells you honestly.",
+          "glyph": "note"
+        },
+        {
+          "n": 15,
+          "text": "I'm the one who takes your side no matter what.",
+          "glyph": "heart"
+        },
+        {
+          "n": 16,
+          "text": "I'm the one who goes along with the mood.",
+          "glyph": "cloud"
+        },
+        {
+          "n": 17,
+          "text": "I'm the one who starts the pranks.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 18,
+          "text": "I'm the one most easily fooled by pranks.",
+          "glyph": "face"
+        },
+        {
+          "n": 19,
+          "text": "I'm the one who chooses the songs.",
+          "glyph": "mic"
+        },
+        {
+          "n": 20,
+          "text": "I'm the one who waits for late friends.",
+          "glyph": "clock"
+        },
+        {
+          "n": 21,
+          "text": "I'm the one who secretly plans birthday parties.",
+          "glyph": "cake"
+        },
+        {
+          "n": 22,
+          "text": "I'm the one who chooses a great restaurant.",
+          "glyph": "menu"
+        },
+        {
+          "n": 23,
+          "text": "I'm the one who goes up and orders for everyone.",
+          "glyph": "bowl"
+        },
+        {
+          "n": 24,
+          "text": "I'm the one who starts the conversation.",
+          "glyph": "mic"
+        },
+        {
+          "n": 25,
+          "text": "I'm the one who keeps responding enthusiastically until the end.",
+          "glyph": "ear"
+        },
+        {
+          "n": 26,
+          "text": "I'm the one who suggests solutions to worries.",
+          "glyph": "wrench"
+        },
+        {
+          "n": 27,
+          "text": "I'm the one who feels upset along with you.",
+          "glyph": "heart"
+        },
+        {
+          "n": 28,
+          "text": "I'm the one who sets the next get-together date.",
+          "glyph": "calendar"
+        },
+        {
+          "n": 29,
+          "text": "I'm the one who plans the trip.",
+          "glyph": "map"
+        },
+        {
+          "n": 30,
+          "text": "I'm the one who joins in on the spur of the moment.",
+          "glyph": "rocket"
+        },
+        {
+          "n": 31,
+          "text": "I'm the one who carries emergency snacks.",
+          "glyph": "sweet"
+        },
+        {
+          "n": 32,
+          "text": "I'm the one who lends out a portable charger.",
+          "glyph": "plug"
+        },
+        {
+          "n": 33,
+          "text": "I'm the one who brings an umbrella.",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 34,
+          "text": "I'm the one who finishes the leftovers.",
+          "glyph": "fire"
+        },
+        {
+          "n": 35,
+          "text": "I'm the one who keeps score.",
+          "glyph": "note"
+        },
+        {
+          "n": 36,
+          "text": "I'm the one who explains the rules.",
+          "glyph": "book"
+        },
+        {
+          "n": 37,
+          "text": "I'm the one who calls for another round even after losing.",
+          "glyph": "trophy"
+        },
+        {
+          "n": 38,
+          "text": "I'm the one who dances first.",
+          "glyph": "spark"
+        },
+        {
+          "n": 39,
+          "text": "I'm the one clapping and laughing in the back.",
+          "glyph": "hand"
+        },
+        {
+          "n": 40,
+          "text": "I'm the one who gives everyone nicknames.",
+          "glyph": "laugh"
+        },
+        {
+          "n": 41,
+          "text": "I'm the one who remembers everything from the past.",
+          "glyph": "loop"
+        },
+        {
+          "n": 42,
+          "text": "I'm the one who hears the news last.",
+          "glyph": "tv"
+        },
+        {
+          "n": 43,
+          "text": "I'm the one who keeps secrets best.",
+          "glyph": "lock"
+        },
+        {
+          "n": 44,
+          "text": "I'm the one who spots interesting things along the way.",
+          "glyph": "spark"
+        },
+        {
+          "n": 45,
+          "text": "I'm the one who stands in line for others.",
+          "glyph": "clock"
+        },
+        {
+          "n": 46,
+          "text": "I'm the one who leads when things get scary.",
+          "glyph": "door"
+        },
+        {
+          "n": 47,
+          "text": "I'm the one who hides behind someone when scared.",
+          "glyph": "face"
+        },
+        {
+          "n": 48,
+          "text": "I'm the one who deals with bugs.",
+          "glyph": "bug"
+        },
+        {
+          "n": 49,
+          "text": "I'm the one who fixes things.",
+          "glyph": "wrench"
+        },
+        {
+          "n": 50,
+          "text": "I'm the one who helps carry the bags.",
+          "glyph": "bag"
+        },
+        {
+          "n": 51,
+          "text": "I'm the one who helps choose clothes.",
+          "glyph": "hanger"
+        },
+        {
+          "n": 52,
+          "text": "I'm the one who chooses the movie.",
+          "glyph": "tv"
+        },
+        {
+          "n": 53,
+          "text": "I'm the one who wakes everyone in the morning.",
+          "glyph": "alarm"
+        },
+        {
+          "n": 54,
+          "text": "I'm the one who doesn't want to say goodbye.",
+          "glyph": "moon"
+        },
+        {
+          "n": 55,
+          "text": "I'm the one who asks to make up first.",
+          "glyph": "hand"
+        },
+        {
+          "n": 56,
+          "text": "I'm the one who gives lots of compliments.",
+          "glyph": "gift"
+        },
+        {
+          "n": 57,
+          "text": "I'm the one who helps two awkward friends connect.",
+          "glyph": "heart"
+        },
+        {
+          "n": 58,
+          "text": "I'm the one who suggests a bet.",
+          "glyph": "coin"
+        },
+        {
+          "n": 59,
+          "text": "I'm the one who makes and shares photo albums.",
+          "glyph": "book"
+        },
+        {
+          "n": 60,
+          "text": "I'm the one who gives a long review afterward.",
+          "glyph": "mic"
+        }
+      ]
+    },
+    "food": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Spicy rice cakes",
+          "glyph": "bowl"
+        },
+        {
+          "n": 2,
+          "text": "Kimchi stew",
+          "glyph": "bowl"
+        },
+        {
+          "n": 3,
+          "text": "Sushi",
+          "glyph": "bowl"
+        },
+        {
+          "n": 4,
+          "text": "Freshly baked bread",
+          "glyph": "bread"
+        },
+        {
+          "n": 5,
+          "text": "Fried chicken",
+          "glyph": "fire"
+        },
+        {
+          "n": 6,
+          "text": "Mint chocolate",
+          "glyph": "sweet"
+        },
+        {
+          "n": 7,
+          "text": "Noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 8,
+          "text": "Seasonal fruit",
+          "glyph": "fruit"
+        },
+        {
+          "n": 9,
+          "text": "Seaweed rice rolls",
+          "glyph": "bowl"
+        },
+        {
+          "n": 10,
+          "text": "Breaded pork cutlet",
+          "glyph": "fire"
+        },
+        {
+          "n": 11,
+          "text": "Spicy mala soup",
+          "glyph": "bowl"
+        },
+        {
+          "n": 12,
+          "text": "Grilled pork belly",
+          "glyph": "fire"
+        },
+        {
+          "n": 13,
+          "text": "Mixed rice with vegetables",
+          "glyph": "bowl"
+        },
+        {
+          "n": 14,
+          "text": "Black bean noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 15,
+          "text": "Pizza",
+          "glyph": "bread"
+        },
+        {
+          "n": 16,
+          "text": "Burgers",
+          "glyph": "bread"
+        },
+        {
+          "n": 17,
+          "text": "Rolled omelet",
+          "glyph": "fire"
+        },
+        {
+          "n": 18,
+          "text": "Fish-shaped pastries",
+          "glyph": "sweet"
+        },
+        {
+          "n": 19,
+          "text": "Shaved ice with sweet red beans",
+          "glyph": "sweet"
+        },
+        {
+          "n": 20,
+          "text": "Roasted sweet potatoes",
+          "glyph": "fire"
+        },
+        {
+          "n": 21,
+          "text": "Rice noodle soup",
+          "glyph": "bowl"
+        },
+        {
+          "n": 22,
+          "text": "Curry",
+          "glyph": "bowl"
+        },
+        {
+          "n": 23,
+          "text": "Soft tofu stew",
+          "glyph": "bowl"
+        },
+        {
+          "n": 24,
+          "text": "Cold noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 25,
+          "text": "Dumplings",
+          "glyph": "bowl"
+        },
+        {
+          "n": 26,
+          "text": "Sandwiches",
+          "glyph": "bread"
+        },
+        {
+          "n": 27,
+          "text": "French fries",
+          "glyph": "fire"
+        },
+        {
+          "n": 28,
+          "text": "Sweet filled pancakes",
+          "glyph": "sweet"
+        },
+        {
+          "n": 29,
+          "text": "Strawberry milk",
+          "glyph": "cup"
+        },
+        {
+          "n": 30,
+          "text": "Banana milk",
+          "glyph": "cup"
+        },
+        {
+          "n": 31,
+          "text": "Hot cocoa",
+          "glyph": "cup"
+        },
+        {
+          "n": 32,
+          "text": "Mom's fried rice",
+          "glyph": "bowl"
+        },
+        {
+          "n": 33,
+          "text": "Cup noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 34,
+          "text": "Spicy stir-fried chicken",
+          "glyph": "fire"
+        },
+        {
+          "n": 35,
+          "text": "Watermelon",
+          "glyph": "fruit"
+        },
+        {
+          "n": 36,
+          "text": "Corn",
+          "glyph": "fruit"
+        },
+        {
+          "n": 37,
+          "text": "Korean blood sausage",
+          "glyph": "bowl"
+        },
+        {
+          "n": 38,
+          "text": "Fish cakes",
+          "glyph": "bowl"
+        },
+        {
+          "n": 39,
+          "text": "Thin noodles in broth",
+          "glyph": "bowl"
+        },
+        {
+          "n": 40,
+          "text": "Knife-cut noodle soup",
+          "glyph": "bowl"
+        },
+        {
+          "n": 41,
+          "text": "Hand-torn dough soup",
+          "glyph": "bowl"
+        },
+        {
+          "n": 42,
+          "text": "Spicy stir-fried pork",
+          "glyph": "fire"
+        },
+        {
+          "n": 43,
+          "text": "Bulgogi",
+          "glyph": "fire"
+        },
+        {
+          "n": 44,
+          "text": "Braised short ribs",
+          "glyph": "fire"
+        },
+        {
+          "n": 45,
+          "text": "Soybean paste stew",
+          "glyph": "bowl"
+        },
+        {
+          "n": 46,
+          "text": "Sausage and ham stew",
+          "glyph": "bowl"
+        },
+        {
+          "n": 47,
+          "text": "Ginseng chicken soup",
+          "glyph": "bowl"
+        },
+        {
+          "n": 48,
+          "text": "Stir-fried glass noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 49,
+          "text": "Kimchi pancakes",
+          "glyph": "fire"
+        },
+        {
+          "n": 50,
+          "text": "Scallion pancakes",
+          "glyph": "fire"
+        },
+        {
+          "n": 51,
+          "text": "Omelet rice",
+          "glyph": "bowl"
+        },
+        {
+          "n": 52,
+          "text": "Tomato pasta",
+          "glyph": "bowl"
+        },
+        {
+          "n": 53,
+          "text": "Tacos",
+          "glyph": "bread"
+        },
+        {
+          "n": 54,
+          "text": "Waffles",
+          "glyph": "bread"
+        },
+        {
+          "n": 55,
+          "text": "Croissants",
+          "glyph": "bread"
+        },
+        {
+          "n": 56,
+          "text": "Sweet filled rice cakes",
+          "glyph": "sweet"
+        },
+        {
+          "n": 57,
+          "text": "Macarons",
+          "glyph": "sweet"
+        },
+        {
+          "n": 58,
+          "text": "Peaches",
+          "glyph": "fruit"
+        },
+        {
+          "n": 59,
+          "text": "Strawberries",
+          "glyph": "fruit"
+        },
+        {
+          "n": 60,
+          "text": "Sweet rice punch",
+          "glyph": "cup"
+        }
+      ]
+    },
+    "animal": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Dog",
+          "glyph": "paw"
+        },
+        {
+          "n": 2,
+          "text": "Cat",
+          "glyph": "paw"
+        },
+        {
+          "n": 3,
+          "text": "Rabbit",
+          "glyph": "paw"
+        },
+        {
+          "n": 4,
+          "text": "Penguin",
+          "glyph": "paw"
+        },
+        {
+          "n": 5,
+          "text": "Whale",
+          "glyph": "wave"
+        },
+        {
+          "n": 6,
+          "text": "Sloth",
+          "glyph": "leaf"
+        },
+        {
+          "n": 7,
+          "text": "Bear",
+          "glyph": "paw"
+        },
+        {
+          "n": 8,
+          "text": "Chipmunk",
+          "glyph": "leaf"
+        },
+        {
+          "n": 9,
+          "text": "Otter",
+          "glyph": "wave"
+        },
+        {
+          "n": 10,
+          "text": "Hamster",
+          "glyph": "paw"
+        },
+        {
+          "n": 11,
+          "text": "Fox",
+          "glyph": "paw"
+        },
+        {
+          "n": 12,
+          "text": "Eagle owl",
+          "glyph": "moon"
+        },
+        {
+          "n": 13,
+          "text": "Turtle",
+          "glyph": "wave"
+        },
+        {
+          "n": 14,
+          "text": "Deer",
+          "glyph": "leaf"
+        },
+        {
+          "n": 15,
+          "text": "Panda",
+          "glyph": "leaf"
+        },
+        {
+          "n": 16,
+          "text": "Dolphin",
+          "glyph": "wave"
+        },
+        {
+          "n": 17,
+          "text": "Chick",
+          "glyph": "paw"
+        },
+        {
+          "n": 18,
+          "text": "Koala",
+          "glyph": "leaf"
+        },
+        {
+          "n": 19,
+          "text": "Hedgehog",
+          "glyph": "paw"
+        },
+        {
+          "n": 20,
+          "text": "Duck",
+          "glyph": "wave"
+        },
+        {
+          "n": 21,
+          "text": "Tiger",
+          "glyph": "paw"
+        },
+        {
+          "n": 22,
+          "text": "Sheep",
+          "glyph": "cloud"
+        },
+        {
+          "n": 23,
+          "text": "Meerkat",
+          "glyph": "paw"
+        },
+        {
+          "n": 24,
+          "text": "Capybara",
+          "glyph": "wave"
+        },
+        {
+          "n": 25,
+          "text": "Lion",
+          "glyph": "paw"
+        },
+        {
+          "n": 26,
+          "text": "Wolf",
+          "glyph": "moon"
+        },
+        {
+          "n": 27,
+          "text": "Giraffe",
+          "glyph": "leaf"
+        },
+        {
+          "n": 28,
+          "text": "Elephant",
+          "glyph": "leaf"
+        },
+        {
+          "n": 29,
+          "text": "Kangaroo",
+          "glyph": "paw"
+        },
+        {
+          "n": 30,
+          "text": "Alpaca",
+          "glyph": "cloud"
+        },
+        {
+          "n": 31,
+          "text": "Raccoon",
+          "glyph": "paw"
+        },
+        {
+          "n": 32,
+          "text": "Raccoon dog",
+          "glyph": "paw"
+        },
+        {
+          "n": 33,
+          "text": "Weasel",
+          "glyph": "leaf"
+        },
+        {
+          "n": 34,
+          "text": "Mole",
+          "glyph": "leaf"
+        },
+        {
+          "n": 35,
+          "text": "Squirrel",
+          "glyph": "leaf"
+        },
+        {
+          "n": 36,
+          "text": "Cheetah",
+          "glyph": "paw"
+        },
+        {
+          "n": 37,
+          "text": "Leopard",
+          "glyph": "moon"
+        },
+        {
+          "n": 38,
+          "text": "Zebra",
+          "glyph": "leaf"
+        },
+        {
+          "n": 39,
+          "text": "Camel",
+          "glyph": "paw"
+        },
+        {
+          "n": 40,
+          "text": "Fur seal",
+          "glyph": "wave"
+        },
+        {
+          "n": 41,
+          "text": "Seal",
+          "glyph": "wave"
+        },
+        {
+          "n": 42,
+          "text": "Sea otter",
+          "glyph": "wave"
+        },
+        {
+          "n": 43,
+          "text": "Orca",
+          "glyph": "wave"
+        },
+        {
+          "n": 44,
+          "text": "Seahorse",
+          "glyph": "wave"
+        },
+        {
+          "n": 45,
+          "text": "Ray",
+          "glyph": "wave"
+        },
+        {
+          "n": 46,
+          "text": "Octopus",
+          "glyph": "wave"
+        },
+        {
+          "n": 47,
+          "text": "Jellyfish",
+          "glyph": "wave"
+        },
+        {
+          "n": 48,
+          "text": "Clownfish",
+          "glyph": "wave"
+        },
+        {
+          "n": 49,
+          "text": "Swan",
+          "glyph": "wave"
+        },
+        {
+          "n": 50,
+          "text": "Flamingo",
+          "glyph": "wave"
+        },
+        {
+          "n": 51,
+          "text": "Parrot",
+          "glyph": "leaf"
+        },
+        {
+          "n": 52,
+          "text": "Sparrow",
+          "glyph": "leaf"
+        },
+        {
+          "n": 53,
+          "text": "Swallow",
+          "glyph": "cloud"
+        },
+        {
+          "n": 54,
+          "text": "Eagle",
+          "glyph": "cloud"
+        },
+        {
+          "n": 55,
+          "text": "Tawny owl",
+          "glyph": "moon"
+        },
+        {
+          "n": 56,
+          "text": "Bat",
+          "glyph": "moon"
+        },
+        {
+          "n": 57,
+          "text": "Firefly",
+          "glyph": "moon"
+        },
+        {
+          "n": 58,
+          "text": "Butterfly",
+          "glyph": "leaf"
+        },
+        {
+          "n": 59,
+          "text": "Honeybee",
+          "glyph": "leaf"
+        },
+        {
+          "n": 60,
+          "text": "Frog",
+          "glyph": "leaf"
+        }
+      ]
+    },
+    "hobby": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Walking",
+          "glyph": "shoe"
+        },
+        {
+          "n": 2,
+          "text": "Watching movies",
+          "glyph": "tv"
+        },
+        {
+          "n": 3,
+          "text": "Singing",
+          "glyph": "mic"
+        },
+        {
+          "n": 4,
+          "text": "Cooking",
+          "glyph": "fire"
+        },
+        {
+          "n": 5,
+          "text": "Gaming",
+          "glyph": "trophy"
+        },
+        {
+          "n": 6,
+          "text": "Lying around",
+          "glyph": "bed"
+        },
+        {
+          "n": 7,
+          "text": "Reading",
+          "glyph": "book"
+        },
+        {
+          "n": 8,
+          "text": "Exercising",
+          "glyph": "shoe"
+        },
+        {
+          "n": 9,
+          "text": "Taking photos",
+          "glyph": "camera"
+        },
+        {
+          "n": 10,
+          "text": "Drawing",
+          "glyph": "note"
+        },
+        {
+          "n": 11,
+          "text": "Biking",
+          "glyph": "wheel"
+        },
+        {
+          "n": 12,
+          "text": "Visiting bakeries",
+          "glyph": "bread"
+        },
+        {
+          "n": 13,
+          "text": "Growing plants",
+          "glyph": "leaf"
+        },
+        {
+          "n": 14,
+          "text": "Dancing",
+          "glyph": "spark"
+        },
+        {
+          "n": 15,
+          "text": "Playing an instrument",
+          "glyph": "mic"
+        },
+        {
+          "n": 16,
+          "text": "Knitting",
+          "glyph": "hanger"
+        },
+        {
+          "n": 17,
+          "text": "Doing puzzles",
+          "glyph": "spark"
+        },
+        {
+          "n": 18,
+          "text": "Stargazing",
+          "glyph": "moon"
+        },
+        {
+          "n": 19,
+          "text": "Fishing",
+          "glyph": "wave"
+        },
+        {
+          "n": 20,
+          "text": "Hiking",
+          "glyph": "mountain"
+        },
+        {
+          "n": 21,
+          "text": "Swimming",
+          "glyph": "wave"
+        },
+        {
+          "n": 22,
+          "text": "Camping",
+          "glyph": "fire"
+        },
+        {
+          "n": 23,
+          "text": "Reading comics",
+          "glyph": "book"
+        },
+        {
+          "n": 24,
+          "text": "Keeping a diary",
+          "glyph": "note"
+        },
+        {
+          "n": 25,
+          "text": "Decorating my room",
+          "glyph": "broom"
+        },
+        {
+          "n": 26,
+          "text": "Browsing clothes",
+          "glyph": "hanger"
+        },
+        {
+          "n": 27,
+          "text": "Collecting stationery",
+          "glyph": "note"
+        },
+        {
+          "n": 28,
+          "text": "Board games",
+          "glyph": "trophy"
+        },
+        {
+          "n": 29,
+          "text": "Going to shows",
+          "glyph": "mic"
+        },
+        {
+          "n": 30,
+          "text": "Watching dog videos",
+          "glyph": "paw"
+        },
+        {
+          "n": 31,
+          "text": "Making a map of great restaurants",
+          "glyph": "map"
+        },
+        {
+          "n": 32,
+          "text": "Making playlists",
+          "glyph": "loop"
+        },
+        {
+          "n": 33,
+          "text": "Writing letters by hand",
+          "glyph": "heart"
+        },
+        {
+          "n": 34,
+          "text": "Exploring the neighborhood",
+          "glyph": "map"
+        },
+        {
+          "n": 35,
+          "text": "Baking cookies",
+          "glyph": "sweet"
+        },
+        {
+          "n": 36,
+          "text": "Staring out the window",
+          "glyph": "cloud"
+        },
+        {
+          "n": 37,
+          "text": "Badminton",
+          "glyph": "shoe"
+        },
+        {
+          "n": 38,
+          "text": "Table tennis",
+          "glyph": "trophy"
+        },
+        {
+          "n": 39,
+          "text": "Bowling",
+          "glyph": "trophy"
+        },
+        {
+          "n": 40,
+          "text": "Soccer",
+          "glyph": "shoe"
+        },
+        {
+          "n": 41,
+          "text": "Basketball",
+          "glyph": "shoe"
+        },
+        {
+          "n": 42,
+          "text": "Going to baseball games",
+          "glyph": "trophy"
+        },
+        {
+          "n": 43,
+          "text": "Inline skating",
+          "glyph": "wheel"
+        },
+        {
+          "n": 44,
+          "text": "Skateboarding",
+          "glyph": "wheel"
+        },
+        {
+          "n": 45,
+          "text": "Jumping rope",
+          "glyph": "loop"
+        },
+        {
+          "n": 46,
+          "text": "Origami",
+          "glyph": "note"
+        },
+        {
+          "n": 47,
+          "text": "Practicing handwriting",
+          "glyph": "note"
+        },
+        {
+          "n": 48,
+          "text": "Editing videos",
+          "glyph": "camera"
+        },
+        {
+          "n": 49,
+          "text": "Writing song lyrics",
+          "glyph": "mic"
+        },
+        {
+          "n": 50,
+          "text": "Writing raps",
+          "glyph": "mic"
+        },
+        {
+          "n": 51,
+          "text": "Bead crafts",
+          "glyph": "gift"
+        },
+        {
+          "n": 52,
+          "text": "Building models",
+          "glyph": "wrench"
+        },
+        {
+          "n": 53,
+          "text": "Playing claw machines",
+          "glyph": "gift"
+        },
+        {
+          "n": 54,
+          "text": "Collecting stickers",
+          "glyph": "book"
+        },
+        {
+          "n": 55,
+          "text": "Collecting commemorative coins",
+          "glyph": "coin"
+        },
+        {
+          "n": 56,
+          "text": "Learning languages",
+          "glyph": "book"
+        },
+        {
+          "n": 57,
+          "text": "Practicing magic tricks",
+          "glyph": "spark"
+        },
+        {
+          "n": 58,
+          "text": "Decorating packed lunches",
+          "glyph": "bowl"
+        },
+        {
+          "n": 59,
+          "text": "Visiting amusement parks",
+          "glyph": "rocket"
+        },
+        {
+          "n": 60,
+          "text": "Making plant labels",
+          "glyph": "leaf"
+        }
+      ]
+    },
+    "dayoff": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Sleeping until sunset",
+          "glyph": "bed"
+        },
+        {
+          "n": 2,
+          "text": "Taking a trip nearby",
+          "glyph": "shoe"
+        },
+        {
+          "n": 3,
+          "text": "Binge-watching a TV series",
+          "glyph": "tv"
+        },
+        {
+          "n": 4,
+          "text": "Getting friends to come out",
+          "glyph": "phone"
+        },
+        {
+          "n": 5,
+          "text": "Getting distracted by photo albums while cleaning",
+          "glyph": "broom"
+        },
+        {
+          "n": 6,
+          "text": "Peeling and eating tangerines under the covers",
+          "glyph": "fruit"
+        },
+        {
+          "n": 7,
+          "text": "Going to the movies alone",
+          "glyph": "tv"
+        },
+        {
+          "n": 8,
+          "text": "Taking a bus with no destination",
+          "glyph": "wheel"
+        },
+        {
+          "n": 9,
+          "text": "Spending half a day at a bookstore",
+          "glyph": "book"
+        },
+        {
+          "n": 10,
+          "text": "Catching up on laundry",
+          "glyph": "hanger"
+        },
+        {
+          "n": 11,
+          "text": "Snacking while browsing a market",
+          "glyph": "sweet"
+        },
+        {
+          "n": 12,
+          "text": "Spreading a picnic blanket in the park",
+          "glyph": "leaf"
+        },
+        {
+          "n": 13,
+          "text": "Staying in pajamas all day",
+          "glyph": "bed"
+        },
+        {
+          "n": 14,
+          "text": "Trying to cook something new",
+          "glyph": "fire"
+        },
+        {
+          "n": 15,
+          "text": "Biking along the river",
+          "glyph": "wheel"
+        },
+        {
+          "n": 16,
+          "text": "Getting lost in memories while organizing photos",
+          "glyph": "camera"
+        },
+        {
+          "n": 17,
+          "text": "Waking up from a nap and going back to sleep",
+          "glyph": "moon"
+        },
+        {
+          "n": 18,
+          "text": "Walking with a friend with nothing to do",
+          "glyph": "shoe"
+        },
+        {
+          "n": 19,
+          "text": "Playing my favorite songs loudly",
+          "glyph": "mic"
+        },
+        {
+          "n": 20,
+          "text": "Making plans until evening comes",
+          "glyph": "calendar"
+        },
+        {
+          "n": 21,
+          "text": "Making toast for a late breakfast",
+          "glyph": "bread"
+        },
+        {
+          "n": 22,
+          "text": "Traveling to try a great spicy rice cake place",
+          "glyph": "bowl"
+        },
+        {
+          "n": 23,
+          "text": "Reading a stack of comics at the library",
+          "glyph": "book"
+        },
+        {
+          "n": 24,
+          "text": "Playing board games at a friend's house",
+          "glyph": "trophy"
+        },
+        {
+          "n": 25,
+          "text": "Visiting three neighborhood bakeries",
+          "glyph": "bread"
+        },
+        {
+          "n": 26,
+          "text": "Singing karaoke until I'm hoarse",
+          "glyph": "mic"
+        },
+        {
+          "n": 27,
+          "text": "Rearranging my furniture",
+          "glyph": "wrench"
+        },
+        {
+          "n": 28,
+          "text": "Taking a long walk with my dog",
+          "glyph": "paw"
+        },
+        {
+          "n": 29,
+          "text": "Playing just one game until the sun goes down",
+          "glyph": "trophy"
+        },
+        {
+          "n": 30,
+          "text": "Rewatching a movie series from the beginning",
+          "glyph": "tv"
+        },
+        {
+          "n": 31,
+          "text": "Trying on clothes for my own fashion show",
+          "glyph": "hanger"
+        },
+        {
+          "n": 32,
+          "text": "Browsing stationery and gift shops",
+          "glyph": "bag"
+        },
+        {
+          "n": 33,
+          "text": "Playing badminton in the park",
+          "glyph": "shoe"
+        },
+        {
+          "n": 34,
+          "text": "Watching the sky from a rooftop",
+          "glyph": "cloud"
+        },
+        {
+          "n": 35,
+          "text": "Making my own snacks",
+          "glyph": "sweet"
+        },
+        {
+          "n": 36,
+          "text": "Trying new convenience store food combinations",
+          "glyph": "cart"
+        },
+        {
+          "n": 37,
+          "text": "Finishing a puzzle I've put off",
+          "glyph": "spark"
+        },
+        {
+          "n": 38,
+          "text": "Writing a letter or postcard by hand",
+          "glyph": "note"
+        },
+        {
+          "n": 39,
+          "text": "Emptying and organizing my desk drawers",
+          "glyph": "broom"
+        },
+        {
+          "n": 40,
+          "text": "Taking photos around neighborhood alleys",
+          "glyph": "camera"
+        },
+        {
+          "n": 41,
+          "text": "Riding the bus to the last stop",
+          "glyph": "wheel"
+        },
+        {
+          "n": 42,
+          "text": "Visiting a museum or exhibition",
+          "glyph": "map"
+        },
+        {
+          "n": 43,
+          "text": "Grocery shopping with family",
+          "glyph": "cart"
+        },
+        {
+          "n": 44,
+          "text": "Listening to music buried in pillows",
+          "glyph": "bed"
+        },
+        {
+          "n": 45,
+          "text": "Taking it easy while tending my plants",
+          "glyph": "leaf"
+        },
+        {
+          "n": 46,
+          "text": "Binge-watching videos of my favorite singer",
+          "glyph": "tv"
+        },
+        {
+          "n": 47,
+          "text": "Having a long phone call with a friend",
+          "glyph": "phone"
+        },
+        {
+          "n": 48,
+          "text": "Practicing new dance moves",
+          "glyph": "spark"
+        },
+        {
+          "n": 49,
+          "text": "Writing next month's plans in my diary",
+          "glyph": "calendar"
+        },
+        {
+          "n": 50,
+          "text": "Playing in a bubble bath",
+          "glyph": "cup"
+        },
+        {
+          "n": 51,
+          "text": "Eating instant noodles under a blanket",
+          "glyph": "bowl"
+        },
+        {
+          "n": 52,
+          "text": "Taking out my old toys",
+          "glyph": "gift"
+        },
+        {
+          "n": 53,
+          "text": "Biking to get shaved ice",
+          "glyph": "wheel"
+        },
+        {
+          "n": 54,
+          "text": "Pretending to camp in the yard or on the balcony",
+          "glyph": "fire"
+        },
+        {
+          "n": 55,
+          "text": "Gathering coins and going to an arcade",
+          "glyph": "coin"
+        },
+        {
+          "n": 56,
+          "text": "Catching up on all my replies at once",
+          "glyph": "phone"
+        },
+        {
+          "n": 57,
+          "text": "Checking on the neighborhood cats",
+          "glyph": "paw"
+        },
+        {
+          "n": 58,
+          "text": "Spreading out my art supplies and drawing anything",
+          "glyph": "note"
+        },
+        {
+          "n": 59,
+          "text": "Going out early to watch the sunrise",
+          "glyph": "alarm"
+        },
+        {
+          "n": 60,
+          "text": "Lounging around with no alarms set",
+          "glyph": "bed"
+        }
+      ]
+    },
+    "place": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "The beach",
+          "glyph": "wave"
+        },
+        {
+          "n": 2,
+          "text": "The mountains",
+          "glyph": "mountain"
+        },
+        {
+          "n": 3,
+          "text": "An old market",
+          "glyph": "bowl"
+        },
+        {
+          "n": 4,
+          "text": "A faraway country",
+          "glyph": "map"
+        },
+        {
+          "n": 5,
+          "text": "Under the covers",
+          "glyph": "bed"
+        },
+        {
+          "n": 6,
+          "text": "The countryside under a sky full of stars",
+          "glyph": "moon"
+        },
+        {
+          "n": 7,
+          "text": "A snow-covered village",
+          "glyph": "cloud"
+        },
+        {
+          "n": 8,
+          "text": "An amusement park",
+          "glyph": "rocket"
+        },
+        {
+          "n": 9,
+          "text": "A quiet island",
+          "glyph": "wave"
+        },
+        {
+          "n": 10,
+          "text": "A night train",
+          "glyph": "wheel"
+        },
+        {
+          "n": 11,
+          "text": "A field full of flowers",
+          "glyph": "leaf"
+        },
+        {
+          "n": 12,
+          "text": "A big library",
+          "glyph": "book"
+        },
+        {
+          "n": 13,
+          "text": "An aquarium",
+          "glyph": "wave"
+        },
+        {
+          "n": 14,
+          "text": "A hot spring",
+          "glyph": "cup"
+        },
+        {
+          "n": 15,
+          "text": "A rooftop",
+          "glyph": "cloud"
+        },
+        {
+          "n": 16,
+          "text": "Grandma's house",
+          "glyph": "heart"
+        },
+        {
+          "n": 17,
+          "text": "A desert",
+          "glyph": "mountain"
+        },
+        {
+          "n": 18,
+          "text": "Somewhere I can see the northern lights",
+          "glyph": "moon"
+        },
+        {
+          "n": 19,
+          "text": "A neighborhood with pretty alleys",
+          "glyph": "map"
+        },
+        {
+          "n": 20,
+          "text": "My childhood school",
+          "glyph": "book"
+        },
+        {
+          "n": 21,
+          "text": "A seaside village with blooming canola flowers",
+          "glyph": "leaf"
+        },
+        {
+          "n": 22,
+          "text": "A bamboo forest",
+          "glyph": "leaf"
+        },
+        {
+          "n": 23,
+          "text": "A valley full of fall colors",
+          "glyph": "leaf"
+        },
+        {
+          "n": 24,
+          "text": "A tunnel of cherry blossoms",
+          "glyph": "leaf"
+        },
+        {
+          "n": 25,
+          "text": "An arboretum",
+          "glyph": "leaf"
+        },
+        {
+          "n": 26,
+          "text": "A strawberry farm",
+          "glyph": "fruit"
+        },
+        {
+          "n": 27,
+          "text": "A tangerine orchard",
+          "glyph": "fruit"
+        },
+        {
+          "n": 28,
+          "text": "A farm with a flock of sheep",
+          "glyph": "cloud"
+        },
+        {
+          "n": 29,
+          "text": "An observation deck above the clouds",
+          "glyph": "cloud"
+        },
+        {
+          "n": 30,
+          "text": "In front of a waterfall",
+          "glyph": "wave"
+        },
+        {
+          "n": 31,
+          "text": "A train station overlooking the sea",
+          "glyph": "wheel"
+        },
+        {
+          "n": 32,
+          "text": "A breakwater with a lighthouse",
+          "glyph": "wave"
+        },
+        {
+          "n": 33,
+          "text": "A sea where I can see coral",
+          "glyph": "wave"
+        },
+        {
+          "n": 34,
+          "text": "A boat where I can watch whales",
+          "glyph": "wave"
+        },
+        {
+          "n": 35,
+          "text": "A sea with floating icebergs",
+          "glyph": "wave"
+        },
+        {
+          "n": 36,
+          "text": "A hill overlooking a volcano",
+          "glyph": "mountain"
+        },
+        {
+          "n": 37,
+          "text": "A peak reached by cable car",
+          "glyph": "mountain"
+        },
+        {
+          "n": 38,
+          "text": "Endless grasslands",
+          "glyph": "leaf"
+        },
+        {
+          "n": 39,
+          "text": "A zoo",
+          "glyph": "paw"
+        },
+        {
+          "n": 40,
+          "text": "Somewhere I can see pandas",
+          "glyph": "paw"
+        },
+        {
+          "n": 41,
+          "text": "An observatory for stargazing",
+          "glyph": "moon"
+        },
+        {
+          "n": 42,
+          "text": "A riverside fireworks show",
+          "glyph": "spark"
+        },
+        {
+          "n": 43,
+          "text": "A night market",
+          "glyph": "moon"
+        },
+        {
+          "n": 44,
+          "text": "A street full of dessert shops",
+          "glyph": "sweet"
+        },
+        {
+          "n": 45,
+          "text": "An alley that smells of baking bread",
+          "glyph": "bread"
+        },
+        {
+          "n": 46,
+          "text": "A shop with instant noodles from all over the world",
+          "glyph": "bowl"
+        },
+        {
+          "n": 47,
+          "text": "A chocolate factory",
+          "glyph": "sweet"
+        },
+        {
+          "n": 48,
+          "text": "A comic museum",
+          "glyph": "book"
+        },
+        {
+          "n": 49,
+          "text": "A movie set",
+          "glyph": "tv"
+        },
+        {
+          "n": 50,
+          "text": "A broadcasting station",
+          "glyph": "mic"
+        },
+        {
+          "n": 51,
+          "text": "The front row of a large concert hall",
+          "glyph": "mic"
+        },
+        {
+          "n": 52,
+          "text": "A toy store",
+          "glyph": "gift"
+        },
+        {
+          "n": 53,
+          "text": "A huge stationery store",
+          "glyph": "note"
+        },
+        {
+          "n": 54,
+          "text": "A street full of arcades",
+          "glyph": "coin"
+        },
+        {
+          "n": 55,
+          "text": "A sledding hill",
+          "glyph": "cloud"
+        },
+        {
+          "n": 56,
+          "text": "An ice palace",
+          "glyph": "moon"
+        },
+        {
+          "n": 57,
+          "text": "A treehouse",
+          "glyph": "leaf"
+        },
+        {
+          "n": 58,
+          "text": "An old city with a castle",
+          "glyph": "door"
+        },
+        {
+          "n": 59,
+          "text": "A space station",
+          "glyph": "rocket"
+        },
+        {
+          "n": 60,
+          "text": "A coast with dinosaur footprints",
+          "glyph": "map"
+        }
+      ]
+    },
+    "joy": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "The smell of freshly cooked rice",
+          "glyph": "bowl"
+        },
+        {
+          "n": 2,
+          "text": "Sitting by the window on a rainy day",
+          "glyph": "cloud"
+        },
+        {
+          "n": 3,
+          "text": "The moment I put on new socks",
+          "glyph": "sock"
+        },
+        {
+          "n": 4,
+          "text": "Waking up without an alarm",
+          "glyph": "alarm"
+        },
+        {
+          "n": 5,
+          "text": "A day when the bus arrives right away",
+          "glyph": "wheel"
+        },
+        {
+          "n": 6,
+          "text": "Finding forgotten cash in a pocket",
+          "glyph": "coin"
+        },
+        {
+          "n": 7,
+          "text": "Bedding dried in the sun",
+          "glyph": "bed"
+        },
+        {
+          "n": 8,
+          "text": "Perfectly cooked instant noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 9,
+          "text": "An unexpected check-in from a friend",
+          "glyph": "phone"
+        },
+        {
+          "n": 10,
+          "text": "Hearing my favorite song in a store",
+          "glyph": "mic"
+        },
+        {
+          "n": 11,
+          "text": "The sound of a package arriving",
+          "glyph": "gift"
+        },
+        {
+          "n": 12,
+          "text": "Friday evening",
+          "glyph": "calendar"
+        },
+        {
+          "n": 13,
+          "text": "The first snow",
+          "glyph": "cloud"
+        },
+        {
+          "n": 14,
+          "text": "One photo that came out well",
+          "glyph": "camera"
+        },
+        {
+          "n": 15,
+          "text": "Bread fresh from the oven",
+          "glyph": "bread"
+        },
+        {
+          "n": 16,
+          "text": "A dog greeting me with a wagging tail",
+          "glyph": "paw"
+        },
+        {
+          "n": 17,
+          "text": "A night when all my homework is done",
+          "glyph": "note"
+        },
+        {
+          "n": 18,
+          "text": "A summer evening walk",
+          "glyph": "moon"
+        },
+        {
+          "n": 19,
+          "text": "Lying down after a warm shower",
+          "glyph": "cup"
+        },
+        {
+          "n": 20,
+          "text": "A full snack drawer",
+          "glyph": "sweet"
+        },
+        {
+          "n": 21,
+          "text": "An unexpected compliment",
+          "glyph": "heart"
+        },
+        {
+          "n": 22,
+          "text": "Someone letting me have the last piece",
+          "glyph": "sweet"
+        },
+        {
+          "n": 23,
+          "text": "Getting green lights one after another",
+          "glyph": "wheel"
+        },
+        {
+          "n": 24,
+          "text": "Turning the first page of a book",
+          "glyph": "book"
+        },
+        {
+          "n": 25,
+          "text": "A new pen that writes smoothly",
+          "glyph": "note"
+        },
+        {
+          "n": 26,
+          "text": "The bell at the end of a test",
+          "glyph": "alarm"
+        },
+        {
+          "n": 27,
+          "text": "Clear weather for gym class",
+          "glyph": "shoe"
+        },
+        {
+          "n": 28,
+          "text": "My favorite side dish at school lunch",
+          "glyph": "menu"
+        },
+        {
+          "n": 29,
+          "text": "The last class ending early",
+          "glyph": "clock"
+        },
+        {
+          "n": 30,
+          "text": "The morning of the last school day before break",
+          "glyph": "calendar"
+        },
+        {
+          "n": 31,
+          "text": "A Saturday when I can sleep in",
+          "glyph": "bed"
+        },
+        {
+          "n": 32,
+          "text": "The comforting smell of clean laundry",
+          "glyph": "hanger"
+        },
+        {
+          "n": 33,
+          "text": "Wearing new shoes for the first time",
+          "glyph": "shoe"
+        },
+        {
+          "n": 34,
+          "text": "An elevator already waiting",
+          "glyph": "door"
+        },
+        {
+          "n": 35,
+          "text": "An empty window seat on the bus",
+          "glyph": "wheel"
+        },
+        {
+          "n": 36,
+          "text": "Peeling a tangerine in one piece",
+          "glyph": "fruit"
+        },
+        {
+          "n": 37,
+          "text": "An egg with two yolks",
+          "glyph": "fire"
+        },
+        {
+          "n": 38,
+          "text": "An extra snack in the package",
+          "glyph": "sweet"
+        },
+        {
+          "n": 39,
+          "text": "Finding the fish-shaped pastry stand again in winter",
+          "glyph": "bread"
+        },
+        {
+          "n": 40,
+          "text": "The first spoonful of hot broth",
+          "glyph": "bowl"
+        },
+        {
+          "n": 41,
+          "text": "The first sip of cool water",
+          "glyph": "cup"
+        },
+        {
+          "n": 42,
+          "text": "Getting the prize I wanted",
+          "glyph": "gift"
+        },
+        {
+          "n": 43,
+          "text": "Finding something I lost",
+          "glyph": "bag"
+        },
+        {
+          "n": 44,
+          "text": "A fully charged battery in the morning",
+          "glyph": "plug"
+        },
+        {
+          "n": 45,
+          "text": "Assembling something right the first time",
+          "glyph": "wrench"
+        },
+        {
+          "n": 46,
+          "text": "A sparkling room after cleaning",
+          "glyph": "broom"
+        },
+        {
+          "n": 47,
+          "text": "Clouds that look like animals",
+          "glyph": "cloud"
+        },
+        {
+          "n": 48,
+          "text": "A stray cat greeting me with a slow blink",
+          "glyph": "paw"
+        },
+        {
+          "n": 49,
+          "text": "The scent of flowers on a walk",
+          "glyph": "leaf"
+        },
+        {
+          "n": 50,
+          "text": "Finding a pretty shell on the beach",
+          "glyph": "wave"
+        },
+        {
+          "n": 51,
+          "text": "A night when I spot the full moon",
+          "glyph": "moon"
+        },
+        {
+          "n": 52,
+          "text": "Finding a funny face in an old photo",
+          "glyph": "face"
+        },
+        {
+          "n": 53,
+          "text": "A friend laughing so hard they hold their stomach",
+          "glyph": "laugh"
+        },
+        {
+          "n": 54,
+          "text": "Making a comeback in a game",
+          "glyph": "trophy"
+        },
+        {
+          "n": 55,
+          "text": "News of a new movie in a series I've wanted to see",
+          "glyph": "tv"
+        },
+        {
+          "n": 56,
+          "text": "An evening walk with earphones in",
+          "glyph": "ear"
+        },
+        {
+          "n": 57,
+          "text": "A cocoa mug with a warm handle",
+          "glyph": "hand"
+        },
+        {
+          "n": 58,
+          "text": "The woman at the shop throwing in something extra",
+          "glyph": "cart"
+        },
+        {
+          "n": 59,
+          "text": "Finding candy in my pocket",
+          "glyph": "sweet"
+        },
+        {
+          "n": 60,
+          "text": "Finding a postcard with my name on it in the mailbox",
+          "glyph": "note"
+        }
+      ]
+    },
+    "season": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Spring",
+          "glyph": "leaf"
+        },
+        {
+          "n": 2,
+          "text": "Summer",
+          "glyph": "wave"
+        },
+        {
+          "n": 3,
+          "text": "Fall",
+          "glyph": "leaf"
+        },
+        {
+          "n": 4,
+          "text": "Winter",
+          "glyph": "cloud"
+        },
+        {
+          "n": 5,
+          "text": "An afternoon rain shower",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 6,
+          "text": "A windy day",
+          "glyph": "cloud"
+        },
+        {
+          "n": 7,
+          "text": "A snowy night",
+          "glyph": "moon"
+        },
+        {
+          "n": 8,
+          "text": "A day of intense sunshine",
+          "glyph": "fire"
+        },
+        {
+          "n": 9,
+          "text": "A foggy dawn",
+          "glyph": "cloud"
+        },
+        {
+          "n": 10,
+          "text": "An evening sunset",
+          "glyph": "mountain"
+        },
+        {
+          "n": 11,
+          "text": "The sound of rain in the rainy season",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 12,
+          "text": "The time between spring and summer",
+          "glyph": "leaf"
+        },
+        {
+          "n": 13,
+          "text": "An afternoon of drifting cherry blossoms",
+          "glyph": "leaf"
+        },
+        {
+          "n": 14,
+          "text": "When forsythia starts blooming",
+          "glyph": "leaf"
+        },
+        {
+          "n": 15,
+          "text": "A morning of new sprouts",
+          "glyph": "leaf"
+        },
+        {
+          "n": 16,
+          "text": "A day of gentle spring rain",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 17,
+          "text": "A spring cold snap",
+          "glyph": "hanger"
+        },
+        {
+          "n": 18,
+          "text": "A clear day without a cloud",
+          "glyph": "spark"
+        },
+        {
+          "n": 19,
+          "text": "A day with fluffy clouds",
+          "glyph": "cloud"
+        },
+        {
+          "n": 20,
+          "text": "Midday with cicadas singing",
+          "glyph": "bug"
+        },
+        {
+          "n": 21,
+          "text": "A hot day when shade feels welcome",
+          "glyph": "leaf"
+        },
+        {
+          "n": 22,
+          "text": "Heat that makes me crave watermelon",
+          "glyph": "fruit"
+        },
+        {
+          "n": 23,
+          "text": "An evening sea breeze",
+          "glyph": "wave"
+        },
+        {
+          "n": 24,
+          "text": "A summer night with clear stars",
+          "glyph": "moon"
+        },
+        {
+          "n": 25,
+          "text": "A night of rumbling thunder",
+          "glyph": "spark"
+        },
+        {
+          "n": 26,
+          "text": "A rainbow after the rain",
+          "glyph": "spark"
+        },
+        {
+          "n": 27,
+          "text": "The earthy smell after rain",
+          "glyph": "leaf"
+        },
+        {
+          "n": 28,
+          "text": "A day when puddles reflect the sky",
+          "glyph": "cloud"
+        },
+        {
+          "n": 29,
+          "text": "The first day of a cool breeze",
+          "glyph": "cloud"
+        },
+        {
+          "n": 30,
+          "text": "A fall day with a high, clear sky",
+          "glyph": "cloud"
+        },
+        {
+          "n": 31,
+          "text": "A path of rustling fallen leaves",
+          "glyph": "leaf"
+        },
+        {
+          "n": 32,
+          "text": "A path covered in yellow ginkgo leaves",
+          "glyph": "leaf"
+        },
+        {
+          "n": 33,
+          "text": "Mountains red with fall foliage",
+          "glyph": "mountain"
+        },
+        {
+          "n": 34,
+          "text": "A day when changing temperatures call for a jacket",
+          "glyph": "hanger"
+        },
+        {
+          "n": 35,
+          "text": "A damp morning of fall rain",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 36,
+          "text": "A frosty morning",
+          "glyph": "cloud"
+        },
+        {
+          "n": 37,
+          "text": "A day when I can see my breath",
+          "glyph": "face"
+        },
+        {
+          "n": 38,
+          "text": "The first day ice forms",
+          "glyph": "wave"
+        },
+        {
+          "n": 39,
+          "text": "A day of thick, heavy snowflakes",
+          "glyph": "cloud"
+        },
+        {
+          "n": 40,
+          "text": "A morning with a soft layer of snow",
+          "glyph": "alarm"
+        },
+        {
+          "n": 41,
+          "text": "A day with icicles hanging from the eaves",
+          "glyph": "wave"
+        },
+        {
+          "n": 42,
+          "text": "A night cold enough to sting my nose",
+          "glyph": "moon"
+        },
+        {
+          "n": 43,
+          "text": "A dawn when it's cold outside the covers",
+          "glyph": "bed"
+        },
+        {
+          "n": 44,
+          "text": "Midwinter, when tangerines taste best",
+          "glyph": "fruit"
+        },
+        {
+          "n": 45,
+          "text": "A chilly evening that makes me crave fish-shaped pastries",
+          "glyph": "bread"
+        },
+        {
+          "n": 46,
+          "text": "A winter day with warm sunshine",
+          "glyph": "spark"
+        },
+        {
+          "n": 47,
+          "text": "Sunrise with pink clouds",
+          "glyph": "cloud"
+        },
+        {
+          "n": 48,
+          "text": "An early-summer evening with longer daylight",
+          "glyph": "clock"
+        },
+        {
+          "n": 49,
+          "text": "A night with a halo around the moon",
+          "glyph": "moon"
+        },
+        {
+          "n": 50,
+          "text": "A day of sunlight through the leaves",
+          "glyph": "leaf"
+        },
+        {
+          "n": 51,
+          "text": "Wind strong enough to blow my hat away",
+          "glyph": "cloud"
+        },
+        {
+          "n": 52,
+          "text": "A cloudy day without rain",
+          "glyph": "cloud"
+        },
+        {
+          "n": 53,
+          "text": "A day with raindrops tapping on my umbrella",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 54,
+          "text": "A morning with frost on the windows",
+          "glyph": "mirror"
+        },
+        {
+          "n": 55,
+          "text": "Dew-covered grass",
+          "glyph": "leaf"
+        },
+        {
+          "n": 56,
+          "text": "A day when I don't mind a little drizzle",
+          "glyph": "wave"
+        },
+        {
+          "n": 57,
+          "text": "The long shadows near sunset",
+          "glyph": "shoe"
+        },
+        {
+          "n": 58,
+          "text": "A brightly moonlit path at night",
+          "glyph": "moon"
+        },
+        {
+          "n": 59,
+          "text": "A Sunday perfect for a spring outing",
+          "glyph": "calendar"
+        },
+        {
+          "n": 60,
+          "text": "An afternoon sitting in front of a fan",
+          "glyph": "plug"
+        }
+      ]
+    },
+    "music": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Upbeat songs",
+          "glyph": "spark"
+        },
+        {
+          "n": 2,
+          "text": "Songs that make me cry",
+          "glyph": "cloud"
+        },
+        {
+          "n": 3,
+          "text": "Old songs",
+          "glyph": "loop"
+        },
+        {
+          "n": 4,
+          "text": "Movie music",
+          "glyph": "tv"
+        },
+        {
+          "n": 5,
+          "text": "Gentle piano music",
+          "glyph": "mic"
+        },
+        {
+          "n": 6,
+          "text": "Cartoon theme songs",
+          "glyph": "book"
+        },
+        {
+          "n": 7,
+          "text": "Music without lyrics",
+          "glyph": "moon"
+        },
+        {
+          "n": 8,
+          "text": "Songs we sing along to together",
+          "glyph": "mic"
+        },
+        {
+          "n": 9,
+          "text": "Nature sounds, like rain",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 10,
+          "text": "Songs that make me want to dance",
+          "glyph": "shoe"
+        },
+        {
+          "n": 11,
+          "text": "Songs my parents listened to",
+          "glyph": "heart"
+        },
+        {
+          "n": 12,
+          "text": "Songs that are popular now",
+          "glyph": "rocket"
+        },
+        {
+          "n": 13,
+          "text": "Acoustic guitar music",
+          "glyph": "mic"
+        },
+        {
+          "n": 14,
+          "text": "Violin melodies",
+          "glyph": "mic"
+        },
+        {
+          "n": 15,
+          "text": "Flute music",
+          "glyph": "cloud"
+        },
+        {
+          "n": 16,
+          "text": "Orchestral music",
+          "glyph": "ear"
+        },
+        {
+          "n": 17,
+          "text": "Music with pounding drums",
+          "glyph": "spark"
+        },
+        {
+          "n": 18,
+          "text": "Jazz",
+          "glyph": "moon"
+        },
+        {
+          "n": 19,
+          "text": "Rock band songs",
+          "glyph": "fire"
+        },
+        {
+          "n": 20,
+          "text": "Songs with fast rapping",
+          "glyph": "mic"
+        },
+        {
+          "n": 21,
+          "text": "Ballads",
+          "glyph": "heart"
+        },
+        {
+          "n": 22,
+          "text": "Dance songs",
+          "glyph": "shoe"
+        },
+        {
+          "n": 23,
+          "text": "Indie band songs",
+          "glyph": "leaf"
+        },
+        {
+          "n": 24,
+          "text": "Traditional Korean rhythms",
+          "glyph": "hand"
+        },
+        {
+          "n": 25,
+          "text": "Songs from musicals",
+          "glyph": "tv"
+        },
+        {
+          "n": 26,
+          "text": "Choral songs",
+          "glyph": "mic"
+        },
+        {
+          "n": 27,
+          "text": "Children's songs",
+          "glyph": "sweet"
+        },
+        {
+          "n": 28,
+          "text": "Video game background music",
+          "glyph": "trophy"
+        },
+        {
+          "n": 29,
+          "text": "TV drama theme songs",
+          "glyph": "tv"
+        },
+        {
+          "n": 30,
+          "text": "Songs in other languages",
+          "glyph": "map"
+        },
+        {
+          "n": 31,
+          "text": "Songs with whistling",
+          "glyph": "cloud"
+        },
+        {
+          "n": 32,
+          "text": "Songs that make me clap along",
+          "glyph": "hand"
+        },
+        {
+          "n": 33,
+          "text": "Songs with choruses that stay in my head",
+          "glyph": "loop"
+        },
+        {
+          "n": 34,
+          "text": "Songs that make me shout from the first line",
+          "glyph": "rocket"
+        },
+        {
+          "n": 35,
+          "text": "Duets",
+          "glyph": "mic"
+        },
+        {
+          "n": 36,
+          "text": "Songs with beautiful harmonies",
+          "glyph": "heart"
+        },
+        {
+          "n": 37,
+          "text": "Songs with poetic lyrics",
+          "glyph": "book"
+        },
+        {
+          "n": 38,
+          "text": "Quiet songs for the early hours",
+          "glyph": "moon"
+        },
+        {
+          "n": 39,
+          "text": "Lively songs to wake up to",
+          "glyph": "alarm"
+        },
+        {
+          "n": 40,
+          "text": "Songs I play while cleaning",
+          "glyph": "broom"
+        },
+        {
+          "n": 41,
+          "text": "Songs I listen to by the bus window",
+          "glyph": "wheel"
+        },
+        {
+          "n": 42,
+          "text": "Songs I listen to on walks",
+          "glyph": "shoe"
+        },
+        {
+          "n": 43,
+          "text": "Songs about the sea in summer",
+          "glyph": "wave"
+        },
+        {
+          "n": 44,
+          "text": "Songs I listen to during the first snow",
+          "glyph": "cloud"
+        },
+        {
+          "n": 45,
+          "text": "Songs I hear when cherry blossoms bloom",
+          "glyph": "leaf"
+        },
+        {
+          "n": 46,
+          "text": "Songs I listen to on rainy days",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 47,
+          "text": "Birthday songs",
+          "glyph": "cake"
+        },
+        {
+          "n": 48,
+          "text": "School field day cheers",
+          "glyph": "trophy"
+        },
+        {
+          "n": 49,
+          "text": "Songs we sang together on school trips",
+          "glyph": "bag"
+        },
+        {
+          "n": 50,
+          "text": "Songs I memorized as a child",
+          "glyph": "loop"
+        },
+        {
+          "n": 51,
+          "text": "Amusement park parade music",
+          "glyph": "rocket"
+        },
+        {
+          "n": 52,
+          "text": "Lullabies",
+          "glyph": "bed"
+        },
+        {
+          "n": 53,
+          "text": "Music box sounds",
+          "glyph": "gift"
+        },
+        {
+          "n": 54,
+          "text": "Wind chimes",
+          "glyph": "ear"
+        },
+        {
+          "n": 55,
+          "text": "Ocean waves",
+          "glyph": "wave"
+        },
+        {
+          "n": 56,
+          "text": "Crackling firewood",
+          "glyph": "fire"
+        },
+        {
+          "n": 57,
+          "text": "Birdsong",
+          "glyph": "leaf"
+        },
+        {
+          "n": 58,
+          "text": "Songs from animated movies",
+          "glyph": "tv"
+        },
+        {
+          "n": 59,
+          "text": "Street performers' songs",
+          "glyph": "coin"
+        },
+        {
+          "n": 60,
+          "text": "Songs that make me close my eyes and listen",
+          "glyph": "ear"
+        }
+      ]
+    },
+    "flutter": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "When someone says my name warmly",
+          "glyph": "heart"
+        },
+        {
+          "n": 2,
+          "text": "When someone remembers what I said",
+          "glyph": "ear"
+        },
+        {
+          "n": 3,
+          "text": "When someone tilts their umbrella toward me",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 4,
+          "text": "When someone checks in on me first",
+          "glyph": "phone"
+        },
+        {
+          "n": 5,
+          "text": "When someone laughs hard at my jokes",
+          "glyph": "laugh"
+        },
+        {
+          "n": 6,
+          "text": "When someone offers me the tasty food first",
+          "glyph": "sweet"
+        },
+        {
+          "n": 7,
+          "text": "When someone asks if I got home safely",
+          "glyph": "door"
+        },
+        {
+          "n": 8,
+          "text": "When our eyes meet and we smile together",
+          "glyph": "face"
+        },
+        {
+          "n": 9,
+          "text": "When someone matches my walking pace",
+          "glyph": "shoe"
+        },
+        {
+          "n": 10,
+          "text": "When we like the same song",
+          "glyph": "mic"
+        },
+        {
+          "n": 11,
+          "text": "When I receive a handwritten letter",
+          "glyph": "note"
+        },
+        {
+          "n": 12,
+          "text": "When someone takes my side",
+          "glyph": "hand"
+        },
+        {
+          "n": 13,
+          "text": "When someone notices a small change in me",
+          "glyph": "spark"
+        },
+        {
+          "n": 14,
+          "text": "When someone lends me their jacket without a word",
+          "glyph": "hanger"
+        },
+        {
+          "n": 15,
+          "text": "When we say the same thing at the same time",
+          "glyph": "loop"
+        },
+        {
+          "n": 16,
+          "text": "When we take another lap because we don't want to say goodbye",
+          "glyph": "moon"
+        },
+        {
+          "n": 17,
+          "text": "When someone quietly saves me the seat beside them",
+          "glyph": "bag"
+        },
+        {
+          "n": 18,
+          "text": "When someone brings my favorite snack",
+          "glyph": "sweet"
+        },
+        {
+          "n": 19,
+          "text": "When someone's eyes light up at my story",
+          "glyph": "spark"
+        },
+        {
+          "n": 20,
+          "text": "When someone opens the door and waits for me",
+          "glyph": "door"
+        },
+        {
+          "n": 21,
+          "text": "When someone puts a warm drink in my hands",
+          "glyph": "cup"
+        },
+        {
+          "n": 22,
+          "text": "When someone says it's okay when I'm nervous",
+          "glyph": "heart"
+        },
+        {
+          "n": 23,
+          "text": "When someone sees me from far away and waves",
+          "glyph": "hand"
+        },
+        {
+          "n": 24,
+          "text": "When someone turns around at the sound of my name",
+          "glyph": "ear"
+        },
+        {
+          "n": 25,
+          "text": "When someone returns my book with a note inside",
+          "glyph": "book"
+        },
+        {
+          "n": 26,
+          "text": "When someone takes a lovely photo of me",
+          "glyph": "camera"
+        },
+        {
+          "n": 27,
+          "text": "When someone plays a song and says it reminded them of me",
+          "glyph": "loop"
+        },
+        {
+          "n": 28,
+          "text": "When someone offers me one earbud",
+          "glyph": "ear"
+        },
+        {
+          "n": 29,
+          "text": "When someone remembers what I said I wanted to eat",
+          "glyph": "bowl"
+        },
+        {
+          "n": 30,
+          "text": "When someone gives me an encouraging note on test day",
+          "glyph": "note"
+        },
+        {
+          "n": 31,
+          "text": "When someone is the first to wish me a happy birthday",
+          "glyph": "cake"
+        },
+        {
+          "n": 32,
+          "text": "When someone waits while I search for the right words",
+          "glyph": "clock"
+        },
+        {
+          "n": 33,
+          "text": "When someone points out my untied shoelace and waits",
+          "glyph": "shoe"
+        },
+        {
+          "n": 34,
+          "text": "When someone helps carry my heavy bag",
+          "glyph": "bag"
+        },
+        {
+          "n": 35,
+          "text": "When someone treasures something I made",
+          "glyph": "gift"
+        },
+        {
+          "n": 36,
+          "text": "When someone asks to try my hobby with me",
+          "glyph": "rocket"
+        },
+        {
+          "n": 37,
+          "text": "When someone watches a movie I recommended and tells me about it",
+          "glyph": "tv"
+        },
+        {
+          "n": 38,
+          "text": "When someone sets a date to see me again",
+          "glyph": "calendar"
+        },
+        {
+          "n": 39,
+          "text": "When we try not to laugh and both burst out laughing",
+          "glyph": "laugh"
+        },
+        {
+          "n": 40,
+          "text": "When someone sees my expression and asks what's wrong",
+          "glyph": "face"
+        },
+        {
+          "n": 41,
+          "text": "When someone quietly shares a secret only with me",
+          "glyph": "lock"
+        },
+        {
+          "n": 42,
+          "text": "When someone is sincerely impressed by my drawing",
+          "glyph": "note"
+        },
+        {
+          "n": 43,
+          "text": "When someone says we can leave later and waits for me to get ready",
+          "glyph": "clock"
+        },
+        {
+          "n": 44,
+          "text": "When someone tells me right away that the first snow is falling",
+          "glyph": "cloud"
+        },
+        {
+          "n": 45,
+          "text": "When someone messages me to look at the beautiful moon",
+          "glyph": "moon"
+        },
+        {
+          "n": 46,
+          "text": "When someone gives me a pretty leaf they found",
+          "glyph": "leaf"
+        },
+        {
+          "n": 47,
+          "text": "When someone saves food for me while I'm away",
+          "glyph": "bowl"
+        },
+        {
+          "n": 48,
+          "text": "When someone brags about me to others",
+          "glyph": "mic"
+        },
+        {
+          "n": 49,
+          "text": "When someone patiently explains a problem I found confusing",
+          "glyph": "book"
+        },
+        {
+          "n": 50,
+          "text": "When someone helps me look at something broken",
+          "glyph": "wrench"
+        },
+        {
+          "n": 51,
+          "text": "When someone peels a tangerine and gives it to me",
+          "glyph": "fruit"
+        },
+        {
+          "n": 52,
+          "text": "When someone catches my arm as I'm about to fall",
+          "glyph": "hand"
+        },
+        {
+          "n": 53,
+          "text": "When someone starts using my expressions",
+          "glyph": "loop"
+        },
+        {
+          "n": 54,
+          "text": "When someone gives me a nickname",
+          "glyph": "heart"
+        },
+        {
+          "n": 55,
+          "text": "When someone doesn't want to hang up",
+          "glyph": "phone"
+        },
+        {
+          "n": 56,
+          "text": "When someone waits for me before eating",
+          "glyph": "menu"
+        },
+        {
+          "n": 57,
+          "text": "When someone smiles at a signal only we know",
+          "glyph": "laugh"
+        },
+        {
+          "n": 58,
+          "text": "When someone shows up wearing something I picked",
+          "glyph": "mirror"
+        },
+        {
+          "n": 59,
+          "text": "When someone remembers and keeps a small promise",
+          "glyph": "calendar"
+        },
+        {
+          "n": 60,
+          "text": "When someone sees something in my favorite color and thinks of me",
+          "glyph": "gift"
+        }
+      ]
+    },
+    "either": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Instant noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 2,
+          "text": "Spicy rice cakes",
+          "glyph": "bowl"
+        },
+        {
+          "n": 3,
+          "text": "Rice",
+          "glyph": "bowl"
+        },
+        {
+          "n": 4,
+          "text": "Bread",
+          "glyph": "bread"
+        },
+        {
+          "n": 5,
+          "text": "Fried chicken",
+          "glyph": "fire"
+        },
+        {
+          "n": 6,
+          "text": "Sushi",
+          "glyph": "bowl"
+        },
+        {
+          "n": 7,
+          "text": "Kimchi stew",
+          "glyph": "bowl"
+        },
+        {
+          "n": 8,
+          "text": "Noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 9,
+          "text": "Cake",
+          "glyph": "cake"
+        },
+        {
+          "n": 10,
+          "text": "Ice cream",
+          "glyph": "sweet"
+        },
+        {
+          "n": 11,
+          "text": "French fries",
+          "glyph": "fire"
+        },
+        {
+          "n": 12,
+          "text": "Burgers",
+          "glyph": "bread"
+        },
+        {
+          "n": 13,
+          "text": "Seaweed rice rolls",
+          "glyph": "bowl"
+        },
+        {
+          "n": 14,
+          "text": "Cold noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 15,
+          "text": "Sandwiches",
+          "glyph": "bread"
+        },
+        {
+          "n": 16,
+          "text": "Mixed rice with vegetables",
+          "glyph": "bowl"
+        },
+        {
+          "n": 17,
+          "text": "Black bean noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 18,
+          "text": "Breaded pork cutlet",
+          "glyph": "fire"
+        },
+        {
+          "n": 19,
+          "text": "Soybean paste stew",
+          "glyph": "bowl"
+        },
+        {
+          "n": 20,
+          "text": "Grilled pork belly",
+          "glyph": "fire"
+        },
+        {
+          "n": 21,
+          "text": "Shaved ice with sweet red beans",
+          "glyph": "sweet"
+        },
+        {
+          "n": 22,
+          "text": "Sweet filled pancakes",
+          "glyph": "bread"
+        },
+        {
+          "n": 23,
+          "text": "Knife-cut noodle soup",
+          "glyph": "bowl"
+        },
+        {
+          "n": 24,
+          "text": "Dumplings",
+          "glyph": "bowl"
+        },
+        {
+          "n": 25,
+          "text": "Curry",
+          "glyph": "bowl"
+        },
+        {
+          "n": 26,
+          "text": "Pasta",
+          "glyph": "bowl"
+        },
+        {
+          "n": 27,
+          "text": "Spicy mala soup",
+          "glyph": "bowl"
+        },
+        {
+          "n": 28,
+          "text": "Rice noodle soup",
+          "glyph": "bowl"
+        },
+        {
+          "n": 29,
+          "text": "Sausage and ham stew",
+          "glyph": "bowl"
+        },
+        {
+          "n": 30,
+          "text": "Spicy stir-fried chicken",
+          "glyph": "fire"
+        },
+        {
+          "n": 31,
+          "text": "Soft tofu stew",
+          "glyph": "bowl"
+        },
+        {
+          "n": 32,
+          "text": "Fried rice",
+          "glyph": "bowl"
+        },
+        {
+          "n": 33,
+          "text": "Waffles",
+          "glyph": "bread"
+        },
+        {
+          "n": 34,
+          "text": "Macarons",
+          "glyph": "cake"
+        },
+        {
+          "n": 35,
+          "text": "Tacos",
+          "glyph": "bread"
+        },
+        {
+          "n": 36,
+          "text": "Fish cakes",
+          "glyph": "bowl"
+        },
+        {
+          "n": 37,
+          "text": "Bulgogi",
+          "glyph": "fire"
+        },
+        {
+          "n": 38,
+          "text": "Stir-fried glass noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 39,
+          "text": "Fish-shaped pastries",
+          "glyph": "bread"
+        },
+        {
+          "n": 40,
+          "text": "Potato chips",
+          "glyph": "fire"
+        },
+        {
+          "n": 41,
+          "text": "Udon",
+          "glyph": "bowl"
+        },
+        {
+          "n": 42,
+          "text": "Spicy rice cakes with instant noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 43,
+          "text": "Braised pig's feet",
+          "glyph": "fire"
+        },
+        {
+          "n": 44,
+          "text": "Boiled pork wraps",
+          "glyph": "bowl"
+        },
+        {
+          "n": 45,
+          "text": "Beef short rib soup",
+          "glyph": "bowl"
+        },
+        {
+          "n": 46,
+          "text": "Ox bone soup",
+          "glyph": "bowl"
+        },
+        {
+          "n": 47,
+          "text": "Korean corn dogs",
+          "glyph": "bread"
+        },
+        {
+          "n": 48,
+          "text": "Toast",
+          "glyph": "bread"
+        },
+        {
+          "n": 49,
+          "text": "Grilled small intestines",
+          "glyph": "fire"
+        },
+        {
+          "n": 50,
+          "text": "Grilled large intestines",
+          "glyph": "fire"
+        },
+        {
+          "n": 51,
+          "text": "Pudding",
+          "glyph": "sweet"
+        },
+        {
+          "n": 52,
+          "text": "Gummies",
+          "glyph": "sweet"
+        },
+        {
+          "n": 53,
+          "text": "Doughnuts",
+          "glyph": "bread"
+        },
+        {
+          "n": 54,
+          "text": "Croissants",
+          "glyph": "bread"
+        },
+        {
+          "n": 55,
+          "text": "Thin noodles in broth",
+          "glyph": "bowl"
+        },
+        {
+          "n": 56,
+          "text": "Spicy mixed noodles",
+          "glyph": "bowl"
+        },
+        {
+          "n": 57,
+          "text": "Octopus balls",
+          "glyph": "bread"
+        },
+        {
+          "n": 58,
+          "text": "Egg bread",
+          "glyph": "bread"
+        },
+        {
+          "n": 59,
+          "text": "Cheesecake",
+          "glyph": "cake"
+        },
+        {
+          "n": 60,
+          "text": "Chocolate cake",
+          "glyph": "cake"
+        }
+      ]
+    },
+    "rank-first": {
+      "next": 58,
+      "items": [
+        {
+          "n": 1,
+          "text": "You're everyone's ideal type. You've charmed the whole neighborhood."
+        },
+        {
+          "n": 2,
+          "text": "Your fan club starts recruiting today."
+        },
+        {
+          "n": 3,
+          "text": "At this rate, you should practice your autograph."
+        },
+        {
+          "n": 4,
+          "text": "You've won every heart in this room."
+        },
+        {
+          "n": 5,
+          "text": "You won the ideal-type contest. Please keep your acceptance speech short."
+        },
+        {
+          "n": 6,
+          "text": "Everyone chose the same person. Please line up."
+        },
+        {
+          "n": 7,
+          "text": "You're today's star. Someone turn on the lights."
+        },
+        {
+          "n": 8,
+          "text": "You're so popular, people need to take a number."
+        },
+        {
+          "n": 9,
+          "text": "You were chosen the most today."
+        },
+        {
+          "n": 10,
+          "text": "Congratulations. You took first place this round."
+        },
+        {
+          "n": 11,
+          "text": "You can brag all you want today."
+        },
+        {
+          "n": 12,
+          "text": "Can you take first place next round too?"
+        },
+        {
+          "n": 13,
+          "text": "Take turns saying one good thing about this person."
+        },
+        {
+          "n": 14,
+          "text": "Everyone, give a big round of applause."
+        },
+        {
+          "n": 15,
+          "text": "Everyone's attention came your way."
+        },
+        {
+          "n": 16,
+          "text": "You're the most popular person in this room today."
+        },
+        {
+          "n": 17,
+          "text": "Ask about everyone's ideal type, and they'll all look this way."
+        },
+        {
+          "n": 18,
+          "text": "Say a few words about coming in first."
+        },
+        {
+          "n": 19,
+          "text": "Today's popularity award goes to this person."
+        },
+        {
+          "n": 20,
+          "text": "This is the best card, chosen by your friends."
+        },
+        {
+          "n": 21,
+          "text": "This card made everyone feel something."
+        },
+        {
+          "n": 22,
+          "text": "Congratulations. You were the most popular today."
+        },
+        {
+          "n": 23,
+          "text": "Give them a round of applause when their name appears."
+        },
+        {
+          "n": 24,
+          "text": "You can stand tall and proud today."
+        },
+        {
+          "n": 25,
+          "text": "Your charm really came through today."
+        },
+        {
+          "n": 26,
+          "text": "Everyone noticed this person's good qualities."
+        },
+        {
+          "n": 27,
+          "text": "Everyone who chose you did so without hesitation."
+        },
+        {
+          "n": 28,
+          "text": "You were the first to catch people's attention in this room."
+        },
+        {
+          "n": 29,
+          "text": "First place suits you."
+        },
+        {
+          "n": 30,
+          "text": "You've earned first pick of the snacks today."
+        },
+        {
+          "n": 31,
+          "text": "With things going this well, the next round looks exciting."
+        },
+        {
+          "n": 32,
+          "text": "You won your friends over all at once."
+        },
+        {
+          "n": 33,
+          "text": "This person is today's ideal type."
+        },
+        {
+          "n": 34,
+          "text": "Ask your friends what they liked about you."
+        },
+        {
+          "n": 35,
+          "text": "Here's a first-place card to be proud of."
+        },
+        {
+          "n": 36,
+          "text": "You did a really good job making your card."
+        },
+        {
+          "n": 37,
+          "text": "Everyone was honest about this person."
+        },
+        {
+          "n": 38,
+          "text": "You're the person who'll smile the most today."
+        },
+        {
+          "n": 39,
+          "text": "Tell us how it feels to come in first."
+        },
+        {
+          "n": 40,
+          "text": "Your friends came together to choose this person."
+        },
+        {
+          "n": 41,
+          "text": "Even when you tried to hide your charm, everyone could see it."
+        },
+        {
+          "n": 42,
+          "text": "You reached the top spot this round."
+        },
+        {
+          "n": 43,
+          "text": "You're a winner we'd like to see again."
+        },
+        {
+          "n": 44,
+          "text": "Everyone, clap to celebrate."
+        },
+        {
+          "n": 45,
+          "text": "You confidently claimed the ideal-type spot."
+        },
+        {
+          "n": 46,
+          "text": "Today is this person's day."
+        },
+        {
+          "n": 47,
+          "text": "Enjoy all the compliments from your friends."
+        },
+        {
+          "n": 48,
+          "text": "You convinced everyone with a single card."
+        },
+        {
+          "n": 49,
+          "text": "It's time to ask the winner what you're curious about."
+        },
+        {
+          "n": 50,
+          "text": "Today's choice was very clear."
+        },
+        {
+          "n": 51,
+          "text": "This person's charm needed no explanation."
+        },
+        {
+          "n": 52,
+          "text": "Everyone can agree on this winner."
+        },
+        {
+          "n": 53,
+          "text": "Show us a happy first-place smile."
+        },
+        {
+          "n": 54,
+          "text": "You earned the strongest support today."
+        },
+        {
+          "n": 55,
+          "text": "Your many great qualities earned you first place."
+        },
+        {
+          "n": 56,
+          "text": "Remember this moment for a long time."
+        },
+        {
+          "n": 57,
+          "text": "Let's give today's winner a big round of applause."
+        }
+      ]
+    },
+    "rank-middle": {
+      "next": 45,
+      "items": [
+        {
+          "n": 1,
+          "text": "You definitely won one person over."
+        },
+        {
+          "n": 2,
+          "text": "The more people see you, the more appealing you become."
+        },
+        {
+          "n": 3,
+          "text": "You quietly secured a vote."
+        },
+        {
+          "n": 4,
+          "text": "You look like you're secretly aiming for first place."
+        },
+        {
+          "n": 5,
+          "text": "Your appeal is known only to those who know you."
+        },
+        {
+          "n": 6,
+          "text": "You're a strong contender to win the next round."
+        },
+        {
+          "n": 7,
+          "text": "Your charm grows on people slowly."
+        },
+        {
+          "n": 8,
+          "text": "You were exactly someone's type."
+        },
+        {
+          "n": 9,
+          "text": "You know how much one vote matters."
+        },
+        {
+          "n": 10,
+          "text": "You stopped just short of the finals."
+        },
+        {
+          "n": 11,
+          "text": "We're curious why someone chose this person."
+        },
+        {
+          "n": 12,
+          "text": "Read the card again, and you'll see more good qualities."
+        },
+        {
+          "n": 13,
+          "text": "You seem like someone who'd be fun to go out with."
+        },
+        {
+          "n": 14,
+          "text": "Someone noticed this person's good qualities."
+        },
+        {
+          "n": 15,
+          "text": "You're easy to talk to."
+        },
+        {
+          "n": 16,
+          "text": "You chose your strengths well and earned a vote."
+        },
+        {
+          "n": 17,
+          "text": "The words you chose for your card are memorable."
+        },
+        {
+          "n": 18,
+          "text": "Ask this person one thing you're curious about."
+        },
+        {
+          "n": 19,
+          "text": "You're someone we'd like to introduce to a friend."
+        },
+        {
+          "n": 20,
+          "text": "You're someone we'd like to play with again."
+        },
+        {
+          "n": 21,
+          "text": "You're someone we'd like to stay friends with for a long time."
+        },
+        {
+          "n": 22,
+          "text": "You make us curious to see your smile."
+        },
+        {
+          "n": 23,
+          "text": "Once we get to know you, there's a lot to be attentive to."
+        },
+        {
+          "n": 24,
+          "text": "You're someone we'd like to talk with more."
+        },
+        {
+          "n": 25,
+          "text": "Being with you feels comfortable."
+        },
+        {
+          "n": 26,
+          "text": "You quietly catch people's attention."
+        },
+        {
+          "n": 27,
+          "text": "You consistently made a good impression."
+        },
+        {
+          "n": 28,
+          "text": "It looks like your ranking will rise next round."
+        },
+        {
+          "n": 29,
+          "text": "The closer we get, the more good qualities we see."
+        },
+        {
+          "n": 30,
+          "text": "Your card showed your warm heart."
+        },
+        {
+          "n": 31,
+          "text": "Someone spent a long time looking at this card."
+        },
+        {
+          "n": 32,
+          "text": "You're someone we'd like to share a meal with."
+        },
+        {
+          "n": 33,
+          "text": "You seem like you'd be a dependable friend."
+        },
+        {
+          "n": 34,
+          "text": "Your charm is quiet but clear."
+        },
+        {
+          "n": 35,
+          "text": "One thing about you stays in people's minds."
+        },
+        {
+          "n": 36,
+          "text": "It seems you have more charm we haven't seen yet."
+        },
+        {
+          "n": 37,
+          "text": "You're good company for a walk."
+        },
+        {
+          "n": 38,
+          "text": "Your friends took another look at you."
+        },
+        {
+          "n": 39,
+          "text": "You helped everyone feel more at ease today."
+        },
+        {
+          "n": 40,
+          "text": "You're someone we'd like to see more sides of."
+        },
+        {
+          "n": 41,
+          "text": "Your honest card made a good impression."
+        },
+        {
+          "n": 42,
+          "text": "Getting to know you seems like it would be fun."
+        },
+        {
+          "n": 43,
+          "text": "You're someone we'd like to start a conversation with."
+        },
+        {
+          "n": 44,
+          "text": "You were a good choice today."
+        }
+      ]
+    },
+    "rank-last": {
+      "next": 51,
+      "items": [
+        {
+          "n": 1,
+          "text": "Your charm is way ahead of its time! You're the ideal type for 2050."
+        },
+        {
+          "n": 2,
+          "text": "You have too much charm to fit on one card."
+        },
+        {
+          "n": 3,
+          "text": "Everyone was too shy and pretended they couldn't choose you."
+        },
+        {
+          "n": 4,
+          "text": "You're a hidden treasure. Very well hidden."
+        },
+        {
+          "n": 5,
+          "text": "This room isn't ready for you yet."
+        },
+        {
+          "n": 6,
+          "text": "All your charm is set to come out next round."
+        },
+        {
+          "n": 7,
+          "text": "Everyone avoided choosing you because they were afraid they'd fall for you."
+        },
+        {
+          "n": 8,
+          "text": "You got no votes, but you got the most laughs."
+        },
+        {
+          "n": 9,
+          "text": "You're a limited edition, so not just anyone can choose you."
+        },
+        {
+          "n": 10,
+          "text": "Today is a day to take it easy. Legends take time to be recognized."
+        },
+        {
+          "n": 11,
+          "text": "You haven't shown all your charm yet."
+        },
+        {
+          "n": 12,
+          "text": "Try choosing different strengths next round."
+        },
+        {
+          "n": 13,
+          "text": "You're the most fun once people get to know you."
+        },
+        {
+          "n": 14,
+          "text": "You let someone else have their turn today."
+        },
+        {
+          "n": 15,
+          "text": "Everyone, give this person a compliment."
+        },
+        {
+          "n": 16,
+          "text": "You're fun to be with, no matter your ranking."
+        },
+        {
+          "n": 17,
+          "text": "You're much better in person than on your card."
+        },
+        {
+          "n": 18,
+          "text": "You were a little unlucky today."
+        },
+        {
+          "n": 19,
+          "text": "Don't feel disappointed. You can play another round."
+        },
+        {
+          "n": 20,
+          "text": "Thanks for playing with us today."
+        },
+        {
+          "n": 21,
+          "text": "You have lots of charm people haven't discovered yet."
+        },
+        {
+          "n": 22,
+          "text": "Your friends were too worried about what everyone thought today."
+        },
+        {
+          "n": 23,
+          "text": "You're ready to be the star of the next round."
+        },
+        {
+          "n": 24,
+          "text": "Your charm becomes clear up close."
+        },
+        {
+          "n": 25,
+          "text": "Today's ranking is just a momentary result."
+        },
+        {
+          "n": 26,
+          "text": "Your card helped make things fun."
+        },
+        {
+          "n": 27,
+          "text": "Read this person's strengths one more time."
+        },
+        {
+          "n": 28,
+          "text": "It's okay to show your surprising side next time."
+        },
+        {
+          "n": 29,
+          "text": "Your friends will soon see your true worth."
+        },
+        {
+          "n": 30,
+          "text": "Everyone, cheer this person on today."
+        },
+        {
+          "n": 31,
+          "text": "You get even better as people slowly get to know you."
+        },
+        {
+          "n": 32,
+          "text": "The competition was too fierce this time."
+        },
+        {
+          "n": 33,
+          "text": "Try again with a different card next time."
+        },
+        {
+          "n": 34,
+          "text": "Your smile and participation livened things up."
+        },
+        {
+          "n": 35,
+          "text": "Take turns saying one good thing about this person."
+        },
+        {
+          "n": 36,
+          "text": "Your real charm lasts longer than the game."
+        },
+        {
+          "n": 37,
+          "text": "Today is a day to quietly gather your strength."
+        },
+        {
+          "n": 38,
+          "text": "Everyone has their own day to be popular."
+        },
+        {
+          "n": 39,
+          "text": "You've only shown the beginning of who you are."
+        },
+        {
+          "n": 40,
+          "text": "Tell your friends what you're proud of."
+        },
+        {
+          "n": 41,
+          "text": "Another round could bring a different result."
+        },
+        {
+          "n": 42,
+          "text": "Your relaxed attitude was actually impressive."
+        },
+        {
+          "n": 43,
+          "text": "Your card was so unusual that it was hard to choose."
+        },
+        {
+          "n": 44,
+          "text": "Talking with this person will change your mind."
+        },
+        {
+          "n": 45,
+          "text": "You make us look forward to the next round."
+        },
+        {
+          "n": 46,
+          "text": "Give them a round of applause for today's courage."
+        },
+        {
+          "n": 47,
+          "text": "Our time together matters more than the rankings."
+        },
+        {
+          "n": 48,
+          "text": "Friends, let this person know you're sorry."
+        },
+        {
+          "n": 49,
+          "text": "People will discover your charm gradually."
+        },
+        {
+          "n": 50,
+          "text": "Thank you so much for staying with us until the end."
+        }
+      ]
+    },
+    "duel": {
+      "next": 13,
+      "items": [
+        {
+          "n": 1,
+          "text": "Choose the one you're more drawn to."
+        },
+        {
+          "n": 2,
+          "text": "Who would you eat spicy rice cakes with?"
+        },
+        {
+          "n": 3,
+          "text": "Who would you take to a deserted island?"
+        },
+        {
+          "n": 4,
+          "text": "Who would you spend a day with?"
+        },
+        {
+          "n": 5,
+          "text": "Who would you want to pair up with?"
+        },
+        {
+          "n": 6,
+          "text": "Who gets the seat beside you on a long trip?"
+        },
+        {
+          "n": 7,
+          "text": "Who would you share an umbrella with on a rainy day?"
+        },
+        {
+          "n": 8,
+          "text": "Whose flaws do you find cute too?"
+        },
+        {
+          "n": 9,
+          "text": "Tap the one you were drawn to first."
+        },
+        {
+          "n": 10,
+          "text": "It's a tough choice. Still, choose just one person."
+        },
+        {
+          "n": 11,
+          "text": "It's the final. Take a deep breath and choose."
+        },
+        {
+          "n": 12,
+          "text": "Who would you go to an amusement park with?"
+        }
+      ]
+    }
+  },
+  "ui": {
+    "label": {
+      "title": "Everyone's Ideal Type",
+      "people": "{n} people",
+      "art.cover": "Two cards with hidden names and a heart",
+      "close.switch": "Close Friends mode",
+      "how.button": "See how to play",
+      "how": "How to play",
+      "kind.strength": "Strengths",
+      "kind.flaw": "Flaws",
+      "kind.close": "Close Friends card",
+      "kind.food": "Favorite food",
+      "kind.animal": "Favorite animal",
+      "kind.dayoff": "Days off",
+      "kind.contact": "Chat habits",
+      "kind.either": "Pick one",
+      "kind.trip": "Travel habits",
+      "kind.karaoke": "At karaoke",
+      "kind.present": "A gift I'd like",
+      "kind.sulk": "When I'm sulking",
+      "kind.season": "Favorite season",
+      "kind.habit": "Everyday habits",
+      "kind.friend": "With friends",
+      "kind.hobby": "Hobbies",
+      "kind.place": "Places I'd like to visit",
+      "kind.joy": "Happy moments",
+      "kind.music": "Favorite music",
+      "kind.flutter": "Moments that give me butterflies",
+      "card.title": "{name}'s card",
+      "progress": "Card {n} of {total}",
+      "next": "Next",
+      "picture.sea": "Sea",
+      "picture.mountain": "Mountains",
+      "picture.tea": "Tea",
+      "picture.night": "Moonlit night",
+      "picture.flower": "Flowers",
+      "picture.book": "Book",
+      "count.1": "One",
+      "count.2": "Two",
+      "count.3": "Three",
+      "count.4": "Four",
+      "count.5": "Five",
+      "count.6": "Six",
+      "count.7": "Seven",
+      "count.8": "Eight",
+      "nth.1": "First",
+      "nth.2": "Second",
+      "nth.3": "Third",
+      "nth.4": "Fourth",
+      "nth.5": "Fifth",
+      "nth.last": "Last",
+      "battle.tag": "{name}, {step} of {of}",
+      "battle.vs": "VS",
+      "order.title": "My order of choices",
+      "rank.title": "Ideal-type rankings",
+      "rank.one": "No. {rank}",
+      "rank.tie": "Tied for No. {rank}",
+      "rank.votes": "{n} votes",
+      "art.podium": "A podium with the top three people",
+      "pair.title": "{name}'s compatibility",
+      "pair.dots": "Card 1 of {total}",
+      "pair.next": "I'll see the next card",
+      "brag.button": "I'll make a brag card",
+      "brag.title": "Brag card",
+      "brag.what": "What should we include?",
+      "brag.name": "My name",
+      "brag.charms": "My ideal type's strengths",
+      "brag.flaws": "My flaws",
+      "brag.ask": "I'd like to include {name}'s name too",
+      "brag.see": "I'll view the card",
+      "brag.other": "{name}'s screen",
+      "brag.may": "Can we include your name on the brag card?",
+      "brag.picked": "You were chosen as {name}'s ideal type.",
+      "brag.yes": "Sure!",
+      "brag.too": "You can include my flaws too",
+      "brag.no": "Please keep it secret",
+      "brag.secret": "{name}'s ideal type is a secret!",
+      "brag.secret.noname": "My ideal type is a secret!",
+      "brag.is": "{name}'s ideal type is {other}!",
+      "brag.is.noname": "My ideal type is {other}!",
+      "brag.who": "Who's your ideal type?",
+      "brag.brand": "Yeona",
+      "brag.send": "I'll send the card!",
+      "brag.save": "I'll save it as an image",
+      "sum.title": "Results at a glance",
+      "sum.who": "{name}'s results",
+      "sum.charm": "My ideal type's appeal",
+      "sum.rank": "Our group's ideal-type rankings",
+      "sum.next": "I'll see all the results!"
+    },
+    "sentence": {
+      "photo.head": "Use this photo?",
+      "photo.sub": "We'll delete it as soon as the game ends.",
+      "photo.use": "I'll use this photo!",
+      "photo.other": "I'll choose another photo",
+      "start.head": "My ideal type is here",
+      "start.sub": "We'll announce the rankings at the end too.",
+      "make": "I'll make my card!",
+      "how.1": "Tap a picture to make your card.",
+      "how.2": "Choose one of two cards.",
+      "how.3": "The last card remaining is your ideal type.",
+      "how.calc": "With {all} people, you'll compare the *{others} other people* over *{picks} choices*.",
+      "how.done": "Got it",
+      "kinds.head": "Here's what we'll ask about today",
+      "kinds.other": "We picked different topics from last time.",
+      "kinds.again": "I'll pick different topics",
+      "head.strength": "Choose three of your strengths",
+      "head.flaw": "Choose two of your flaws",
+      "head.close": "Honestly, is this you too?",
+      "head.food": "What do you like best?",
+      "head.animal": "What animal do you like?",
+      "head.dayoff": "What do you do on days off?",
+      "head.contact": "What are you like in a chat?",
+      "head.either": "What if you could eat only one thing for life?",
+      "head.trip": "What are you like when you travel?",
+      "head.karaoke": "What are you like at karaoke?",
+      "head.present": "What gift would you like to receive?",
+      "head.sulk": "What are you like when you're sulking?",
+      "head.season": "What season do you like?",
+      "head.habit": "What habits do you have?",
+      "head.friend": "What are you like with friends?",
+      "head.hobby": "What hobbies do you have?",
+      "head.place": "Where would you like to visit?",
+      "head.joy": "When do you feel happy?",
+      "head.music": "What music do you like?",
+      "head.flutter": "When do you get butterflies?",
+      "strength.other": "I'll see other strengths",
+      "flaw.none": "I don't have any flaws",
+      "skip": "I'll skip this",
+      "picture.head": "Choose a picture for your card",
+      "picture.done": "I'll use this picture",
+      "picture.own": "I'll add my own photo",
+      "battle.head": "Tap the card you're more drawn to",
+      "battle.last": "This is the last one!",
+      "battle.before": "I'll review what I saw earlier",
+      "open.press": "Press and hold to reveal the name",
+      "open.head": "It's {name}!",
+      "open.sub": "This is {name}'s ideal type.",
+      "open.tell": "I'll reveal it to everyone!",
+      "open.keep": "I'll keep it to myself",
+      "open.order": "I'll see my order of choices",
+      "order.back": "I'll go back",
+      "mutual.head": "You chose each other!",
+      "mutual.names": "{a} and {b}",
+      "mutual.next": "I'll see the next two people",
+      "mutual.rank": "Announce the rankings!",
+      "rank.who": "Who's at {rank}?",
+      "rank.open": "Reveal it!",
+      "rank.all": "I'll see them all at once",
+      "rank.is": "At {rank}, it's {name}!",
+      "rank.next": "I'll see the next ranking",
+      "rank.pair": "I'll check compatibility with my ideal type!",
+      "pair.head": "{a}'s ideal type is {b}",
+      "pair.best": "Your ideal type is also your best match!",
+      "pair.other": "Your best match is someone else.",
+      "sum.head": "{a}'s ideal type is",
+      "sum.ideal": "{b}!",
+      "sum.mutual": "You chose each other.",
+      "sum.private": "It's a secret",
+      "sum.private.sub": "You chose to keep it to yourself.",
+      "best.note": "My ideal type is also my best match!",
+      "sum.again": "I'll change my card and play again!",
+      "sum.other": "I'll choose another game"
+    }
+  }
+}

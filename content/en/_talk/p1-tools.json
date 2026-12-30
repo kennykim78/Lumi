@@ -1,0 +1,670 @@
+{
+  "again": "You have already checked today. I'll show you the results first.",
+  "see": "Show my results",
+  "other": "Switch tools",
+  "answerTitle": "Here is today's answer",
+  "todoTitle": "One thing to try today",
+  "reasonTitle": "Why is that?",
+  "whyLabel": "Why I showed this first",
+  "sameLabel": "What stayed the same",
+  "same": "Whatever you choose, it will not change how good or bad today's luck is.",
+  "josa": {
+    "topic": [
+      "",
+      ""
+    ],
+    "subject": [
+      "",
+      ""
+    ],
+    "object": [
+      "",
+      ""
+    ],
+    "copula": [
+      "",
+      ""
+    ],
+    "quoted": [
+      "",
+      ""
+    ],
+    "to": [
+      "",
+      ""
+    ],
+    "digits": "0123456789"
+  },
+  "pendulum": {
+    "name": "Swing the pendulum",
+    "say": "If you are torn between two choices, ask the pendulum.",
+    "ask": "What are you unsure about?",
+    "askSide": "So you are unsure about {name}. Which choice should \"yes\" mean?",
+    "side": "I'll make \"{side}\"{object} the \"yes\" choice.",
+    "rule": "If the pendulum swings up and down, it means yes. If it swings side to side, it means no.",
+    "yesLine": "Yes: {side}",
+    "noLine": "No: {side}",
+    "act": "Swing the pendulum",
+    "help": "Tap the pendulum to start it swinging.",
+    "swungYes": "The pendulum swung up and down. Its answer is \"yes.\"",
+    "swungNo": "The pendulum swung side to side. Its answer is \"no.\"",
+    "keepYes": "The pendulum says \"yes\"",
+    "keepNo": "The pendulum says \"no\"",
+    "answer": "The pendulum favors \"{side}.\"",
+    "reasonGood": "Today's luck is on the good side, so the pendulum swung up and down.",
+    "reasonCare": "Today's luck calls for caution, so the pendulum swung side to side.",
+    "why": "You chose {name}{object}, so I showed the explanation for {name} first.",
+    "worries": [
+      {
+        "id": "call",
+        "topic": "people",
+        "name": "Getting in touch",
+        "me": "I'm unsure whether to get in touch.",
+        "good": "When you get in touch, try calmly saying what you want to say.",
+        "care": "When you get in touch, read your message one more time before sending it.",
+        "sides": [
+          {
+            "label": "Get in touch today",
+            "todo": "Write just one line and send it",
+            "tag": "Get started"
+          },
+          {
+            "label": "Get in touch tomorrow",
+            "todo": "Write down one line to send tomorrow",
+            "tag": "Check"
+          }
+        ]
+      },
+      {
+        "id": "meet",
+        "topic": "rest",
+        "name": "Making plans",
+        "me": "I'm unsure whether to make plans.",
+        "good": "When making plans, try suggesting your preferred time first.",
+        "care": "When making plans, check the time and place one more time.",
+        "sides": [
+          {
+            "label": "Meet this week",
+            "todo": "Start by asking about one date that works",
+            "tag": "Get started"
+          },
+          {
+            "label": "Meet next week",
+            "todo": "Write down one day you are free next week",
+            "tag": "Check"
+          }
+        ]
+      },
+      {
+        "id": "buy",
+        "topic": "money",
+        "name": "Something to buy",
+        "me": "I'm unsure whether to buy it.",
+        "good": "When choosing something to buy, try sticking to the amount you set.",
+        "care": "When choosing something to buy, check the price and terms carefully.",
+        "sides": [
+          {
+            "label": "Buy it today",
+            "todo": "Choose just one item within your budget",
+            "tag": "Keep going"
+          },
+          {
+            "label": "Think about it for another day",
+            "todo": "Write one line about why you want to buy it",
+            "tag": "Cut back"
+          }
+        ]
+      },
+      {
+        "id": "talk",
+        "topic": "people",
+        "name": "Something to say",
+        "me": "I'm unsure whether to bring it up.",
+        "good": "When you speak, start with one thing you want to get across.",
+        "care": "When you talk, ask what the other person means instead of guessing.",
+        "sides": [
+          {
+            "label": "Speak first",
+            "todo": "Decide on one opening sentence and say it",
+            "tag": "Get started"
+          },
+          {
+            "label": "Listen a little longer",
+            "todo": "Decide on one thing to ask the other person",
+            "tag": "Check"
+          }
+        ]
+      },
+      {
+        "id": "work",
+        "topic": "work",
+        "name": "Something to do",
+        "me": "I'm unsure when to do it.",
+        "good": "When you work, start with what you have prepared.",
+        "care": "When you work, choose what is essential first.",
+        "sides": [
+          {
+            "label": "Start now",
+            "todo": "Try it for just 10 minutes to start",
+            "tag": "Get started"
+          },
+          {
+            "label": "Reorder your tasks",
+            "todo": "Write just one essential task at the top",
+            "tag": "Cut back"
+          }
+        ]
+      }
+    ]
+  },
+  "crystal": {
+    "name": "Crystal ball",
+    "say": "Let's look in the crystal ball for a message you need today. First, choose a color you like.",
+    "me": "I like {name}{subject}.",
+    "askMood": "{name}{topic} is the color of {element}. Which feeling is closer to yours right now?",
+    "fog": "The crystal ball is foggy. Rub it with your finger to clear it.",
+    "act": "Clear the fog",
+    "help": "You can rub it or tap the button.",
+    "seen": "I can see the word \"{word}\"{quoted}.",
+    "keep": "Your chosen color is {name}",
+    "reasonTitle": "Your chosen color and today",
+    "same": "{name}{topic} is the color of {element}. Today is a {day} day, so your chosen color is a good match.",
+    "differ": "{named} is the color of {element}, and today is a {day} day. They are different, but that does not mean anything bad.",
+    "tag": "Keep going",
+    "why": "I chose this word because you picked {color}, and this tone because you told me how you feel.",
+    "elements": {
+      "wood": "wood",
+      "fire": "fire",
+      "earth": "earth",
+      "metal": "metal",
+      "water": "water"
+    },
+    "moods": [
+      {
+        "id": "light",
+        "name": "I feel lighthearted",
+        "me": "I feel lighthearted right now."
+      },
+      {
+        "id": "heavy",
+        "name": "I feel weighed down",
+        "me": "I feel weighed down right now."
+      }
+    ],
+    "colors": [
+      {
+        "el": "wood",
+        "name": "Green",
+        "thing": "Put one green item in your bag",
+        "words": [
+          {
+            "word": "First step",
+            "light": "Make a small start on something you have wanted to do!",
+            "heavy": "Doing just a little of something you have wanted to do is enough."
+          },
+          {
+            "word": "Window",
+            "light": "Open a window and take a breath of fresh air!",
+            "heavy": "If you feel stifled, it's okay to open a window and take a short break."
+          },
+          {
+            "word": "Learning",
+            "light": "Look up something you have been curious about!",
+            "heavy": "If there is something you don't know, it's okay to take your time and ask."
+          }
+        ]
+      },
+      {
+        "el": "fire",
+        "name": "Pink",
+        "thing": "Put one pink item where you can see it",
+        "words": [
+          {
+            "word": "Greeting",
+            "light": "Be the first to say a friendly hello!",
+            "heavy": "A simple hello is enough for today."
+          },
+          {
+            "word": "Compliment",
+            "light": "Give a compliment to someone who comes to mind!",
+            "heavy": "Today, tell yourself you did well first."
+          },
+          {
+            "word": "Laughter",
+            "light": "Share a funny story!",
+            "heavy": "You don't have to force a smile."
+          }
+        ]
+      },
+      {
+        "el": "earth",
+        "name": "Yellow",
+        "thing": "Put one yellow item on your desk",
+        "words": [
+          {
+            "word": "Meal",
+            "light": "Enjoy a meal you have been craving!",
+            "heavy": "It's okay to take your time over a meal."
+          },
+          {
+            "word": "In its place",
+            "light": "Put one thing back where you usually keep it!",
+            "heavy": "You don't have to tidy everything. Just one spot is fine."
+          },
+          {
+            "word": "Promise",
+            "light": "Choose one promise you want to keep!",
+            "heavy": "It's okay to make fewer promises if they are hard to keep."
+          }
+        ]
+      },
+      {
+        "el": "metal",
+        "name": "White",
+        "thing": "Keep one white item nearby",
+        "words": [
+          {
+            "word": "Finishing up",
+            "light": "Finish one task that is almost done!",
+            "heavy": "It's okay to just write down what you couldn't finish today."
+          },
+          {
+            "word": "Saying no",
+            "light": "Say clearly when you don't want to do something!",
+            "heavy": "It's okay to take a little time before answering a difficult request."
+          },
+          {
+            "word": "Empty space",
+            "light": "Put away one thing you don't use!",
+            "heavy": "It's okay to leave a slot open in your schedule."
+          }
+        ]
+      },
+      {
+        "el": "water",
+        "name": "Navy blue",
+        "thing": "Carry one navy blue item with you",
+        "words": [
+          {
+            "word": "Rest",
+            "light": "Set aside time to rest first, then enjoy your day!",
+            "heavy": "It's okay to have time when you do nothing."
+          },
+          {
+            "word": "Listening",
+            "light": "Listen to a song you like!",
+            "heavy": "If talking feels hard, it's okay to just listen."
+          },
+          {
+            "word": "A glass of water",
+            "light": "Have a glass of water before you start!",
+            "heavy": "It's okay to pause and have a glass of water."
+          }
+        ]
+      }
+    ]
+  },
+  "coin": {
+    "name": "Three coin tosses",
+    "say": "If you have been putting off a decision, try tossing a coin three times.",
+    "ask": "What decision have you been putting off?",
+    "picked": "So it's about {name}. Let's see whether you get heads or tails on three tosses.",
+    "act": "Toss the coin",
+    "help": "Tap the coin to send it up and back down.",
+    "nth": "Toss {n}",
+    "notYet": "Not yet",
+    "more": "Toss it {n} more times.",
+    "next": "Make toss {n}",
+    "head": "Heads",
+    "tail": "Tails",
+    "result": "The results came in this order: {faces}.",
+    "reasonTitle": "Reading the three tosses",
+    "tag": "Check",
+    "why": "You chose {name}{object}, so I showed that topic first.",
+    "same": "The coin results are set by today's date and the decision you chose. Tossing again gives the same results.",
+    "decisions": [
+      {
+        "id": "thing",
+        "topic": "money",
+        "name": "Something to buy",
+        "me": "I haven't decided what to buy.",
+        "first": "Knowing the price and what you will use it for makes it easier to decide on a purchase.",
+        "todo": "Check the price of what you wanted to buy in just one place"
+      },
+      {
+        "id": "word",
+        "topic": "people",
+        "name": "Something to say",
+        "me": "I've been putting off saying something.",
+        "first": "Choosing your opening words makes it easier to say what you have been putting off.",
+        "todo": "Find out when that person is available"
+      },
+      {
+        "id": "begin",
+        "topic": "work",
+        "name": "Something new to do",
+        "me": "I've been putting off something new.",
+        "first": "Knowing how much time it takes makes it easier to decide on something new to do.",
+        "todo": "Find out just one thing you need to get started"
+      }
+    ],
+    "lines": [
+      "First, see whether you have already made up your mind.",
+      "You do want to do it, so check one last condition.",
+      "Write down one reason you hesitated along the way.",
+      "Look for what has changed between your first thoughts and your thoughts now.",
+      "See whether your initial worry is still the same.",
+      "Write down one good point and one concern side by side.",
+      "Find one good point that remains even with your concerns.",
+      "First, write down what you still don't know."
+    ]
+  },
+  "scratch": {
+    "name": "Scratch to reveal",
+    "say": "I've hidden one lucky thing for today. What would you like to scratch?",
+    "hidden": "Today's {name}{object} is hidden here. Scratch it with your finger.",
+    "act": "Reveal all at once",
+    "help": "Each spot you scratch will be revealed.",
+    "shown": "{title}{topic} 「{value}」{copula}.",
+    "answer": "{title}{topic} {value}{copula}.",
+    "reason": "This {name} was chosen using your birth date and today's date. A new one will be chosen tomorrow.",
+    "tag": "Get started",
+    "why": "You chose {name}{object}, so I showed only {name}.",
+    "kinds": [
+      {
+        "id": "color",
+        "topic": "people",
+        "name": "Color",
+        "me": "I'd like to scratch to reveal a color.",
+        "title": "Lucky color",
+        "use": "Keep an item with some {value} in it nearby"
+      },
+      {
+        "id": "number",
+        "topic": "work",
+        "name": "Number",
+        "me": "I'd like to scratch to reveal a number.",
+        "title": "Lucky number",
+        "use": "If you need to choose a number, try {value}"
+      },
+      {
+        "id": "menu",
+        "topic": "money",
+        "name": "Meal",
+        "me": "I'd like to scratch to reveal a meal.",
+        "title": "Lucky meal",
+        "use": "Try having {value}{to} for one meal today"
+      }
+    ]
+  },
+  "wheel": {
+    "name": "Lucky wheel",
+    "say": "If you are having trouble choosing something to try today, let the wheel decide. Choose three options.",
+    "count": "You have chosen {n} of three options.",
+    "full": "You have chosen all three. To change one, tap a selected option again.",
+    "confirm": "I'll use these three",
+    "me": "I'll go with {names}.",
+    "ready": "Your three choices are on the wheel. Flick or tap it to spin.",
+    "act": "Spin the wheel",
+    "help": "Flick or tap the wheel to spin it.",
+    "stopped": "It stopped on \"{name}.\"",
+    "keep": "Your three choices: {names}",
+    "answer": "Today's thing to try is \"{name}.\"",
+    "why": "The result was chosen only from your three choices.",
+    "same": "The result is set by today's date and your three choices. Spinning again gives the same result.",
+    "reasons": {
+      "good": "Today's luck is on the good side. It's a good day to try one thing you have wanted to do.",
+      "mid": "Today's luck is average. Just try one thing as you normally would.",
+      "care": "Today's luck calls for caution. It's a good idea to choose just one thing that takes little time.",
+      "none": "The information available isn't enough to determine today's luck. So I used today's date to pick one of your three choices."
+    },
+    "spins": [
+      {
+        "name": "Take a walk",
+        "lines": [
+          "Take a",
+          "walk"
+        ],
+        "todo": "Walk near home for 10 minutes",
+        "tag": "Get started"
+      },
+      {
+        "name": "Tidy your desk",
+        "lines": [
+          "Tidy your",
+          "desk"
+        ],
+        "todo": "Clear just one spot on your desk",
+        "tag": "Cut back"
+      },
+      {
+        "name": "Check in with someone",
+        "lines": [
+          "Check in",
+          "with someone"
+        ],
+        "todo": "Send one person a short message asking how they are",
+        "tag": "Get started"
+      },
+      {
+        "name": "Listen to a song",
+        "lines": [
+          "Listen to",
+          "a song"
+        ],
+        "todo": "Listen to one song you like all the way through",
+        "tag": "Keep going"
+      },
+      {
+        "name": "Sort your photos",
+        "lines": [
+          "Sort your",
+          "photos"
+        ],
+        "todo": "Delete five photos you don't need",
+        "tag": "Cut back"
+      },
+      {
+        "name": "Read a book",
+        "lines": [
+          "Read a",
+          "book"
+        ],
+        "todo": "Read just two pages of a book",
+        "tag": "Keep going"
+      },
+      {
+        "name": "Stretch",
+        "lines": [
+          "Stretch",
+          "out"
+        ],
+        "todo": "Stand up and stretch three times",
+        "tag": "Get started"
+      },
+      {
+        "name": "Go to bed early",
+        "lines": [
+          "Go to bed",
+          "early"
+        ],
+        "todo": "Lie down 15 minutes earlier than usual",
+        "tag": "Cut back"
+      },
+      {
+        "name": "Write down a task",
+        "lines": [
+          "Write down",
+          "a task"
+        ],
+        "todo": "Write down one thing to do tomorrow",
+        "tag": "Check"
+      },
+      {
+        "name": "Drink water",
+        "lines": [
+          "Drink",
+          "water"
+        ],
+        "todo": "Drink a glass of water slowly",
+        "tag": "Get started"
+      },
+      {
+        "name": "Tidy your bag",
+        "lines": [
+          "Tidy your",
+          "bag"
+        ],
+        "todo": "Take one thing you don't use out of your bag",
+        "tag": "Cut back"
+      },
+      {
+        "name": "Give a compliment",
+        "lines": [
+          "Give a",
+          "compliment"
+        ],
+        "todo": "Tell one person something you appreciate about them",
+        "tag": "Get started"
+      },
+      {
+        "name": "Write in your journal",
+        "lines": [
+          "Write in",
+          "your journal"
+        ],
+        "todo": "Write one line about your day",
+        "tag": "Keep going"
+      },
+      {
+        "name": "Look at a plant",
+        "lines": [
+          "Look at",
+          "a plant"
+        ],
+        "todo": "Look at a potted plant or tree for one minute",
+        "tag": "Keep going"
+      },
+      {
+        "name": "Check your schedule",
+        "lines": [
+          "Check your",
+          "schedule"
+        ],
+        "todo": "Check one appointment for this week",
+        "tag": "Check"
+      },
+      {
+        "name": "Open a window",
+        "lines": [
+          "Open a",
+          "window"
+        ],
+        "todo": "Open a window and rest for five minutes",
+        "tag": "Get started"
+      },
+      {
+        "name": "Take a phone break",
+        "lines": [
+          "Take a",
+          "phone break"
+        ],
+        "todo": "Put your phone down for 10 minutes",
+        "tag": "Cut back"
+      },
+      {
+        "name": "Check your receipts",
+        "lines": [
+          "Check your",
+          "receipts"
+        ],
+        "todo": "Check what you spent today",
+        "tag": "Check"
+      }
+    ]
+  },
+  "almanac": {
+    "name": "Open the old almanac",
+    "say": "Old almanacs listed things to do and things to avoid each day. What are you planning to do today?",
+    "me": "I'm planning on {does}.",
+    "picked": "So it's {act}. Let's look for it on today's page.",
+    "act": "Open the old almanac",
+    "help": "Tap the old almanac to open it.",
+    "oneMore": "Tap once more to see today's page.",
+    "turnAct": "Turn to today's page",
+    "yesterday": "Yesterday's page",
+    "dayOnly": "Day {day}",
+    "date": "{month}/{day}",
+    "opened": "Here is today's page.",
+    "goodTitle": "Good things to do",
+    "avoidTitle": "Things to avoid",
+    "silent": "It isn't listed in the old almanac",
+    "keep": "Your chosen item is {name}",
+    "answerGood": "{act} is a good thing to do today.",
+    "answerAvoid": "{act} is something to avoid today.",
+    "pageTitle": "Today's page",
+    "timeTitle": "A good time and direction",
+    "time": "Today's best time is {slot}, and the direction is {dir}.",
+    "slots": {
+      "morning": "morning",
+      "afternoon": "daytime",
+      "evening": "evening",
+      "night": "night"
+    },
+    "dirs": {
+      "east": "east",
+      "west": "west",
+      "south": "south",
+      "north": "north",
+      "center": "somewhere nearby"
+    },
+    "tagGood": "Get started",
+    "tagAvoid": "Check",
+    "todoGood": "{slot}: {start}",
+    "why": "You chose {name}{object}, so I showed that plan first.",
+    "things": [
+      {
+        "id": "move",
+        "topic": "work",
+        "name": "Moving box",
+        "act": "Moving your belongings",
+        "does": "moving my belongings",
+        "start": "Start by moving one box",
+        "ready": "Just write down the items to move"
+      },
+      {
+        "id": "letter",
+        "topic": "people",
+        "name": "Letter",
+        "act": "Sharing news",
+        "does": "sharing news",
+        "start": "Send a short message asking how someone is",
+        "ready": "Just write down one line to send"
+      },
+      {
+        "id": "purse",
+        "topic": "money",
+        "name": "Wallet",
+        "act": "Spending money",
+        "does": "spending money",
+        "start": "Buy just one thing you planned to buy",
+        "ready": "Just check the price of what you planned to buy"
+      },
+      {
+        "id": "shoes",
+        "topic": "body",
+        "name": "Sneakers",
+        "act": "Going outside",
+        "does": "going outside",
+        "start": "Go for just a 10-minute walk",
+        "ready": "Just look up a walking route first"
+      }
+    ],
+    "book": {
+      "move": "aaxaaaa-gagx",
+      "letter": "xgxaagaggaga",
+      "purse": "axgaxxaggxgx",
+      "shoes": "gggaaxaggaga"
+    }
+  }
+}

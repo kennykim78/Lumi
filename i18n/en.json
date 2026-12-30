@@ -1,0 +1,2195 @@
+{
+  "boot": {
+    "loadFailed": "We couldn't load the screen.",
+    "jsRequired": "Please enable JavaScript to use this service."
+  },
+  "app": {
+    "name": "Yeona",
+    "tagline": "Explore today's fortune and your compatibility with each other.",
+    "splashTagline": "Who will you get along with today?"
+  },
+  "me": "Me",
+  "birthLater": {
+    "title": "Enter your birthday",
+    "intro": "Enter your birthday to see scores by time of day and your compatibility with others. You can leave your name and birth time blank.",
+    "cta": "Save and see scores",
+    "later": "I'll add it later",
+    "young": "Someone born on this date isn't {age} yet. Yeona is available to people ages {age} and up.",
+    "wrong": "If you entered the wrong date, please correct it.",
+    "fix": "Correct the date",
+    "isRight": "The date is correct"
+  },
+  "ageOne": {
+    "title": "Let's check your age before you start.",
+    "intro": "You can explore compatibility through games with friends or check today's luck on your own. Enter your date of birth when it's needed.",
+    "question": "Are you {age} or older?",
+    "rule": "Yeona is available to people ages {age} and up.",
+    "yes": "Yes, I'm {age} or older",
+    "no": "No, not yet",
+    "saved": "Your answer is saved only on this device.",
+    "privacy": "개인정보처리방침",
+    "noTitle": "Come back when you're a little older.",
+    "noBody": "Yeona is available to people ages {age} and up. You're welcome back anytime once you turn {age}.",
+    "noAsk": "Did you tap the wrong answer?",
+    "noBack": "Back to the previous screen"
+  },
+  "onboarding": {
+    "title": "Enter your birthday",
+    "nameLabel": "Name",
+    "nameHint": "Name to use (defaults to 'Me')",
+    "cta": "Get started",
+    "trust": "Your information is saved only on this device.",
+    "tooYoung": "Yeona is only available to people ages {age} and up.",
+    "birthRequired": "Please enter your date of birth.",
+    "nameRow": "Name to use",
+    "hourRow": "Birth hour",
+    "hourUnknownValue": "I don't know",
+    "namePlaceholder": "For example, Me",
+    "welcome": "Welcome! Today's reading is ready for you.",
+    "welcomeSub": "Everything you want to explore is ready.",
+    "edit": "Edit",
+    "calendarSolar": "Solar calendar",
+    "calendarLunar": "Lunar calendar",
+    "calendarGroup": "Birthday calendar",
+    "leapQuestion": "Were you born in a leap month?",
+    "leapCaption": "That year had two lunar months with the same name. Check whether your birthday falls in the leap month and choose your answer. If you're unsure, you can choose \"I don't know\" and continue.",
+    "leapNo": "No",
+    "leapYes": "It's a leap month",
+    "leapUnknown": "I don't know",
+    "lunarInvalid": "That date doesn't exist in that year's lunar calendar. Please check again.",
+    "lunarOutOfRange": "Lunar birthdays can only be converted for 1940–2030. Please enter your birthday using the solar calendar.",
+    "intro": "We use your birthday to show today's fortune and relationship readings. Enter your birthday and tap \"Get started.\" You can leave your name and birth time blank.",
+    "calendarHelp": "Choose whether the birthday you're entering uses the solar or lunar calendar. If you choose lunar, enter your lunar birthday as it is.",
+    "nameHelp": "Enter the name you'd like to see on screen. If you leave it blank, you'll appear as \"Me.\"",
+    "hourHelp": "If you know your birth time, we'll include it in your Saju reading. If you don't, you can leave it blank or choose \"I don't know.\""
+  },
+  "intro": {
+    "skip": "Skip",
+    "what": {
+      "title": "This is a place to explore luck and compatibility.",
+      "body": "You can see today's luck without entering your birthday. Add it when you need to. No account signup is needed."
+    },
+    "guide": {
+      "title": "Illustrated friends show you where to look.",
+      "moon": {
+        "name": "Moon",
+        "line": "Shows you your luck today."
+      },
+      "cloud": {
+        "name": "Cloud",
+        "line": "Shows your compatibility with one other person."
+      },
+      "sun": {
+        "name": "Sun",
+        "line": "Shows readings for everyone when you're in a group."
+      }
+    },
+    "try": {
+      "title": "Try choosing and tapping for yourself.",
+      "body": "Choose a card or tap the dice on screen to reveal readings one at a time. Take the results as a reference for fun."
+    },
+    "toBirth": "Go home"
+  },
+  "common": {
+    "next": "Next",
+    "back": "Back",
+    "done": "Done",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "share": "Share",
+    "save": "Save",
+    "close": "Close",
+    "goHome": "Home",
+    "backToForm": "← Review",
+    "optional": "(Optional)",
+    "edit": "Edit",
+    "add": "Add",
+    "or": "or"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "people": "People",
+    "settings": "Settings"
+  },
+  "home": {
+    "question": "What's happening for you right now?",
+    "subtitle": "Choose a card that fits how you feel.",
+    "greeting": "{name}, it's {day}.",
+    "greetingAnon": "It's {day}. Good to see you again.",
+    "weekdays": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "moment": "Right now, what's happening for you?",
+    "categoryQuestion": "What would you like to explore today?",
+    "board": {
+      "eyebrow": "Explore together as a group",
+      "enterCode": "Enter code"
+    },
+    "todayLine": {
+      "good": "Today's luck tends to favor starting something new.",
+      "smooth": "Today's luck tends to favor continuing what you've been doing.",
+      "neutral": "Today's luck tends to be much like usual.",
+      "caution": "Today's luck suggests it may help to take your time and check once more.",
+      "hard": "Today's luck suggests it may help to avoid overdoing things and start with what's essential."
+    },
+    "tile": {
+      "bored": "Today",
+      "bond": "Friends",
+      "date": "Blind date",
+      "work": "Meeting"
+    },
+    "todayDone": "Viewed today",
+    "tilesName": "Your luck and two-person compatibility",
+    "emptyPeople": "You haven't saved anyone yet.\nSave at least two people to unlock daily compatibility rankings.",
+    "emptyPeopleNeedsBirth": "Enter your own birthday first, then save at least two people to unlock daily compatibility rankings.",
+    "cont": {
+      "action": "Continue",
+      "twoCards": "Two cards are left.",
+      "oneCard": "One card is left.",
+      "result": "Only the results are left.",
+      "partway": "You have something in progress."
+    },
+    "recentSection": "Past get-togethers",
+    "savedSection": "Saved people",
+    "emptyRecent": "A record will appear here when a get-together ends.",
+    "emptySaved": "You haven't saved anyone yet.",
+    "selfSaved": "Your information is saved.",
+    "editSelf": "Edit",
+    "categoryHelp": "Choose today's fortune or a relationship you're curious about. Friends and Blind date show compatibility between two people. Meeting shows a fortune reading to refer to at work.",
+    "four": {
+      "bored": "Today's luck",
+      "work": "Work and school",
+      "date": "Compatibility with one person",
+      "party": "Compatibility through group games"
+    },
+    "fourHelp": "Choose luck if you're curious about your day, or compatibility if you want to see how well you get along with someone."
+  },
+  "history": {
+    "detailTitle": "Past get-together",
+    "memberCountTitle": "Group of {count}",
+    "membersLabel": "People who joined",
+    "topPairsLabel": "Compatibility that day",
+    "replayCta": "What if you check again today?",
+    "todayLabel": "Today's compatibility",
+    "snapshotOnly": "That day's record",
+    "replayEmpty": "Save the names and birthdays of the two people from that day to compare.",
+    "notFound": "This device has no record of that get-together. Please check the list of past get-togethers.",
+    "detailHelp": "If both people's names and birthdays are saved, you can compare their compatibility from a past get-together with today. Read that day's results separately from the results calculated today."
+  },
+  "dailyPeople": {
+    "title": "Today's people",
+    "more": "See more",
+    "subtitle": "The person you match best with today",
+    "nudgeOne": "Save one more person to unlock daily compatibility rankings. Only people with saved birthdays are included.",
+    "needSelf": "Enter your own birthday first, then save at least two people to unlock daily compatibility rankings.",
+    "cheer": "Today's reading shows good compatibility with {name}."
+  },
+  "install": {
+    "title": "Add Yeona to your home screen",
+    "body": "Add Yeona to your home screen to open today's compatibility right away.",
+    "cta": "Add",
+    "dismiss": "Later",
+    "iosTitle": "Add to home screen",
+    "iosStep1": "Tap the Share button at the bottom.",
+    "iosStep2": "Choose \"Add to Home Screen.\"",
+    "close": "Close"
+  },
+  "viewport": {
+    "notice": "This service works best on mobile."
+  },
+  "v2steps": {
+    "title": "Today",
+    "calendarAdd": "Add a calendar reminder to check again tomorrow",
+    "calendarTitle": "Check today's reading again in Yeona",
+    "calendarSaved": "The calendar file has downloaded. Open it to add the reminder to your calendar.",
+    "doneLine": "You've read all of today's readings. Choose one piece of advice you need and try putting it into practice.",
+    "packMissing": "We couldn't load the reading. Try again in a little while.",
+    "toStep2": "Go to step 2",
+    "instrumentLabel": "Today's tool",
+    "instrumentName": {
+      "dice": "Dice",
+      "pendulum": "Pendulum",
+      "crystal": "Crystal ball",
+      "almanac": "Saju almanac"
+    },
+    "stepCount": "Step {n} of {total}",
+    "stepName": "Step {n}",
+    "actPendulum": "Hold the pendulum",
+    "actCrystal": "Touch the ball",
+    "actAlmanac": "Open",
+    "actDice": "Roll",
+    "mergeProgress": "Here's your compatibility reading.",
+    "signalLabel": "Signal",
+    "interpLabel": "Reading",
+    "coupleStepLabel": {
+      "attract": "Where your Saju charts match",
+      "tension": "What you can look at",
+      "flow": "When interacting with the other person",
+      "understand": "Compatibility summary"
+    },
+    "badgeYes": "Favorable",
+    "badgeNo": "Use caution",
+    "drawCta": "Draw",
+    "tarotLabel": "Tarot",
+    "reversed": "Reversed",
+    "finalLabel": "Today's summary",
+    "coupleShareLabel": "Your two-person compatibility reading",
+    "step4Signal": "Today and the cards",
+    "layerToday": "Today",
+    "layerMonth": "This month",
+    "layerYear": "This year",
+    "layerDaeun": "10 years",
+    "layerSignal": "Luck: {layer}",
+    "actPendulumBusy": "You're holding the pendulum.",
+    "crystalFrame": "Today's luck reading differs from the reading for {layer}.",
+    "crystalOuter": "Today's luck",
+    "crystalInner": "Luck: {layer}",
+    "coupleTitle": "Compatibility",
+    "coupleNullMe": "Some parts of your Saju are difficult to assess. Any readings we can establish will be shown.",
+    "coupleNullThem": "Some parts of the other person's Saju are difficult to assess. Any readings we can establish will be shown.",
+    "coupleNullBoth": "Some parts of both people's Saju are difficult to assess. Any readings we can establish will be shown.",
+    "back": "‹",
+    "targetTitle": "Enter the other person's birthday.",
+    "birthLabel": "Date of birth",
+    "next": "Next",
+    "nameLabel": "Name to use (optional)",
+    "namePlaceholder": "The other person",
+    "nameHelp": "You can enter up to 12 characters for the name.",
+    "storageNote": "Your information is saved only on this device.",
+    "hourPlaceholder": "Hour",
+    "hourValue": "{h}:00",
+    "faceFriend": "Friend",
+    "faceLover": "Romantic partner",
+    "faceWork": "Work",
+    "faceQuestion": "Choose the relationship you'd like to explore.",
+    "faceNote1": "Friend and Romantic partner use the same card readings. Choose Work to also see readings for the workplace.",
+    "faceStart": "Start reading",
+    "coupleStart": "See compatibility",
+    "coupleDice": "Roll the dice",
+    "coupleDiceHint": "Roll the dice to see where your Saju charts match.",
+    "faceSkip": "Continue without choosing",
+    "myToday": "My luck today",
+    "theirToday": "{name}'s luck today",
+    "curiousEnter": "See the other person's day ›",
+    "curiousEnterName": "See {name}'s day ›",
+    "curiousLine": "This fortune reading is based on the birthday you entered. It doesn't verify their actual feelings or current situation. Ask the person directly about anything you're curious about.",
+    "curiousBack": "Back to compatibility",
+    "boardMe": "Me",
+    "boardMeNote": "Uses your saved birthday information.",
+    "boardPerson": "Person {n}",
+    "boardAdd": "+ Add one more person",
+    "boardRemove": "−",
+    "boardNameHelp": "Enter up to 12 characters for each name. Names are saved only on this device. Leave a name blank to use a number instead.",
+    "boardRoleCta": "Compatibility based on your Saju charts",
+    "boardTitle": "Explore several relationships.",
+    "boardStart": "See relationships",
+    "boardAsk": "Choose what you'd like to explore.",
+    "boardLensPair": "Relationships to look at first",
+    "boardLensWatch": "Relationships to check",
+    "boardSignalLabel": "Saju reading",
+    "reportLegacy": "Created with an older reading engine.",
+    "reportLayer": {
+      "input": "Information received",
+      "calendar": "Calendar",
+      "natal": "Inborn traits",
+      "judgment": "How it was interpreted",
+      "flow": "Luck over time",
+      "today": "Today",
+      "tarot": "Cards",
+      "final": "One sentence",
+      "relation": "Relationships",
+      "precision": "What's unknown"
+    },
+    "reportPillar": {
+      "year": "Year pillar",
+      "month": "Month pillar",
+      "day": "Day pillar",
+      "hour": "Hour pillar"
+    },
+    "reportFlow": {
+      "daeun": "10-year luck cycle",
+      "year": "Yearly luck",
+      "month": "Monthly luck",
+      "day": "Daily luck"
+    },
+    "reportInput": {
+      "birth": "Birthday",
+      "hour": "Time",
+      "place": "Place",
+      "calendar": "Calendar",
+      "unknown": "I don't know"
+    },
+    "reportReceived": {
+      "birth": "You entered {date} as the birthday.",
+      "hour": "You entered {hour} as the birth time range."
+    },
+    "reportCalendarValue": {
+      "solar": "Solar calendar",
+      "lunar": "Lunar calendar"
+    },
+    "reportUnknown": {
+      "hour": "Time unknown",
+      "place": "Place unknown"
+    },
+    "reportNatalRow": {
+      "tenGod": "Ten Gods",
+      "stage": "Twelve life stages"
+    },
+    "reviewCards": "Reread the cards you drew",
+    "coupleTargetHelp": "Explore your compatibility using the other person's birthday. Enter their birthday and tap \"Next.\" Add their name and birth hour only if you know them.",
+    "curiousTargetHelp": "Explore this person's luck today using their birthday. This feature doesn't verify their actual feelings or current situation. Enter their birthday and tap \"Next.\"",
+    "boardInputHelp": "Enter birthdays for one to four other people. Your saved birthday will be used for you.",
+    "boardLensHelp": "View relationships to look at first separately from compatibility based on your Saju charts. You can also look separately at relationships that need care. Switching categories keeps the same people you entered.",
+    "boardWatchManyHelp": "The Saju reading found several pairs whose relationships need care. This screen doesn't show the names in each pair. If you have something to decide together, ask each person directly what they think.",
+    "reportTitle": "Explore your Saju",
+    "reportPinTitle": "Check the saved status",
+    "reportHelp": {
+      "head": "This Saju reading is based on birthday information. First, check that the information and reference date are correct. Read the sections in order, starting with what interests you.",
+      "input": "This is the information used for this reading. Unknown details were not filled in arbitrarily. Correct any information you entered incorrectly in Settings.",
+      "calendar": "This shows your birthday converted to the calendar used for Saju calculations. Your birth year, month, date, and time are shown separately. For any blank fields, check the explanation below.",
+      "natal": "These are inborn tendencies interpreted from your birthday information. They don't establish your actual personality. Use the parts that fit your experience as a reference.",
+      "judgment": "This explains the criteria used to interpret your Saju. Interpretations vary depending on criteria such as balance and the season of your birth. Check which criteria were used and why some things couldn't be determined.",
+      "flow": "Explore fortune readings for several periods that include the reference date. Depending on the information you entered, readings for longer periods may also appear. Start with a period relevant to your current plans.",
+      "today": "This section looks at luck for the reference date shown in the report. Refer only to advice that fits your actual situation.",
+      "tarot": "These are the cards and readings saved in this report. This isn't a screen for drawing new cards. Choose one sentence you'd like to remember.",
+      "final": "Your Saju and card readings are summarized together. If they differ, compare what each says. It's fine to take just one suggestion that fits your current situation.",
+      "precision": "Here are the parts where information is missing or we couldn't determine a single answer. A blank doesn't mean a bad result. Add only information you can verify in Settings.",
+      "pin": "Saved reports show the calculations made at the time. They may differ from results recalculated with your current information.",
+      "unsaved": "We couldn't save this report on this device. If you close this screen, its contents may not be kept."
+    },
+    "rc41": {
+      "title": "Today",
+      "step": "Step {n} of 4",
+      "oneLine": "Today in one sentence",
+      "basis": "This reading is based on your birthday and today's date.",
+      "toDice": "Go roll the die",
+      "diceTitle": "Try rolling the die yourself",
+      "diceHelp": "Drag and release the die, or press and hold it, then let go.",
+      "roll": "Roll the die",
+      "hold": "You're holding it. Let go to roll.",
+      "rolling": "The die is rolling.",
+      "diceResult": "The die landed on {animal}.",
+      "meaning": "How to read this",
+      "doToday": "Something to try today",
+      "toCards": "Go choose your cards",
+      "tarotTitle": "Choose your cards for today",
+      "shuffle": "The cards are being shuffled.",
+      "chooseNow": "Choose one card to show your current situation.",
+      "chooseMove": "Choose one card to explore what to do today.",
+      "chooseNext": "Choose one card to show what to look at next.",
+      "fixedHelp": "You can't change the cards you choose today.",
+      "picked": "You've chosen {n} of three cards.",
+      "pickedAll": "You've chosen all three cards. Let's open the first one.",
+      "position": {
+        "now": "Now",
+        "move": "Action",
+        "next": "Next"
+      },
+      "empty": "You haven't chosen yet.",
+      "back": "Choose face-down card {n}",
+      "chosenBack": "Back of the chosen card in the {position} position",
+      "pickLive": "You've placed a card in the {position} position. You've chosen {n} of three cards.",
+      "reading": "Chosen card {n} of 3",
+      "pictureLabel": "What's in the picture?",
+      "cardMeaning": "What this card means",
+      "forMe": "What it means for you today",
+      "nextCard": "Next card",
+      "next": "Next",
+      "upright": "Upright",
+      "reversed": "Reversed",
+      "tool": {
+        "pendulum": "Let's look at the pendulum today",
+        "crystal": "Let's look at the crystal ball today",
+        "almanac": "Let's look at the Saju almanac today"
+      },
+      "toolHelp": "Press and hold the picture, then let go.",
+      "toolHold": "You're holding it. Let go to see the result.",
+      "toolAction": {
+        "pendulum": "Look at the pendulum",
+        "crystal": "Look at the crystal ball",
+        "almanac": "Open the Saju almanac"
+      },
+      "together": "These are the results for {animal}, {card1}, {card2}, and {card3}.",
+      "why": "How was this read?",
+      "whyBody": "We read the cards you chose today together with the reading based on your birthday and today's date.",
+      "todayCards": "The cards you chose today",
+      "revisit": "You can revisit the cards you chose today and their readings.",
+      "readAgain": "Read today's reading again",
+      "home": "Home",
+      "animal": {
+        "0": "Rat",
+        "1": "Ox",
+        "2": "Tiger",
+        "3": "Rabbit",
+        "4": "Dragon",
+        "5": "Snake",
+        "6": "Horse",
+        "7": "Goat",
+        "8": "Monkey",
+        "9": "Rooster",
+        "10": "Dog",
+        "11": "Pig"
+      },
+      "leadSample": "Today's luck looks fairly good for continuing what you've been doing.",
+      "deckLabel": "Seven cards",
+      "dieLabel": "12-sided die",
+      "dieResultLabel": "12-sided die showing {animal}",
+      "cards": {
+        "fool": {
+          "picture": "This card shows a person standing at the edge of a cliff with a white dog beside them.",
+          "upright": "This card usually means starting something new.",
+          "reversed": "When reversed, we read it as being unprepared or starting too hastily."
+        },
+        "magician": {
+          "picture": "This card shows a person holding a wand and pointing downward with the other hand.",
+          "upright": "This card usually means taking action with the abilities and tools you have.",
+          "reversed": "When reversed, we read it as not taking enough action to match your plans."
+        },
+        "high_priestess": {
+          "picture": "This card shows a person seated between two pillars, holding a scroll.",
+          "upright": "This card usually means calmly examining your own thoughts.",
+          "reversed": "When reversed, we read it as having trouble telling feelings from facts."
+        },
+        "empress": {
+          "picture": "This card shows a person wearing a crown decorated with stars, seated in front of grain.",
+          "upright": "This card usually means caring for and nurturing yourself and those around you.",
+          "reversed": "When reversed, we read it as caring for others while neglecting yourself."
+        },
+        "emperor": {
+          "picture": "This card shows a person wearing a crown, seated on a chair decorated with ram's heads.",
+          "upright": "This card usually means clearly defining rules and responsibilities.",
+          "reversed": "When reversed, we read it as insisting on your own way or being overly controlling."
+        },
+        "hierophant": {
+          "picture": "This card shows a person dressed in red, seated before two people with one hand raised.",
+          "upright": "This card usually means following familiar rules or methods you've learned.",
+          "reversed": "When reversed, we read it as reconsidering whether familiar rules still fit."
+        },
+        "lovers": {
+          "picture": "This card shows an angel spreading its wings above two people.",
+          "upright": "This card usually means an important choice and mutual agreement.",
+          "reversed": "When reversed, we read it as having trouble agreeing or choosing because of differing views."
+        },
+        "chariot": {
+          "picture": "This card shows a person standing in a chariot behind a black sphinx and a white sphinx.",
+          "upright": "This card usually means setting a goal and moving toward it on your own.",
+          "reversed": "When reversed, we read it as heading in the wrong direction or rushing."
+        },
+        "strength": {
+          "picture": "This card shows a person holding a lion's mouth with both hands.",
+          "upright": "This card usually means the strength to handle emotions calmly.",
+          "reversed": "When reversed, we read it as losing confidence or continually holding back emotions."
+        },
+        "hermit": {
+          "picture": "This card shows a person in gray clothing standing with a lantern and a staff.",
+          "upright": "This card usually means time spent thinking alone and looking for answers.",
+          "reversed": "When reversed, we read it as trying to solve things alone and not asking for help."
+        },
+        "wheel": {
+          "picture": "This card shows a large wheel surrounded by animal figures.",
+          "upright": "This card usually means changes in circumstances and repeating cycles.",
+          "reversed": "When reversed, we read it as change being delayed or things not going as you wish."
+        },
+        "justice": {
+          "picture": "This card shows a person holding a sword in one hand and scales in the other.",
+          "upright": "This card usually means checking the facts and judging fairly.",
+          "reversed": "When reversed, we read it as lacking information or judging unfairly."
+        },
+        "hanged_man": {
+          "picture": "This card shows a person hanging upside down with one foot tied to a tree.",
+          "upright": "This card usually means pausing and thinking differently.",
+          "reversed": "When reversed, we read it as continuing to put things off without examining why you've stopped."
+        },
+        "death": {
+          "picture": "This card shows a skeleton riding a white horse and holding a black flag.",
+          "upright": "This card usually means ending a process and accepting change.",
+          "reversed": "When reversed, we read it as being unable to let go of something that needs to end or putting off change."
+        },
+        "temperance": {
+          "picture": "This card shows a winged person pouring water from one cup into another.",
+          "upright": "This card usually means balancing different things without forcing them.",
+          "reversed": "When reversed, we read it as losing balance by leaning too far one way or pushing too hard."
+        },
+        "devil": {
+          "picture": "This card shows two people with chains around their necks beneath a horned figure.",
+          "upright": "This card usually means being tied to burdensome habits or attachments.",
+          "reversed": "When reversed, we read it as trying to break free from burdensome habits and attachments."
+        },
+        "tower": {
+          "picture": "This card shows a tower struck by lightning and two people falling on either side.",
+          "upright": "This card usually means making new plans because of an unexpected change.",
+          "reversed": "When reversed, we read it as fixing a problem that has already surfaced or trying to avoid change."
+        },
+        "star": {
+          "picture": "This card shows a person pouring water into a pool and onto the ground beneath a starry sky.",
+          "upright": "This card usually means hope for recovery and calm preparation.",
+          "reversed": "When reversed, we read it as having lower expectations or feeling that a goal is too far away."
+        },
+        "moon": {
+          "picture": "This card shows a dog and a wolf beneath the moon, and a crayfish emerging from the water.",
+          "upright": "This card usually means feeling anxious or confused because information is unclear.",
+          "reversed": "When reversed, we read it as recognizing misunderstandings and checking the facts."
+        },
+        "sun": {
+          "picture": "This card shows a child riding a white horse and holding a red flag beneath a large sun.",
+          "upright": "This card usually means feeling joy and expressing yourself clearly.",
+          "reversed": "When reversed, we read it as not fully recognizing joy or achievements."
+        },
+        "judgement": {
+          "picture": "This card shows an angel blowing a trumpet and people rising from coffins with their arms raised.",
+          "upright": "This card usually means looking back on the past and making a new decision.",
+          "reversed": "When reversed, we read it as blaming past choices or putting off a decision."
+        },
+        "world": {
+          "picture": "This card shows a person holding two wands inside an oval wreath.",
+          "upright": "This card usually means completing a process and recognizing what you've accomplished.",
+          "reversed": "When reversed, we read it as having unfinished work or putting off finishing."
+        }
+      }
+    }
+  },
+  "v2revisit": {
+    "askQuestion": "Did these words come to mind today?",
+    "askYes": "They came to mind",
+    "askSome": "A little",
+    "askNo": "Not today",
+    "askNote": "Just tap once. We won't ask why.",
+    "doneText": "I'll remember that.",
+    "glyphYes": "○",
+    "glyphSome": "△",
+    "glyphNo": "×",
+    "glyphDone": "✓",
+    "weekLabel": "See your answers for the past week, including today, from oldest to newest starting on the left. ○ means they came to mind, △ means a little, and × means not today. A small dot means you didn't answer that day. Read the last sentence you marked ○ during this period again.",
+    "quote": "\"{text}\"",
+    "glyphEmpty": "·",
+    "monthLabel": "Review your answers for the past thirty days, including today. Read two sentences you marked \"They came to mind\" again.",
+    "monthFirst": "This is the first sentence you marked {o} during this period to say it came to mind.",
+    "monthLast": "This is the last sentence you marked {o} during this period to say it came to mind."
+  },
+  "situation": {
+    "bored": "I'm bored",
+    "bond": "Getting closer",
+    "party": "At a get-together",
+    "date": "A blind date",
+    "work": "At work",
+    "boredHint": "Connect with yourself today.",
+    "bondHint": "Check your compatibility with a friend.",
+    "partyHint": "Have fun together.",
+    "dateHint": "For someone you're excited about",
+    "workHint": "Make a thoughtful decision today.",
+    "boredEyebrow": "When you're bored",
+    "boredVerb": "You today",
+    "bondEyebrow": "With friends",
+    "bondVerb": "Who would be a good match?",
+    "dateEyebrow": "When you're excited to meet someone",
+    "dateVerb": "Make the first move",
+    "workEyebrow": "Before a meeting",
+    "workVerb": "Your place today",
+    "partyEyebrow": "All together",
+    "partyVerb": "Open the group compatibility game"
+  },
+  "today": {
+    "title": "Today",
+    "reveal": "See your day",
+    "intro": "Enter your birth date to see today's fortune.",
+    "introWork": "See what to do and what to watch out for at work today.",
+    "action": "Today's action",
+    "lucky": "Today's good luck",
+    "luckyColors": "Lucky colors",
+    "goodTime": "Good times",
+    "luckyNumbers": "Lucky numbers",
+    "luckyMenus": "Lucky foods",
+    "chemistry": "Who you match well with today",
+    "retry": "View again",
+    "more": "More about your day",
+    "moreSub": "Saju · Numerology · Star signs · Tarot",
+    "foldNote": "The five elements of Saju, numerology, star signs, and tarot are general fortunes. We show them only in today's luck reading. They aren't included in work or friendship compatibility results.",
+    "elementBalanceSub": "This is the balance of energies within you today.",
+    "meetEmpty": "Save people to find out who you match best with today.",
+    "directionPlace": "Good directions and places today",
+    "needBirth": "Please enter your birth date.",
+    "empty": "We couldn't prepare today's fortune.",
+    "timeline": "How you'll feel throughout the day",
+    "saju": "The five elements of Saju",
+    "sajuStrong": "Strong energy",
+    "sajuWeak": "Energy worth adding",
+    "biorhythm": "Biorhythms",
+    "starsign": "Today's star sign reading",
+    "zodiac": "Today's Chinese zodiac reading",
+    "tarot": "Today's tarot",
+    "numerology": "Numerology",
+    "workTipTitle": "A few words for today",
+    "workTip": "Finish today's tasks one at a time.",
+    "share": "Share today's results",
+    "shareTitle": "You today",
+    "shareSub": "This is a good match for me today.",
+    "workHeadline": "Decide what to do at work today.",
+    "slot": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening",
+      "night": "Night"
+    },
+    "entryHelp": "Check your information or enter your birthday. When you're done, use the button below to open your fortune.",
+    "workEntryHelp": "Check your information or enter your birthday. If you see topics of interest, you can choose one. You can still see your results with the button below without choosing."
+  },
+  "domain": {
+    "overall": "Overall fortune",
+    "work": "Work",
+    "money": "Money",
+    "love": "Love",
+    "health": "Health"
+  },
+  "element": {
+    "wood": "Wood",
+    "fire": "Fire",
+    "earth": "Earth",
+    "metal": "Metal",
+    "water": "Water"
+  },
+  "biorhythm": {
+    "physical": "Physical",
+    "emotional": "Emotional",
+    "intellectual": "Intellectual"
+  },
+  "sign": {
+    "aries": "Aries",
+    "taurus": "Taurus",
+    "gemini": "Gemini",
+    "cancer": "Cancer",
+    "leo": "Leo",
+    "virgo": "Virgo",
+    "libra": "Libra",
+    "scorpio": "Scorpio",
+    "sagittarius": "Sagittarius",
+    "capricorn": "Capricorn",
+    "aquarius": "Aquarius",
+    "pisces": "Pisces"
+  },
+  "zodiac": {
+    "0": "Rat",
+    "1": "Ox",
+    "2": "Tiger",
+    "3": "Rabbit",
+    "4": "Dragon",
+    "5": "Snake",
+    "6": "Horse",
+    "7": "Goat",
+    "8": "Monkey",
+    "9": "Rooster",
+    "10": "Dog",
+    "11": "Pig"
+  },
+  "tarot": {
+    "upright": "Upright",
+    "reversed": "Reversed"
+  },
+  "couple": {
+    "title": "Explore your compatibility",
+    "titleBond": "Explore your friendship compatibility",
+    "titleDate": "Today's blind date compatibility",
+    "intro": "Explore today's compatibility using both people's birthdays. We'll show you things to keep in mind together and conversation suggestions. Enter the birthdays, then use the button below to open your results.",
+    "introBond": "Explore today's compatibility using your birthday and your friend's. Enter your friend's birthday to see your results together. If you don't know it, invite them through \"Start on my own.\"",
+    "introDate": "Check compatibility using both people's birthdays. If you don't know the other person's birthday, you can see your own results first.",
+    "dateTip": "After checking your compatibility, use it to get today's conversation going naturally.",
+    "dateFirstTitle": "Suggested opening question",
+    "dateFirstLine": "What do you usually do to relax on weekends?",
+    "personA": "First person",
+    "personB": "Second person",
+    "partnerBond": "Friend",
+    "partnerDate": "That person",
+    "bondHeadline": "Who will make you laugh most today?",
+    "reveal": "See compatibility",
+    "again": "Try again",
+    "needBoth": "Please enter both people's birth dates.",
+    "scoreLabel": "Compatibility score",
+    "noLine": "Take your time deciding what to do together today.",
+    "thirdParty": "Check two other people's compatibility",
+    "thirdPartyHint": "Check the compatibility of two people other than yourself.",
+    "softStart": "Start on my own",
+    "halfResult": "I'll see my own compatibility reading first",
+    "locked": "For now, you'll only see what we can read from your information. When the other person enters their birthday, your compatibility together will open.",
+    "inviteHint": "Send this link or code to the other person to complete it together.",
+    "waitingPartner": "Waiting for the other person to join…",
+    "unlocked": "Your compatibility reading is complete!",
+    "unlockedNotice": "The other person has joined. Your results are complete.",
+    "pickSaved": "Choose from saved people",
+    "unlockedHelp": "Now that the other person has joined, read your compatibility and conversation suggestions together."
+  },
+  "curious": {
+    "title": "Explore the other person's fortune",
+    "intro": "Explore their luck today using their birthday. This doesn't tell you their actual mood or current situation.",
+    "privacyNote": "이 조회는 나만 봐요. 상대에겐 아무 알림도 가지 않아요",
+    "needSelf": "We need your birthday to read your relationship with this person. Enter it to continue to the screen where you choose someone.",
+    "selfGateCta": "Enter my birthday",
+    "pickTitle": "Who are you curious about?",
+    "pickSaved": "Choose from saved people",
+    "pickNew": "Enter someone new",
+    "reveal": "See their day",
+    "selfLabel": "Me",
+    "flowHeader": "Explore today's fortune.",
+    "approachHeader": "How to approach them",
+    "resultTitle": "Their day",
+    "headerName": "Explore today's fortune for {name}",
+    "headerSub": "This fortune reading is based on the birthday entered. Use it as a reference when starting a conversation, but ask them directly about their actual situation.",
+    "tempTitle": "This person today",
+    "flowTitle": "How they're doing today",
+    "timingTitle": "A good time to approach them",
+    "toCouple": "See your compatibility with them",
+    "footerNote": "Continue exploring your relationship in your compatibility reading.",
+    "saveNudge": "Save this person to see their fortune every day.",
+    "todayEntry": "How are they doing today?",
+    "peopleEntry": "See how they're doing today"
+  },
+  "summon": {
+    "title": "Your best match",
+    "line": "Your best match is someone born in the year of the {zodiac} with {element} energy.",
+    "tailParty": "Is there someone like that in your group?",
+    "cta": "Find this person",
+    "waitCta": "Invite a friend who isn't here yet",
+    "selfType": "Your compatibility type today",
+    "selfLead": "Your best match is",
+    "selfTail": "{zodiac} · {element} energy"
+  },
+  "relaxes": {
+    "zodiac": "Chinese zodiac compatibility",
+    "element": "Explore your relationship through the five elements.",
+    "saju": "Saju five-element compatibility",
+    "star": "Star sign elements",
+    "tarot": "Relationship tarot"
+  },
+  "scenario": {
+    "drawer": {
+      "title": "Open today's drawer",
+      "help": "Open a drawer that fits your needs today to see what to do and what to watch out for.",
+      "doLabel": "What to do",
+      "avoidLabel": "What to watch out for",
+      "more": "See details",
+      "tabWork": "Office or workplace",
+      "tabSchool": "School",
+      "schoolHelp": "Open a drawer for something on your mind today.",
+      "examTitle": "I have an exam coming up",
+      "classTitle": "I'm concerned about class today",
+      "classLine": "Turn the pages to find a sentence.",
+      "projectTitle": "I have a group project",
+      "projectLine": "Use the ladder game to choose your task.",
+      "schoolmateTitle": "A friend at school is on my mind",
+      "schoolmateLine": "Break open the cookie to reveal a message."
+    },
+    "bored": {
+      "title": "Here's how to spend a day when you're bored"
+    },
+    "work": {
+      "title": "Here's how to handle today's work"
+    },
+    "sec": {
+      "flow": "Explore today's fortune.",
+      "place": "A good place to stop by",
+      "person": "Someone good to meet today",
+      "direction": "A good direction for you",
+      "mindset": "A helpful way to think",
+      "lucky": "Today's lucky picks",
+      "workDo": "Good things to do today",
+      "workAvoid": "Things worth avoiding",
+      "boss": "Predictions about your boss",
+      "coworker": "Coworker compatibility score",
+      "workLuck": "Work luck score",
+      "friendIndex": "Friendship score",
+      "trait": "Personality compatibility",
+      "friendTodo": "Good things to do with a friend today"
+    },
+    "dir": {
+      "east": "East",
+      "west": "West",
+      "south": "South",
+      "north": "North",
+      "center": "Center"
+    },
+    "coworkerAria": "Coworker compatibility score",
+    "workLuckAria": "Work luck score",
+    "boss": {
+      "rel": {
+        "generate": "A day to help each other",
+        "control": "A day with tension",
+        "same": "A day when communication comes easily",
+        "neutral": "An ordinary day"
+      }
+    },
+    "focus": {
+      "present": "I'm giving a presentation or report",
+      "collab": "I'm working with others or having a meeting",
+      "decide": "I'm considering a decision",
+      "focus": "I'm focusing on one task"
+    }
+  },
+  "birth": {
+    "label": "Birth date",
+    "hint": "Example: 1996.04.12",
+    "hintFormat": "YYYY.MM.DD",
+    "nickname": "Name you go by",
+    "nicknameHint": "Nickname (optional)",
+    "invalid": "Please check the birth date.",
+    "future": "You can't enter a date after today.",
+    "underMin": "You can only enter a birth date for someone age {age} or older.",
+    "fillAll": "Enter four digits for the birth year and two each for the month and day. Enter March 21, 1968 as 1968.03.21.",
+    "hourLabel": "Birth time (optional)",
+    "nicknameShort": "Nickname",
+    "yearLabel": "Year",
+    "monthLabel": "Month",
+    "dayLabel": "Day",
+    "yearValue": "{y}",
+    "monthValue": "{m}",
+    "typeLabel": "Type it in",
+    "pickerOpen": "Choose from calendar",
+    "pickerClose": "Collapse",
+    "pickerAria": "Choose a birth date",
+    "pickYearMonthFirst": "Choose the year and month first.",
+    "dayAria": "{m}/{d}/{y}",
+    "weekday": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
+    "lunarDateLabel": "Lunar calendar: {date}",
+    "leapMonthMark": "(Leap month)",
+    "invalidDay": "Month {month} of {year} has only {days} days."
+  },
+  "saju": {
+    "hourPrompt": "If you know your birth time, we'll include it in your Saju reading. Choose the time you know, then save it. If you don't know, you can choose \"I don't know.\"",
+    "fourPillars": "Four-pillar Saju with birth time",
+    "hourUnknown": "I don't know",
+    "hourEdit": "Edit birth time",
+    "detailTitle": "Detailed Saju five-element reading",
+    "dayPillarBasis": "Based on the day pillar",
+    "compareNow": "Now (3 pillars)",
+    "compareWithHour": "With birth time (4 pillars)",
+    "hourOptions": [
+      "Ja (11 p.m.–1 a.m.)",
+      "Chuk (1–3 a.m.)",
+      "In (3–5 a.m.)",
+      "Myo (5–7 a.m.)",
+      "Jin (7–9 a.m.)",
+      "Sa (9–11 a.m.)",
+      "O (11 a.m.–1 p.m.)",
+      "Mi (1–3 p.m.)",
+      "Sin (3–5 p.m.)",
+      "Yu (5–7 p.m.)",
+      "Sul (7–9 p.m.)",
+      "Hae (9–11 p.m.)"
+    ],
+    "hourSettingsCta": "Add birth time in Settings",
+    "hourPromptInstant": "If you know your birth time, we'll include it in your Saju reading. Choose the time you know to save it and update your reading right away. If you don't know, you can choose \"I don't know.\""
+  },
+  "feedback": {
+    "confirm": "OK",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "undo": "Undo",
+    "retry": "Try again",
+    "copied": "Copied.",
+    "saved": "Saved.",
+    "imageDownloaded": "The image is saved. Please attach it to your chat.",
+    "selfNameCleared": "Your name has been cleared. You'll appear as \"{name}\" on screen.",
+    "localDataDeleted": "Your data on this device has been deleted.",
+    "shared": "Shared.",
+    "reconnected": "Your connection is stable again.",
+    "birthFormat": "Please enter the birth date in YYYY.MM.DD format.",
+    "birthFuture": "You can't enter a date after today.",
+    "birthTooYoung": "You must be age 10 or older to use this app.",
+    "nicknameTitle": "Display name",
+    "nicknameSave": "Save"
+  },
+  "numer": {
+    "lifePath": "Life Path number",
+    "personalDay": "Today's Personal Day number",
+    "soulUrge": "Soul Urge number",
+    "expression": "Expression number",
+    "masterBadge": "Master number",
+    "namePrompt": "Enter your name to unlock your Soul Urge and Expression numbers.",
+    "nameLabel": "Name",
+    "nameSkip": "Skip",
+    "nameEdit": "Edit name",
+    "suri": {
+      "title": "Name reading",
+      "namePrompt": "Enter your name to unlock a four-part name numerology reading.",
+      "hint": "We use the stroke count of your name in four categories—Won, Hyeong, I, and Jeong—for an 81-number reading. Take it just for fun."
+    },
+    "grid": {
+      "won": "Won category",
+      "hyeong": "Hyeong category",
+      "i": "I category",
+      "jeong": "Jeong · Overall fortune"
+    }
+  },
+  "band": {
+    "good": "Good",
+    "mid": "Average",
+    "caution": "Take care"
+  },
+  "relation": {
+    "generate": "You encourage each other.",
+    "control": "There's tension between you.",
+    "same": "You both have the same element.",
+    "neutral": "An uncomplicated relationship"
+  },
+  "party": {
+    "title": "Group compatibility game",
+    "host": "Create my own room",
+    "join": "Join with a code",
+    "joining": "Joining the room…",
+    "redirecting": "Going to the join screen…",
+    "intro": "Create a room and invite friends with a code or QR code.",
+    "create": "Create a room",
+    "creating": "Creating your room.",
+    "hostLabel": "Me (host)",
+    "hostBadge": "Host",
+    "hostBirthLabel": "My birth date",
+    "hostBirthHint": "As the host, you also take part in the group compatibility game.",
+    "codeLabel": "Join code",
+    "qrHint": "Invite friends by sharing the link, code, or QR code.",
+    "shareLink": "Share invite link",
+    "linkCopied": "Link copied.",
+    "shareText": "Join the group compatibility game! Open the link to take part.",
+    "haveCode": "Already have a code?",
+    "rosterTitle": "Who's here now",
+    "rosterCount": "{count} people have joined",
+    "waitingMembers": "Waiting for friends to join…",
+    "createFailed": "We couldn't create the room. Please try again in a moment.",
+    "openBoard": "Open the group compatibility game",
+    "roomTitle": "Group room",
+    "inviteTitle": "Invite your friends",
+    "seatWaiting": "Waiting",
+    "sendInvite": "I'll send the invite link",
+    "reopen": "Reopen the board",
+    "needTwo": "You can open the board once at least two people have joined.",
+    "closeFriends": "Close friends mode",
+    "closeFriendsHint": "Turn this on to add playful, spicy cards.",
+    "closeFriendsLocked": "You can't change this after opening the group compatibility game. When a card appears, you can remove it by choosing \"Skip for today.\"",
+    "anonymousMember": "Unnamed friend",
+    "reconvene": "Get together again",
+    "reconveneHeadline": "Let's get together again",
+    "reconveneSub": "Use this link to start your next get-together.",
+    "resumePrompt": "You have a get-together in progress. Want to continue?",
+    "resume": "Continue your get-together",
+    "newRoom": "Create a new get-together",
+    "resumeExpired": "Your previous get-together has expired. Let's start a new one.",
+    "ttlNotice": "The room closes six hours after it's created. Check any results you need before it closes.",
+    "myBirthBadge": "My birthday",
+    "boardTitle": "Group compatibility game",
+    "roomNickname": "Name you go by in this room",
+    "defaultNickname": "Default name",
+    "hostTtlHint": "As the host, you also take part in the group compatibility game. The room disappears in six hours.",
+    "codeInput": "Enter code",
+    "newRoomCta": "Create a new room"
+  },
+  "result": {
+    "pair": {
+      "title": "Compatibility with one person",
+      "score": "Your compatibility together",
+      "elements": "Five-element balance",
+      "zodiac": "Your Chinese zodiac animals",
+      "support": "How you can help each other",
+      "why": "See the basis"
+    },
+    "group": {
+      "best": "Compatibility of the best-matched pair",
+      "scoreContext": "This score compares compatibility between pairs of people in your group.",
+      "ranking": "Compatibility by pair",
+      "seating": "Suggested seats",
+      "together": "Things to do together",
+      "leader": "Leading the get-together",
+      "mood": "Getting everyone talking",
+      "game": "First game",
+      "break": "Break time",
+      "pay": "Handling the bill",
+      "personZodiac": "{zodiac} {name}"
+    },
+    "share": "Share",
+    "catToday": "Today",
+    "catFriend": "Friends",
+    "catWork": "Work",
+    "catParty": "Group",
+    "today": {
+      "wheelTitle": "Five-element balance",
+      "wheelHub": "Balance"
+    },
+    "friend": {
+      "todoTitle": "Good things to do with a friend today",
+      "cta": "Invite {name} to check together",
+      "reportCta": "See your relationship report with {name}"
+    },
+    "work": {
+      "headline": "This is today's highest compatibility score among your saved coworkers.\nSee the results for {name}.",
+      "headlineEmpty": "Decide what to do at work today.",
+      "rankTitle": "Compare compatibility scores for your coworkers.",
+      "rankEmpty": "Save the people you work with to see compatibility scores.",
+      "doLabel": "What to do today",
+      "avoidLabel": "What to watch out for at work",
+      "bossLabel": "Keep this in mind when talking with your boss",
+      "title": "Your day at work",
+      "score": "Today's work score",
+      "time": "Good times to work",
+      "colleague": "How well you can work with coworkers",
+      "why": "How we read this",
+      "whyBody": "The work score is the work category score from today's results. Time-of-day scores and lucky items come from the same results. The coworker score is calculated using your birthday and today's date. We don't show other people's fortunes for today. What to do and what to watch out for vary with the drawer you choose."
+    },
+    "dating": {
+      "headline": "Today is a good day\nto start the conversation.",
+      "scoreCaption": "Today's compatibility score",
+      "reportCta": "See the detailed report"
+    },
+    "school": {
+      "entry": "I'm studying at school",
+      "title": "Your day at school",
+      "score": "Today's study score",
+      "time": "Good times to study",
+      "preparation": "Getting ready to focus",
+      "teacher": "When asking your teacher a question",
+      "whyBody": "The study score is the same work category score shown on the work screen. It isn't calculated specifically for school. The times and lucky items also use the same values as the work screen. The preparation and caution messages come from the focus guidance, and the suggested tasks come from the decision guidance."
+    }
+  },
+  "board": {
+    "title": "Group compatibility game",
+    "topChemi": "Today's top match",
+    "shareAll": "Share all",
+    "viewingCount": "{count} people are viewing together",
+    "empty": "There are no cards to show yet.",
+    "queue": {
+      "head": "Group compatibility game · {count} people",
+      "step": "Step {n} of 3",
+      "act": {
+        "gather": "Gather",
+        "open": "Open cards",
+        "wrap": "Wrap up"
+      },
+      "title": "Open {count} cards one at a time",
+      "hint": "Tap \"Open one\" to reveal the cards in a set order. Read each message together before opening the next card. Treat the results as light conversation starters.",
+      "gate": {
+        "title": "Open these only with close friends",
+        "body": "Decide together whether to include playful cards. To include them, tap the agreement button below. To leave them out, tap \"Skip for today.\"",
+        "skip": "Skip for today",
+        "accept": "We're that close"
+      },
+      "openOne": "Open one",
+      "remaining": "{count} left"
+    },
+    "pick": {
+      "title": "Choose one of the {count} face-down cards",
+      "hint": "The contents won't change based on which card you choose first. Choosing a card doesn't mean you're assigned the task on it.",
+      "turn": "It's {name}'s turn to choose.",
+      "turnAgain": "Everyone has chosen one card. Start again with {name} to choose the remaining cards.",
+      "back": "Face-down card {i}"
+    },
+    "starJoin": {
+      "title": "Connect the stars",
+      "none": "Take turns tapping the star with your name on it. The stars connect in the order you tap them.",
+      "some": "You've connected {n} of {total} stars. The next person can tap their star.",
+      "done": "Your group's constellation is complete. All {total} of you made it together.",
+      "note": "You can choose any order to tap the stars. Compatibility scores and card contents won't change.",
+      "again": "Connect them again"
+    },
+    "recital": {
+      "label": "Group tendencies",
+      "close": "View smaller",
+      "enter": "Read together in large text",
+      "enterName": "Read group tendencies together in large text",
+      "end": "That's all there is to read together.",
+      "back": "Back to the board",
+      "help": "Read your group's tendencies together in large text. This screen shows one tendencies card."
+    },
+    "echo": {
+      "pool": {
+        "1": "Which pairing surprised you most?",
+        "2": "Who was most surprised by this?",
+        "3": "That was a little unexpected, right?"
+      },
+      "hint": "Tap to dismiss"
+    },
+    "event": {
+      "badge": "This group's makeup",
+      "composition": "{n} out of {total} people",
+      "title": {
+        "wood": "Many of you tend to take the lead.",
+        "fire": "Many of you tend to enjoy things together.",
+        "earth": "Many of you tend to look after each other.",
+        "metal": "Many of you tend to organize things.",
+        "water": "Many of you tend to notice others' feelings."
+      },
+      "save": "Save this result",
+      "kept": "Kept.",
+      "keepFull": "You can't keep any more.",
+      "continue": "Continue",
+      "tag": "Event",
+      "rounds": {
+        "1": {
+          "title": "Share a memorable moment",
+          "caption": "Take turns sharing the funniest moment from today. Whoever wants to speak can start. It's fine to pass if nothing comes to mind."
+        },
+        "2": {
+          "title": "Raise your hand if you have the same answer",
+          "caption": "Choose a light question for everyone to answer. Raise your hands with people who gave the same answer. You can also talk about what you have in common."
+        },
+        "3": {
+          "title": "Thank the person next to you",
+          "caption": "Tell the person on your right one thing you're grateful to them for. Go around one person at a time. It's fine to pass if nothing comes to mind right away."
+        }
+      },
+      "help": "Tap the save button below to keep a record.",
+      "continueHelp": "Explore common traits in the group's Saju readings. Tap \"Continue\" to see one activity to do together."
+    },
+    "replay": {
+      "title": "Want to revisit yesterday's get-together?",
+      "meta": "{n} people · Around {hour} last night",
+      "metaCount": "{n} people",
+      "ask": "Want to do this with the same people next time? Save the group to open your next get-together right away.",
+      "later": "Not right now",
+      "save": "Save this group",
+      "entry": "Past get-togethers ›",
+      "listHead": "Past get-togethers",
+      "rowMeta": "{date} · Group compatibility game · {n} people",
+      "emptyStart": "Start a group game",
+      "emptyTitle": "There are no get-togethers to revisit yet.",
+      "emptyHint": "Once you have saved get-together records, you can revisit them here. Create a new get-together or join with a code you received."
+    },
+    "seal": {
+      "title": "One card is still unopened",
+      "caption": "You can end the get-together without opening the last card. To do that, tap \"That's all for today.\" To keep going, tap \"Open one.\"",
+      "done": "That's all for today",
+      "releasedTitle": "Revisit your previous group's tendencies",
+      "releasedOpen": "Revisit your group's tendencies",
+      "lastKicker": "Today's get-together came together",
+      "lastTitle": "thanks to {name}.",
+      "lastCaption": "They connected with the most people today.",
+      "releasedHelp": "You can revisit the saved tendencies from your previous get-together. Tap the button below to see a card made from that saved record."
+    },
+    "emptySlot": {
+      "title": "This card isn't available today",
+      "hint": "We can't show this card for your current group. You can keep going with other cards.",
+      "minTitle": "The {label} card is available with {n} or more people",
+      "minHint": "There are currently {members} people, so you can't open this card. View other cards or invite more friends.",
+      "ruleTitle": "The group tendencies card wasn't shown",
+      "ruleHint": "We don't show it when too few people share a tendency or have different tendencies. We also don't show it when tendency information is missing. Continue with other cards."
+    },
+    "aggregate": {
+      "label": "Group tendencies",
+      "title": "Many people in this group have similar tendencies.",
+      "titleMixed": "This group has a mix of tendencies.",
+      "line": {
+        "wood": "{count} of you tend to take the lead.",
+        "fire": "{count} of you tend to brighten the mood.",
+        "earth": "{count} of you tend to reliably look after others.",
+        "metal": "{count} of you tend to keep things organized.",
+        "water": "{count} of you tend to read people's feelings well."
+      },
+      "count": {
+        "2": "Two",
+        "3": "Three",
+        "4": "Four",
+        "5": "Five",
+        "6": "Six",
+        "7": "Seven",
+        "8": "Eight",
+        "9": "Nine",
+        "10": "Ten"
+      },
+      "help": "We looked at everyone's information together. This doesn't mean you all have the same personality. Talk about which parts each of you relates to."
+    },
+    "ranking": {
+      "title": "Compatibility rankings",
+      "rank": "No. {n}",
+      "empty": "There are no pairs to rank yet."
+    },
+    "noRoom": "There's no active room. Try creating a new one.",
+    "savePeopleTitle": "Save the people who joined",
+    "cardHelp": "This is a card for everyone in this group to view together. It doesn't define anyone's actual personality or relationships. Talk about what fits and what doesn't.",
+    "wrapTitle": "Let's wrap up the get-together",
+    "wrapHelp": "Share what stood out from today's cards. Refer to the rankings or suggested seats on this screen. If you see a share button, you can send the results."
+  },
+  "seat": {
+    "title": "Suggested seating",
+    "hint": "This is based on a round table. The last and first seats are next to each other too.",
+    "caption": "Seating {a} and {b} next to each other livens things up.",
+    "share": "Share seating",
+    "shareHeadline": "Our seats based on compatibility"
+  },
+  "join": {
+    "title": "Join the get-together you're invited to",
+    "intro": "We'll send the birthday and name you enter to the server so you can check compatibility together. If you see a code field, enter the six-digit code you received too.",
+    "codeInput": "Join code",
+    "codeHint": "Enter the six-digit number from the person who created the room.",
+    "ttlGeneral": "The room disappears six hours after it's created.",
+    "submit": "Join",
+    "joined": "You've joined the get-together!",
+    "hostStarts": "{name} will start soon.",
+    "tauntLine": "We're announcing last place too, so get ready!",
+    "peekBoard": "I'll view the group compatibility game while I wait",
+    "waiting": "You've joined the get-together. Once there are at least two people, tap \"Open the group compatibility game.\"",
+    "needCode": "Please enter the join code.",
+    "failed": "We couldn't join the room. Please check the code.",
+    "appBridge": "Go see my compatibility today",
+    "privacyNote": "생년월일은 궁합 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요",
+    "error": {
+      "roomFull": "This room is full. Ask the person who invited you for a link to another room.",
+      "notFound": "We couldn't find the room.",
+      "expired": "The room has expired. Please get a new code.",
+      "invalidBirth": "Please check the birth date.",
+      "network": "Your connection is unstable. Please try again in a moment."
+    },
+    "mode": {
+      "aria": "How to join",
+      "code": "Join with a code",
+      "device": "Join on my device",
+      "codeHint": "Everyone joins on their own device.",
+      "pass": "Pass this device around",
+      "passHint": "We're all in the same place"
+    },
+    "spicy": {
+      "title": "This room uses spicy cards",
+      "body": "You may see cards with playful content in this room. You don't have to read or follow anything that makes you uncomfortable. You can't turn off those cards on this entry screen."
+    },
+    "pass": {
+      "intro": "Take turns entering your birthdays to join the same get-together. When you're done, tap \"Pass to the next person.\"",
+      "localOnly": "The birthday and name you enter are sent to the server. Once you've joined, the previous person's entry fields are cleared.",
+      "ordinal": "(Person {n})",
+      "submit": "Pass to the next person",
+      "done": "Everyone's entered"
+    },
+    "pair": {
+      "title": "Your compatibility reading is complete!",
+      "body": "You've finished entering your information for your compatibility with {name}. You can see the results on the other person's screen.",
+      "note": "If you're together, check the other person's screen. You're done entering your information, so you can close this screen."
+    },
+    "gone": {
+      "body": "This is a room for playing the group compatibility game with friends. It may already be closed. Please ask the sender for a new link."
+    },
+    "nameExample": "Example: Mina",
+    "nameOptional": "Name you go by (optional)",
+    "readyHelp": "You can reopen this group's compatibility cards. Tap \"Open the group compatibility game\" to return to the cards."
+  },
+  "signal": {
+    "action": {
+      "title": "Say this right now",
+      "copy": "Copy",
+      "copyLong": "Copy this sentence",
+      "copied": "Copied.",
+      "copyAria": "Copy this message",
+      "subjectBored": "That person",
+      "subjectWork": "Coworker"
+    },
+    "saju": {
+      "strength": {
+        "dominant": "Strongest",
+        "strong": "Strong",
+        "normal": "Average",
+        "weak": "Weak"
+      }
+    },
+    "lead": {
+      "work": "Here's how to decide today",
+      "bond": "Here's how to have fun today",
+      "date": "Here's how to approach them today",
+      "party": "Here's how to spend time together today",
+      "bored": "Here's how to connect today",
+      "badgeSuffix": "goes first",
+      "poolCaption": "Who starts the conversation changes from day to day."
+    },
+    "bars": {
+      "title": "Five signals at a glance",
+      "aria": "{up} strong signals, {flat} average signals, {down} weak signals",
+      "locked": "{n} analyses left"
+    },
+    "friend": {
+      "bars": "Conversation chemistry signals",
+      "traits": "Personality compatibility"
+    },
+    "bond": {
+      "cta": "See friendship compatibility"
+    },
+    "date": {
+      "cta": "See romantic signals"
+    },
+    "wheel": {
+      "title": "Today's energy balance",
+      "aria": "The strongest energy is {element}.",
+      "status": {
+        "balanced": "The five elements appear evenly in your Saju.",
+        "mixed": "Several elements appear in a mix in your Saju.",
+        "leaning": "One energy is much stronger than the others."
+      },
+      "word": {
+        "balanced": "Stable",
+        "mixed": "Mixed",
+        "leaning": "Uneven"
+      }
+    },
+    "coworker": {
+      "rankTitle": "Today's coworker compatibility",
+      "empty": "Save the people you work with to see today's coworker compatibility rankings."
+    },
+    "seating": {
+      "aria": "This is a round seating chart. Sit next to one another in numerical order."
+    },
+    "moreAxes": "See the basis in detail",
+    "selfChipEdit": "Tap to edit",
+    "dateTemp": {
+      "title": "The mood between you",
+      "level": {
+        "warm": "Warmth",
+        "spark": "Excitement",
+        "easy": "Comfort",
+        "calm": "Calm"
+      }
+    },
+    "dateChemi": {
+      "title": "Five areas of compatibility",
+      "caption": "We looked at five areas: conversation, tastes, energy, values, and personal space.",
+      "axis": {
+        "talk": "Conversation",
+        "taste": "Tastes",
+        "energy": "Energy",
+        "values": "Values",
+        "distance": "Personal space"
+      }
+    },
+    "dateApproach": {
+      "title": "A good moment to make the first move",
+      "sub": "Make the most of this timing today."
+    },
+    "teaser": {
+      "title": "More detailed analysis is waiting",
+      "locked": "{n} more analyses are waiting",
+      "cta": "Open everything in the report"
+    },
+    "zodiacHarmony": {
+      "title": "Chinese zodiac compatibility",
+      "samhap": "Your Chinese zodiac animals form a Three-way Harmony, a well-matched combination.",
+      "yukhap": "Six-way Harmony: You're a pair with a subtle attraction to each other.",
+      "chung": "Clash: Your differences shake things up and help you see things anew.",
+      "hyung": "Friction: Tension can sometimes motivate you in this relationship.",
+      "hae": "Discord: Misunderstandings can arise easily, so talk them through.",
+      "none": "Your Chinese zodiac compatibility is uncomplicated and average."
+    },
+    "ladder": {
+      "title": "How much do you know?",
+      "badge": "Level {n} of 4",
+      "hint": "The more information you add, the more detailed your compatibility reading becomes.",
+      "unlocked": "Unlocked",
+      "locked": "Locked",
+      "l1": "Name · Personality notes",
+      "l2": "Birth year → Chinese zodiac compatibility",
+      "l3": "Month and day → Five areas of compatibility",
+      "l4": "Birth time → Detailed Saju",
+      "addHour": "Adding a birth time makes the Saju reading more precise.",
+      "hourSave": "Save birth time"
+    },
+    "tags": {
+      "title": "Personality notes",
+      "note": "These are saved only on this device. They aren't used to calculate compatibility."
+    },
+    "tag": {
+      "cheerful": "Cheerful",
+      "calm": "Calm",
+      "meticulous": "Thorough",
+      "active": "Lively",
+      "warm": "Warm"
+    },
+    "invite": {
+      "title": "Send a link to complete it",
+      "desc": "It's okay if you don't know their birthday. When they enter it themselves, all five signals will open.",
+      "button": "Create a completion link",
+      "failed": "We couldn't create the link. Please try again in a moment.",
+      "shareLabel": "Share link",
+      "copyFailed": "We couldn't copy it. Please share the code or link on the screen yourself.",
+      "shareTitle": "Complete our compatibility reading",
+      "shareText": "Enter your birthday to open our compatibility reading.",
+      "copied": "Copied",
+      "qrHint": "The other person can open the link or scan the QR code on their device."
+    }
+  },
+  "complete": {
+    "title": "Someone wants to complete their compatibility reading with you",
+    "intro": "The birthday you enter will be sent to the server and added to the information the person who invited you has saved about you. It can be used to calculate your compatibility together.",
+    "submit": "Enter birthday and complete",
+    "successTitle": "It's complete",
+    "successBody": "Your birthday has been added to the information the person who invited you saved about you. You're done, so you can close this screen.",
+    "forbidden": "This link has expired or has already been used.",
+    "failed": "We couldn't complete it. Please try again in a moment."
+  },
+  "share": {
+    "title": "Share card",
+    "cta": "Try it ourselves",
+    "brand": "Yeona",
+    "download": "Save image",
+    "placeholder": "There are no results to share yet. You can share after getting results for two people or in the group compatibility game.",
+    "backHome": "Back to home",
+    "failed": "We couldn't create the image. Please try again in a moment.",
+    "sheet": {
+      "pair": "{a} × {b}",
+      "linkWith": "{link} · {pair}",
+      "cardCta": "Curious about our compatibility?",
+      "cardCtaAction": "See mine too →",
+      "linkPending": "Creating a link…",
+      "copyLink": "Copy link",
+      "saveImage": "Save card image",
+      "privacy": "링크를 열면 '나도 우리 궁합 보기' 화면이 나와요. 자세한 풀이와 생년월일, 상세 점수는 공유하지 않아요. 상대는 화면에 표시된 이름과 점수, 등급만 봐요.",
+      "linkFailed": "We couldn't create the link. Please try again in a moment.",
+      "linkRateLimited": "Please try creating it again in a moment."
+    },
+    "tier": {
+      "0": "An almost perfect match",
+      "1": "A very good match",
+      "2": "An enjoyable relationship",
+      "3": "An average match",
+      "4": "A relationship that needs adjustment",
+      "5": "A relationship prone to clashes",
+      "6": "A relationship to explore slowly"
+    },
+    "resultCta": "Share results"
+  },
+  "landing": {
+    "fromSender": "A friend sent you this card. It contains only display names, a score, and a rating.",
+    "cta": "See our compatibility too",
+    "loading": "Opening the card…",
+    "notFoundTitle": "We couldn't find the card",
+    "notFoundBody": "The link has expired or the address is incorrect. Share links disappear after seven days.",
+    "busyTitle": "Just a moment",
+    "busyBody": "There are too many requests right now. Please open it again in a little while.",
+    "errorTitle": "We couldn't open the card",
+    "errorBody": "Please check your network connection and try again.",
+    "home": "Get started with Yeona"
+  },
+  "report": {
+    "title": "Relationship report",
+    "subtitle": "Get an in-depth reading of how your relationship develops.",
+    "friend": {
+      "title": "Friendship relationship report",
+      "hero": "A friendship report for {name} and me",
+      "subtitle": "Explore whether this could be a lasting friendship and which traits fit well together."
+    },
+    "cta": "Get the report",
+    "price": "Open report {price}",
+    "pending": "Checking your payment…",
+    "paid": "Your report is ready.",
+    "placeholder": "We couldn't display the report. Please reopen this screen in a moment to check.",
+    "locked": "Pay to view the full report.",
+    "error": "We couldn't complete your payment. Please try again in a moment.",
+    "restore": "Restore purchases",
+    "deviceNoticeBinding": "The report is saved on this device. You won't be able to reopen it if you change devices.",
+    "section": {
+      "summary": "Your relationship at a glance",
+      "strengths": "Where you fit well",
+      "frictions": "Where you may clash",
+      "advice": "Today's advice",
+      "hero": "Your relationship in one sentence",
+      "breakdown": "How your score was calculated",
+      "phaseLove": "You as a couple",
+      "phaseFriend": "You as friends",
+      "phaseWork": "You at work",
+      "dialog": "Conversation guidance",
+      "forecastWeek": "This week's forecast",
+      "forecastMonth": "This month's forecast",
+      "hourHabit": "Relationship habits based on birth-hour pillars",
+      "numPair": "Your Life Path numbers",
+      "numPairCaption": "A look at both of you through your Life Path numbers",
+      "forecastWeekReview": "Forecast for the reference date's week",
+      "forecastMonthReview": "Forecast for the reference date's month"
+    },
+    "reasons": {
+      "title": "Five reasons behind this score"
+    },
+    "lens": {
+      "title": "A look at both of you through \"{category}\"",
+      "focusBadge": "What matters most in this relationship",
+      "phase": {
+        "love": "Romance",
+        "friend": "Friendship",
+        "work": "Work"
+      }
+    },
+    "dialog": {
+      "recommend": "Try saying this",
+      "avoid": "Avoid saying this"
+    },
+    "breakdown": {
+      "up": "What raises the score",
+      "flat": "What's average",
+      "down": "What to watch out for"
+    },
+    "elementDir": {
+      "aFeedsB": "You encourage each other.",
+      "bFeedsA": "You encourage each other.",
+      "aControlsB": "You push and pull.",
+      "bControlsA": "You push and pull.",
+      "same": "You have similar tendencies.",
+      "neutral": "Things are calm between you."
+    },
+    "hourHabit": {
+      "badge": "Birth-time detail"
+    },
+    "toc": {
+      "title": "Report contents"
+    },
+    "preview": {
+      "title": "What's in the report",
+      "hint": "Explore your relationship in depth across fifteen areas.",
+      "hourNote": "You've entered a birth time, so detailed birth-hour pillar analysis is included.",
+      "lockedTeaser": "Pay to view the full contents.",
+      "itemPhases": "You in romance, friendship, and work"
+    },
+    "coach": {
+      "eyebrow": "This week's coaching · {target}",
+      "weekLabel": "This week's action",
+      "pairCaption": "Me × {target}",
+      "progressAria": "Relationship score: {score} out of 100",
+      "weekLabelReview": "Action for the reference date's week"
+    },
+    "group": {
+      "overview": "Explore the relationship's traits",
+      "strengths": "Explore the basis for the score",
+      "phases": "Explore compatibility over time",
+      "advice": "Keep this in mind during conversations",
+      "forecast": "Explore the relationship in detail"
+    },
+    "chart": {
+      "breakdownAria": "Summary of contributions across five areas: raises the score {up}, average {flat}, take care {down}",
+      "elementTitle": "How your five elements interact",
+      "elementAria": "Diagram showing the direction of the five-element relationship between A {a} and B {b}",
+      "forecastTitle": "Compatibility scores for the next 7 days",
+      "forecastAria": "Compatibility score curve for the next 7 days: high {hi}, low {lo}"
+    },
+    "elementRel": {
+      "generate": "An encouraging dynamic",
+      "control": "You push and pull.",
+      "same": "You have similar tendencies.",
+      "neutral": "Things are calm between you."
+    },
+    "review": {
+      "title": "My reports",
+      "cta": "View report again",
+      "eyebrow": "Report opened on {date} · {target}"
+    },
+    "archive": {
+      "empty": "You haven't opened any reports yet.",
+      "stale": "We can't recreate this report on this device.",
+      "emptyHint": "Choose someone on the People screen and open a compatibility report to revisit it here. Previous records won't carry over if you change devices.",
+      "notKept": "This report wasn't kept exactly as it appeared when you first opened it. You can reopen a report by choosing the person on the People screen.",
+      "peopleCta": "Go to People"
+    },
+    "version": {
+      "stamp": "Created with · engine {engine} · report pack {report}"
+    },
+    "groupHelp": {
+      "overview": "This summarizes your relationship.",
+      "strengths": "You can explore the factors included in your compatibility score.",
+      "phases": "See your relationship readings for this week and this month.",
+      "advice": "We've gathered advice and phrases to refer to during conversations.",
+      "forecast": "Explore your relationship further from several perspectives.",
+      "phasesReview": "This relationship reading is based on the week and month of the report's reference date."
+    },
+    "groupHelpMore": {
+      "overview": "Explore where you fit well and where you differ. Start with the parts that match your actual experience.",
+      "strengths": "Compare what each item explains. A score alone can't define your actual relationship.",
+      "phases": "Refer to this when thinking about plans together. Check each other's schedules and preferences before making actual plans.",
+      "advice": "Choose one suggestion that fits your current situation. If it doesn't feel natural as written, put it in your own words.",
+      "forecast": "Open the topics you're curious about first. Content that depends on information you don't know may not appear."
+    }
+  },
+  "save": {
+    "person": "Save",
+    "saved": "Saved",
+    "relationLabel": "Relationship",
+    "rowHint": "Save this person to check today's compatibility with them every day."
+  },
+  "personRelation": {
+    "friend": "Friend",
+    "partner": "Romantic partner",
+    "work": "Coworker",
+    "group": "Group"
+  },
+  "people": {
+    "title": "My people",
+    "placeholder": "People you add will appear here.",
+    "anonymous": "No name",
+    "sentenceSubject": "This person",
+    "delete": "Delete",
+    "addLabel": "Add person",
+    "addTitle": "Add person",
+    "addHint": "You can enter just a name. Add a birth date to see compatibility.",
+    "addSave": "Add",
+    "addNeedInput": "Please enter either a name or a birth date.",
+    "editTitle": "Edit saved person",
+    "editDuplicate": "Someone with the same name and birth date is already saved. Please enter a different name or birth date.",
+    "addFirstCta": "Save your first person",
+    "empty": "You haven't saved anyone yet.",
+    "searchPlaceholder": "Search by name",
+    "filterAll": "All",
+    "filterEmpty": "No matching people.",
+    "todayTitle": "Who you match well with today",
+    "todayScore": "Compatibility {score}",
+    "scoreLabel": "Today's compatibility",
+    "scoreName": "Today's compatibility {score}",
+    "todayEmpty": "Enter your birthday and save at least two people to unlock daily compatibility rankings. Only people with birthdays entered are included.",
+    "oneSaved": "You've saved one person.",
+    "addMoreCta": "Save one more person",
+    "todayEmptyWithBirth": "Save at least two people to unlock daily compatibility rankings. Only people with birthdays entered are included."
+  },
+  "personDetail": {
+    "title": "Person card",
+    "notFound": "We couldn't find the saved person.",
+    "back": "Back to People",
+    "openLabel": "See details",
+    "todaySignal": "With this person today",
+    "needBirthForSignal": "Add a birth date to see today's signals.",
+    "lockedMoreSignals": "Add the month and day to unlock all five signals.",
+    "sparkTitle": "Compatibility over the past 7 days",
+    "sparkAria": "Compatibility trend over the past 7 days. High {hi}, low {lo}.",
+    "meetupsTitle": "Get-togethers together",
+    "meetupsEmpty": "You haven't been to a get-together together yet. Meet in the group compatibility game to start adding them here.",
+    "linksTitle": "See more",
+    "coupleLink": "See compatibility with this person",
+    "sparkGrowing": "Today's compatibility is at or above the average for the previous six days.",
+    "sparkResting": "Today's compatibility is below the average for the previous six days. Check again tomorrow.",
+    "deleteConfirm": "Delete \"{name}\"? This can't be undone.",
+    "deleteConfirmYes": "Delete",
+    "zodiacHint": "Knowing the birth year unlocks Chinese zodiac compatibility.",
+    "sparkToday": "Today",
+    "sparkBasis": "Days before you saved this person were also calculated using birthdays.",
+    "todayScore": "{score} points"
+  },
+  "yut": {
+    "name": "Yut",
+    "act": "Throw the yut sticks",
+    "label": "Four yut sticks",
+    "labelResult": "Four yut sticks, {face}",
+    "face": {
+      "do": "Do",
+      "gae": "Gae",
+      "geol": "Geol",
+      "yut": "Yut",
+      "mo": "Mo"
+    },
+    "came": {
+      "do": "You got Do.",
+      "gae": "You got Gae.",
+      "geol": "You got Geol.",
+      "yut": "You got Yut.",
+      "mo": "You got Mo."
+    },
+    "ask": {
+      "saturday": "You can throw the yut sticks every Saturday. Try it before choosing your cards. It's fine to skip.",
+      "seol": "We've prepared yut for the Lunar New Year holiday. Try it before choosing your cards. It's fine to skip.",
+      "chuseok": "We've prepared yut for Chuseok, the Korean harvest holiday. Try it before choosing your cards. It's fine to skip."
+    },
+    "fixedByFortune": "The yut result is set by today's luck, so the sticks land the same way even if you throw again.",
+    "fixedByDate": "The yut result is set by today's date, so the sticks land the same way even if you throw again.",
+    "try": "Try this."
+  },
+  "season": {
+    "name": {
+      "bowl": "Winter solstice red bean porridge",
+      "moon": "Full moon"
+    },
+    "act": {
+      "bowl": "View the red bean porridge",
+      "moon": "View the full moon"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "myInfo": "My information",
+    "groupApp": "App",
+    "groupData": "Data",
+    "groupInfo": "Information",
+    "notSet": "Not set",
+    "rowBirth": "Birthday",
+    "rowName": "Name you go by",
+    "rowHour": "Birth time",
+    "rowGender": "Gender",
+    "genderFemale": "Female",
+    "genderMale": "Male",
+    "selfNameHint": "This is the name we'll use for you on screen. It's saved on this device, and if you leave it blank, you'll appear as \"Me.\" Check the name, then save it.",
+    "selfNameSaved": "Your name is saved.",
+    "language": "Language",
+    "languageImmediate": "Choose the language to use on screen. Your choice takes effect right away, and the screen reloads.",
+    "langKo": "Korean",
+    "langVi": "Tiếng Việt",
+    "country": "Country",
+    "about": "About Yeona",
+    "spicyShow": "Show spicy cards",
+    "spicyShowHint": "Turn this off to hide playful, spicy cards everywhere.",
+    "sound": "Sound and vibration",
+    "soundHint": "Turn this off to see only text and images, without sound or vibration.",
+    "music": "Background music",
+    "musicHint": "Play gentle music while you view the screen. Turning off sound and vibration also turns off the music.",
+    "selfBirth": "My birth date",
+    "selfBirthHint": "This is the birthday used for your daily luck and compatibility readings. Check the date and calendar type, then save. It will apply to newly calculated readings.",
+    "selfHour": "Birth time (optional)",
+    "selfBirthSaved": "Your birth date is saved.",
+    "whereUsed": "Gender is used only in \"My reports.\" Birth time is used for more detailed calculations of today's fortune and reports. It's okay if you don't know either.",
+    "clearAnswers": "Clear chosen answers",
+    "clearAnswersAgain": "Tap once more to clear them.",
+    "clearAnswersDone": "Your chosen answers have been cleared.",
+    "deleteData": "Delete my data",
+    "deleteHint": "All saved people and records will be deleted.",
+    "deleteConfirm": "This deletes your birthday, name, birth time, and gender from this device. It also deletes saved people, get-together records, report records, today's card records, and app settings. We'll also request deletion of your saved people from the server. Deleting here won't delete rooms or reports on the server. This can't be undone.",
+    "deleteConfirmKeep": "This deletes your birthday, name, birth time, and gender from this device. It also deletes saved people, get-together records, report records, today's card records, and app settings. Your card collection will also be deleted. We'll also request deletion of your saved people from the server. Deleting here won't delete rooms or reports on the server. This can't be undone.",
+    "deleteConfirmYes": "Delete all",
+    "exportData": "Export",
+    "move": "Change phones",
+    "exportHint": "Download the data saved on this device as a JSON file. It won't be sent to the server.",
+    "exportDone": "Your data file has been downloaded.",
+    "exportFailed": "We couldn't export your data right now. Please try again in a moment.",
+    "terms": "이용약관",
+    "version": "yeona {version}",
+    "privacy": "개인정보처리방침",
+    "genderHelp": "This information is used to calculate 10-year luck cycles in Saju. If you'd rather not enter it, choose \"I don't know.\" Save if you change your choice."
+  },
+  "legal": {
+    "privacyTitle": "개인정보처리방침",
+    "termsTitle": "이용약관",
+    "updatedAt": "최종 수정일",
+    "unavailable": "지금은 방침 내용을 불러오지 못했어요. 잠시 후 다시 확인해 주세요"
+  },
+  "ageGate": {
+    "title": "Let's check your age",
+    "body": "You must be age {age} or older to use Yeona.",
+    "confirm": "I'm {age} or older",
+    "decline": "Not yet",
+    "blocked": "Come back when you're a little older."
+  },
+  "card": {
+    "bestMatch": "Best match",
+    "villain": "Today's troublemaker",
+    "whoPays": "Who's paying for drinks today?",
+    "seating": "Seating",
+    "mvp": "Today's MVP",
+    "leader": "The one who gets everyone talking",
+    "game": "Today's game",
+    "moodMaker": "The one who brings the fun",
+    "breaker": "Break time",
+    "missionPair": "Today's mission",
+    "missionRole": "In charge of the mission"
+  },
+  "badge": {
+    "zodiac": {
+      "samhap": "Three-way Harmony",
+      "yukhap": "Six-way Harmony",
+      "chung": "Clash",
+      "hyung": "Friction",
+      "hae": "Discord",
+      "none": "No special connection"
+    },
+    "element": {
+      "generate": "Supportive",
+      "same": "Same energy",
+      "control": "Opposing",
+      "neutral": "Neutral"
+    },
+    "engine": {
+      "saju": "Saju",
+      "numerology": "Numerology",
+      "starsign": "Star sign",
+      "element": "Five elements"
+    }
+  },
+  "ad": {
+    "label": "Ad"
+  },
+  "error": {
+    "generic": "There's a temporary problem.",
+    "saveFailed": "We couldn't save this on this device.",
+    "storageBlocked": "We can't save on this device right now. If you close this screen, what you've entered won't be kept.",
+    "notFound": "That screen doesn't exist. Go home?",
+    "roomNotFound": "We couldn't find the room.",
+    "rateLimited": "Requests are coming in too quickly. Please try again in a moment."
+  },
+  "offline": {
+    "partyUnstable": "Your connection is unstable. We're trying to reconnect.",
+    "retry": "Try again"
+  },
+  "identity": {},
+  "discovery": {
+    "context": {
+      "title": "What kind of day are you having?",
+      "hint": "Choose today's situation to include it in your fortune results. It's fine to skip without choosing.",
+      "chip": {
+        "meet": "I'm meeting lots of people",
+        "alone": "I'm spending time alone",
+        "busy": "I have a lot to do"
+      },
+      "prefix": "Today,",
+      "none": "You haven't chosen yet",
+      "change": "Change",
+      "changed": "Your situation has changed. Let's take another look.",
+      "changeHelp": "Choose the option closest to your situation today. If you change it, we'll show your fortune again based on that situation."
+    },
+    "chapter": {
+      "title": "Where are we in our relationship?",
+      "hint": "Choose the stage that best describes your relationship right now. Your compatibility reading changes with the stage you choose. If it's hard to decide, you can continue without choosing.",
+      "first": "Just met",
+      "ease": "Getting comfortable",
+      "curious": "Getting curious about each other",
+      "closer": "Growing closer",
+      "future": "Planning a future together"
+    },
+    "why": {
+      "summary": "Why did I get this result?",
+      "sawLabel": "What we looked at",
+      "readLabel": "How we read it",
+      "onlyLabel": "Why only today",
+      "onlyToday": "Yesterday and today don't have the same conditions.",
+      "closing": "That's why this signal applies only to today."
+    },
+    "tomorrow": {
+      "prefix": "Read this while thinking about what you'll do tomorrow."
+    },
+    "anchor": {
+      "caption": "Keep this sentence in mind today."
+    }
+  },
+  "entry": {
+    "reveal": "See compatibility together",
+    "selfPrefillNote": "We'll use your saved information for the fortune reading. Tap Edit to change it.",
+    "hourTitle": "Birth time",
+    "hourNote": "If you know your birth time, we'll include it in your Saju reading.",
+    "pickSaved": "Choose from saved people",
+    "today": {
+      "title": "Explore today's fortune",
+      "prompt": "Try tapping the cards and tools",
+      "help": "Choose your cards, then tap a tool to see the reading.",
+      "view": "See today's reading",
+      "header": "Today's luck",
+      "card": "Today's card"
+    },
+    "friend": {
+      "tabSelf": "Me and a friend",
+      "tabPair": "Two friends",
+      "selfBadge": "Me",
+      "friendBadge": "Friend",
+      "friendBirth": "Friend's birth date",
+      "soloNote": "Start on your own to see your compatibility reading first, then invite your friend with a link.",
+      "pairTitle": "Check two friends' compatibility",
+      "pairSub": "Enter each friend's birthday instead of your own information to see their compatibility.",
+      "pairBirthA": "Friend A's birth date",
+      "pairBirthB": "Friend B's birth date",
+      "pairReveal": "See two friends' compatibility",
+      "pairNote": "The two friends' birth dates won't be saved.",
+      "aLabel": "A",
+      "bLabel": "B"
+    },
+    "date": {
+      "tag": "Blind date",
+      "title": "Check compatibility with the person you're meeting",
+      "partnerBirth": "Other person's birth date",
+      "soloNote": "You can see your own compatibility reading first and invite the other person with a link."
+    },
+    "work": {
+      "tag": "Meeting",
+      "title": "Explore your work fortune",
+      "focusLabel": "What's on your mind today",
+      "reveal": "See your day at work"
+    },
+    "hourHelp": "If you don't know, it's fine to view your fortune without adding it.",
+    "couple": {
+      "title": "Try tapping the die",
+      "help": "Then choose one card for yourself and one for the other person.",
+      "me": "My card",
+      "them": "Their card",
+      "view": "See your reading together",
+      "friend": "Friend",
+      "lover": "Romantic partner or blind date",
+      "work": "Someone from work"
+    },
+    "group": {
+      "title": "What would you like to see first?",
+      "hint": "Tap the items in the order you'd like to see them.",
+      "bestMatch": "A highly compatible pair",
+      "seating": "Suggested seats",
+      "activities": "Things to do together",
+      "start": "View in your chosen order"
+    }
+  },
+  "ritual": {
+    "cardAria": "Card {n}",
+    "continue": "Continue viewing",
+    "doneSub": "This is the card you chose today.\nYou can draw again starting tomorrow.",
+    "doneTitle": "You've already drawn today",
+    "foldEntry": "Draw a card for today",
+    "foldEntrySub": "Choose the one that draws you in from three cards",
+    "oneCard": "Today's single card",
+    "open": "Open this card",
+    "pairHeadline": "The other person's card is waiting face down",
+    "pairLinkTtl": "The link disappears in six hours.",
+    "pairNoPeek": "No opening it early.",
+    "pairPicked": "{name} · Chosen",
+    "pairResend": "Send again",
+    "pairSub": "When {name} chooses a card, both will open together.",
+    "pairTitle": "Your two cards",
+    "pairWaiting": "{name} · Waiting",
+    "pickSub": "Choose a card with a sentence to keep in mind today. After choosing one, tap \"Open this card.\"",
+    "pickTitle": "Choose a card you're drawn to",
+    "reopen": "View today's card again",
+    "sameBack": "The backs look the same, but each position holds a different card. Once you open one, you'll see that same card for the rest of today.",
+    "skip": "See today without a card",
+    "thisOne": "This one",
+    "today": "Today",
+    "tomorrowAgain": "Draw again starting tomorrow",
+    "tomorrowOpens": "A new card opens tomorrow.",
+    "resultHelp": "Think of one action from today's card that you could apply to your day."
+  },
+  "stage": {
+    "chip": {
+      "meet": "How will things go with people today?",
+      "busy": "Can I move ahead with what I planned now?"
+    },
+    "go": "I'll go with this",
+    "loading": "Reading now.",
+    "skip": "View without choosing",
+    "sub": "Choose between meeting people and things you need to do. Then tap \"I'll go with this.\" If it's hard to choose, tap \"View without choosing.\"",
+    "title": "Choose what you're curious about today"
+  },
+  "v2room": {
+    "inviteQ": "Send the invite link or entry code to the other person.",
+    "locked": "You can see your compatibility together when the other person joins.",
+    "waiting": "The other person hasn't joined yet.",
+    "headChip": "A room to view together with {name}",
+    "joinQ": "Enter your birthday.",
+    "joinSub": "We'll send the birthday and additional information you enter to the server to check compatibility with the person who invited you.",
+    "joinCta": "Enter",
+    "unlocked": "The other person has joined. You can now see your compatibility together.",
+    "resumeQ": "You can continue viewing compatibility in your current room.",
+    "resumeCta": "Continue viewing",
+    "gone": "This room is no longer available. Create a new room from the first screen.",
+    "cantOpen": "We can't check this room's information. Return to the first screen and start again.",
+    "dayChip": "Room opened on {date}",
+    "dayFrameMe": "Your luck on the day the room opened",
+    "dayFrameThem": "Luck for {name} on the day the room opened",
+    "openHint": "We'll send your birthday and the birth time you enter to the server. We'll create a room to view compatibility together. The person you invite enters their own birthday.",
+    "openCta": "Invite someone to view together",
+    "revealWait": "We haven't confirmed that {name} has started the compatibility reading yet. Keep this screen open to view it together. To open your screen first, tap \"View cards first.\"",
+    "revealBoth": "{name} has also started the compatibility reading. When the countdown ends, the cards on your screen will open automatically.",
+    "revealSolo": "View cards first"
+  },
+  "flow": {
+    "birthGateTitle": "We need your birthday",
+    "birthGateBody": "We need your birthday to show this content.",
+    "doorTitle": "Choose what you'd like to see",
+    "doorBody": "You can see your fortune and compatibility between two people. You can also choose to explore group relationships and detailed Saju readings.",
+    "doorToday": "See today's fortune",
+    "doorCouple": "See compatibility between two people",
+    "doorCurious": "See the other person's fortune today",
+    "doorReport": "Read my Saju reading",
+    "doorBoard": "Explore group relationships"
+  },
+  "meetCalendar": {
+    "entry": "Good days for you two to meet this month",
+    "title": "Good days to meet",
+    "help": "Tap a date to see a sentence to keep in mind when you meet.",
+    "month": "{month}/{year}",
+    "date": "{month}/{day}/{year}",
+    "previous": "Previous month",
+    "next": "Next month",
+    "previousSymbol": "‹",
+    "nextSymbol": "›",
+    "top": "Suggested dates this month",
+    "dayLabel": "{date}, compatibility when meeting: {band}",
+    "legend": "Each date shows your compatibility when meeting that day.",
+    "noTop": "There are no particularly recommended days this month.",
+    "band": {
+      "good": "A good day to meet",
+      "mid": "An average day",
+      "caution": "A day to meet with care"
+    },
+    "weekday": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "weekdayShort": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    }
+  },
+  "datePaging": {
+    "navigation": "Choose a reading date",
+    "date": "{month}/{day}",
+    "current": "{date} (today)",
+    "title": "Fortune for {date}",
+    "yesterday": "Yesterday",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "afterTomorrow": "Day after tomorrow",
+    "previous": "‹ {date}",
+    "next": "{date} ›",
+    "do": "Something to try that day",
+    "note": "This reading is for a day other than today. You can choose cards only for today.",
+    "todayWord": "today",
+    "thatDayWord": "that day"
+  },
+  "v2talk": {
+    "title": "Today's luck",
+    "todoTitle": "One thing to try today",
+    "again": "Read again with a different concern",
+    "restart": "Try again from the beginning",
+    "askDone": "I tried it",
+    "askNotYet": "I haven't yet",
+    "yeona": "Yeona",
+    "seeNow": "View now",
+    "toneQuestion": "How would you like me to explain it?",
+    "tone": {
+      "gentle": "Gently",
+      "honest": "Honestly",
+      "short": "Briefly"
+    },
+    "topicQuestion": "What's weighing on you most today?",
+    "topicTap": "Tap one picture.",
+    "topic": {
+      "people": "Meeting people",
+      "work": "Work or studying",
+      "money": "Money matters",
+      "body": "How my body feels",
+      "rest": "Time to rest"
+    },
+    "topicReply": "I'm concerned about {topic}.",
+    "whenQuestion": "What part of the day concerns you most? Tap a time below.",
+    "whenReply": "I'm concerned about the {slot}.",
+    "sizeQuestion": "Tell me how much it's bothering you too. Move the slider to choose, or feel free to skip.",
+    "sizeReply": "It bothers me {size} out of five.",
+    "sizeLow": "A little",
+    "sizeHigh": "A lot",
+    "answerDay": "This explains your day today",
+    "sizeSkipReply": "I'll skip this.",
+    "skipSize": "I'll skip",
+    "continue": "This much",
+    "shuffleQuestion": "Tap the deck to shuffle. You can tap as many times as you like.",
+    "shuffle": "Tap the deck to shuffle",
+    "pickQuestion": "I've laid out seven cards. Choose three you're drawn to, one at a time. Your first card goes in the \"Now\" position, and the second goes in \"What's difficult.\" The third goes in \"Something to try.\"",
+    "openForMe": "Open without choosing by hand",
+    "readQuestion": "Let's look at the cards you chose one at a time.",
+    "showResult": "I'll see the results",
+    "answer": "Here's an answer about the topic you chose",
+    "reason": "Why is that?",
+    "obstacle": "What to watch out for",
+    "sizeTitle": "A few words for how much you're worried",
+    "timeline": "Take a look at the scores by time of day",
+    "why": "Why I showed you this first",
+    "unchanged": "What hasn't changed",
+    "score": "{score} points",
+    "chosen": "Your chosen time",
+    "best": "Highest score",
+    "allDay": "Today as a whole",
+    "loading": "I'm preparing today's explanation.",
+    "unavailable": "We couldn't load the information needed for this conversation. Please try again or tap \"View now.\""
+  },
+  "v2friendtalk": {
+    "title": "Let's talk about your compatibility with your friend.",
+    "seeNow": "I'll view it now.",
+    "skip": "I'll skip.",
+    "ok": "I'll go with this.",
+    "throw": "I'll roll the dice.",
+    "keep": "Choose one thing you'd like to do.",
+    "keepOk": "I'll choose this activity.",
+    "copied": "The sentence is copied.",
+    "toGroup": "Try a group game too.",
+    "talkNow": "I'll talk now.",
+    "legacy": "I'll use the original screen.",
+    "loading": "I'm preparing the conversation.",
+    "unavailable": "We couldn't load the conversation.",
+    "sliderMe": "I talk more.",
+    "sliderEven": "We talk about equally.",
+    "sliderFriend": "My friend talks more.",
+    "diceNote": "Choose one activity you'd like to do from the two dice.",
+    "oncePerDay": "The dice show the same results throughout the same day.",
+    "yes": "That sounds about right.",
+    "no": "No.",
+    "unsure": "I'm not sure.",
+    "result": "Let's explore your compatibility.",
+    "score": "Your score is {score} out of 100.",
+    "talkTitle": "Think about your conversations.",
+    "aToB": "This is how your friend makes you feel.",
+    "bToA": "This is how you make your friend feel.",
+    "match": "Let's see where you fit well.",
+    "kept": "Try this together today.",
+    "messages": "Copy a sentence you'd like to send your friend.",
+    "copyFailed": "We couldn't copy it. Please press and hold the sentence to copy it.",
+    "axisZodiac": "Chinese zodiac animal",
+    "axisElement": "Natural traits",
+    "axisSaju": "Saju",
+    "axisStar": "Star sign",
+    "fitGood": "You fit well",
+    "fitFill": "You complement each other",
+    "fitMid": "Average",
+    "fitAdjust": "You can adjust to each other"
+  },
+  "v2grouptalk": {
+    "title": "Guess who it is as a group.",
+    "entry": "Try the \"Who could it be?\" game.",
+    "back": "I'll go back to the group screen.",
+    "again": "I'll play one more time.",
+    "changeKind": "I'll choose a different question.",
+    "nextGame": "I'll see the next game.",
+    "countStart": "I'll start counting to three.",
+    "pass": "I'll skip this question.",
+    "loading": "We're preparing the game.",
+    "unavailable": "We couldn't load the game. Please tap again."
+  },
+  "push": {
+    "joined": "A friend has joined the room. Tap to check.",
+    "picked": "The other person has chosen a card. Please choose yours too.",
+    "pickedBoth": "The other person has chosen a card. You can now view the results together.",
+    "birthday": "The friend you invited has entered their birthday. Check your results together."
+  },
+  "move": {
+    "fromAge": "I'll transfer from my old phone",
+    "title": "Changing phones?",
+    "intro": "We'll transfer your birthday, name, saved people, past records, and card collection to your new phone. You don't need to sign up.",
+    "which": "Which phone are you using now?",
+    "isOld": "This is my old phone",
+    "isNew": "This is my new phone",
+    "codeTitle": "Enter this code on your new phone",
+    "codeIntro": "Open Yeona on your new phone and tap \"I'll transfer from my old phone\" at the bottom of the first screen.",
+    "minSec": "{m} min {s} sec",
+    "sec": "{s} sec",
+    "leftAfter": " until it expires. It can only be used once.",
+    "again": "I'll create a new code",
+    "warn": "Anyone who knows the code can get your records. Don't share it with anyone else.",
+    "enterTitle": "Enter the code from your old phone",
+    "enterIntro": "On your old phone, go to Settings, then tap \"Change phones\" and \"This is my old phone\" to see an eight-digit code.",
+    "codeLabel": "Transfer code",
+    "codeHint": "Enter all eight digits.",
+    "wrong": "This code is incorrect or has expired. Please create a new code on your old phone.",
+    "take": "I'll transfer my data",
+    "back": "I'll go back",
+    "replaceTitle": "Replace the records on this phone?",
+    "replaceBody": "The birthday and records already on this phone will be deleted and replaced with the records from your old phone. This can't be undone.",
+    "replaceYes": "I'll replace them",
+    "doneTitle": "Everything has been transferred",
+    "doneIntro": "You can now continue on this phone.",
+    "keptTitle": "Your records are still on your old phone",
+    "keptBody": "If you're giving that phone to someone else, tap \"Delete my data\" in Settings.",
+    "deleteConfirm": "This deletes your birthday, name, birth time, and gender from this device. It also deletes saved people, get-together records, report records, today's card records, and app settings. Your card collection will also be deleted. Your saved people will stay on the server so you can keep using them on your new phone. Deleting here won't delete rooms or reports on the server. This can't be undone.",
+    "start": "I'll get started"
+  }
+}

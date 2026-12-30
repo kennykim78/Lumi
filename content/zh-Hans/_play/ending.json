@@ -1,0 +1,350 @@
+{
+  "game": "ending",
+  "buckets": {
+    "label": {
+      "next": 33,
+      "items": [
+        {
+          "n": 1,
+          "key": "pick.title",
+          "text": "一起看契合度"
+        },
+        {
+          "n": 2,
+          "key": "person.title",
+          "text": "{name}的契合度"
+        },
+        {
+          "n": 3,
+          "key": "pair.title",
+          "text": "两人的契合度"
+        },
+        {
+          "n": 4,
+          "key": "secret.title",
+          "text": "独自看契合度"
+        },
+        {
+          "n": 5,
+          "key": "sum.title",
+          "text": "结果一览"
+        },
+        {
+          "n": 6,
+          "key": "people",
+          "text": "{n}人"
+        },
+        {
+          "n": 7,
+          "key": "dots",
+          "text": "共{total}页，第{n}页"
+        },
+        {
+          "n": 8,
+          "key": "whos",
+          "text": "{name}的结果"
+        },
+        {
+          "n": 9,
+          "key": "group.sub",
+          "text": "{name}与这场聚会"
+        },
+        {
+          "n": 10,
+          "key": "neighbour.sub",
+          "text": "坐在旁边的{name}"
+        },
+        {
+          "n": 11,
+          "key": "best.sub",
+          "text": "最合拍的人"
+        },
+        {
+          "n": 12,
+          "key": "fortune.sub",
+          "text": "今日运势一句话"
+        },
+        {
+          "n": 13,
+          "key": "duo.relation.sub",
+          "text": "八字看两人"
+        },
+        {
+          "n": 14,
+          "key": "duo.fortune.sub",
+          "text": "{name}的今日运势一句话"
+        },
+        {
+          "n": 15,
+          "key": "box.saju",
+          "text": "八字看我们之间的关系"
+        },
+        {
+          "n": 16,
+          "key": "box.fortune",
+          "text": "今日运势"
+        },
+        {
+          "n": 17,
+          "key": "fortune.do",
+          "text": "今天适合做的事"
+        },
+        {
+          "n": 18,
+          "key": "lucky.color",
+          "text": "幸运色"
+        },
+        {
+          "n": 19,
+          "key": "lucky.number",
+          "text": "幸运数字"
+        },
+        {
+          "n": 20,
+          "key": "next.card",
+          "text": "看下一页"
+        },
+        {
+          "n": 21,
+          "key": "next.sum",
+          "text": "一览全部结果！"
+        },
+        {
+          "n": 22,
+          "key": "again",
+          "text": "再来一次"
+        },
+        {
+          "n": 23,
+          "key": "birthday.add",
+          "text": "填写生日"
+        },
+        {
+          "n": 24,
+          "key": "birthday.next",
+          "text": "换下一位"
+        },
+        {
+          "n": 25,
+          "key": "pick.head",
+          "text": "先看谁的契合度？"
+        },
+        {
+          "n": 26,
+          "key": "secret.open",
+          "text": "嘘！还有一个只给你看的"
+        },
+        {
+          "n": 27,
+          "key": "secret.sum",
+          "text": "只请{name}长按查看。"
+        },
+        {
+          "n": 28,
+          "key": "birthday.head",
+          "text": "只要填写生日就能马上打开"
+        },
+        {
+          "n": 29,
+          "key": "best.pair",
+          "text": "最合拍的两位"
+        },
+        {
+          "n": 30,
+          "key": "group.all",
+          "text": "我们的聚会"
+        },
+        {
+          "n": 31,
+          "key": "doubt.head",
+          "text": "怀疑最多的{name}"
+        },
+        {
+          "n": 32,
+          "key": "far.head",
+          "text": "插得最远的{name}"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 36,
+      "items": [
+        {
+          "n": 1,
+          "key": "role.mvp",
+          "text": "和谁都能处得很好"
+        },
+        {
+          "n": 2,
+          "key": "role.leader",
+          "text": "属于带头推进聚会的人"
+        },
+        {
+          "n": 3,
+          "key": "role.moodMaker",
+          "text": "属于会炒热气氛的人"
+        },
+        {
+          "n": 4,
+          "key": "role.breaker",
+          "text": "和大家都能融洽相处"
+        },
+        {
+          "n": 5,
+          "key": "role.wood",
+          "text": "属于会先开始新事情的人"
+        },
+        {
+          "n": 6,
+          "key": "role.fire",
+          "text": "属于会开心地先站出来的人"
+        },
+        {
+          "n": 7,
+          "key": "role.earth",
+          "text": "属于在旁边自然帮忙的人"
+        },
+        {
+          "n": 8,
+          "key": "role.metal",
+          "text": "属于细心照顾大家的人"
+        },
+        {
+          "n": 9,
+          "key": "role.water",
+          "text": "属于会细腻留心周围的人"
+        },
+        {
+          "n": 10,
+          "key": "close.generate",
+          "text": "是互相打气的关系"
+        },
+        {
+          "n": 11,
+          "key": "close.same",
+          "text": "彼此相似的地方很多"
+        },
+        {
+          "n": 12,
+          "key": "close.control",
+          "text": "彼此互补不同之处"
+        },
+        {
+          "n": 13,
+          "key": "close.neutral",
+          "text": "越聊越了解彼此"
+        },
+        {
+          "n": 14,
+          "key": "note.generate",
+          "text": "开始新事情的时候特别合适。"
+        },
+        {
+          "n": 15,
+          "key": "note.same",
+          "text": "很容易找到共同话题。"
+        },
+        {
+          "n": 16,
+          "key": "note.control",
+          "text": "多了解彼此的不同之处会很有帮助。"
+        },
+        {
+          "n": 17,
+          "key": "note.neutral",
+          "text": "多听听彼此的想法会更好。"
+        },
+        {
+          "n": 18,
+          "key": "best.toMe",
+          "text": "{name}会助你一臂之力"
+        },
+        {
+          "n": 19,
+          "key": "best.fromMe",
+          "text": "你能给{name}力量"
+        },
+        {
+          "n": 20,
+          "key": "best.same",
+          "text": "和{name}有很多相似之处"
+        },
+        {
+          "n": 21,
+          "key": "best.control",
+          "text": "和{name}会彼此照顾"
+        },
+        {
+          "n": 22,
+          "key": "best.neutral",
+          "text": "和{name}相处起来很轻松"
+        },
+        {
+          "n": 23,
+          "key": "duo.feed",
+          "text": "{from}会给{to}力量"
+        },
+        {
+          "n": 24,
+          "key": "duo.same",
+          "text": "{from}和{to}有很多相似之处"
+        },
+        {
+          "n": 25,
+          "key": "duo.control",
+          "text": "{from}和{to}会彼此照顾"
+        },
+        {
+          "n": 26,
+          "key": "duo.neutral",
+          "text": "{from}和{to}相处起来很轻松"
+        },
+        {
+          "n": 27,
+          "key": "duo.snack",
+          "text": "今天的零食由{name}请客。"
+        },
+        {
+          "n": 28,
+          "key": "duo.share",
+          "text": "今天的零食大家一起开心分享吧。"
+        },
+        {
+          "n": 29,
+          "key": "distance.head",
+          "text": "别和{name}分零食吃"
+        },
+        {
+          "n": 30,
+          "key": "distance.text",
+          "text": "今天稍微保持一点距离会更舒服。"
+        },
+        {
+          "n": 31,
+          "key": "tie.toMe",
+          "text": "是能给你力量的人"
+        },
+        {
+          "n": 32,
+          "key": "tie.fromMe",
+          "text": "是你也想给予力量的人"
+        },
+        {
+          "n": 33,
+          "key": "tie.same",
+          "text": "有很多相似之处"
+        },
+        {
+          "n": 34,
+          "key": "tie.control",
+          "text": "虽然不同，但会互相帮助"
+        },
+        {
+          "n": 35,
+          "key": "tie.neutral",
+          "text": "相处起来很轻松"
+        }
+      ]
+    }
+  }
+}

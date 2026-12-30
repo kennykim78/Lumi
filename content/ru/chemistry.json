@@ -1,0 +1,1250 @@
+[
+  {
+    "id": "c_bestMatch_pos_01",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B} — лидеры по совместимости на этой встрече. Сядьте друг напротив друга и поговорите."
+  },
+  {
+    "id": "c_bestMatch_pos_02",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B} — лидеры по совместимости на этой встрече. Поздоровайтесь друг с другом первыми."
+  },
+  {
+    "id": "c_bestMatch_pos_03",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, расскажите, чем бы вам хотелось заняться вместе. Найдите то, что нравится вам обоим."
+  },
+  {
+    "id": "c_bestMatch_pos_04",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B} — лидеры по совместимости на этой встрече. Попробуйте говорить по очереди."
+  },
+  {
+    "id": "c_bestMatch_pos_05",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, поговорите спокойно. Честно поделитесь тем, чем хочется."
+  },
+  {
+    "id": "c_bestMatch_pos_06",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, спросите у {B}, в чём нужна помощь. Поищите, чем вы можете помочь друг другу."
+  },
+  {
+    "id": "c_bestMatch_pos_07",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, поделитесь тем, что недавно вас порадовало. Выслушайте рассказ другого до конца."
+  },
+  {
+    "id": "c_bestMatch_pos_08",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, спросите у {B}, что сейчас нравится. Найдите, что у вас общего."
+  },
+  {
+    "id": "c_bestMatch_pos_09",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, скажите словами, чего вы хотите. Если интересно мнение другого, спросите прямо."
+  },
+  {
+    "id": "c_seating_pos_01",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, сядьте друг напротив друга. Выберите тему, которую хотите обсудить."
+  },
+  {
+    "id": "c_seating_pos_02",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{B}, сядьте рядом с {A}. Предложите и остальным присоединиться к разговору."
+  },
+  {
+    "id": "c_seating_pos_03",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "Сядьте поближе к {A} и {B}. Предложите им поговорить вместе."
+  },
+  {
+    "id": "c_seating_pos_04",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, сядьте в центре. Первыми поздоровайтесь и с теми, кто сидит по бокам."
+  },
+  {
+    "id": "c_seating_pos_05",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, сядьте рядом. Уделите время разговору друг с другом."
+  },
+  {
+    "id": "c_seating_pos_06",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{B}, сядьте слева от {A}. Сначала проверьте, удобно ли вам обоим на этих местах."
+  },
+  {
+    "id": "c_seating_pos_07",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "Если есть места у окна, пусть там сядут {A} и {B}. Если удобнее в другом месте, можно поменяться."
+  },
+  {
+    "id": "c_seating_pos_08",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, сядьте так, чтобы видеть лица друг друга. Разговаривайте в удобной позе."
+  },
+  {
+    "id": "c_whoPays_pos_01",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, договоритесь вместе, как разделить расходы."
+  },
+  {
+    "id": "c_whoPays_pos_02",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "За счёт сегодня отвечает {A}. Обсудите с {B}, как разделить расходы."
+  },
+  {
+    "id": "c_whoPays_pos_03",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "За счёт сегодня отвечает {A}. {B}, проверьте сумму, которую нужно внести вместе."
+  },
+  {
+    "id": "c_whoPays_pos_04",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "За счёт сегодня отвечает {A}. {B}, проверьте вместе итоговую сумму."
+  },
+  {
+    "id": "c_whoPays_pos_05",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "За счёт сегодня отвечает {A}. Сначала договоритесь с {B} о комфортной сумме."
+  },
+  {
+    "id": "c_whoPays_pos_06",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "За счёт сегодня отвечает {A}. Можно разделить расходы вместе с {B}."
+  },
+  {
+    "id": "c_whoPays_pos_07",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "За счёт сегодня отвечает {A}. Обсудите с {B}, делить ли счёт пополам."
+  },
+  {
+    "id": "c_whoPays_pos_08",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, предложите первыми следующую встречу. {B}, попробуйте забронировать место."
+  },
+  {
+    "id": "c_mvp_pos_01",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Выберите тему для общего разговора."
+  },
+  {
+    "id": "c_mvp_pos_02",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Поздоровайтесь с другими первыми."
+  },
+  {
+    "id": "c_mvp_pos_03",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "У {A} самая высокая сумма баллов совместимости с остальными. Это главный герой нынешней встречи."
+  },
+  {
+    "id": "c_mvp_pos_04",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Предложите всем поговорить вместе."
+  },
+  {
+    "id": "c_mvp_pos_05",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Спросите у остальных, как у них дела."
+  },
+  {
+    "id": "c_mvp_pos_06",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Познакомьте тех, кто видит друг друга впервые."
+  },
+  {
+    "id": "c_mvp_pos_07",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Участвуйте в разговоре настолько, насколько комфортно."
+  },
+  {
+    "id": "c_mvp_pos_08",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, предложите тему для общего разговора."
+  },
+  {
+    "id": "c_game_pos_01",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, начните первую игру. Выберите простую игру, которую знают все."
+  },
+  {
+    "id": "c_game_pos_02",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, если не против, проведите игру. Перед началом объясните правила."
+  },
+  {
+    "id": "c_game_pos_03",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, возьмите на себя проведение игры. Правила согласуйте вместе с участниками."
+  },
+  {
+    "id": "c_game_pos_04",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "Начинать игру выпадает {A}. Спросите у всех, во что они хотят сыграть."
+  },
+  {
+    "id": "c_game_pos_05",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, предложите первую игру. Начните с теми, кто хочет участвовать."
+  },
+  {
+    "id": "c_game_pos_06",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, проведите игру в рулетку. Перед началом проверьте правила вместе со всеми."
+  },
+  {
+    "id": "c_game_pos_07",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, задайте вопрос первыми. Помогите и остальным включиться в разговор."
+  },
+  {
+    "id": "c_game_pos_08",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, выберите игру для всех. Спросите у остальных, хотят ли они участвовать."
+  },
+  {
+    "id": "c_leader_pos_01",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, проведите встречу. Следующее место выберите, выслушав мнение всех."
+  },
+  {
+    "id": "c_leader_pos_02",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, проведите встречу. При переходе сообщите всем, где встречаетесь."
+  },
+  {
+    "id": "c_leader_pos_03",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, проведите встречу. Обсудите вместе, что делать дальше."
+  },
+  {
+    "id": "c_leader_pos_04",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, проведите встречу. Если мнения расходятся, выслушайте всех по очереди."
+  },
+  {
+    "id": "c_leader_pos_05",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, проведите встречу. Сообщите всем, какой порядок выбрали."
+  },
+  {
+    "id": "c_leader_pos_06",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "Когда сложно решить, пусть {A} соберёт мнения. Уточните, всех ли устраивает выбор."
+  },
+  {
+    "id": "c_leader_pos_07",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, проведите встречу. Спросите мнение и у тех, кто ещё не высказался."
+  },
+  {
+    "id": "c_leader_pos_08",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, предложите следующее место. Заодно договоритесь о времени в пути."
+  },
+  {
+    "id": "c_villain_spicy_01",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, попробуйте роль шуточного злодея. Придумайте с {B} смешное злодейское приветствие. Если не хочется, можно пропустить."
+  },
+  {
+    "id": "c_villain_spicy_02",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, попробуйте роль шуточного злодея. Разыграйте с {B} короткую безобидную сценку без поддразниваний. Если не хочется, можно пропустить."
+  },
+  {
+    "id": "c_villain_spicy_03",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, попробуйте роль шуточного злодея. Придумайте с {B} нелепый злодейский план. Если не хочется, можно пропустить."
+  },
+  {
+    "id": "c_villain_spicy_04",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} и {B}, попробуйте роль шуточных злодеев. Разыграйте короткую сценку, только если оба хотите."
+  },
+  {
+    "id": "c_villain_spicy_05",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, попробуйте роль шуточного злодея. Придумайте с {B} смешной злодейский девиз. Если не хочется, можно пропустить."
+  },
+  {
+    "id": "c_villain_spicy_06",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, попробуйте роль шуточного злодея. Обменяйтесь с {B} по одной злодейской реплике. Если не хочется, можно пропустить."
+  },
+  {
+    "id": "c_villain_spicy_07",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, попробуйте роль шуточного злодея. Придумайте с {B} историю о том, как злодей делает доброе дело. Если не хочется, можно пропустить."
+  },
+  {
+    "id": "c_villain_spicy_08",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, попробуйте роль шуточного злодея. Разыграйте с {B} сценку, только если оба согласны."
+  },
+  {
+    "id": "c_moodMaker_pos_01",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, возьмите на себя роль того, кто задаёт настроение. Выберите тему для общего разговора."
+  },
+  {
+    "id": "c_moodMaker_pos_02",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, возьмите на себя роль того, кто задаёт настроение. Спросите у всех, чем хочется заняться вместе."
+  },
+  {
+    "id": "c_moodMaker_pos_03",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, возьмите на себя роль того, кто задаёт настроение. Расскажите что-нибудь смешное из недавнего."
+  },
+  {
+    "id": "c_moodMaker_pos_04",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, заговорите с кем-нибудь первыми."
+  },
+  {
+    "id": "c_moodMaker_pos_05",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, возьмите на себя роль того, кто задаёт настроение. Если разговор затихнет, предложите новую тему."
+  },
+  {
+    "id": "c_breaker_pos_01",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, отвечайте за перерывы. Спросите у всех, не пора ли ненадолго отдохнуть."
+  },
+  {
+    "id": "c_breaker_pos_02",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, отвечайте за перерывы. Уточните, хочет ли кто-нибудь передохнуть."
+  },
+  {
+    "id": "c_breaker_pos_03",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, отвечайте за перерывы. Если занятие затянется, предложите сделать паузу."
+  },
+  {
+    "id": "c_breaker_pos_04",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, отвечайте за перерывы. Спросите, нужна ли кому-нибудь вода или напитки."
+  },
+  {
+    "id": "c_breaker_pos_05",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, отвечайте за перерывы. Спросите перед следующим делом, нужен ли короткий отдых."
+  },
+  {
+    "id": "c_bestMatch_pos_10",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B} — лидеры по совместимости на этой встрече. Начните с того, чтобы спросить друг у друга, как дела."
+  },
+  {
+    "id": "c_bestMatch_pos_11",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, начните разговор первыми. Хорошо, если {B} выслушает до конца."
+  },
+  {
+    "id": "c_seating_pos_09",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, сядьте за один стол. Спросите, о чём каждый хочет поговорить."
+  },
+  {
+    "id": "c_seating_pos_10",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, сядьте рядом. Заговорите и с теми, кто сидит за вашим столом."
+  },
+  {
+    "id": "c_whoPays_pos_09",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, вместе решите, сколько внесёт каждый."
+  },
+  {
+    "id": "c_whoPays_pos_10",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, помогите вместе выбрать способ оплаты. {B}, посмотрите место для следующей встречи."
+  },
+  {
+    "id": "c_mvp_pos_09",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Выслушивайте и других."
+  },
+  {
+    "id": "c_mvp_pos_10",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Предложите время, чтобы все представились."
+  },
+  {
+    "id": "c_game_pos_09",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, предложите первую тему для разговора. Задайте кому-нибудь лёгкий вопрос."
+  },
+  {
+    "id": "c_game_pos_10",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "Если разговор прервётся, пусть {A} задаст новый вопрос. Выберите такой, на который всем легко ответить."
+  },
+  {
+    "id": "c_leader_pos_09",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, спросите о дате следующей встречи. Подберите день, удобный для всех участников."
+  },
+  {
+    "id": "c_moodMaker_pos_06",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, поздоровайтесь с другими первыми. Можно спросить, как у них дела."
+  },
+  {
+    "id": "c_moodMaker_pos_07",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, первыми поздоровайтесь с улыбкой. Помогите остальным чувствовать себя свободнее в разговоре."
+  },
+  {
+    "id": "c_moodMaker_pos_08",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, если разговор затихнет, предложите новую тему. Спросите мнение других."
+  },
+  {
+    "id": "c_breaker_pos_06",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, отвечайте за перерывы. Помогите всем участвовать в удобном темпе."
+  },
+  {
+    "id": "c_breaker_pos_07",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, отвечайте за перерывы. Решите вместе, сделать ли паузу перед продолжением."
+  },
+  {
+    "id": "c_breaker_pos_08",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, отвечайте за перерывы. Помогите тем, кто устал, спокойно сказать об этом."
+  },
+  {
+    "id": "c_missionPair_pos_01",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, расскажите, что вам понравилось друг в друге при первом впечатлении. Хватит и одного пункта."
+  },
+  {
+    "id": "c_missionPair_pos_02",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, поделитесь, за что вы благодарны друг другу. Скажите коротко по одному пункту."
+  },
+  {
+    "id": "c_missionPair_pos_03",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, задайте {B} один вопрос, который вам интересен. {B} может пропустить, если не хочется отвечать."
+  },
+  {
+    "id": "c_missionPair_pos_04",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, придумайте слова для общего тоста. Подойдёт одно короткое приветствие."
+  },
+  {
+    "id": "c_missionPair_spicy_01",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, предложите {B} весёлый тост. Если {B} не против, чокнитесь своими напитками."
+  },
+  {
+    "id": "c_missionPair_spicy_02",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} и {B}, если хотите, поиграйте 3 секунды в гляделки. Кто улыбнётся первым, предложит позу для фото."
+  },
+  {
+    "id": "c_missionPair_spicy_03",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, предложите {B} приятное прозвище. Используйте его, только если {B} оно понравится."
+  },
+  {
+    "id": "c_missionRole_pos_01",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, сделайте общее фото. Сфотографируйтесь с теми, кто хочет попасть в кадр."
+  },
+  {
+    "id": "c_missionRole_pos_02",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, следите за временем встречи. Если разговор затянется, спросите, не сменить ли тему."
+  },
+  {
+    "id": "c_missionRole_pos_03",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, встречайте новичков. Поздоровайтесь первыми и спросите имя."
+  },
+  {
+    "id": "c_missionRole_pos_04",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, ведите заметки встречи. Запишите одну фразу, которую хочется запомнить вместе."
+  },
+  {
+    "id": "c_missionRole_spicy_01",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, предложите следующее блюдо. Если все согласны, остановитесь на нём."
+  },
+  {
+    "id": "c_missionRole_spicy_02",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, попробуйте 30 минут обращаться ко всем на «вы» и очень вежливо. Если не хочется, можно пропустить."
+  },
+  {
+    "id": "c_missionRole_spicy_03",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, предложите лёгкое правило для следующей игры. Принимайте его, только если все участники согласны."
+  },
+  {
+    "id": "c_bestMatch_pos_12",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, расскажите, что интересного недавно случилось. Спросите, что именно показалось весёлым."
+  },
+  {
+    "id": "c_bestMatch_pos_13",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, выберите тему для разговора. Неудобные темы можно спокойно пропустить."
+  },
+  {
+    "id": "c_bestMatch_pos_14",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, поговорите о том, что хочется сказать. Слушайте друг друга до конца."
+  },
+  {
+    "id": "c_bestMatch_pos_15",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, поделитесь мыслями, которые откликаются обоим. Если что-то непонятно, уточните."
+  },
+  {
+    "id": "c_bestMatch_pos_16",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, начните рассказывать первыми. {B}, задавайте вопросы по ходу разговора."
+  },
+  {
+    "id": "c_seating_pos_11",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, сядьте рядом. Выберите одну тему для общего разговора."
+  },
+  {
+    "id": "c_seating_pos_12",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{B}, сядьте напротив {A}. Поздоровайтесь друг с другом первыми."
+  },
+  {
+    "id": "c_seating_pos_13",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, сядьте рядом. Пригласите соседа присоединиться к разговору."
+  },
+  {
+    "id": "c_seating_pos_14",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "Освободите место для {B} рядом с {A}. Предложите и новичку сесть с вами."
+  },
+  {
+    "id": "c_seating_pos_15",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, сядьте рядом с одной стороны. Выслушивайте и остальных по очереди."
+  },
+  {
+    "id": "c_seating_pos_16",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, сядьте рядом. Спросите, что хочется обсудить вместе."
+  },
+  {
+    "id": "c_whoPays_pos_11",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, решите, возьмёте ли на себя первую оплату. {B}, решите, возьмёте ли следующие закуски."
+  },
+  {
+    "id": "c_whoPays_pos_12",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, обсудите, как разделить расходы. Если сумма обременительна, скажите об этом спокойно."
+  },
+  {
+    "id": "c_whoPays_pos_13",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, решите, оплатите ли еду. {B}, решите, оплатите ли кофе."
+  },
+  {
+    "id": "c_whoPays_pos_14",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, обсудите вместе способ оплаты. {B}, предложите место для следующей встречи."
+  },
+  {
+    "id": "c_whoPays_pos_15",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "За счёт сегодня отвечает {A}. Сначала определите с {B}, сколько внесёт каждый."
+  },
+  {
+    "id": "c_whoPays_pos_16",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, решите, возьмёте ли на себя оплату. {B}, решите, займётесь ли бронью на следующий раз."
+  },
+  {
+    "id": "c_mvp_pos_11",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Выберите одну историю для всех."
+  },
+  {
+    "id": "c_mvp_pos_12",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Расскажите недавний весёлый случай."
+  },
+  {
+    "id": "c_mvp_pos_13",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Спросите мнение и у остальных."
+  },
+  {
+    "id": "c_mvp_pos_14",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, поздоровайтесь с теми, с кем ещё не говорили. Найдите время представиться друг другу."
+  },
+  {
+    "id": "c_mvp_pos_15",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Спокойно поделитесь тем, что хочется сказать."
+  },
+  {
+    "id": "c_mvp_pos_16",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} — главный герой встречи с самой высокой суммой баллов совместимости. Спросите у всех, чем бы хотелось заняться вместе."
+  },
+  {
+    "id": "c_game_pos_11",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, начните первую игру. Сначала объясните правила."
+  },
+  {
+    "id": "c_game_pos_12",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, предложите весёлое действие для игры. Утвердите его, если все участники согласны."
+  },
+  {
+    "id": "c_game_pos_13",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, предложите тему для разговора. Спросите, что думают остальные."
+  },
+  {
+    "id": "c_game_pos_14",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "Если разговор затихнет, пусть {A} предложит новую тему. Можно спросить, что недавно порадовало."
+  },
+  {
+    "id": "c_game_pos_15",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, задайте простой вопрос первыми. Выслушайте ответы остальных до конца."
+  },
+  {
+    "id": "c_game_pos_16",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, выберите тему для начала. Спросите, есть ли у кого-нибудь что сказать."
+  },
+  {
+    "id": "c_leader_pos_10",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, предложите следующее место. Уточните, хотят ли туда пойти и остальные."
+  },
+  {
+    "id": "c_leader_pos_11",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "Когда сложно выбрать, пусть {A} обобщит варианты. Выслушайте всех и выберите вместе."
+  },
+  {
+    "id": "c_leader_pos_12",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, проведите встречу. Сообщите всем, что будет дальше."
+  },
+  {
+    "id": "c_leader_pos_13",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, спросите о дате следующей встречи. Поищите день, когда все смогут прийти."
+  },
+  {
+    "id": "c_leader_pos_14",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, подведите итог высказанным мнениям. Спросите, не забыли ли чьё-то мнение."
+  },
+  {
+    "id": "c_leader_pos_15",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, проведите встречу. Выслушивайте разные мнения по очереди."
+  },
+  {
+    "id": "c_leader_pos_16",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, если нужно что-то решить, спросите других. Обобщите то, что услышали."
+  },
+  {
+    "id": "c_moodMaker_pos_09",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, возьмите на себя роль того, кто задаёт настроение. Предложите игру, в которой смогут участвовать все."
+  },
+  {
+    "id": "c_moodMaker_pos_10",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, возьмите на себя роль того, кто задаёт настроение. Заговорите с другими первыми."
+  },
+  {
+    "id": "c_moodMaker_pos_11",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, предложите тему для общего разговора."
+  },
+  {
+    "id": "c_moodMaker_pos_12",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, возьмите на себя роль того, кто задаёт настроение. Если разговор затихнет, предложите простую игру."
+  },
+  {
+    "id": "c_moodMaker_pos_13",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, спросите мнение и у тех, кто говорит мало. Если не хотят отвечать, просто подождите."
+  },
+  {
+    "id": "c_moodMaker_pos_14",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, задайте простой вопрос первыми. Выслушивайте остальных до конца."
+  },
+  {
+    "id": "c_moodMaker_pos_15",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, поздоровайтесь с другими с улыбкой. Спросите, о чём они хотят поговорить."
+  },
+  {
+    "id": "c_moodMaker_pos_16",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, если разговор затихнет, поднимите новую тему."
+  },
+  {
+    "id": "c_breaker_pos_09",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, отвечайте за перерывы. Спросите, продолжать ли или сделать паузу."
+  },
+  {
+    "id": "c_breaker_pos_10",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, отвечайте за перерывы. Спросите всех, не попить ли воды и не отдохнуть ли немного."
+  },
+  {
+    "id": "c_breaker_pos_11",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, отвечайте за перерывы. Время отдыха определите, выслушав всех."
+  },
+  {
+    "id": "c_breaker_pos_12",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, спросите, не хочет ли кто-нибудь ненадолго отдохнуть."
+  },
+  {
+    "id": "c_breaker_pos_13",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, если разговор затянется, спросите, не сделать ли паузу."
+  },
+  {
+    "id": "c_breaker_pos_14",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, отвечайте за перерывы. Спросите, нужно ли спешить к следующему делу."
+  },
+  {
+    "id": "c_breaker_pos_15",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, отвечайте за перерывы. Выслушайте и тех, кто хочет отдохнуть."
+  },
+  {
+    "id": "c_breaker_pos_16",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, отвечайте за перерывы. Если встреча затянется, предложите короткий отдых."
+  },
+  {
+    "id": "c_missionPair_pos_05",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, выберите по смайлику под сегодняшнее настроение. Расскажите, почему выбрали именно его."
+  },
+  {
+    "id": "c_missionPair_pos_06",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, расскажите один общий случай. Выберите такой, которым оба не против поделиться."
+  },
+  {
+    "id": "c_missionPair_pos_07",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, назовите одну хорошую черту {B}. Расскажите подробнее, что именно понравилось."
+  },
+  {
+    "id": "c_missionPair_pos_08",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, придумайте фразу, которую можно крикнуть на встрече вместе. Пусть это будет одно короткое предложение."
+  },
+  {
+    "id": "c_missionPair_pos_09",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} и {B}, назовите, чем хотите заняться вместе в следующий раз. Говорите по очереди по одному варианту."
+  },
+  {
+    "id": "c_missionPair_pos_10",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, скажите, что нового вы узнали друг о друге сегодня. Хватит и одного пункта."
+  },
+  {
+    "id": "c_missionPair_pos_11",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, спросите у {B}, что сейчас приносит больше всего радости. Слушайте столько, сколько захочет рассказать."
+  },
+  {
+    "id": "c_missionPair_pos_12",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, вспомните, что понравилось при первой встрече. Поделитесь и тем, что нравится сейчас."
+  },
+  {
+    "id": "c_missionPair_pos_13",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, выберите дело для следующей встречи. Найдите то, что хочется обоим."
+  },
+  {
+    "id": "c_missionPair_pos_14",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, расскажите об одном случае, за который вы благодарны {B}. Уточните, какая помощь запомнилась."
+  },
+  {
+    "id": "c_missionPair_pos_15",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, выберите слово, описывающее сильную сторону другого. Объясните, почему выбрали его."
+  },
+  {
+    "id": "c_missionPair_pos_16",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} и {B}, угадайте, какой момент дня другому понравился больше всего. Проверьте ответы друг у друга."
+  },
+  {
+    "id": "c_missionRole_pos_05",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, предложите слова для тоста. Подойдёт и короткое приветствие к встрече."
+  },
+  {
+    "id": "c_missionRole_pos_06",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, сделайте фото встречи. Перед съёмкой уточните, не против ли попасть в кадр."
+  },
+  {
+    "id": "c_missionRole_pos_07",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, предложите игру для всех. Если разговор затихнет, выберите что-то простое."
+  },
+  {
+    "id": "c_missionRole_pos_08",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, выберите песню для всех. Спросите у остальных, что они хотят послушать."
+  },
+  {
+    "id": "c_missionRole_pos_09",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, проведите встречу. Расскажите всем, что будете делать дальше."
+  },
+  {
+    "id": "c_missionRole_pos_10",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, заговорите первыми с тем, кто ещё не участвовал в беседе. Скажите, что можно просто слушать."
+  },
+  {
+    "id": "c_missionRole_pos_11",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, следите за временем встречи. Если одна тема затянется, спросите, не сменить ли её."
+  },
+  {
+    "id": "c_missionRole_pos_12",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, ведите заметки встречи. Запишите одну фразу, которую хочется запомнить вместе."
+  },
+  {
+    "id": "c_missionRole_pos_13",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, познакомьте тех, кто видит друг друга впервые. Дайте каждому время назвать своё имя."
+  },
+  {
+    "id": "c_missionRole_pos_14",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, берите на себя роль задающего вопросы. Если разговор затихнет, предложите новую тему."
+  },
+  {
+    "id": "c_missionRole_pos_15",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, подведите итоги встречи. Перед расставанием спросите, встретитесь ли вы снова."
+  },
+  {
+    "id": "c_missionRole_pos_16",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, подсказывайте очередь для выступления. Помогайте говорить по одному."
+  }
+]

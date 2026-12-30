@@ -1,0 +1,2732 @@
+[
+  {
+    "id": "f_overall_good_general_01",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Your work luck is favorable, and what you've planned works out on time. Start with one task you've been putting off."
+  },
+  {
+    "id": "f_overall_good_general_02",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Your money luck and relationships are both good, and opportunities come through people. Set a date today for a meeting you've agreed to have."
+  },
+  {
+    "id": "f_overall_good_general_03",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Your luck with paperwork is good, and a postponed decision gets settled smoothly. Make the choice you've been hesitating over by the end of today."
+  },
+  {
+    "id": "f_overall_good_general_04",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "You'll grow closer again to someone you haven't been in touch with much. Reach out first and ask how they're doing."
+  },
+  {
+    "id": "f_overall_mid_general_01",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's a calm day without ups and downs. Keep your pace without pushing yourself."
+  },
+  {
+    "id": "f_overall_mid_general_02",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's an ordinary, quiet day. Find a little satisfaction in familiar tasks."
+  },
+  {
+    "id": "f_overall_mid_general_03",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "The day passes quietly. You'll accomplish what you need without rushing."
+  },
+  {
+    "id": "f_overall_mid_general_04",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's a stable day without major changes. Focusing on just one thing is enough."
+  },
+  {
+    "id": "f_overall_caution_general_01",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Things can easily go wrong if you rush today. Take it a little slower."
+  },
+  {
+    "id": "f_overall_caution_general_02",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Things may go differently than expected. Leave a little extra room in your plans."
+  },
+  {
+    "id": "f_overall_caution_general_03",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "It's easy to feel mentally busy today. Focus on just one priority."
+  },
+  {
+    "id": "f_overall_caution_general_04",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Small mistakes stand out today. Check important things one more time."
+  },
+  {
+    "id": "f_work_good_general_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Your assigned work goes smoothly. It's a good time to make a decision you've been putting off."
+  },
+  {
+    "id": "f_work_good_general_02",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "It's a good day for concentration. Start with the difficult work."
+  },
+  {
+    "id": "f_work_good_general_03",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Help from others fits together well. Move forward today with work that needs collaboration."
+  },
+  {
+    "id": "f_work_good_general_04",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Your efforts are being recognized. It's fine to share your accomplishments calmly."
+  },
+  {
+    "id": "f_work_mid_general_01",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Focusing on finishing things rather than making big changes helps you end the day with things in order."
+  },
+  {
+    "id": "f_work_mid_general_02",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Work goes along without much trouble. Sort out the things you've started, one at a time."
+  },
+  {
+    "id": "f_work_mid_general_03",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Accuracy matters more than speed today. Take care with the details instead of rushing."
+  },
+  {
+    "id": "f_work_mid_general_04",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's a day of steady, quiet progress. There's enjoyment in seeing small completions add up."
+  },
+  {
+    "id": "f_work_caution_general_01",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Hold off on conclusions during morning meetings. Things go more smoothly in the afternoon."
+  },
+  {
+    "id": "f_work_caution_general_02",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Communication can easily go wrong today. Confirm important points once more in writing."
+  },
+  {
+    "id": "f_work_caution_general_03",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "An overloaded schedule brings trouble. Take a little off your list today."
+  },
+  {
+    "id": "f_work_caution_general_04",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Small mistakes may stand out. Review your work once more before the deadline."
+  },
+  {
+    "id": "f_money_good_general_01",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "A small opportunity comes your way. Handle any outstanding payments or reimbursements today."
+  },
+  {
+    "id": "f_money_good_general_02",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Your finances feel less burdensome. Start organizing what you've been putting off."
+  },
+  {
+    "id": "f_money_good_general_03",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "An unexpected gain may come your way. Set aside about half of what you receive."
+  },
+  {
+    "id": "f_money_good_general_04",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Money is moving favorably. Don't hold back on necessary spending."
+  },
+  {
+    "id": "f_money_mid_general_01",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Your income and spending are balanced. Leave major decisions until tomorrow."
+  },
+  {
+    "id": "f_money_mid_general_02",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's an ordinary day for spending. Take a look at small expenses that add up."
+  },
+  {
+    "id": "f_money_mid_general_03",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's a day without major changes. A quick look at your budget puts you at ease."
+  },
+  {
+    "id": "f_money_mid_general_04",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Saving time is more valuable than saving money today. Set your priorities."
+  },
+  {
+    "id": "f_money_caution_general_01",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Watch out for impulse purchases. Leave items in your cart for a day before deciding."
+  },
+  {
+    "id": "f_money_caution_general_02",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Small expenses can easily add up today. Check your automatic payments."
+  },
+  {
+    "id": "f_money_caution_general_03",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "It's best to postpone decisions about major spending. Just observe today."
+  },
+  {
+    "id": "f_money_caution_general_04",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Money conversations can easily become emotional. Divide up the bill calmly."
+  },
+  {
+    "id": "f_love_good_general_01",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Conversation goes well today. Reaching out first gets things going in a good direction."
+  },
+  {
+    "id": "f_love_good_general_02",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "You open up gently today. One honest remark stays with you."
+  },
+  {
+    "id": "f_love_good_general_03",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Your connection grows warmer. Don't hold back small expressions of care."
+  },
+  {
+    "id": "f_love_good_general_04",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Being together feels comfortable today. Arrange that long-postponed meeting today."
+  },
+  {
+    "id": "f_love_mid_general_01",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "There's a quiet sense of stability today. A small act of consideration stays with you."
+  },
+  {
+    "id": "f_love_mid_general_02",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's a comfortable day without anything unusual happening. Say hello to someone familiar."
+  },
+  {
+    "id": "f_love_mid_general_03",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Your relationships go along smoothly. Lowering your expectations a little makes things more comfortable."
+  },
+  {
+    "id": "f_love_mid_general_04",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Affection is shared quietly today. Simply being there is enough."
+  },
+  {
+    "id": "f_love_caution_general_01",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Check the tone of your words once more. Clear up misunderstandings briefly and move on."
+  },
+  {
+    "id": "f_love_caution_general_02",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Small remarks can easily hurt your feelings today. Pause before replying."
+  },
+  {
+    "id": "f_love_caution_general_03",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Expectations can easily go unmet. Try being the listener today."
+  },
+  {
+    "id": "f_love_caution_general_04",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Emotions may take the lead today. Leave important conversations until tomorrow."
+  },
+  {
+    "id": "f_health_good_general_01",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Your body feels light. Take an easy walk to feel even better."
+  },
+  {
+    "id": "f_health_good_general_02",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "It's an energetic day. It's a good time to restart the exercise you've been putting off."
+  },
+  {
+    "id": "f_health_good_general_03",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "You continue to feel clear and well. Follow the pace your body wants."
+  },
+  {
+    "id": "f_health_good_general_04",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "You have good energy today. Some fresh air makes the day feel even more refreshing."
+  },
+  {
+    "id": "f_health_mid_general_01",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "You're feeling reasonably well. Water and rest are enough."
+  },
+  {
+    "id": "f_health_mid_general_02",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "You're neither particularly unwell nor especially energetic today. Keep your meals regular."
+  },
+  {
+    "id": "f_health_mid_general_03",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Your physical condition is steady. Move gently without overdoing it."
+  },
+  {
+    "id": "f_health_mid_general_04",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "You're feeling calm and well today. It's good to rest your eyes and relax your shoulders often."
+  },
+  {
+    "id": "f_health_caution_general_01",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Tiredness can build up easily today. It's better to rest early."
+  },
+  {
+    "id": "f_health_caution_general_02",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Your body sends signals first. Reduce an overly demanding schedule today."
+  },
+  {
+    "id": "f_health_caution_general_03",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Tension can linger in your body today. Make time for warm water and stretching."
+  },
+  {
+    "id": "f_health_caution_general_04",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "You're more prone to minor illnesses today. Make sure to wash your hands and get plenty of sleep."
+  },
+  {
+    "id": "f_work_good_office_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "office",
+    "text": "Reporting and collaboration work well together. It's fine to push ahead with the proposal you've been working on."
+  },
+  {
+    "id": "f_work_caution_office_01",
+    "domain": "work",
+    "band": "caution",
+    "persona": "office",
+    "text": "Review email replies once more before sending them. Small mistakes may stand out."
+  },
+  {
+    "id": "f_work_good_student_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "student",
+    "text": "It's a good day for concentration. Tackle a difficult study section first."
+  },
+  {
+    "id": "f_overall_good_general_05",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Your luck with helpful people is favorable, making this a good time to receive support. Tell one person about something you've been struggling with alone."
+  },
+  {
+    "id": "f_overall_good_general_06",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Your overall fortune is average, and things settle into place without rushing. Handle things one at a time today."
+  },
+  {
+    "id": "f_overall_mid_general_05",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's an ordinary day, but its peacefulness is something to appreciate today."
+  },
+  {
+    "id": "f_overall_mid_general_06",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Things go along without major ups and downs. Give care and attention to one small routine."
+  },
+  {
+    "id": "f_overall_caution_general_05",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "It's better to slow down a little today. Leave difficult decisions until tomorrow."
+  },
+  {
+    "id": "f_overall_caution_general_06",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Things are a little out of sync today. The more hurried you feel, the more you should pause, breathe, and slow down."
+  },
+  {
+    "id": "f_work_good_general_05",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Everything you take on comes to a satisfying conclusion. Start with work that needs concentration."
+  },
+  {
+    "id": "f_work_good_general_06",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "You work well with your coworkers today. Shared work produces results."
+  },
+  {
+    "id": "f_work_mid_general_05",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "The day goes along without much trouble. Sort out the things you've started, one at a time."
+  },
+  {
+    "id": "f_work_mid_general_06",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Even without noticeable progress, your steady efforts add up today."
+  },
+  {
+    "id": "f_work_caution_general_05",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "A rushed judgment may lead to a mistake. Check once more before acting."
+  },
+  {
+    "id": "f_work_caution_general_06",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Focus on finishing things today rather than starting something new."
+  },
+  {
+    "id": "f_money_good_general_05",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "A small, unexpected gain may come your way. Don't hesitate when an opportunity arrives."
+  },
+  {
+    "id": "f_money_good_general_06",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Your spending finds a balance today. Feel good about spending where it's needed."
+  },
+  {
+    "id": "f_money_mid_general_05",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Money comes in and goes out without much fuss today. It's a good time for a quick look at your budget."
+  },
+  {
+    "id": "f_money_mid_general_06",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "There are no major changes. It's a good day for organizing you've put off or reviewing subscriptions."
+  },
+  {
+    "id": "f_money_caution_general_05",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Watch out for impulse spending. You can take another look tomorrow at what you bought today."
+  },
+  {
+    "id": "f_money_caution_general_06",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Talk about money after your emotions settle. Avoid making rushed commitments."
+  },
+  {
+    "id": "f_love_good_general_05",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Feelings come naturally between you today. Reaching out first will make things even warmer."
+  },
+  {
+    "id": "f_love_good_general_06",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "A small gesture brings warmth to a relationship. Try saying out loud what you appreciate."
+  },
+  {
+    "id": "f_love_mid_general_05",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Your relationship is moving along quietly. Listen more to the other person today."
+  },
+  {
+    "id": "f_love_mid_general_06",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Today, simply being together is enough, even without a special event."
+  },
+  {
+    "id": "f_love_caution_general_05",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Small remarks may feel bigger today. Try making your words a little gentler."
+  },
+  {
+    "id": "f_love_caution_general_06",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Hurt feelings can easily build up. Ask a simple question instead of assuming, then move on."
+  },
+  {
+    "id": "f_health_good_general_05",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Your body feels light today. Enjoy that walk or stretch you've been putting off."
+  },
+  {
+    "id": "f_health_good_general_06",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "You'll keep feeling well. Add some energy to your day with an activity you enjoy."
+  },
+  {
+    "id": "f_health_mid_general_05",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Today won't be too demanding. Take care of the basics, like drinking water and sitting up straight."
+  },
+  {
+    "id": "f_health_mid_general_06",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "The day will pass without any major problems. Regular meals will help you keep feeling well today."
+  },
+  {
+    "id": "f_health_caution_general_05",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Fatigue can easily build up today. Cut back on demanding plans and rest early."
+  },
+  {
+    "id": "f_health_caution_general_06",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Listen to the signals your body sends. Make recovery your priority today."
+  },
+  {
+    "id": "f_overall_good_general_07",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Luck is with your studies, and new things are easy to learn. Finish a registration or application you've been putting off today.",
+    "observe": "This reading encourages you to try something new. Start by considering something that takes little time or money.",
+    "advise": "If there's something you want to learn, check the enrollment requirements and cost. Decide whether to sign up once you're ready."
+  },
+  {
+    "id": "f_overall_good_general_08",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Your work luck is good, and your preparations are producing results. Share a summary of those results with the people who need it.",
+    "observe": "This advice encourages you to put your preparations into practice. Look at both what you need to finish and what you need to start.",
+    "advise": "If you've finished something, let the person waiting for it know. Explain separately what's done and what remains."
+  },
+  {
+    "id": "f_overall_good_general_09",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "You'll have some extra time today. Use it for something you enjoy.",
+    "observe": "Today's reading invites you to take an interest in something you've wanted to do. Choose something that still lets you keep your commitments.",
+    "advise": "Set aside a little time for something you enjoy. Choose a time that won't interfere with other plans."
+  },
+  {
+    "id": "f_overall_good_general_10",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Your luck with people is improving, and a stalled conversation is opening up again. Bring up a proposal you've been putting off today.",
+    "observe": "Read this as encouragement to start with something small. If someone else is involved, consider their schedule too.",
+    "advise": "If you have a proposal, write down what it involves and how much time it needs. First ask the other person whether they can review it."
+  },
+  {
+    "id": "f_overall_good_general_11",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Several pieces of news arrive today, and your luck with people improves too. Reach out first to someone you're grateful to.",
+    "observe": "This reading encourages you to find something you can act on. Think about what's possible now rather than making a grand plan.",
+    "advise": "Send a short message to someone you're grateful to. Tell them specifically what you appreciated."
+  },
+  {
+    "id": "f_overall_good_general_12",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Your health luck is good, and your body feels light and your focus is sharp. Start one challenge you've been putting off today.",
+    "observe": "The reading is fairly favorable for choosing something new to try. Consider the time and supplies based on your actual circumstances.",
+    "advise": "Choose one small part of something you want to try. Check the supplies and time you need before starting."
+  },
+  {
+    "id": "f_overall_mid_general_07",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Today is as calm as a still lake. Put some care into one familiar task.",
+    "observe": "Your overall luck isn't especially good or bad. Think about what needs attention in your everyday life.",
+    "advise": "If you're doing a familiar task, follow the order you've set. Check afterward for anything you missed."
+  },
+  {
+    "id": "f_overall_mid_general_08",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Today will stay steady, without ups and downs. Let go of excessive expectations and focus on the present.",
+    "observe": "Today's reading invites you to calmly review your usual tasks. Base any major change of plans on your actual circumstances.",
+    "advise": "Decide how much you can do right now. If time is short, start with what's essential."
+  },
+  {
+    "id": "f_overall_mid_general_09",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "The day will pass uneventfully at its own pace. Finish it on a fresh note by tidying up one small thing.",
+    "observe": "This advice encourages you to spend the day checking on what you're already doing. Decide how far to go based on the time left.",
+    "advise": "If something needs organizing, start with things you use often. Put them where they're easy to find again."
+  },
+  {
+    "id": "f_overall_mid_general_10",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Today has a quiet rhythm. Make some time to relax with a song you enjoy.",
+    "observe": "This result doesn't particularly call for rushing or stopping. Spend the day in a way that suits your schedule and how you feel physically.",
+    "advise": "Listen to music you enjoy during a short break. If you have more to do, decide when you'll start again."
+  },
+  {
+    "id": "f_overall_mid_general_11",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "The day will move along gently. Send that brief check-in you've been putting off.",
+    "observe": "Read this as an invitation to reflect on your everyday life. Think about rest as well as your tasks.",
+    "advise": "Send a short message to someone you've been wondering about. If their reply is late, wait without rushing them."
+  },
+  {
+    "id": "f_overall_mid_general_12",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "An ordinary day feels especially comfortable today. Take a small break just for yourself.",
+    "observe": "It's fine to take care of your usual routine without making big plans. Start by thinking about what you can do today.",
+    "advise": "Add a short break to your schedule. You could sit comfortably or take a walk nearby."
+  },
+  {
+    "id": "f_overall_caution_general_07",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Things can easily fall out of step today. Slow down and check each step as you go.",
+    "observe": "Your overall luck suggests some care is needed. Check today's plans for anything that may be too demanding.",
+    "advise": "Before starting, check the steps and supplies you need. Proceed one thing at a time, starting with what's ready."
+  },
+  {
+    "id": "f_overall_caution_general_08",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Your thoughts can get ahead of your actions and lead to mistakes today. Sleep on a decision instead of rushing it.",
+    "observe": "This reading encourages you to check the conditions before rushing ahead. Consider both the deadline and the preparation still needed.",
+    "advise": "If a decision isn't urgent, make time to review it. If there's a deadline, decide what to check before then."
+  },
+  {
+    "id": "f_overall_caution_general_09",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Small mistakes can creep in today. Check important tasks once more before starting.",
+    "observe": "This advice encourages you to check your preparations, especially for important tasks. Low luck doesn't mean mistakes are inevitable.",
+    "advise": "If you have an important appointment, double-check the date and place. Write down what you need to bring in advance too."
+  },
+  {
+    "id": "f_overall_caution_general_10",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Things feel a little unsettled, both inside and around you. Reduce what you're working on and focus on just one thing.",
+    "observe": "Read this as advice not to take on several things at once. First consider how much you can do right now.",
+    "advise": "If you're doing many things at once, choose one to finish first. Write down separately when you'll do the rest."
+  },
+  {
+    "id": "f_overall_caution_general_11",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Expectations and reality can easily differ a little today. Expect less and take care of what's in front of you first.",
+    "observe": "Look at the actual conditions before focusing on the result you hoped for. Use this reading's call for care as a chance to check things.",
+    "advise": "Choose today's tasks starting with the nearest deadlines. Make a separate list of things to add if time allows."
+  },
+  {
+    "id": "f_overall_caution_general_12",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Impatience can easily creep up today. Take a breath and set your priorities slowly.",
+    "observe": "If you're feeling rushed, first think about tasks with approaching deadlines. You don't need to avoid necessary work just because your luck is low.",
+    "advise": "Write down your tasks and put them in order of their deadlines. Start with the one you need to handle first."
+  },
+  {
+    "id": "f_work_good_general_07",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Ideas come easily today. Write them down as soon as they come to you."
+  },
+  {
+    "id": "f_work_good_general_08",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Today favors tasks that need a firm decision. Settle a choice you've been putting off."
+  },
+  {
+    "id": "f_work_good_general_09",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "It's a good time to start something new. Take the first step on a plan you've only been thinking about."
+  },
+  {
+    "id": "f_work_good_general_10",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Your words and writing are persuasive today. Try scheduling a proposal or presentation for today."
+  },
+  {
+    "id": "f_work_good_general_11",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "What you've learned works well in practice today. Start with an area you feel confident in."
+  },
+  {
+    "id": "f_work_good_general_12",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Something that was stuck will unexpectedly move forward. Revisit a difficult problem you've set aside."
+  },
+  {
+    "id": "f_work_mid_general_07",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Today will move along steadily, with no need to rush. Calmly organize the materials you've let pile up."
+  },
+  {
+    "id": "f_work_mid_general_08",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "You're making progress today, even if it doesn't show. Take satisfaction in finishing one small thing."
+  },
+  {
+    "id": "f_work_mid_general_09",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Familiar work feels easy to handle. Try doing repetitive tasks together in one batch."
+  },
+  {
+    "id": "f_work_mid_general_10",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Today suits strengthening your work more than making major changes. Improve the quality of what you've been doing."
+  },
+  {
+    "id": "f_work_mid_general_11",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's a quiet, uneventful workday. Check things off your list one at a time."
+  },
+  {
+    "id": "f_work_mid_general_12",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's a good day to keep your pace. Focus on what needs doing now rather than taking on too much."
+  },
+  {
+    "id": "f_work_caution_general_07",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Discussions can easily get crossed today. Put the conclusions in writing and share them."
+  },
+  {
+    "id": "f_work_caution_general_08",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "It's easy to overlook numbers and deadlines today. Check important dates twice."
+  },
+  {
+    "id": "f_work_caution_general_09",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Taking on too much can easily complicate things. Remove one task from today's list."
+  },
+  {
+    "id": "f_work_caution_general_10",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Speaking too soon can leave you with a lot to sort out today. Pause before answering."
+  },
+  {
+    "id": "f_work_caution_general_11",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "It's too early to introduce a new project today. Finish what's already in progress first."
+  },
+  {
+    "id": "f_work_caution_general_12",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Your attention can easily scatter today. Break big tasks into shorter parts."
+  },
+  {
+    "id": "f_money_good_general_07",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Money that was held up is starting to come through. Follow up today on anything you're owed."
+  },
+  {
+    "id": "f_money_good_general_08",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Careful spending pays off today. Comparing your options before choosing will leave you more satisfied."
+  },
+  {
+    "id": "f_money_good_general_09",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "You'll have a little more spending money today. Keep half and enjoy spending the rest."
+  },
+  {
+    "id": "f_money_good_general_10",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Your saving efforts are showing today. Encourage yourself with one small reward."
+  },
+  {
+    "id": "f_money_good_general_11",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "You'll gain something from an unexpected source. Stay calm and take care of it without getting carried away."
+  },
+  {
+    "id": "f_money_good_general_12",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Money moves smoothly today. Handle that outstanding payment or transfer now."
+  },
+  {
+    "id": "f_money_mid_general_07",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Money coming in and going out is balanced today. Put off major decisions for a few days."
+  },
+  {
+    "id": "f_money_mid_general_08",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Your finances are staying steady today. Take a quick look for any money slipping away."
+  },
+  {
+    "id": "f_money_mid_general_09",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Your spending is steady today. It's a good time to look through your subscriptions."
+  },
+  {
+    "id": "f_money_mid_general_10",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's a good day to look over the numbers. Take a little time to organize this month's budget."
+  },
+  {
+    "id": "f_money_mid_general_11",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "There won't be big financial ups and downs today. Gather your small expenses and review them together."
+  },
+  {
+    "id": "f_money_mid_general_12",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's an uneventful day. If you have no urgent expenses, leave your account alone for a while."
+  },
+  {
+    "id": "f_money_caution_general_07",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Unplanned spending can easily tempt you today. Wait a day before deciding on something you planned to buy."
+  },
+  {
+    "id": "f_money_caution_general_08",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Small expenses can easily drain your money. Review your automatic payments."
+  },
+  {
+    "id": "f_money_caution_general_09",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "The more tempting an offer is, the more reason to pause. Put off major decisions for a few days."
+  },
+  {
+    "id": "f_money_caution_general_10",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Careless calculations will cost you today. Check your receipts once more."
+  },
+  {
+    "id": "f_money_caution_general_11",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Put off discussions about lending or borrowing. It's better to hold off on spending today."
+  },
+  {
+    "id": "f_money_caution_general_12",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Your emotions will influence your spending today. Be especially careful about buying based on your mood."
+  },
+  {
+    "id": "f_love_good_general_07",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "You'll feel a renewed appreciation for someone close to you. Say out loud what you're grateful for today."
+  },
+  {
+    "id": "f_love_good_general_08",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "You'll be warmly welcomed if you reach out first today. Send that message you've been hesitating over now."
+  },
+  {
+    "id": "f_love_good_general_09",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "It's a good day to share a laugh. Bring some warmth to your relationship with a light joke."
+  },
+  {
+    "id": "f_love_good_general_10",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Your sincerity comes through clearly. Speak honestly about what you've been keeping to yourself."
+  },
+  {
+    "id": "f_love_good_general_11",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Today brings an opening for a new connection. Approach a meeting with an open mind."
+  },
+  {
+    "id": "f_love_good_general_12",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Warmth returns to a long-standing relationship today. Say something that brings back a shared memory."
+  },
+  {
+    "id": "f_love_mid_general_07",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Today feels comfortable even with few words. Quietly being there is enough."
+  },
+  {
+    "id": "f_love_mid_general_08",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Familiarity feels comforting today. Remember to check in as you usually do."
+  },
+  {
+    "id": "f_love_mid_general_09",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Your relationship is quiet, with no major events. Lowering your expectations a little will help you feel lighter."
+  },
+  {
+    "id": "f_love_mid_general_10",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "It's a good day to respect each other's pace. Give each other time of your own."
+  },
+  {
+    "id": "f_love_mid_general_11",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Your feelings will develop at an unhurried pace today. Sharing the little things in your day is enough."
+  },
+  {
+    "id": "f_love_mid_general_12",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Your relationship is calm today, like gentle ripples. A brief, casual check-in is plenty."
+  },
+  {
+    "id": "f_love_caution_general_07",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "A single remark can easily feel bigger today. Take another moment to make your wording gentler."
+  },
+  {
+    "id": "f_love_caution_general_08",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Misunderstandings can easily develop. Ask a simple question instead of assuming, then move on."
+  },
+  {
+    "id": "f_love_caution_general_09",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "It's easy to blurt out private feelings today. Leave serious conversations until tomorrow."
+  },
+  {
+    "id": "f_love_caution_general_10",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Small hurt feelings can easily grow today. Try being the listener today."
+  },
+  {
+    "id": "f_love_caution_general_11",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "A reaction you didn't expect can easily upset you. Hold off on judging for a while."
+  },
+  {
+    "id": "f_love_caution_general_12",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Sensitivity can easily show in your tone today. Pause before you answer."
+  },
+  {
+    "id": "f_health_good_general_07",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "You'll wake up feeling refreshed today. Start your day with some morning sunlight."
+  },
+  {
+    "id": "f_health_good_general_08",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Your energy is steady today. Enjoy moving your body with an exercise you like."
+  },
+  {
+    "id": "f_health_good_general_09",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Both your mind and body feel light today. It's a good time to return to an activity you've put off."
+  },
+  {
+    "id": "f_health_good_general_10",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Your ability to recover is good right now. Sleep well and eat well to feel better."
+  },
+  {
+    "id": "f_health_good_general_11",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "You can breathe deeply and freely today. Get some fresh air and take an easy walk."
+  },
+  {
+    "id": "f_health_good_general_12",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Your body's rhythm is working well today. Feel free to follow what your body wants."
+  },
+  {
+    "id": "f_health_mid_general_07",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "You're feeling reasonably well. Getting water and rest when you need them is enough."
+  },
+  {
+    "id": "f_health_mid_general_08",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Your physical condition is staying steady. Rest your eyes and loosen your shoulders often."
+  },
+  {
+    "id": "f_health_mid_general_09",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Today will feel comfortable if you don't overdo it. Ease your body with some gentle stretching."
+  },
+  {
+    "id": "f_health_mid_general_10",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Your physical condition is average today. Keep your routine steady with regular meals."
+  },
+  {
+    "id": "f_health_mid_general_11",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "You're neither overly energetic nor sluggish today. Refresh your mood with a short walk."
+  },
+  {
+    "id": "f_health_mid_general_12",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Your body is getting you through the day steadily. Cut back on caffeine and drink plenty of water."
+  },
+  {
+    "id": "f_health_caution_general_07",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Tiredness builds up easily today. Cut back on demanding plans and rest early."
+  },
+  {
+    "id": "f_health_caution_general_08",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "You can easily feel run-down today. Make recovery your priority today."
+  },
+  {
+    "id": "f_health_caution_general_09",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Stiffness can easily linger in your body today. Make time for warm water and stretching."
+  },
+  {
+    "id": "f_health_caution_general_10",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Minor illnesses can easily come on today. Wash your hands and get plenty of sleep."
+  },
+  {
+    "id": "f_health_caution_general_11",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Your energy can easily run low right now. Don't skip meals, and eat on time."
+  },
+  {
+    "id": "f_health_caution_general_12",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Your shoulders and neck can easily tighten up today. Get up often and gently loosen them."
+  },
+  {
+    "id": "f_overall_good_general_13",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Your overall luck improves from the morning, and things are likely to go well. Start with the smallest task.",
+    "observe": "Your overall luck is fairly good. Choose something you'd like to try that's possible today.",
+    "advise": "Check what's urgent, then choose something you can finish quickly. Decide what to do next after you finish.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_good_general_14",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Things go better when you ease up. Try leaving one plan you've been holding on to as it is.",
+    "observe": "This advice encourages a small experiment if you have room for it. Leave enough time for what you've already committed to.",
+    "advise": "If you already have a plan, start with the part that's ready. Look at how it goes and write down what to change.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_good_general_15",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Conversation opens up more in a brief meeting than in a large group. Start with a quick hello.",
+    "observe": "Read this as encouragement to make the first move instead of waiting. Decide whether to begin based on your own situation.",
+    "advise": "Say hello first to someone you'd like to talk to. Ask whether they have time to talk now too.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_overall_good_general_16",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "You'll leave a good first impression today. Start a conversation with someone you've been curious about.",
+    "observe": "When making a choice, consider your own interest in trying it too. Even a good luck reading can't tell you what someone else wants.",
+    "advise": "If you're curious about something, ask someone involved. Ask one specific question at a time.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_good_general_17",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "An offer you'd usually hesitate over feels easier today. Try choosing your answer by the end of today.",
+    "observe": "Before deciding, compare what you want with what's possible. Even a good reading doesn't mean you need to accept terms that don't suit you.",
+    "advise": "If you have a decision to make, gather the information you need first. Also check when your answer is due.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_good_general_18",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Your stalled overall luck is turning around, and something that felt difficult is changing direction. Reopen a note you set aside last week.",
+    "observe": "This reading encourages a small attempt at something you've been interested in. Look at any circumstances that have changed too.",
+    "advise": "If you have an old note, find what's useful now. Choose one preparation you can make today.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_good_general_19",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "The better part of today is toward evening rather than during the day. Try moving an important call to the evening.",
+    "observe": "Use this fairly good luck reading as a reason to try something. Decide when to start based on your actual schedule.",
+    "advise": "If you need to call someone, ask what time suits them. Write down what you want to say before calling.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_good_general_20",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Fifteen minutes in the morning set the pace for your whole day. Choose just one thing to do as soon as you wake up.",
+    "observe": "This reading encourages you to include a small experiment in your day. Choose something that won't interfere with your existing schedule.",
+    "advise": "Before you start working, choose one thing to finish first. Write down what counts as finished too.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_mid_general_13",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Do you feel somewhere between good and bad today? Your day is in a fairly balanced phase. Put one major decision off until tomorrow.",
+    "observe": "This overall luck reading doesn't lean strongly either way. Check the actual conditions first when making an important choice.",
+    "advise": "If a major decision is coming up, check the deadline and the information you need. If important information is missing, find it before deciding.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_mid_general_14",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Sometimes an uneventful day is the most reassuring. Today's rhythm is staying steady. Pick just one organizing task you've put off.",
+    "observe": "This advice encourages you to review your usual tasks rather than add new plans. Look back at anything you've already started too.",
+    "advise": "Choose one note or set of materials you haven't organized. Give it a name and a place so it's easy to find again.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_mid_general_15",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Today feels easier with a looser plan. The day favors some free time over a packed schedule. Leave one slot open this afternoon.",
+    "observe": "Read this as advice to review your schedule as usual. Decide what to remove or add based on the time left.",
+    "advise": "If your schedule is packed, look for something you can adjust. If a change is needed, tell the people involved first.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_overall_mid_general_16",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "This is a time to maintain your pace rather than speed up. Your personal day number indicates an even balance. Keep doing things the way you did yesterday.",
+    "observe": "This reading encourages you to calmly continue your familiar routine. If something feels uncomfortable, change it as much as needed.",
+    "advise": "Check whether your usual method fits the current task too. If there are no problems, try sticking with it.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_mid_general_17",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "A small sign you'd normally overlook catches your attention today. Your senses are in a slightly more sensitive phase. Write down just one thing that's on your mind.",
+    "observe": "If something worries you, check what's actually happening. A luck reading alone doesn't mean there's a problem.",
+    "advise": "If something worries you, write down what needs checking. Start with what you can verify yourself.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_mid_general_18",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "If you've felt stuck lately, you may realize today that you're already halfway there. Recent progress has been building gradually. Compare yourself now with a month ago.",
+    "observe": "Reflect on your recent routine as you consider what to do today. It's fine to start by taking care of small things.",
+    "advise": "If you have a record from a month ago, compare it with how things are now. Write down one change and one thing to continue.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_mid_general_19",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "What stays with you today may be ten minutes spent traveling, rather than a major event. Today gives extra weight to the time in between. Choose one piece of music for those ten minutes.",
+    "observe": "Use even short periods of time in a way that suits your circumstances. You don't have to push yourself to finish something.",
+    "advise": "While waiting briefly, look at your surroundings. It's fine to rest without doing anything in particular.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_mid_general_20",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "The atmosphere after lunch sets the mood for today. Your energy settles in during the second half of the day. Start the first thirty minutes of the afternoon gently.",
+    "observe": "This advice encourages you to review your next plans in your usual order. Consider both your tasks and time to rest.",
+    "advise": "If you have another task coming up, gather the materials you need. Put the urgent parts first and get started.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_caution_general_13",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Are you having trouble getting your words out today? The day is going through a slightly difficult phase. Let one urgent reply wait for just an hour.",
+    "observe": "Read this as advice to look for things that need care. Don't settle on assumptions about things you don't yet know.",
+    "advise": "Even if a message is urgent, read it before sending. If someone is waiting for your answer, tell them when you'll reply.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_caution_general_14",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Sometimes stopping is how you move forward. Today, your direction is less steady than your pace. Leave one new undertaking until tomorrow.",
+    "observe": "This advice encourages you to assess the current situation before adding something new. Consider the time needed for your existing responsibilities too.",
+    "advise": "Check whether you're ready to start something new. If anything is missing, set a date to address it.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_caution_general_15",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Surprisingly, small decisions will tire you out more than big tasks today. Your attention is divided among many little judgments. Let the person next to you choose something like lunch.",
+    "observe": "Consider whether anything is too much to handle alone. If the burden is heavy, reduce the scope or find a way to share it.",
+    "advise": "Discuss decisions that are difficult to make alone with the people involved. Start by explaining which conditions matter most to you.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_overall_caution_general_16",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "This is a good time to narrow things down rather than expand. Your personal day number points toward getting organized. Finish just one thing you've started before you get up.",
+    "observe": "Read this as advice to review what you've started. Check what needs handling rather than rushing to finish.",
+    "advise": "Choose a part of your ongoing work that you can finish. Record what's done and what remains separately.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_caution_general_17",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "A remark you'd usually laugh off stays with you a little longer today. You're feeling less warm emotionally than usual. Move a serious conversation to tomorrow.",
+    "observe": "This advice encourages you to review anything uncertain. Don't decide what others mean based only on guesses either.",
+    "advise": "Agree on a time to discuss a sensitive subject first. Explain the facts and your own opinions separately.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_caution_general_18",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "If things have been hard lately, you may notice that they started turning around yesterday. You're nearing the end of a low phase. Keep just one thing you need to get through today.",
+    "observe": "If things have been difficult lately, start by looking at today's burden. Think about what you can change now.",
+    "advise": "If something feels burdensome, see whether you can reduce or share it. When asking for help, explain what's needed and how much time it will take.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_caution_general_19",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Unexpectedly, today's difficult moment comes around sunset rather than in the morning. Your energy runs lower later in the day. Finish important tasks in the morning.",
+    "observe": "This reading encourages you to spend time preparing. The luck result alone doesn't mean a problem will occur at a particular time.",
+    "advise": "Schedule enough time for important tasks. Before starting, check that you have the materials you need.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_caution_general_20",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "The fifteen minutes before you leave work are today's turning point. It's easy to lose focus while wrapping up today. Finish just one thing and put off the rest.",
+    "observe": "This advice encourages you to check for omissions when wrapping up. If there's work left, consider its deadlines too.",
+    "advise": "Choose one task you can finish and complete it. Check the deadlines for the rest and schedule your next steps.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_good_general_13",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Did the other person nod before you even started speaking? Your thinking is in sync today. Bring up one proposal you've been putting off.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_good_general_14",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Sometimes timing gets things finished more than preparation does. Decisions come quickly today. Pass along your draft as it is, even if it isn't perfect.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_good_general_15",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Surprisingly, today's biggest result comes from work you've left waiting, rather than something new. The day favors overdue tasks first. Open the item at the bottom of your list.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_work_good_general_16",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Right now, asking is faster than figuring things out alone. Your personal day number points toward connection. Bring up just one sticking point with the person next to you.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_good_general_17",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "A meeting that would usually run long ends quickly today. Your judgment is clear. Start your first sentence with the conclusion.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_good_general_18",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "If you haven't seen results lately, everything that's built up may become visible at once today. Recent progress is moving into a phase of results. Summarize last month's records on one page.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_good_general_19",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Today's key moment may be the first thirty minutes after you arrive at work, rather than the afternoon. Good energy is concentrated early. Try doing the hardest task first thing in the morning.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_good_general_20",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "The three minutes before a report shape your day. Decisiveness is especially prominent today. Write down just three points in the order you'll say them.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_mid_general_13",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Is your workload staying the same, neither growing nor shrinking? Work is in a steady phase. Follow one task through instead of starting something new.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_mid_general_14",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Sometimes quiet organizing makes next week much easier. Today's rhythm is calm and steady. Organize just one file you've left messy.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_mid_general_15",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Mistakes can actually come more easily on a day that isn't busy. Your focus is in a more relaxed phase. Read it once more before sending.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_work_mid_general_16",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "This isn't a time to compete on speed. Your personal day number favors balance. Reduce today's goals from three to one.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_mid_general_17",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "A sentence you'd usually pass over reads differently today. Your judgment is a little more reserved. Ask about an unclear sentence before moving on.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_mid_general_18",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "If you've felt stuck lately, you may realize today that your approach has already changed. Recent patterns are quietly shifting. Compare your method now with a month ago.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_mid_general_19",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "A few lines of replies may take more of your time today than a major task. Small jobs tend to take longer today. Try sending your replies together in one batch.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_mid_general_20",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "The first thirty minutes after lunch set today's mood. Your afternoon gets going slowly. Start with light tasks during that time.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_caution_general_13",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Are you rewriting the same sentence over and over? Your judgment isn't flowing smoothly right now. Set a finishing time before focusing on perfecting it.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_caution_general_14",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Sometimes stepping away is best. Today, the harder you push, the more things come back for another try. Leave what isn't working today until tomorrow.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_caution_general_15",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Surprisingly, familiar work will hold you up more than difficult work today. It's easy to become careless with what you know well. Check routine tasks once more.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_work_caution_general_16",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "This is a difficult time to add new commitments. Your personal day number points toward getting organized. Move one new plan to next week.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_caution_general_17",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Criticism you'd usually brush off stays with you longer today. You're leaning toward greater sensitivity. Wait a day before responding.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_caution_general_18",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "If you've kept running into obstacles lately, you may realize today that things have already changed direction. You're reaching the end of a difficult phase. Read the previous meeting notes one more time.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_caution_general_19",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Unexpectedly, today's difficulty is a reply just before the deadline, rather than the deadline itself. Your momentum weakens at the last step. Pause briefly before pressing send.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_caution_general_20",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "The first five minutes of a meeting set today's tone. Speaking patterns settle early today. Keep your first contribution to one brief point.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_good_general_13",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Did an outstanding payment or refund just come to mind? Money is moving toward coming back to you. Look for one item you'd forgotten.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_good_general_14",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Sometimes getting organized pays off more than cutting back. Today's rhythm favors gathering scattered things together. Look through your subscriptions once.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_good_general_15",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Surprisingly, today's gain comes from spending less rather than earning more. Your attention turns first to where money is slipping away. Stop just one automatic payment.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_money_good_general_16",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "This is a good time to make plans. Your personal day number favors clear calculations. Write next month's budget on one page.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_good_general_17",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "A purchase you'd usually hesitate over makes sense today. Your judgment is clear. Choose just one thing you've been considering for a long time.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_good_general_18",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "If you've felt you aren't saving anything lately, you may notice today that your spending has fallen. Recent finances are quietly becoming more orderly. Open last month's records.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_good_general_19",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Today's opportunity comes from a short call rather than a major decision. Good news arrives in the time between other things. Make an inquiry call you've been putting off this morning.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_good_general_20",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "The moment you close your shopping cart is today's turning point. Your financial judgment becomes clearer at the end today. Keep just one of the items you've added.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_mid_general_13",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Is the day passing without any major spending or income? Your finances are in a steady phase. Keep records today rather than entering a new contract.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_mid_general_14",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Sometimes doing nothing brings the biggest benefit. Today's rhythm is staying steady. Delay a payment you're unsure about for just one day.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_mid_general_15",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Small amounts are more likely to sway you today. Your judgment tends to linger on small sums. Let amounts of 10,000 won or less pass without dwelling on them.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_money_mid_general_16",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "This is a good time to protect what you have rather than increase it. Your personal day number points toward balance. Take one look at your account balance.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_mid_general_17",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Something you'd usually buy without thinking gives you pause today. You're taking a calmer approach to money. Trust that hesitation as it is.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_mid_general_18",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "If things have seemed unchanged lately, you may realize today that your habits have already shifted. Recent patterns are gradually settling in. Compare three months of spending side by side.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_mid_general_19",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Money slipping away today may come from repeated amounts of a few hundred won, rather than a large payment. Small transactions tend to add up today. Open your automatic transfer list once.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_mid_general_20",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "The morning after payday is today's reference point. Your approach to money is set early today. Decide your spending limit for today first.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_caution_general_13",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Are your calculations repeatedly failing to add up on the first try? Your calculations are a little off right now. Double-check large amounts before proceeding.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_caution_general_14",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Sometimes not buying brings the biggest gain. Today, spending moves faster than your feelings. Leave what you added to your cart today for one day.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_caution_general_15",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Surprisingly, your mood is driving today's spending more than your needs. Your emotions are leaning toward buying. When that feeling rises, close the checkout screen and get up.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_money_caution_general_16",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "This is a difficult time to lend or borrow. Your personal day number points toward boundaries. Leave money discussions until next week.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_caution_general_17",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "A condition you'd usually overlook catches your attention today. Your judgment is more reserved today. If a sentence bothers you, delay signing.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_caution_general_18",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "If money has seemed to keep slipping away lately, you may discover today that several expenses fall into one category. Recent patterns are revealing the cause. Choose and write down just three major items.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_caution_general_19",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Unexpectedly, a small late-night order will be more of a burden today than a large payment. Your financial discipline loosens later at night. At night, just add things to your cart and leave them there.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_caution_general_20",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Three seconds at checkout are today's turning point. Your financial judgment can waver at the last moment today. Count those three seconds before clicking.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_good_general_13",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Has a small remark stayed on your mind for a while? Things between you two have grown a little warmer. Bring up that remark once this evening.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_good_general_14",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Sometimes words that come out naturally reach someone better than rehearsed ones. You're feeling open and relaxed. Send it as it is, without polishing it.",
+    "tags": [
+      "openness"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_good_general_15",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Surprisingly, a small memory will move you more than a big plan today. Your feelings are drawn to past moments. Look at an old photo together.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_love_good_general_16",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "This is a good time to reach out first. Your personal day number points toward connection. Send one message you've been hesitating over today.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_good_general_17",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "A compliment that would usually feel awkward comes naturally today. Your words flow gently. Say out loud one thing you're grateful for.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_good_general_18",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "If you've felt distant lately, you may realize today that you've already grown closer. The distance between you is quietly shrinking. Reread your recent conversations.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_good_general_19",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "What stays with you today may be the few seconds before goodbye, rather than the time together. Your feelings become clearer at the end. Try not to rush your goodbye.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_good_general_20",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "The ten minutes before bed set today's emotional tone. Your feelings soften later in the day. Leave just one line before going to sleep.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_mid_general_13",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Does the distance between you feel neither especially good nor bad? Your relationship is in a balanced phase. Save a major conversation for another time.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_mid_general_14",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Sometimes being quietly beside someone is a conversation in itself. Your feelings are calm today. Try leaving the silence as it is instead of filling it.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_mid_general_15",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "The harder you try today, the more awkward things become. Your feelings favor a natural approach. Set aside one event you've planned.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_love_mid_general_16",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "This is a good time to wait rather than seek reassurance. Your personal day number points toward giving things space. Even if a reply is late, try waiting this time.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_mid_general_17",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "A tone of voice you'd usually laugh off stays with you a little longer today. Your feelings are more sensitive. Ask about what's bothering you tomorrow instead of today.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_mid_general_18",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "If things have seemed unchanged lately, you may realize today that you're already more comfortable together. Your connection is quietly becoming more familiar. Think back to when you first met and compare it with now.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_mid_general_19",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "A short message during the day may move you more than anything in the evening. You're more open earlier in the day. Send just one line around lunchtime.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_mid_general_20",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Ten minutes of walking together shape today's conversation. Words come more easily when you're side by side today. Try walking beside each other instead of sitting face to face.",
+    "tags": [
+      "openness"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_caution_general_13",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Are you explaining the same thing twice? Your words aren't lining up with each other right now. Leave lengthy explanations until tomorrow.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_caution_general_14",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Sometimes silence is the safest answer. Today, words come faster than feelings. Keep one thing you'd like to say to yourself.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_caution_general_15",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Surprisingly, today's hurt feelings come from reply times rather than a major event. Your feelings are sensitive to small signals. Even if a reply is late, try not to ask why right away.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_love_caution_general_16",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "This is a difficult time to reach a conclusion. Your personal day number points toward space rather than resolution. Leave discussions about your relationship until the weekend.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_caution_general_17",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "A joke that would usually seem harmless sounds different today. Your feelings are more subdued. Let what you heard today sit for a day.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_caution_general_18",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "If you've kept missing each other lately, you may realize today that things have already begun to turn around. Your relationship is moving into a different phase. Recall just one recent moment when you were in sync.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_caution_general_19",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Unexpectedly, evening is when you're more likely to clash today. Your emotional energy runs lower later in the day. Have important conversations during the daytime.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_caution_general_20",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "The words just before you hang up will stay with you today. Endings stand out clearly today. Choose something gentle for your last words.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_good_general_13",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Did the stairs feel shorter than usual? Your physical energy is improving. Ease into one exercise you've been putting off.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_good_general_14",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Sometimes your body is ready before your mind is. Today favors recovery. Try doing just one physical activity you've wanted to do.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_good_general_15",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Surprisingly, a glass of water will refresh your body more than exercise today. Small habits work especially well today. Refill your water once an hour.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_health_good_general_16",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "This is a time when you recover well even after a little extra effort. Your personal day number points toward vitality. Get off one stop earlier than usual.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_good_general_17",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Stretching that would usually feel like a chore feels refreshing today. Your body is loosening up gently. Stretch for just five minutes before bed.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_good_general_18",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "If you've been tired lately, you may notice today that your body has been improving. Recovery is quietly building. Compare how your body felt last week with today.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_good_general_19",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "You'll feel best in the late afternoon rather than the morning today. Your energy rises later in the day. Move your exercise to around sunset.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_good_general_20",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "The ten minutes right after lunch shape how your body feels today. Your digestion gets its direction early today. Walk briefly before sitting down.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_mid_general_13",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Do you feel neither ill nor refreshed? Your body is in a steady phase. Continue your usual exercise instead of trying something new.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_mid_general_14",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Sometimes rest is part of training too. Today's rhythm is steady. Make one planned workout a little lighter.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_mid_general_15",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Some days, you feel heavier even after resting well. Your recovery is moving slowly right now. Try walking for just ten minutes instead of lying down.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_health_mid_general_16",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "This is a good time to maintain rather than increase. Your personal day number points toward balance. Try going to bed at exactly the same time as yesterday.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_mid_general_17",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "You're noticing stiffness you'd usually ignore. Your body is more sensitive today. Loosen up just one area that's bothering you before moving on.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_mid_general_18",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "If things have seemed unchanged lately, you may notice today that your stamina has improved. Recent progress is gradually building. Compare your breathing now with a month ago.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_mid_general_19",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Fatigue will arrive in the late morning rather than at night today. Your energy dips once in the middle of the day. Close your eyes for just ten minutes around then.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_mid_general_20",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Ten minutes on your commute set how your body feels today. Your day's rhythm takes shape while you're traveling. Walk the distance of just one stop.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_caution_general_13",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Have your eyes started feeling dry first? Your physical energy is in a lower phase. Reduce your screen time by just one hour.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_caution_general_14",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Sometimes doing nothing is how you recover. Today, the more energy you use, the less you have left. Move one commitment to another time.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_caution_general_15",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Surprisingly, late-night screen time will weigh on your body more than work today. Your sleep is becoming less restorative. Turn the lights off thirty minutes earlier just for today.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_health_caution_general_16",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "This is a difficult time to start something new. Your personal day number points toward recovery. Leave a new exercise plan until next week.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_caution_general_17",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Caffeine you'd usually tolerate stays with you longer today. Your body is more sensitive today. Replace one afternoon coffee with water.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_caution_general_18",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "If you've felt sluggish lately, you may realize today that recovery has already begun. You're nearing the end of a low phase. Keep just one thing you need to get through today.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_caution_general_19",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Unexpectedly, you'll feel tired right after lunch rather than in the evening today. Your energy dips once in the middle of the day. Put off demanding tasks during that time.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_caution_general_20",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "The moment you go to bed wraps up today. Your recovery takes shape later in the day. Put away the screen beside your bed before lying down.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  }
+]

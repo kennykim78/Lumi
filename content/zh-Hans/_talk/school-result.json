@@ -1,0 +1,23 @@
+{
+  "answer.title": "对你担心的事的回答。",
+  "why.label": "为什么先看这个：",
+  "unchanged.label": "没有变化的部分：",
+  "chart.week.say": "{care}日需要留意的地方最多，{good}日有帮助的地方最多。",
+  "bag.good": "书包形状的校园角色，表情是好",
+  "bag.normal": "书包形状的校园角色",
+  "bag.caution": "书包形状的校园角色，表情是留意",
+  "why.saju.0": "今天是先看八字的日子。",
+  "why.saju.1": "五项内容每天先看一项。今天轮到八字了。",
+  "why.elements.0": "今天是先看五行的日子。",
+  "why.elements.1": "五项内容每天先看一项。今天轮到五行了。",
+  "why.numbers.0": "今天是先看数字的日子。",
+  "why.numbers.1": "五项内容每天先看一项。今天轮到数字了。",
+  "why.monthYear.0": "今天是先看本月和今年的日子。",
+  "why.monthYear.1": "五项内容每天先看一项。今天轮到本月和今年了。",
+  "why.star.0": "今天是先看星座的日子。",
+  "why.star.1": "五项内容每天先看一项。今天轮到星座了。",
+  "chart.elements.title": "我的五行",
+  "chart.week.title": "我的生肖和未来七天",
+  "star.say": "{name}是{sign}，{sign}属于{element}属性。",
+  "zodiac.say": "{name}属{animal}。"
+}

@@ -1,0 +1,290 @@
+{
+  "game": "lobby",
+  "buckets": {
+    "label": {
+      "next": 43,
+      "items": [
+        {
+          "n": 1,
+          "key": "back",
+          "text": "戻る"
+        },
+        {
+          "n": 2,
+          "key": "title",
+          "text": "集まりゲーム"
+        },
+        {
+          "n": 3,
+          "key": "people",
+          "text": "{n}人"
+        },
+        {
+          "n": 4,
+          "key": "range",
+          "text": "{min}〜{max}人"
+        },
+        {
+          "n": 5,
+          "key": "own",
+          "text": "各自"
+        },
+        {
+          "n": 6,
+          "key": "tier.short",
+          "text": "3分ゲーム"
+        },
+        {
+          "n": 7,
+          "key": "game.bomb",
+          "text": "本音爆弾"
+        },
+        {
+          "n": 8,
+          "key": "game.mafia",
+          "text": "私の中の人狼"
+        },
+        {
+          "n": 9,
+          "key": "game.idealType",
+          "text": "みんなが理想のタイプ"
+        },
+        {
+          "n": 10,
+          "key": "game.noticeCard",
+          "text": "空気読みカード"
+        },
+        {
+          "n": 11,
+          "key": "game.mindGauge",
+          "text": "心の目盛り"
+        },
+        {
+          "n": 12,
+          "key": "game.surpriseBox",
+          "text": "サプライズボックス"
+        },
+        {
+          "n": 13,
+          "key": "game.balloon",
+          "text": "風船どこまで"
+        },
+        {
+          "n": 14,
+          "key": "game.mindMatch",
+          "text": "心あてゲーム"
+        },
+        {
+          "n": 15,
+          "key": "game.decide",
+          "text": "次にやること決め"
+        },
+        {
+          "n": 16,
+          "key": "phones.one",
+          "text": "1台を回して使う"
+        },
+        {
+          "n": 17,
+          "key": "phones.each",
+          "text": "各自のスマホを使う"
+        },
+        {
+          "n": 18,
+          "key": "seats.number",
+          "text": "{n}回"
+        },
+        {
+          "n": 19,
+          "key": "seats.confirm",
+          "text": "この順番で合っています"
+        },
+        {
+          "n": 20,
+          "key": "seats.again",
+          "text": "押し直す"
+        },
+        {
+          "n": 21,
+          "key": "mood.fun",
+          "text": "かるく"
+        },
+        {
+          "n": 22,
+          "key": "mood.tease",
+          "text": "いじる"
+        },
+        {
+          "n": 23,
+          "key": "mood.heart",
+          "text": "本音"
+        },
+        {
+          "n": 24,
+          "key": "mood.auto",
+          "text": "Yeonaに選んでもらう"
+        },
+        {
+          "n": 25,
+          "key": "close",
+          "text": "仲良しモード"
+        },
+        {
+          "n": 26,
+          "key": "own.invite",
+          "text": "友達を招待する"
+        },
+        {
+          "n": 27,
+          "key": "own.other",
+          "text": "別のゲームを選ぶ"
+        },
+        {
+          "n": 28,
+          "key": "line.bomb",
+          "text": "持っているとドカン！"
+        },
+        {
+          "n": 29,
+          "key": "line.mafia",
+          "text": "犯人はこの中にいます"
+        },
+        {
+          "n": 30,
+          "key": "line.idealType",
+          "text": "理想のタイプは誰？"
+        },
+        {
+          "n": 31,
+          "key": "line.noticeCard",
+          "text": "かぶったら両方アウト！"
+        },
+        {
+          "n": 32,
+          "key": "line.mindGauge",
+          "text": "心はどこあたり？"
+        },
+        {
+          "n": 33,
+          "key": "line.surpriseBox",
+          "text": "プレゼントか、びっくりか？"
+        },
+        {
+          "n": 34,
+          "key": "line.balloon",
+          "text": "もっと行くか、降りるか？"
+        },
+        {
+          "n": 35,
+          "key": "line.mindMatch",
+          "text": "相性は合うかな？"
+        },
+        {
+          "n": 36,
+          "key": "line.decide",
+          "text": "次は何をしよう？"
+        },
+        {
+          "n": 37,
+          "key": "enter",
+          "text": "ゲームを選ぶ！"
+        },
+        {
+          "n": 38,
+          "key": "who.head",
+          "text": "誰がやりますか？"
+        },
+        {
+          "n": 39,
+          "key": "who.go",
+          "text": "この{n}人で始める"
+        },
+        {
+          "n": 40,
+          "key": "who.more",
+          "text": "あと{n}人選んでください"
+        },
+        {
+          "n": 41,
+          "key": "who.less",
+          "text": "{n}人外してください"
+        },
+        {
+          "n": 42,
+          "key": "who.tag",
+          "text": "{max}人のうち{n}人選びました"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 14,
+      "items": [
+        {
+          "n": 11,
+          "key": "who.tap",
+          "text": "{min}人から{max}人まで遊べます。\n座っている順に押してください。"
+        },
+        {
+          "n": 12,
+          "key": "who.full",
+          "text": "いっぱいになりました。変えたいときは選んだ人を押して外してください。"
+        },
+        {
+          "n": 13,
+          "key": "who.drop",
+          "text": "{min}人から{max}人まで遊べます。\n休む人を押して外してください。"
+        },
+        {
+          "n": 1,
+          "key": "list.head",
+          "text": "どのゲームで遊びますか？"
+        },
+        {
+          "n": 2,
+          "key": "limit.min",
+          "text": "{n}人から遊べます"
+        },
+        {
+          "n": 3,
+          "key": "limit.max",
+          "text": "{n}人まで遊べます"
+        },
+        {
+          "n": 4,
+          "key": "phones.head",
+          "text": "スマホの使い方はどうしますか？"
+        },
+        {
+          "n": 5,
+          "key": "seats.head",
+          "text": "座っている順に押してください"
+        },
+        {
+          "n": 6,
+          "key": "mood.head",
+          "text": "どんな雰囲気にしますか？"
+        },
+        {
+          "n": 7,
+          "key": "own.head",
+          "text": "各自のスマホが必要です"
+        },
+        {
+          "n": 8,
+          "key": "own.text",
+          "text": "みんなで同時に押すから盛り上がります。"
+        },
+        {
+          "n": 9,
+          "key": "failed.head",
+          "text": "ゲームを読み込めませんでした"
+        },
+        {
+          "n": 10,
+          "key": "failed.text",
+          "text": "インターネット接続を確認して、もう一度押してください。"
+        }
+      ]
+    }
+  }
+}

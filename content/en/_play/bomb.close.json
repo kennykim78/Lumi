@@ -1,0 +1,82 @@
+{
+  "game": "bomb",
+  "buckets": {
+    "close": {
+      "next": 19,
+      "items": [
+        {
+          "n": 1,
+          "text": "Make the sound of your bank account emptying out."
+        },
+        {
+          "n": 2,
+          "text": "Show us your face when you get spending money."
+        },
+        {
+          "n": 3,
+          "text": "Show us the face you secretly make in the mirror."
+        },
+        {
+          "n": 4,
+          "text": "What purchase felt like the biggest waste of money?"
+        },
+        {
+          "n": 5,
+          "text": "Name something you bought but never used."
+        },
+        {
+          "n": 6,
+          "text": "Tell us your favorite feature on your face."
+        },
+        {
+          "n": 7,
+          "text": "Make the sound your body makes when you get up in the morning."
+        },
+        {
+          "n": 8,
+          "text": "Tell us your excuse for skipping a workout."
+        },
+        {
+          "n": 9,
+          "text": "Give your hairstyle a title."
+        },
+        {
+          "n": 10,
+          "text": "Make your selfie face right now."
+        },
+        {
+          "n": 11,
+          "text": "Make the sound of your breathing after climbing five flights of stairs."
+        },
+        {
+          "n": 12,
+          "text": "If you suddenly got 10,000 won, what would you buy right now?"
+        },
+        {
+          "n": 13,
+          "text": "Let us hear the sigh you make when you open your wallet."
+        },
+        {
+          "n": 14,
+          "text": "Give your sleeping habits a name."
+        },
+        {
+          "n": 15,
+          "text": "Describe today's outfit like a store sales associate."
+        },
+        {
+          "n": 16,
+          "text": "Tell us the last thing you bought on impulse."
+        },
+        {
+          "n": 17,
+          "text": "Which side of your face do you favor in photos?"
+        },
+        {
+          "n": 18,
+          "text": "Where were you when your stomach growled the loudest?"
+        }
+      ]
+    }
+  }
+}

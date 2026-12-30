@@ -1,0 +1,1928 @@
+{
+  "_comment": "CW-C 발견 경험 통합 도메인(계획 §5-5). W0 = 뼈대 + 최소 시드 · W-B = why 10소스 · tomorrow 5원소 실집필(풀당 4셀) · 본집필 잔여는 W-C. 세 블록: why(C-2 '왜 이렇게 나왔나요' 3줄 중 saw/read 2줄 · 키 = GUIDE §6 reason 소스 10종) · recent(C-4 재계산 기억) · tomorrow(C-6 내일 방향 힌트). ★ 최상위 키가 계획서의 'reason' 이 아니라 'why' 인 이유: 셀 스키마 필드명 reason 과 충돌해 contract 가 최상위 오브젝트를 '셀'로 오인, reason=[object Object] 스키마 위반을 냈다(실측). 규약 — ① '왜 오늘만' 종결구는 콘텐츠가 아니라 i18n 고정 문구(discovery.why.closing) ② tomorrow 셀은 '오늘은 여기까지' 같은 접두 없이 힌트 문장만(접두는 i18n) — 접두를 셀에 넣으면 풀이 커질 때 L2 시작어 편중으로 즉시 FAIL ③ ★tomorrow 는 방향 힌트만: 내일의 점수·등급·구체 사건 스포일러 금지(숫자·'점'·'등급'·단정 어휘 0 — web/discoveryBlocks.test.js 가 전 셀을 기계 스캔한다) ④ ★recent 는 (a)수치·기간 금지('지난 7일'·'+12점' X) (b)**감시 톤 금지**(지시서 v7 C-4): 사용자를 지켜보다 보고하는 관찰자 어휘 — '최근에는'·'며칠째'·'패턴을 보니'·'기록을 보면'·'지켜보니' — 를 쓰지 않고, 지난주와 오늘을 나란히 두는 **비교 화법**('지난주보다 …')으로 쓴다. why.recent 도 같은 계약이다. 기계 강제 = web/recentMemory.test.js 의 어휘 스캔(전 셀) ⑤ 사실 슬롯 {ELEMENT}/{HOUR}/{PERSONAL_DAY}/{ZODIAC}/{DIRECTION} 은 엔진 출력만 주입(웹 파생 수식 금지 · 계획 §7), 슬롯 뒤 조사는 피해 쓴다 — 값이 없으면 그 셀은 건너뛰고 다음 셀을 쓴다(fillSlots→null) ⑥ 셀 스키마는 content/GUIDE.md §11(tags 1~2 · reason 10종) ⑧ ★변형 풀 `why.<source>.<variant>`(DW-2R R1 W3 C4 · 2026-08-10): base 는 **2인 표면 기준**으로 집필돼 있었다(why.zodiac 8셀 전량이 2인 서술 · 전수 감사 80셀). 리드 엔진이 1d 히어로의 저자가 되면서 zodiac·hour 가 처음 솔로 표면에 도달한다 → 변형 풀로 가른다. 계약 셋: (a) **variant 미전달 = base 그대로**(2인 3a/3c·6f·보드 3d 산출 바이트 동일 · web/discoveryBlocks.js whyFoldFor) (b) 변형 풀 부재·빈 풀이면 base 로 **의도된 폴백**(조용한 실패가 아니라 계약 · 유닛으로 잠금) (c) **변형 이름이 참인 표면에서만 넘긴다** — `hour.solo` 는 사주 리드가 히어로의 저자인 1d 전용이다(3b 회사·6f 그사람의 hour 는 타임라인 시간대에서 오므로 base 가 맞다 · 넘기면 거짓 귀속). 변형 셀은 base 와 **같은 reason** 을 선언한다(근거 축은 그대로 · 서술 주어만 바뀐다). ⑦ 풀당 시작어·문말을 서로 다르게 집필한다(§7·§8) — 지금은 풀이 4셀이라 린트 비율 판정 대상이 아니지만, W-C 증량 시 그대로 통과하도록 미리 분산해 둔다. ⑨ ★3층 '왜 오늘만' 풀의 자리 = **형제 최상위 whyOnly**(why.<source>.only 가 아니다 · 2026-08-10 재판정). 처음 뺀 이유는 도구 결함이었지만(tools/reason-reach.mjs whyVariantPools 가 typeof [] === 'object' 때문에 배열을 변형으로 셌다) 그 결함은 고쳤다 — 그런데도 형제가 맞다. 이제 사유는 **설계상 층 구분**이다: why.<source> 의 값 자리는 '왜 이렇게 나왔나' **한 층 안의 역할 슬롯**(saw·read)과 그 역할별 변형(solo…)을 담는 자리다. 3층은 역할 슬롯이 아니라 **다른 층**이고 자체 변형(base·solo)을 품어야 해서, why 아래에 두면 오브젝트라서 여전히 변형으로 잡히고 재고표에 saw 0·read 0 인 **유령 변형**이 뜬다(층을 슬롯 자리에 넣는 형태 충돌 — 가드로 못 막는다). 층은 층끼리 형제로 둔다. 이 판정의 기계 잠금 = tools/reason-reach.test.mjs.",
+  "why": {
+    "element": {
+      "saw": [
+        {
+          "id": "d-saw-el-1",
+          "text": "Among the five elements for today's date, {ELEMENT} was the strongest.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-2",
+          "text": "The element of your birth day and the element of today's date were in positions that work together.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-3",
+          "text": "If today felt weighted in one direction, it was because {ELEMENT} was most prominent.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-4",
+          "text": "The five elements, which would normally be evenly spread, were concentrated around {ELEMENT} today.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-el-1",
+          "text": "This pattern is closer to stability and completion, so we read it as a time to strengthen what you have rather than expand.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-2",
+          "text": "The elements support each other in this arrangement, so we saw it as a time when you can act a little sooner than usual.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-3",
+          "text": "The pattern is concentrated in one place right now, so we interpreted today as favoring one focus over several.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-4",
+          "text": "Alongside recent patterns, this arrangement favors receiving over pushing, so we took a slower pace in the reading.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "element"
+        }
+      ]
+    },
+    "zodiac": {
+      "saw": [
+        {
+          "id": "d-saw-zo-1",
+          "text": "Your Chinese zodiac animals were in positions that draw you toward each other.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-saw-zo-2",
+          "text": "If conversation felt easy from the start, it was because your Chinese zodiac animals were in an arrangement that works together.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-saw-zo-3",
+          "text": "Some combinations are occasionally out of sync, and you two were close to that pattern today.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-saw-zo-4",
+          "text": "Your Chinese zodiac animals were in overlapping positions that reflect each other.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-zo-1",
+          "text": "In this arrangement, time together connects you before explanations do, so we read it as favoring fewer words.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-read-zo-2",
+          "text": "You move at different speeds as a pair, so we read this as a time to keep your own pace rather than match each other.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-read-zo-3",
+          "text": "Right now, friction reads as interest in this arrangement, so we interpreted it as favoring keeping the distance from growing.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-read-zo-4",
+          "text": "Words you'd normally hesitate to say come across easily in today's arrangement, so we saw it as a time when you can speak first.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "solo": {
+        "saw": [
+          {
+            "id": "d-saw-zo-solo-1",
+            "text": "The qualities of the star sign indicated by your birth month and day were prominent today.",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-2",
+            "text": "Your position in the sky at birth was shaping your approach to today.",
+            "tags": [
+              "focus"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-3",
+            "text": "If you treated people differently than usual today, it was because the qualities of your birth season were more prominent.",
+            "tags": [
+              "connection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-4",
+            "text": "The qualities of the season of your birthday aligned with today's date.",
+            "tags": [
+              "timing"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-5",
+            "text": "Your natural temperament was more prominent than how you felt today.",
+            "tags": [
+              "energy"
+            ],
+            "reason": "zodiac"
+          }
+        ],
+        "read": [
+          {
+            "id": "d-read-zo-solo-1",
+            "text": "This position favors observing before speaking, so we read it as a time not to rush.",
+            "tags": [
+              "patience"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-2",
+            "text": "Right now, this quality makes unfamiliar settings feel more comfortable, so we gave more weight to going out.",
+            "tags": [
+              "openness"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-3",
+            "text": "A first impression you'd normally dismiss tends to stay with you today, so we considered that initial feeling as it was.",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-4",
+            "text": "Sometimes your natural temperament takes priority over your daily plans, and we interpreted today that way.",
+            "tags": [
+              "confidence"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-5",
+            "text": "Here, familiar things fit better than expanding your range, so we kept the focus narrow.",
+            "tags": [
+              "focus"
+            ],
+            "reason": "zodiac"
+          }
+        ]
+      }
+    },
+    "date": {
+      "saw": [
+        {
+          "id": "d-saw-dt-1",
+          "text": "Today's date fell at a point in the week suited to taking a breather.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-saw-dt-2",
+          "text": "If the day felt unusually long, it was because the date's pattern was moving through a slower phase.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-saw-dt-3",
+          "text": "The week's pattern had reached a point where it changes direction.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-saw-dt-4",
+          "text": "From the start of the day, the pattern favored moving forward.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-dt-1",
+          "text": "In this position, we read the pattern as favoring reviewing what you've started rather than beginning something new.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-read-dt-2",
+          "text": "Here, delaying a decision isn't a disadvantage, so we gave more weight to the later part of the day.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-read-dt-3",
+          "text": "Tasks you'd normally do separately come together today, so we moved them earlier in the order.",
+          "tags": [
+            "decision"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-read-dt-4",
+          "text": "Sometimes the pattern changes before people act, and we interpreted today as one of those days.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
+        }
+      ]
+    },
+    "numerology": {
+      "saw": [
+        {
+          "id": "d-saw-nu-1",
+          "text": "Your personal day number today was {PERSONAL_DAY}.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-saw-nu-2",
+          "text": "It was a day when the number derived from your birthday moved to {PERSONAL_DAY}.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-saw-nu-3",
+          "text": "If things felt different from yesterday, your personal day number had moved one step.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-saw-nu-4",
+          "text": "The number's position was closer to beginnings than endings.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "numerology"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-nu-1",
+          "text": "This position favors choosing over starting more things, so we read it as a time to narrow your options.",
+          "tags": [
+            "decision"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-read-nu-2",
+          "text": "Right now, this number favors time alone to sort things out, so we focused inward.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-read-nu-3",
+          "text": "This number makes room today for a conversation you'd normally postpone, so we saw it as a time to bring it up first.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-read-nu-4",
+          "text": "The position had a broader reach than expected, so we interpreted it as favoring several open options over holding on to just one.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "numerology"
+        }
+      ]
+    },
+    "hour": {
+      "saw": [
+        {
+          "id": "d-saw-hr-1",
+          "text": "There was a particular time of day when the pattern was strongest.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-saw-hr-2",
+          "text": "If the morning and afternoon felt different, it was because each time period had a different pattern.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-saw-hr-3",
+          "text": "More weight fell on the later part of the day than the early hours.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-saw-hr-4",
+          "text": "The pattern at the start of the day was clearer than during the rest of it.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "hour"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-hr-1",
+          "text": "With a day divided this way, we read it as favoring concentrating important work in one time period.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-read-hr-2",
+          "text": "Right now, waiting for a good period is more favorable than rushing, so we moved things later in the order.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-read-hr-3",
+          "text": "Sometimes the first 15 minutes shape the whole day, and today's pattern was like that, so we emphasized the beginning.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-read-hr-4",
+          "text": "Focus that would normally be scattered was concentrated in one particular period, so we interpreted it as a time to keep that period available.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        }
+      ],
+      "solo": {
+        "saw": [
+          {
+            "id": "d-saw-hr-solo-1",
+            "text": "Your birth year, month, and day were aligned with today's date.",
+            "tags": [
+              "timing"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-2",
+            "text": "The stable qualities in your birth date became prominent today.",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-3",
+            "text": "If you felt especially like yourself today, it was because your natural qualities were guiding the day.",
+            "tags": [
+              "emotion"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-4",
+            "text": "Your lasting qualities and today aligned in the same position.",
+            "tags": [
+              "closure"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-5",
+            "text": "Your natural qualities carried more weight than today's mood.",
+            "tags": [
+              "energy"
+            ],
+            "reason": "hour"
+          }
+        ],
+        "read": [
+          {
+            "id": "d-read-hr-solo-1",
+            "text": "These underlying qualities last longer than a day, so we read this as a time to adjust just one thing today.",
+            "tags": [
+              "focus"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-2",
+            "text": "Right now, your natural qualities are a more accurate guide than your mood, so we gave more weight to your usual approach.",
+            "tags": [
+              "confidence"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-3",
+            "text": "A judgment you'd normally postpone comes at its own pace today, so we moved it earlier in the order.",
+            "tags": [
+              "decision"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-4",
+            "text": "Sometimes your natural qualities override your daily plans, and we interpreted today that way.",
+            "tags": [
+              "patience"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-5",
+            "text": "Here, using what you're already good at works better than learning something new, so we reduced the number of tasks.",
+            "tags": [
+              "closure"
+            ],
+            "reason": "hour"
+          }
+        ]
+      }
+    },
+    "biorhythm": {
+      "saw": [
+        {
+          "id": "d-saw-bi-1",
+          "text": "The curves for your body and mind were at different levels.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-saw-bi-2",
+          "text": "If you felt low for no apparent reason, it was because the curve was moving through a lower phase.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-saw-bi-3",
+          "text": "The emotional curve had reached a point where it rose sooner than expected.",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-saw-bi-4",
+          "text": "It was a day when all three curves met at similar levels for the first time in a while.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-bi-1",
+          "text": "At times like this, your body's signals are more accurate than willpower, so we read it as a time not to push yourself.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-read-bi-2",
+          "text": "Right now, emotions are slightly ahead of judgment in this arrangement, so we saw it as a time to delay decisions by a day.",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-read-bi-3",
+          "text": "An amount that would normally feel overwhelming is manageable today, so we broadened the scope a little.",
+          "tags": [
+            "confidence"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-read-bi-4",
+          "text": "Sometimes recovery itself counts as progress, and we interpreted today that way.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "biorhythm"
+        }
+      ]
+    },
+    "distance": {
+      "saw": [
+        {
+          "id": "d-saw-di-1",
+          "text": "The distance between you two was a little different from yesterday.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-saw-di-2",
+          "text": "If things felt more comfortable than yesterday, it was because the distance between you had actually narrowed.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-saw-di-3",
+          "text": "You two were in a phase that alternates between growing closer and moving apart.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-saw-di-4",
+          "text": "Today, neither person's position was changing noticeably.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-di-1",
+          "text": "At this distance, even one step feels significant, so we read it as a time to start with a simple hello.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-read-di-2",
+          "text": "Contact that would normally feel burdensome comes naturally today, so we saw it as a time to reach out first.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-read-di-3",
+          "text": "Right now, trying to get closer creates resistance in this arrangement, so we interpreted it as favoring leaving the current distance as it is.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-read-di-4",
+          "text": "Sometimes no change is the best sign, and you two were in that phase today.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "distance"
+        }
+      ]
+    },
+    "recent": {
+      "saw": [
+        {
+          "id": "d-saw-re-1",
+          "text": "A similar pattern continued from last week through today.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-saw-re-2",
+          "text": "Recent patterns and today's pattern were moving in the same direction.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-saw-re-3",
+          "text": "If you felt that the pattern had changed at some point, that turning point had already passed.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-saw-re-4",
+          "text": "The earlier pattern appeared to continue into today.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "recent"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-re-1",
+          "text": "With this continuing pattern, we read it as favoring moving existing work forward rather than starting over.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-read-re-2",
+          "text": "Right now, the direction is already set, so we saw it as a time to adjust only the pace.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-read-re-3",
+          "text": "A standstill that would normally make you anxious read as a preparation period today, so we interpreted it as a time to wait.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-read-re-4",
+          "text": "Sometimes you only notice a change after it happens, and today was close to that point.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        }
+      ]
+    },
+    "context": {
+      "saw": [
+        {
+          "id": "d-saw-co-1",
+          "text": "The situation you selected today reshaped the day's pattern.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-saw-co-2",
+          "text": "Even on the same day, what you see changes depending on your situation.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-saw-co-3",
+          "text": "Your current situation was shifting the day's emphasis to one side.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-saw-co-4",
+          "text": "If today felt different than usual, it was because the starting point itself was different.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "context"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-co-1",
+          "text": "In this situation, we gave priority to signs related to people.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-read-co-2",
+          "text": "Right now, time spent alone was more prominent, so we emphasized the inward focus.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-read-co-3",
+          "text": "Signs related to work, which would normally come later, were prominent today, so we changed the order.",
+          "tags": [
+            "decision"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-read-co-4",
+          "text": "Sometimes the situation shapes the pattern before the outcome does, and we interpreted today that way.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "context"
+        }
+      ]
+    },
+    "combo": {
+      "saw": [
+        {
+          "id": "d-saw-cb-1",
+          "text": "The people gathered here had patterns pointing in different directions.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-saw-cb-2",
+          "text": "If different parts of the group felt different, it was because the combinations were actually divided.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-saw-cb-3",
+          "text": "There were points where some people's patterns fit together especially well.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-saw-cb-4",
+          "text": "There were both patterns that brought people toward the center and patterns that opened things up at the edges.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-cb-1",
+          "text": "With a group this spread out, we read it as favoring one person helping others connect.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-read-cb-2",
+          "text": "Right now, simply changing the seating changes the mood, so we saw it as a time to adjust the order.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-read-cb-3",
+          "text": "Someone who would normally feel left out moves into the center in today's arrangement, so we left that place open.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-read-cb-4",
+          "text": "Sometimes the pattern becomes simpler as more people join, and we interpreted today's group that way.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "combo"
+        }
+      ]
+    }
+  },
+  "whyOnly": {
+    "element": {
+      "base": [
+        {
+          "id": "d-only-el-1",
+          "text": "The energy present today changes to something else after midnight.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-2",
+          "text": "Your birthday stays the same, but how it interacts with the date has changed since yesterday.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-3",
+          "text": "Tomorrow, the order shifts by one place, changing what comes first.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-4",
+          "text": "Each new day changes which influence becomes stronger.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-5",
+          "text": "This combination forms only on this particular day.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "element"
+        }
+      ]
+    },
+    "zodiac": {
+      "base": [
+        {
+          "id": "d-only-zo-1",
+          "text": "Your Chinese zodiac animals stay the same, but today's date changes how the relationship between them is seen.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-2",
+          "text": "The degree of closeness differs between yesterday and today.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-3",
+          "text": "Tomorrow, the same two people will be viewed from a different angle.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-4",
+          "text": "As the day changes, the strength of the attraction between you changes, too.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-5",
+          "text": "This angle lasts only for today.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "solo": [
+        {
+          "id": "d-only-zo-solo-1",
+          "text": "The position in the night sky stays the same; only the angle at which today passes over it changes.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-2",
+          "text": "The side that shows outwardly changed between yesterday and today.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-3",
+          "text": "Tomorrow, the same personality may show a different side.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-4",
+          "text": "Each new day changes which part stands out.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-5",
+          "text": "This overlap happens only today.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "zodiac"
+        }
+      ]
+    },
+    "date": {
+      "base": [
+        {
+          "id": "d-only-dt-1",
+          "text": "Tomorrow will occupy a different place in the week than today.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-2",
+          "text": "Even on the same weekday, the days before and after it are different each time.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-3",
+          "text": "Tomorrow moves to the next step in this phase.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-4",
+          "text": "As a day passes, the week's emphasis shifts, too.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-5",
+          "text": "This order applies only to today.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "date"
+        }
+      ]
+    },
+    "numerology": {
+      "base": [
+        {
+          "id": "d-only-nu-1",
+          "text": "After midnight, this value moves to the next position.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-2",
+          "text": "Yesterday's value and today's value occupy different positions.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-3",
+          "text": "Tomorrow, the value that follows today's takes the lead.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-4",
+          "text": "After a day passes, a different value takes this position.",
+          "tags": [
+            "decision"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-5",
+          "text": "Even with the same birth date, the result changes when the current date changes.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        }
+      ]
+    },
+    "hour": {
+      "base": [
+        {
+          "id": "d-only-hr-1",
+          "text": "The time of day that carries the most weight shifts from day to day.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-2",
+          "text": "Even at the same time of day, the fortune reading changes with the date.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-3",
+          "text": "Tomorrow, the favorable period may come earlier.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-4",
+          "text": "The time you kept free today won't carry the same value tomorrow.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-5",
+          "text": "This timetable is drawn up again when the day ends.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "hour"
+        }
+      ],
+      "solo": [
+        {
+          "id": "d-only-hr-solo-1",
+          "text": "After midnight, the day combined with it changes to a new one.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-2",
+          "text": "Yesterday and today do not form the same pairing.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-3",
+          "text": "Tomorrow, a different pairing from today's is placed over it.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-4",
+          "text": "Each new day changes what takes the lead.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-5",
+          "text": "This alignment holds only for today.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "hour"
+        }
+      ]
+    },
+    "biorhythm": {
+      "base": [
+        {
+          "id": "d-only-bi-1",
+          "text": "The three curves move through slightly different levels each day.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-2",
+          "text": "Even if your body stays the same, the curve that's higher changes between yesterday and today.",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-3",
+          "text": "Tomorrow, the curves move into a different phase.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-4",
+          "text": "After a day passes, the gap between mind and body widens again.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-5",
+          "text": "This level lasts only for today.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "biorhythm"
+        }
+      ]
+    },
+    "distance": {
+      "base": [
+        {
+          "id": "d-only-di-1",
+          "text": "The distance between you two is measured again each day.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-2",
+          "text": "Even if your relationship stays the same, connecting feels different yesterday and today.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-3",
+          "text": "Tomorrow, the distance will be a little smaller or larger than today.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-4",
+          "text": "After a day passes, your positions shift once more.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-5",
+          "text": "This distance is today's measurement.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "distance"
+        }
+      ]
+    },
+    "recent": {
+      "base": [
+        {
+          "id": "d-only-re-1",
+          "text": "The comparison point shifts forward one day at a time.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-2",
+          "text": "The calculation through yesterday differs from the one through today.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-3",
+          "text": "Tomorrow, today becomes part of the past week.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-4",
+          "text": "Each added day changes what the comparison is made against.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-5",
+          "text": "This comparison holds only for this morning.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "recent"
+        }
+      ]
+    },
+    "context": {
+      "base": [
+        {
+          "id": "d-only-co-1",
+          "text": "This result comes from combining the situation you selected today with today's date.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-2",
+          "text": "Even if you select the same situation, a different day gives a different answer.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-3",
+          "text": "Even in the same situation tomorrow, what you see changes.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-4",
+          "text": "Once the day passes, this combination can't be made again.",
+          "tags": [
+            "decision"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-5",
+          "text": "This pairing comes together just once, today.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "context"
+        }
+      ]
+    },
+    "combo": {
+      "base": [
+        {
+          "id": "d-only-cb-1",
+          "text": "Even with the same people, the compatibility reading changes with the date.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-2",
+          "text": "Even if the members stay the same, meeting again tomorrow produces a new result.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-3",
+          "text": "Tomorrow, this combination will be viewed differently.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-4",
+          "text": "After a day passes, who takes the central role changes.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-5",
+          "text": "This arrangement occurs only in this group today.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "combo"
+        }
+      ]
+    }
+  },
+  "recent": {
+    "rising": [
+      {
+        "id": "d-rec-up-1",
+        "text": "Today's fortune score is higher than the average for the previous week.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-2",
+        "text": "Compared with the average for the previous week, today's score is higher.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-3",
+        "text": "The fortune calculation puts today's score on the higher side compared with the previous week's average.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-4",
+        "text": "We calculated fortunes for the previous week under the same conditions. Today's score is higher than that average.",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-5",
+        "text": "We compared today's score with the average for the previous week. Today's score came out higher.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-6",
+        "text": "The average is calculated from the previous week's fortune scores. Today's score is higher than that.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-7",
+        "text": "In this comparison, the score came out higher than the previous week's average. Today's score alone doesn't determine whether something succeeds.",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-up-8",
+        "text": "If something is ready, give it a brief try. Today's fortune came out higher than the previous week's average.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-9",
+        "text": "For something new, first check what preparation is needed. Today's fortune score is higher than the average for the previous week.",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-10",
+        "text": "This doesn't mean the score kept rising. It means today's score is higher than the average for the previous week.",
+        "tags": [
+          "decision"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-11",
+        "text": "This isn't the result of comparing each day's score in sequence. Today's score is higher when compared with the previous week's average.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-up-12",
+        "text": "The result came out higher than the previous week's average. Start by deciding what you can actually do.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-up-13",
+        "text": "If you've been putting something off, check how much time it needs. Today's fortune score is higher than the average for the previous week.",
+        "tags": [
+          "timing"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-14",
+        "text": "If you've chosen something to start, check whether the preparations are complete. Today's score came out higher than the previous week's average.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      }
+    ],
+    "steady": [
+      {
+        "id": "d-rec-mid-1",
+        "text": "Today's fortune score is similar to the average for the previous week.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-2",
+        "text": "Compared with the average for the previous week, today's score differs only a little.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-3",
+        "text": "The fortune calculation came out similar to the previous week's average.",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-4",
+        "text": "We calculated fortunes for the previous week under the same conditions. Today's score is similar to that average.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-5",
+        "text": "We compared today's score with the average for the previous week. The difference between the two isn't large.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-6",
+        "text": "The average is calculated from the previous week's fortune scores. Today's score is similar to that.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-mid-7",
+        "text": "In this comparison, the score came out similar to the previous week's average. This doesn't mean the score was the same every day.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-8",
+        "text": "If you have something planned, check what you need to prepare. Today's fortune came out similar to the previous week's average.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-9",
+        "text": "For a new task, check how much time you have available. Today's fortune score is similar to the average for the previous week.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-10",
+        "text": "This doesn't mean the score stayed the same. It means today's score is similar to the average for the previous week.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-11",
+        "text": "This isn't the result of comparing each day's score in sequence. Today's score and the previous week's average differ only a little.",
+        "tags": [
+          "distance"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-mid-12",
+        "text": "The result came out similar to the previous week's average. Decide what to do based on your actual schedule.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-mid-13",
+        "text": "If you have something to finish, check for anything missing. Today's fortune score is similar to the average for the previous week.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-14",
+        "text": "For work in progress, decide on the next step. Today's score came out similar to the previous week's average.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      }
+    ],
+    "falling": [
+      {
+        "id": "d-rec-down-1",
+        "text": "Today's fortune score is lower than the average for the previous week.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-2",
+        "text": "Compared with the average for the previous week, today's score is lower.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-3",
+        "text": "The fortune calculation puts today's score on the lower side compared with the previous week's average.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-4",
+        "text": "We calculated fortunes for the previous week under the same conditions. Today's score is lower than that average.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-5",
+        "text": "We compared today's score with the average for the previous week. Today's score came out lower.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-6",
+        "text": "The average is calculated from the previous week's fortune scores. Today's score is lower than that.",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-down-7",
+        "text": "In this comparison, the score came out lower than the previous week's average. That doesn't mean things are certain to go wrong.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-8",
+        "text": "If something feels overwhelming, ask for the help you need. Today's fortune came out lower than the previous week's average.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-9",
+        "text": "For a new task, check how much time you have to prepare. Today's fortune score is lower than the average for the previous week.",
+        "tags": [
+          "distance"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-10",
+        "text": "This doesn't mean the score kept falling. It means today's score is lower than the average for the previous week.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-11",
+        "text": "This isn't the result of comparing each day's score in sequence. Today's score is lower when compared with the previous week's average.",
+        "tags": [
+          "decision"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-down-12",
+        "text": "The result came out lower than the previous week's average. Make important decisions after checking the information you need.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-down-13",
+        "text": "Separate what can wait from what's urgent. Today's fortune score is lower than the average for the previous week.",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-14",
+        "text": "If your schedule feels overwhelming, find something you can adjust. Today's score came out lower than the previous week's average.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      }
+    ]
+  },
+  "tomorrow": {
+    "wood": [
+      {
+        "id": "d-tmr-wood-1",
+        "text": "Choose something new you'd like to try tomorrow.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-wood-2",
+        "text": "Check what supplies you need for the task you're starting.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-wood-3",
+        "text": "If you've been putting something off, choose a part you can do tomorrow.",
+        "tags": [
+          "curiosity"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-wood-4",
+        "text": "Find a way to briefly try something you're interested in.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "element"
+      }
+    ],
+    "fire": [
+      {
+        "id": "d-tmr-fire-1",
+        "text": "Think about whether there's someone you'd like to reach out to first tomorrow.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-fire-2",
+        "text": "If there's something to do together, ask when they're available.",
+        "tags": [
+          "connection"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-fire-3",
+        "text": "Put what you'd like to say into a few words.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-fire-4",
+        "text": "If you have a suggestion to make, prepare the information you need.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "element"
+      }
+    ],
+    "earth": [
+      {
+        "id": "d-tmr-earth-1",
+        "text": "List the tasks you'll continue tomorrow in order.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-earth-2",
+        "text": "Check whether any preparation is missing for work in progress.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-earth-3",
+        "text": "Allow plenty of time for what you need to finish.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-earth-4",
+        "text": "Finish what you're doing before adding a new task.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "element"
+      }
+    ],
+    "metal": [
+      {
+        "id": "d-tmr-metal-1",
+        "text": "Start by choosing something you can finish tomorrow.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-metal-2",
+        "text": "Separate what you need from what you no longer use.",
+        "tags": [
+          "decision"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-metal-3",
+        "text": "If you have a lot to do, identify what can wait.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-metal-4",
+        "text": "Check what you're responsible for in shared work.",
+        "tags": [
+          "decision"
+        ],
+        "reason": "element"
+      }
+    ],
+    "water": [
+      {
+        "id": "d-tmr-water-1",
+        "text": "Take a little time to think before making tomorrow's plans.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-water-2",
+        "text": "If something is bothering you, write down why.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-water-3",
+        "text": "If it's hard to decide right away, identify what else you need to check.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-water-4",
+        "text": "If there's something you haven't been able to say, write down what you'd like to share.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "element"
+      }
+    ]
+  }
+}

@@ -45,3 +45,13 @@ content/vi/_todo-manifest.json
 .env*
 .htaccess
 .gitattributes
+
+# 번역 4개 언어 — 법무·개인정보 검토 전에는 공개하지 않는다(2026-12-29 결정). 언어를 열 때 이 8줄을 지운다.
+/content/en/
+/content/ja/
+/content/ru/
+/content/zh-Hans/
+/i18n/en.json
+/i18n/ja.json
+/i18n/ru.json
+/i18n/zh-Hans.json

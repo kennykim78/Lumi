@@ -1,0 +1,4917 @@
+{
+  "game": "guess-my-mind",
+  "buckets": {
+    "inner": {
+      "next": 82,
+      "items": [
+        {
+          "n": 1,
+          "text": "What would I most want someone to do on an emotionally rough day?",
+          "options": [
+            "Sit quietly beside me.",
+            "Feed me something delicious.",
+            "Keep asking until I tell them what's wrong.",
+            "Go away so I can be alone."
+          ]
+        },
+        {
+          "n": 2,
+          "text": "What words would encourage me the most?",
+          "options": [
+            "You're doing well.",
+            "I'll help you.",
+            "Let's get something to eat.",
+            "You can do it because you're you."
+          ]
+        },
+        {
+          "n": 3,
+          "text": "What do I do when my feelings are hurt?",
+          "options": [
+            "I say so right away.",
+            "I just let it show.",
+            "I get over it on my own.",
+            "I write about it in my journal."
+          ]
+        },
+        {
+          "n": 4,
+          "text": "When am I most grateful to a friend?",
+          "options": [
+            "When they reach out first",
+            "When they hear me out",
+            "When they take my side",
+            "When they share snacks"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "What do I do when someone compliments me?",
+          "options": [
+            "I wave it off and deny it.",
+            "I ask for more.",
+            "I pretend I didn't hear, but I'm smiling inside.",
+            "I compliment them right back."
+          ]
+        },
+        {
+          "n": 6,
+          "text": "What's the quickest way for me to stop feeling angry?",
+          "options": [
+            "I eat something delicious.",
+            "I take a nap.",
+            "I say everything on my mind.",
+            "I take a walk alone."
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Who do I talk to first when something's bothering me?",
+          "options": [
+            "A friend",
+            "Family",
+            "I don't tell anyone.",
+            "A dog or a stuffed animal"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "How do I apologize?",
+          "options": [
+            "I do it face-to-face right away.",
+            "I send a long message.",
+            "I quietly offer a snack.",
+            "I start talking like nothing happened."
+          ]
+        },
+        {
+          "n": 9,
+          "text": "When do I tear up?",
+          "options": [
+            "When I watch a sad movie",
+            "When I'm treated unfairly",
+            "When something is really funny",
+            "Only when I yawn"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "What happens when I get nervous?",
+          "options": [
+            "I talk faster.",
+            "I go quiet.",
+            "I keep laughing.",
+            "I get hungry."
+          ]
+        },
+        {
+          "n": 11,
+          "text": "What do I least want to hear?",
+          "options": [
+            "Hurry up.",
+            "Whatever.",
+            "Tell me later.",
+            "Is that all?"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "How can you tell I'm in a good mood?",
+          "options": [
+            "I hum.",
+            "I talk more.",
+            "I offer to buy everything for everyone.",
+            "I bounce as I walk."
+          ]
+        },
+        {
+          "n": 13,
+          "text": "When do I want to be alone?",
+          "options": [
+            "After a day with lots of people",
+            "When I'm hungry",
+            "When I'm sleepy",
+            "I never feel that way."
+          ]
+        },
+        {
+          "n": 14,
+          "text": "What do I do when a friend is late?",
+          "options": [
+            "I wait with a smile.",
+            "I ask where they are every five minutes.",
+            "I go in and start eating.",
+            "I'm actually late too."
+          ]
+        },
+        {
+          "n": 15,
+          "text": "What do I do when I get a gift?",
+          "options": [
+            "I open it right there.",
+            "I open it quietly at home.",
+            "I even keep the wrapping paper.",
+            "I take a picture as soon as I get it."
+          ]
+        },
+        {
+          "n": 16,
+          "text": "What do I do when I want to say something but can't?",
+          "options": [
+            "I send it in a message.",
+            "I put it off until later.",
+            "I say it with my face.",
+            "I eventually can't hold it in and say it."
+          ]
+        },
+        {
+          "n": 17,
+          "text": "When do I feel proudest?",
+          "options": [
+            "When someone thanks me",
+            "When I finish everything I planned",
+            "When everyone laughs at my joke",
+            "When I find a great restaurant"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "What do I do when a friend tells me about a problem?",
+          "options": [
+            "I hear them out.",
+            "I find a solution for them.",
+            "I get angry with them about it.",
+            "I take them out for something delicious."
+          ]
+        },
+        {
+          "n": 19,
+          "text": "When I think back on my day, what stays with me longest?",
+          "options": [
+            "Something someone said",
+            "A view I saw for the first time",
+            "Something I accomplished",
+            "A funny incident"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "What makes me kick the blankets when I'm trying to sleep?",
+          "options": [
+            "Remembering something embarrassing I said",
+            "Having sent a weird message",
+            "Having fallen in front of people",
+            "Feeling really excited"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "What do I do when I'm jealous?",
+          "options": [
+            "I say I'm not jealous three times.",
+            "I eat snacks for no real reason.",
+            "I let it show as a joke.",
+            "I put on a sad song."
+          ]
+        },
+        {
+          "n": 22,
+          "text": "What gives me away when I lie?",
+          "options": [
+            "My eyes get wide.",
+            "I talk too much.",
+            "I can't hold back a laugh.",
+            "No one can tell."
+          ]
+        },
+        {
+          "n": 23,
+          "text": "What's the first thing I do when I'm really bored?",
+          "options": [
+            "I send a friend a random message.",
+            "I open the fridge.",
+            "I watch videos.",
+            "I count patterns on the ceiling."
+          ]
+        },
+        {
+          "n": 24,
+          "text": "What words would make me jump up even if I were lying down?",
+          "options": [
+            "The fried chicken is here.",
+            "Come outside now.",
+            "It's snowing.",
+            "It's your turn."
+          ]
+        },
+        {
+          "n": 25,
+          "text": "What thought do I have most often?",
+          "options": [
+            "I'm hungry.",
+            "I want to lie down.",
+            "That was pretty funny of me.",
+            "That dog is cute."
+          ]
+        },
+        {
+          "n": 26,
+          "text": "What happens when I learn a huge secret?",
+          "options": [
+            "I'm dying to tell someone.",
+            "I forget it the next day.",
+            "I only write it in my journal.",
+            "My face gives it all away."
+          ]
+        },
+        {
+          "n": 27,
+          "text": "What do I do around people I'm meeting for the first time?",
+          "options": [
+            "I start a conversation.",
+            "I wait for someone to talk to me.",
+            "I just smile and listen.",
+            "I stay right beside someone I know."
+          ]
+        },
+        {
+          "n": 28,
+          "text": "What do I do on a day when I've made a big mistake?",
+          "options": [
+            "I tell someone right away.",
+            "I keep thinking about it alone.",
+            "I turn it into a funny story.",
+            "I go to bed early."
+          ]
+        },
+        {
+          "n": 29,
+          "text": "What do I do when someone asks a difficult favor?",
+          "options": [
+            "I agree to do it.",
+            "I ask for time to think.",
+            "I say I'm sorry.",
+            "I find someone else who can do it."
+          ]
+        },
+        {
+          "n": 30,
+          "text": "How do I feel when plans I was looking forward to suddenly get canceled?",
+          "options": [
+            "I'm really disappointed.",
+            "I'm actually a little relieved.",
+            "I make other plans right away.",
+            "It doesn't bother me."
+          ]
+        },
+        {
+          "n": 31,
+          "text": "What do I do when a friend cries in front of me?",
+          "options": [
+            "I quietly hand them a tissue.",
+            "I give them a big hug.",
+            "I try hard to make them laugh.",
+            "I end up crying too."
+          ]
+        },
+        {
+          "n": 32,
+          "text": "What do I do when I'm treated unfairly?",
+          "options": [
+            "I speak up right then.",
+            "I vent to a friend.",
+            "I gather evidence first.",
+            "I hold it in and talk about it later."
+          ]
+        },
+        {
+          "n": 33,
+          "text": "What do I do when I have something to brag about?",
+          "options": [
+            "I tell everyone right away.",
+            "I tell just one close friend.",
+            "I wait until someone asks.",
+            "I quietly feel pleased with myself."
+          ]
+        },
+        {
+          "n": 34,
+          "text": "What do I do when I have to choose between two things?",
+          "options": [
+            "I choose as soon as I see them.",
+            "I think about it all day.",
+            "I ask a friend to choose.",
+            "I find a way to have both."
+          ]
+        },
+        {
+          "n": 35,
+          "text": "What do I do when a group disagrees?",
+          "options": [
+            "I keep explaining my opinion.",
+            "I help both sides calm down.",
+            "I go with the majority.",
+            "I change the subject by suggesting we eat."
+          ]
+        },
+        {
+          "n": 36,
+          "text": "How do I feel before trying something new?",
+          "options": [
+            "I feel excited and eager.",
+            "I start worrying.",
+            "I try it first and think later.",
+            "I watch someone else go first."
+          ]
+        },
+        {
+          "n": 37,
+          "text": "What do I do when someone forgets what I told them?",
+          "options": [
+            "I tell them again from the beginning.",
+            "I feel hurt and stop talking.",
+            "I punish them with a quiz.",
+            "I say I forgot too."
+          ]
+        },
+        {
+          "n": 38,
+          "text": "What do I do the night after an argument with a friend?",
+          "options": [
+            "I draft a message to reach out first.",
+            "I wait for them to contact me.",
+            "I fall asleep without thinking about it.",
+            "I ask another friend about it."
+          ]
+        },
+        {
+          "n": 39,
+          "text": "What do I do when someone worries about me?",
+          "options": [
+            "I honestly tell them everything.",
+            "I just say I'm fine.",
+            "I joke about it.",
+            "I'm so grateful I get choked up."
+          ]
+        },
+        {
+          "n": 40,
+          "text": "What is hardest for me to put up with?",
+          "options": [
+            "Being hungry",
+            "Being sleepy",
+            "Not knowing something I'm curious about",
+            "Trying not to laugh"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "What do I do when things aren't working out?",
+          "options": [
+            "I keep trying until they do.",
+            "I take a short break and try again.",
+            "I ask for help.",
+            "I find something else fun to do."
+          ]
+        },
+        {
+          "n": 42,
+          "text": "What do I most want to keep doing in a friendship?",
+          "options": [
+            "Being on time",
+            "Keeping secrets",
+            "Speaking honestly",
+            "Remembering to stay in touch"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "What do I do when I find something I like?",
+          "options": [
+            "I tell everyone about it.",
+            "I secretly enjoy it on my own.",
+            "I look up everything about it.",
+            "I forget about it a few days later."
+          ]
+        },
+        {
+          "n": 44,
+          "text": "How do I sleep when I'm really looking forward to something?",
+          "options": [
+            "I can't sleep at all.",
+            "I go to bed earlier than usual.",
+            "I experience it in my dreams first.",
+            "I always sleep well."
+          ]
+        },
+        {
+          "n": 45,
+          "text": "What do I do when something embarrassing happens?",
+          "options": [
+            "I laugh out loud.",
+            "I leave quickly.",
+            "I act like nothing happened.",
+            "I think about it all week."
+          ]
+        },
+        {
+          "n": 46,
+          "text": "What do I do when a friend shows up with a new hairstyle?",
+          "options": [
+            "I notice right away.",
+            "I notice much later.",
+            "We say goodbye before I notice.",
+            "I notice but save my comment for later."
+          ]
+        },
+        {
+          "n": 47,
+          "text": "What do I do first when I see a friend after a long time?",
+          "options": [
+            "I tell them everything that's happened.",
+            "I ask about them first.",
+            "I act like I saw them yesterday.",
+            "I choose where to eat first."
+          ]
+        },
+        {
+          "n": 48,
+          "text": "What do I do when no one recognizes what I've done?",
+          "options": [
+            "I tell them myself.",
+            "I drop a hint.",
+            "I think it's enough that I know.",
+            "I sulk, then get over it quickly."
+          ]
+        },
+        {
+          "n": 49,
+          "text": "How do I feel when someone asks to borrow something of mine?",
+          "options": [
+            "They can use it as much as they like.",
+            "I make sure to ask when they'll return it.",
+            "I lend it and keep watching it.",
+            "Anything I treasure is off-limits."
+          ]
+        },
+        {
+          "n": 50,
+          "text": "What do I do when plans suddenly change?",
+          "options": [
+            "I say it'll be more fun.",
+            "I freeze because I'm caught off guard.",
+            "I make a new plan right away.",
+            "I go along wherever we go."
+          ]
+        },
+        {
+          "n": 51,
+          "text": "What do I put the most care into for a friend's birthday?",
+          "options": [
+            "Being the first to wish them a happy birthday",
+            "Writing a long letter",
+            "Finding out what they've been wanting",
+            "Spending the day together"
+          ]
+        },
+        {
+          "n": 52,
+          "text": "What do I think on New Year's Day?",
+          "options": [
+            "I'll definitely do it this year.",
+            "It'll probably be just like last year.",
+            "Let me sleep some more first.",
+            "Who should I wish a happy New Year first?"
+          ]
+        },
+        {
+          "n": 53,
+          "text": "How do I cheer someone on?",
+          "options": [
+            "I shout until my voice is hoarse.",
+            "I quietly watch until the end.",
+            "I bring them snacks.",
+            "I send an encouraging message."
+          ]
+        },
+        {
+          "n": 54,
+          "text": "How do I feel when I end up eating alone?",
+          "options": [
+            "It's comfortable, and I like it.",
+            "I put on a video first.",
+            "I make sure to get someone to join me.",
+            "I eat quickly and leave."
+          ]
+        },
+        {
+          "n": 55,
+          "text": "What do I do when a friend doesn't laugh at my joke?",
+          "options": [
+            "I say it again.",
+            "I start explaining it.",
+            "I laugh first, all by myself.",
+            "I quietly wait for another chance."
+          ]
+        },
+        {
+          "n": 56,
+          "text": "What do I trust most when making up my mind?",
+          "options": [
+            "My feelings",
+            "What my friends say",
+            "What I've carefully researched",
+            "A coin toss"
+          ]
+        },
+        {
+          "n": 57,
+          "text": "What do I most want to hear on a tiring day?",
+          "options": [
+            "You worked hard today.",
+            "Go home early and rest.",
+            "I'll do it for you.",
+            "Let's eat something delicious."
+          ]
+        },
+        {
+          "n": 58,
+          "text": "What do I do when a friend interrupts me?",
+          "options": [
+            "I finish what I was saying.",
+            "I listen to them first.",
+            "I say, \"Hold on.\"",
+            "I forget what I was going to say."
+          ]
+        },
+        {
+          "n": 59,
+          "text": "What do I do when I want to compliment a friend?",
+          "options": [
+            "I tell them right away.",
+            "I send a message later.",
+            "I brag about them to other people.",
+            "I'm too shy to say it."
+          ]
+        },
+        {
+          "n": 60,
+          "text": "What's the first thing I do before starting something new?",
+          "options": [
+            "I write down a plan first.",
+            "I ask someone who's done it.",
+            "I just give it a try.",
+            "I spend a long time just getting mentally ready."
+          ]
+        },
+        {
+          "n": 61,
+          "text": "How do I feel when a friend disagrees with me?",
+          "options": [
+            "I'm curious why.",
+            "I feel a little hurt.",
+            "I explain more about why I'm right.",
+            "I quickly say they might have a point."
+          ]
+        },
+        {
+          "n": 62,
+          "text": "What do I turn to on a day when I feel down?",
+          "options": [
+            "A favorite song",
+            "A sweet snack",
+            "A close friend",
+            "A soft blanket"
+          ]
+        },
+        {
+          "n": 63,
+          "text": "What do I do when someone turns down my request?",
+          "options": [
+            "I say it's okay and find another way.",
+            "I ask why.",
+            "I ask one more time.",
+            "I'm more hesitant to ask next time."
+          ]
+        },
+        {
+          "n": 64,
+          "text": "What do I do when I've done something I feel sorry about to a friend?",
+          "options": [
+            "I apologize right away.",
+            "I spend a long time choosing my words.",
+            "I make up for it by being extra nice.",
+            "I wait for them to bring it up."
+          ]
+        },
+        {
+          "n": 65,
+          "text": "What do I do on a day when I don't feel like doing anything?",
+          "options": [
+            "I really do nothing.",
+            "I wash up and think again.",
+            "I go out if someone invites me.",
+            "I only write a to-do list."
+          ]
+        },
+        {
+          "n": 66,
+          "text": "What do I do when I realize I was wrong?",
+          "options": [
+            "I admit it right away.",
+            "I laugh it off.",
+            "I look into it a little more before admitting it.",
+            "I quietly change my mind."
+          ]
+        },
+        {
+          "n": 67,
+          "text": "What do I do when a friend shares good news?",
+          "options": [
+            "I'm happier than if it happened to me.",
+            "I ask for the details.",
+            "I think of a gift to celebrate.",
+            "I honestly say I'm jealous."
+          ]
+        },
+        {
+          "n": 68,
+          "text": "When do I feel most at ease?",
+          "options": [
+            "When everything is done",
+            "When I get home",
+            "When a friend replies",
+            "When I have the next day off"
+          ]
+        },
+        {
+          "n": 69,
+          "text": "What do I do when someone misunderstands me?",
+          "options": [
+            "I clear it up right away.",
+            "I wait for time to pass.",
+            "I ask a friend to explain for me.",
+            "I'm so upset I sleep poorly."
+          ]
+        },
+        {
+          "n": 70,
+          "text": "What do I do before an important decision?",
+          "options": [
+            "I ask several people.",
+            "I think it over alone for a long time.",
+            "I write down the pros and cons.",
+            "I decide right before the deadline."
+          ]
+        },
+        {
+          "n": 71,
+          "text": "What do I do when a get-together goes quiet?",
+          "options": [
+            "I bring up a funny story.",
+            "I wait for someone to speak.",
+            "I offer snacks.",
+            "I'm comfortable with the quiet too."
+          ]
+        },
+        {
+          "n": 72,
+          "text": "What do I do when a friend looks like they need help?",
+          "options": [
+            "I help before asking.",
+            "I ask if they need help.",
+            "I wait until they ask.",
+            "I find someone to help with it."
+          ]
+        },
+        {
+          "n": 73,
+          "text": "What makes me laugh the most?",
+          "options": [
+            "A friend's mistakes",
+            "Wordplay",
+            "Animals doing unexpected things",
+            "Stories about our past"
+          ]
+        },
+        {
+          "n": 74,
+          "text": "What do I do if I mess up something I've prepared for a long time?",
+          "options": [
+            "I let myself feel really upset, then move on.",
+            "I figure out what went wrong.",
+            "I get comfort from someone.",
+            "I start over right away."
+          ]
+        },
+        {
+          "n": 75,
+          "text": "What do I do when a friend and I think exactly alike?",
+          "options": [
+            "I say we really get each other.",
+            "I give them a high five.",
+            "I insist I said it first.",
+            "I quietly feel happy about it."
+          ]
+        },
+        {
+          "n": 76,
+          "text": "What time of day do I have the most on my mind?",
+          "options": [
+            "Before bed",
+            "While washing up",
+            "On the bus or subway",
+            "While walking alone"
+          ]
+        },
+        {
+          "n": 77,
+          "text": "What do I do when a friend doesn't return something they borrowed?",
+          "options": [
+            "I ask for it back right away.",
+            "I bring it up as a joke.",
+            "I wait until they remember.",
+            "I consider it gone."
+          ]
+        },
+        {
+          "n": 78,
+          "text": "How do I answer when someone asks what I like?",
+          "options": [
+            "I excitedly explain at length.",
+            "I briefly name one thing.",
+            "I ask what they like first.",
+            "I say I like everything."
+          ]
+        },
+        {
+          "n": 79,
+          "text": "How do I feel when I have a weekend with no plans?",
+          "options": [
+            "I enjoy how relaxing it is.",
+            "I'm a little bored.",
+            "I think of someone to invite.",
+            "I think about catching up on things."
+          ]
+        },
+        {
+          "n": 80,
+          "text": "What do I do if my friends forget my birthday?",
+          "options": [
+            "I bring it up first.",
+            "I feel hurt and let it show.",
+            "I accept that it happens and move on.",
+            "I arrange to get twice as much next year."
+          ]
+        },
+        {
+          "n": 81,
+          "text": "What would I like to say to myself this year?",
+          "options": [
+            "You hung in there.",
+            "You can rest a little more.",
+            "Try what you want to do.",
+            "Just keep doing what you're doing."
+          ]
+        }
+      ]
+    },
+    "seen": {
+      "next": 82,
+      "items": [
+        {
+          "n": 1,
+          "text": "What impression do I give people when we first meet?",
+          "options": [
+            "I seem quiet.",
+            "I seem fun.",
+            "I seem intimidating.",
+            "I seem quirky."
+          ]
+        },
+        {
+          "n": 2,
+          "text": "What animal would my friends compare me to?",
+          "options": [
+            "A dog",
+            "A cat",
+            "A sloth",
+            "A squirrel"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "What kind of person am I in a group chat?",
+          "options": [
+            "The one who speaks first",
+            "The one who only sends pictures",
+            "The one who only reads",
+            "The one who replies in the early hours"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "What would I handle on a trip?",
+          "options": [
+            "Finding the way",
+            "Finding good restaurants",
+            "Taking pictures",
+            "Sleeping in"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "What kind of student was I?",
+          "options": [
+            "The student in the front row",
+            "The student waiting for break time",
+            "The student looking out the window",
+            "The student eating lunch early"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Where would I be at an amusement park?",
+          "options": [
+            "In line for the scariest ride",
+            "By the carousel",
+            "At a snack stand",
+            "On a bench watching the bags"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "What kind of person am I at karaoke?",
+          "options": [
+            "The one who won't put down the mic",
+            "The one playing the tambourine",
+            "The one who only queues up songs",
+            "The one who only claps"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "What would I handle in a group project?",
+          "options": [
+            "Presenting",
+            "Research",
+            "Design",
+            "Preparing snacks"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "How does my cooking turn out?",
+          "options": [
+            "I could open a restaurant.",
+            "It's decent.",
+            "The kitchen fills with smoke.",
+            "I end up ordering delivery."
+          ]
+        },
+        {
+          "n": 10,
+          "text": "What does my room look like?",
+          "options": [
+            "There's not a speck of dust.",
+            "There's an order only I understand.",
+            "Only the bed is clean.",
+            "No one should open the door."
+          ]
+        },
+        {
+          "n": 11,
+          "text": "How do I pose for pictures?",
+          "options": [
+            "A peace sign",
+            "Covering my face",
+            "A different pose every time",
+            "Standing stiffly at attention"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "What do I have the most of in my bag?",
+          "options": [
+            "Snacks",
+            "Receipts and tissues",
+            "Chargers and cables",
+            "It's almost empty."
+          ]
+        },
+        {
+          "n": 13,
+          "text": "What do I say most often?",
+          "options": [
+            "Really?",
+            "I'm hungry.",
+            "Hold on.",
+            "I want to go home."
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Where would I be on field day?",
+          "options": [
+            "Running the last leg of the relay",
+            "In the front row cheering",
+            "In the shade",
+            "At the snack stand"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "What do I do when I lose a game?",
+          "options": [
+            "I ask for another round.",
+            "I laugh it off.",
+            "I say the rules are weird.",
+            "I quietly vow to get even."
+          ]
+        },
+        {
+          "n": 16,
+          "text": "What do I do when I see someone I know on the street?",
+          "options": [
+            "I call their name loudly.",
+            "I say hi if we make eye contact.",
+            "I pretend to look at my phone.",
+            "I go over and surprise them."
+          ]
+        },
+        {
+          "n": 17,
+          "text": "What does my phone screen look like?",
+          "options": [
+            "The apps are neatly lined up.",
+            "It's full of red notification numbers.",
+            "The background is a favorite photo.",
+            "It's just as it was when I bought it."
+          ]
+        },
+        {
+          "n": 18,
+          "text": "What do my friends say to me most often?",
+          "options": [
+            "Where are you?",
+            "You're eating again?",
+            "Stop laughing.",
+            "Say something."
+          ]
+        },
+        {
+          "n": 19,
+          "text": "What kind of teacher would I be?",
+          "options": [
+            "One who doesn't give homework",
+            "One who tells long jokes",
+            "One who gives lots of praise",
+            "One who keeps teaching after the bell"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "What's my sleeping habit?",
+          "options": [
+            "I kick off all the blankets.",
+            "I stay in one position until morning.",
+            "I talk in my sleep.",
+            "I turn all the way around in bed."
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Who would I be in a horror movie?",
+          "options": [
+            "The first to run away",
+            "The one who has to open the strange door",
+            "The one who survives to the end",
+            "The one who befriends the ghost"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "What title would suit me?",
+          "options": [
+            "Snack champion",
+            "Being-late champion",
+            "Laughter champion",
+            "Sleep champion"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "If I were a snack, what would I taste like?",
+          "options": [
+            "Sweet",
+            "Spicy",
+            "Salty",
+            "You'd have to try it to know"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "What do my friends do when I start singing?",
+          "options": [
+            "They stand up and clap.",
+            "They all sing along.",
+            "They quietly cover their ears.",
+            "They start recording a video."
+          ]
+        },
+        {
+          "n": 25,
+          "text": "What music would play when I made an entrance?",
+          "options": [
+            "An upbeat cheer song",
+            "Gentle piano music",
+            "Mysterious detective music",
+            "A cartoon theme song"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Where would I be at a school festival?",
+          "options": [
+            "At center stage",
+            "In line for snacks",
+            "Playing a ghost in the haunted house",
+            "Taking pictures from a corner"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "How do I choose photos from a get-together?",
+          "options": [
+            "I pick and send the good ones",
+            "I send them all",
+            "I forget to send them",
+            "I send only the funny ones"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "What am I like when ordering at a restaurant?",
+          "options": [
+            "The first to decide",
+            "The last to decide",
+            "The one who orders what someone else gets",
+            "The one who orders something new"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "What do I handle when making plans?",
+          "options": [
+            "I set the date.",
+            "I find a place.",
+            "I just say anything works.",
+            "I'm the last to reply."
+          ]
+        },
+        {
+          "n": 30,
+          "text": "What am I like on an unfamiliar route?",
+          "options": [
+            "I lead the way with a map.",
+            "I ask someone for directions.",
+            "I follow my instincts.",
+            "I follow behind."
+          ]
+        },
+        {
+          "n": 31,
+          "text": "What do I do on a plane or train?",
+          "options": [
+            "I fall asleep as soon as I get on.",
+            "I keep looking out the window.",
+            "I get out snacks.",
+            "I talk to the person beside me."
+          ]
+        },
+        {
+          "n": 32,
+          "text": "What kind of class president would I be?",
+          "options": [
+            "One who carefully follows the rules",
+            "One who thinks up fun things to do",
+            "One who takes care of everyone",
+            "One in name only"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "What weather would my friends compare me to?",
+          "options": [
+            "A clear day",
+            "A sudden shower",
+            "A gentle snowfall",
+            "A windy day"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "What would a birthday party I hosted look like?",
+          "options": [
+            "It would be full of balloons.",
+            "There would be piles of food.",
+            "A few people would gather quietly.",
+            "I'd rush to prepare it that day."
+          ]
+        },
+        {
+          "n": 35,
+          "text": "What do I do when I see a cute dog on the street?",
+          "options": [
+            "I stop and say hello.",
+            "I talk to the owner.",
+            "I quietly enjoy seeing it.",
+            "I take a slight detour around it."
+          ]
+        },
+        {
+          "n": 36,
+          "text": "What do I do when I lose something?",
+          "options": [
+            "I search the whole house.",
+            "I carefully retrace my steps in my mind.",
+            "I trust it'll turn up someday.",
+            "It was in my hand."
+          ]
+        },
+        {
+          "n": 37,
+          "text": "What am I like when playing a game I've never seen?",
+          "options": [
+            "I read the rules carefully",
+            "I just start playing",
+            "I copy the person beside me",
+            "I quickly take first place"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "What am I doing on cleaning day?",
+          "options": [
+            "I'm the first to grab a cleaning cloth.",
+            "I get distracted by old things while tidying.",
+            "I'm only picking the music.",
+            "I show up when it's almost done."
+          ]
+        },
+        {
+          "n": 39,
+          "text": "What does my desk look like?",
+          "options": [
+            "It's clean and empty.",
+            "Papers are piled high.",
+            "Cute things are lined up.",
+            "There are hidden snack wrappers."
+          ]
+        },
+        {
+          "n": 40,
+          "text": "How would my friends describe the way I walk?",
+          "options": [
+            "I'm always ahead.",
+            "I'm always falling behind.",
+            "I disappear while looking around.",
+            "I stay right beside someone."
+          ]
+        },
+        {
+          "n": 41,
+          "text": "What kind of person am I in a group game?",
+          "options": [
+            "The one making the strategy",
+            "The one cheering loudly",
+            "The one secretly switching sides",
+            "The one questioning the rules"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "What do I look like when I laugh?",
+          "options": [
+            "I clap.",
+            "I hit the person beside me.",
+            "My shoulders shake without a sound.",
+            "I fall backward."
+          ]
+        },
+        {
+          "n": 43,
+          "text": "What am I like at mealtimes?",
+          "options": [
+            "The fastest eater",
+            "The last one still eating",
+            "The one who takes pictures first",
+            "The one who tastes everyone else's food"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Which club would I be put in charge of?",
+          "options": [
+            "Dance club",
+            "Book club",
+            "Restaurant exploration group",
+            "Nap research club"
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Who would I be in a book?",
+          "options": [
+            "The brave main character",
+            "The clever friend",
+            "The wise grandmother",
+            "The always-hungry bear"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "How do I head out when a friend urgently calls me over?",
+          "options": [
+            "I run out just as I am.",
+            "I still get fully dressed.",
+            "I ask why first.",
+            "I bring snacks."
+          ]
+        },
+        {
+          "n": 47,
+          "text": "What am I like when answering the phone?",
+          "options": [
+            "I answer as soon as it rings.",
+            "I stare at it for a while before answering.",
+            "I miss the call and text to ask what it was about.",
+            "I walk around and talk for a long time."
+          ]
+        },
+        {
+          "n": 48,
+          "text": "What am I like when we watch a movie together?",
+          "options": [
+            "The one who falls asleep",
+            "The one who keeps asking questions",
+            "The one who guesses the ending",
+            "The one who cries the loudest"
+          ]
+        },
+        {
+          "n": 49,
+          "text": "What am I like the day before a test or presentation?",
+          "options": [
+            "I've already finished everything.",
+            "I stay up all night.",
+            "I suddenly clean my room.",
+            "I just sleep peacefully."
+          ]
+        },
+        {
+          "n": 50,
+          "text": "How do photos turn out when I take them?",
+          "options": [
+            "They look like magazine photos.",
+            "Someone's eyes are half-closed.",
+            "My finger is in the picture.",
+            "There are a hundred to choose from."
+          ]
+        },
+        {
+          "n": 51,
+          "text": "What shouldn't my friends put me in charge of on a trip?",
+          "options": [
+            "Finding the way",
+            "Waking everyone up",
+            "Packing",
+            "Guarding the snacks"
+          ]
+        },
+        {
+          "n": 52,
+          "text": "How would I greet customers if I owned a store?",
+          "options": [
+            "I'd greet them loudly.",
+            "I'd shyly nod.",
+            "I'd chat with them.",
+            "I'd doze behind the register."
+          ]
+        },
+        {
+          "n": 53,
+          "text": "What's my way of speaking like?",
+          "options": [
+            "I speak clearly.",
+            "I speak slowly.",
+            "I use lots of exclamations.",
+            "I trail off at the end."
+          ]
+        },
+        {
+          "n": 54,
+          "text": "What would my friends say about my drawing?",
+          "options": [
+            "You drew that really well.",
+            "Is that a cat?",
+            "I get what you're going for.",
+            "Let's frame it."
+          ]
+        },
+        {
+          "n": 55,
+          "text": "What am I like when a get-together ends?",
+          "options": [
+            "The one asking everyone to stay longer",
+            "The first to leave",
+            "The one cleaning up",
+            "The one saying goodbye ten times"
+          ]
+        },
+        {
+          "n": 56,
+          "text": "What object would you compare me to?",
+          "options": [
+            "A dependable umbrella",
+            "A soft pillow",
+            "A loud alarm clock",
+            "A bag with everything in it"
+          ]
+        },
+        {
+          "n": 57,
+          "text": "What do I do when my friends plan a trip?",
+          "options": [
+            "I make the schedule.",
+            "I only pick restaurants.",
+            "I say everything sounds good.",
+            "I suggest something new on the day."
+          ]
+        },
+        {
+          "n": 58,
+          "text": "What do I do when group chat notifications pile up?",
+          "options": [
+            "I read everything from the beginning.",
+            "I only read the latest messages.",
+            "I ask what's going on.",
+            "I just send one picture."
+          ]
+        },
+        {
+          "n": 59,
+          "text": "What role do I do best in a group?",
+          "options": [
+            "Starting conversations",
+            "Responding enthusiastically",
+            "Keeping track of time",
+            "Making people laugh"
+          ]
+        },
+        {
+          "n": 60,
+          "text": "Where do I sit when I first join a new group?",
+          "options": [
+            "In the middle",
+            "At the end",
+            "Beside someone I know",
+            "Near the exit"
+          ]
+        },
+        {
+          "n": 61,
+          "text": "What am I like when friends argue?",
+          "options": [
+            "The one stopping the argument",
+            "The one hearing both sides",
+            "The one changing the mood",
+            "The one quietly watching"
+          ]
+        },
+        {
+          "n": 62,
+          "text": "What happens when I lead the way?",
+          "options": [
+            "We get there without a wrong turn.",
+            "We take a small detour but get there.",
+            "I read the map upside down.",
+            "Someone else ends up leading."
+          ]
+        },
+        {
+          "n": 63,
+          "text": "How do I stay in touch with friends?",
+          "options": [
+            "I often ask how they're doing",
+            "I only get in touch for a reason",
+            "I only send funny things",
+            "I occasionally send long messages"
+          ]
+        },
+        {
+          "n": 64,
+          "text": "What do I say when we're setting a date to meet?",
+          "options": [
+            "Any time works for me.",
+            "Let me check my calendar.",
+            "I'll make sure to keep that day free.",
+            "Just pick a date and let me know."
+          ]
+        },
+        {
+          "n": 65,
+          "text": "What would I do first as club president?",
+          "options": [
+            "I'd set the rules.",
+            "I'd introduce snack time.",
+            "I'd organize a game to get to know each other.",
+            "I'd leave it to the vice president."
+          ]
+        },
+        {
+          "n": 66,
+          "text": "What am I like when we're picking a game?",
+          "options": [
+            "I say what I want to play first.",
+            "I go with what most people want.",
+            "I bring a new game.",
+            "I keep thinking until the last moment."
+          ]
+        },
+        {
+          "n": 67,
+          "text": "What do my friends say is my greatest strength?",
+          "options": [
+            "I'm a good listener.",
+            "I'm good at making people laugh.",
+            "I keep my promises.",
+            "I look out for people without being asked."
+          ]
+        },
+        {
+          "n": 68,
+          "text": "What do my friends say when I oversleep?",
+          "options": [
+            "I knew it.",
+            "Is something wrong?",
+            "Let's call and wake them up.",
+            "Let's start without them."
+          ]
+        },
+        {
+          "n": 69,
+          "text": "What was my pencil case like in school?",
+          "options": [
+            "I had pens in every color.",
+            "I had just one pencil.",
+            "I kept snacks in it.",
+            "I borrowed supplies from friends."
+          ]
+        },
+        {
+          "n": 70,
+          "text": "What award would I win in a cooking contest?",
+          "options": [
+            "Best taste",
+            "Best presentation",
+            "Most creative attempt",
+            "Finished the challenge"
+          ]
+        },
+        {
+          "n": 71,
+          "text": "What kind of teacher am I when a friend asks for advice?",
+          "options": [
+            "One who gives a clear answer",
+            "One who thinks it through with them",
+            "One who talks at length about personal experiences",
+            "One who gives them a snack first"
+          ]
+        },
+        {
+          "n": 72,
+          "text": "Where would I go first when showing someone my neighborhood?",
+          "options": [
+            "My regular restaurant",
+            "A quiet walking path",
+            "An interesting shop",
+            "Outside my house"
+          ]
+        },
+        {
+          "n": 73,
+          "text": "What do I do when I'm losing a group game?",
+          "options": [
+            "I try harder.",
+            "I rethink the strategy.",
+            "I decide to be funny instead.",
+            "I cheer for the other team."
+          ]
+        },
+        {
+          "n": 74,
+          "text": "What job would my friends choose for me?",
+          "options": [
+            "Host",
+            "Detective",
+            "Teacher",
+            "Tour guide"
+          ]
+        },
+        {
+          "n": 75,
+          "text": "What do I often lose?",
+          "options": [
+            "Umbrellas",
+            "Chargers",
+            "Pens",
+            "I rarely lose anything."
+          ]
+        },
+        {
+          "n": 76,
+          "text": "What do I do when someone asks me to take a picture?",
+          "options": [
+            "I carefully take several.",
+            "I quickly take just one.",
+            "I even suggest poses.",
+            "I ask someone else to do it."
+          ]
+        },
+        {
+          "n": 77,
+          "text": "When do I arrive when my friends get together?",
+          "options": [
+            "First",
+            "Right on time",
+            "A little late",
+            "When everyone is waiting"
+          ]
+        },
+        {
+          "n": 78,
+          "text": "What kind of gift would I choose?",
+          "options": [
+            "Something useful",
+            "Something cute",
+            "Something to eat",
+            "Something that'll make them laugh for a while"
+          ]
+        },
+        {
+          "n": 79,
+          "text": "What am I like when giving a presentation?",
+          "options": [
+            "I speak clearly and do well.",
+            "I finish quickly.",
+            "I include jokes.",
+            "I just read from the paper."
+          ]
+        },
+        {
+          "n": 80,
+          "text": "When do I go home after visiting a friend?",
+          "options": [
+            "As soon as we're done",
+            "When the sun sets",
+            "When they tell me to leave",
+            "Sometimes I stay overnight."
+          ]
+        },
+        {
+          "n": 81,
+          "text": "What one word describes me?",
+          "options": [
+            "Kindness",
+            "Quirkiness",
+            "Diligence",
+            "Freedom"
+          ]
+        }
+      ]
+    },
+    "if": {
+      "next": 82,
+      "items": [
+        {
+          "n": 1,
+          "text": "What would I do if I suddenly had a free day?",
+          "options": [
+            "I'd sleep.",
+            "I'd ask a friend to come out.",
+            "I'd travel somewhere far away.",
+            "I'd do things I've put off."
+          ]
+        },
+        {
+          "n": 2,
+          "text": "What would I do if I were invisible for a day?",
+          "options": [
+            "I'd surprise a friend.",
+            "I'd see a show for free.",
+            "I'd listen in on what people say about me.",
+            "I'd just sleep."
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Where would I go if I had a time machine?",
+          "options": [
+            "My childhood",
+            "Ten years from now",
+            "The age of dinosaurs",
+            "Yesterday"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "What would I bring if I could take just one thing to a deserted island?",
+          "options": [
+            "My phone",
+            "A blanket",
+            "Instant noodles",
+            "A friend"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "What superpower would I choose?",
+          "options": [
+            "I'd be able to fly.",
+            "I'd read minds.",
+            "I'd teleport.",
+            "I wouldn't need to sleep."
+          ]
+        },
+        {
+          "n": 6,
+          "text": "What would I do if zombies appeared?",
+          "options": [
+            "I'd fight back.",
+            "I'd be the first to run.",
+            "I'd pretend to be a zombie.",
+            "I'd eat first."
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Who would I talk to first if I could talk to animals?",
+          "options": [
+            "A neighborhood cat",
+            "A lion at the zoo",
+            "A mosquito",
+            "A whale in the ocean"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "What would I do if I were royalty for a day?",
+          "options": [
+            "I'd give everyone a day off.",
+            "I'd throw a feast.",
+            "I'd explore the palace.",
+            "I'd lie down all day."
+          ]
+        },
+        {
+          "n": 9,
+          "text": "What would I do first if I won a big cash prize?",
+          "options": [
+            "I'd tell my family.",
+            "I'd go on a trip.",
+            "I wouldn't tell anyone.",
+            "I'd buy my friends a meal."
+          ]
+        },
+        {
+          "n": 10,
+          "text": "What would I want to be if I were born again?",
+          "options": [
+            "A rich family's cat",
+            "A bird flying in the sky",
+            "A whale in the deep ocean",
+            "I'd still choose to be me"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "What would I do if an alien asked me to come along?",
+          "options": [
+            "I'd go right away.",
+            "I'd ask if they provide meals.",
+            "I'd send a friend instead.",
+            "I'd pretend I didn't hear."
+          ]
+        },
+        {
+          "n": 12,
+          "text": "What would I choose if I had to eat one food for a month?",
+          "options": [
+            "Spicy rice cakes",
+            "Fried chicken",
+            "Seaweed rice rolls",
+            "Fruit"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Who would I be if I could be someone else for a day?",
+          "options": [
+            "A famous singer",
+            "An astronaut",
+            "A chef",
+            "My dog"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "What would I do first if I got a magic wand?",
+          "options": [
+            "I'd clean my room.",
+            "I'd finish my homework.",
+            "I'd make snacks.",
+            "I'd turn a friend into a frog."
+          ]
+        },
+        {
+          "n": 15,
+          "text": "What would I do if I met a ghost?",
+          "options": [
+            "I'd scream.",
+            "I'd say hello.",
+            "I'd faint.",
+            "I'd ask for a picture together."
+          ]
+        },
+        {
+          "n": 16,
+          "text": "What role would I play in a movie?",
+          "options": [
+            "The main character",
+            "The main character's funny friend",
+            "The suspicious neighbor",
+            "A passerby"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "What would I choose to get free for life?",
+          "options": [
+            "Fried chicken",
+            "Movie tickets",
+            "Plane tickets",
+            "Clothes"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "What would I do if I could stop time for an hour?",
+          "options": [
+            "I'd get plenty of sleep.",
+            "I'd catch up on things.",
+            "I'd doodle on a friend's face.",
+            "I'd zone out."
+          ]
+        },
+        {
+          "n": 19,
+          "text": "What one-of-a-kind business would I open?",
+          "options": [
+            "A bakery open all day",
+            "A nap shop",
+            "A shop where someone listens to your troubles",
+            "A dog playground"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "What would I do if the world took a quiet day off tomorrow?",
+          "options": [
+            "I'd sleep well.",
+            "I'd get together with friends.",
+            "I'd watch a movie alone.",
+            "I'd spend the day as usual."
+          ]
+        },
+        {
+          "n": 21,
+          "text": "What would I ask a robot friend to do?",
+          "options": [
+            "Clean my room",
+            "Do homework",
+            "Chat with me",
+            "Wake me up in the morning"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "What would I do if I were ten again for a day?",
+          "options": [
+            "I'd play on the playground.",
+            "I'd go to a stationery store.",
+            "I'd watch cartoons.",
+            "I'd cuddle with my mom."
+          ]
+        },
+        {
+          "n": 23,
+          "text": "What would I do if there were another identical me?",
+          "options": [
+            "I'd send them on errands.",
+            "I'd hang out with them.",
+            "I'd send them to meet people in my place.",
+            "We'd argue over who's the real one."
+          ]
+        },
+        {
+          "n": 24,
+          "text": "What would I do if I were a cat for a day?",
+          "options": [
+            "I'd sleep all day.",
+            "I'd climb into a box.",
+            "I'd boss my owner around.",
+            "I'd patrol the rooftops."
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Where would I go if I shrank to the size of a thumb for a day?",
+          "options": [
+            "Inside a snack bag",
+            "Onto a dog's back",
+            "Into a friend's pocket",
+            "Inside a pencil case"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "If my mood appeared in words above my head, what would show up most often?",
+          "options": [
+            "Hungry",
+            "Sleepy",
+            "Excited",
+            "Thinking about something else"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "What would I do if I were a TV host for a day?",
+          "options": [
+            "I'd invite my favorite singer.",
+            "I'd host a cooking show.",
+            "I'd put my friends on the show.",
+            "I'd just give the weather report and go home."
+          ]
+        },
+        {
+          "n": 28,
+          "text": "What would I do if I woke up inside a cartoon?",
+          "options": [
+            "I'd find the main character.",
+            "I'd try the food first.",
+            "I'd learn to fly.",
+            "I'd find a door back home."
+          ]
+        },
+        {
+          "n": 29,
+          "text": "What would I turn a secret room in my house into?",
+          "options": [
+            "A comic book room",
+            "A snack storeroom",
+            "A music room",
+            "An empty room for naps"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "What would I want to grow on a tree that could grow anything?",
+          "options": [
+            "Bread",
+            "Fruit candy",
+            "Letters",
+            "New socks"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "What weather would I choose for a day?",
+          "options": [
+            "White snow",
+            "Cool rain",
+            "Warm sunshine",
+            "A cool breeze"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "What would I build first if my friends and I owned an island?",
+          "options": [
+            "A big kitchen",
+            "A playground",
+            "A little house for each of us",
+            "A bench overlooking the ocean"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Who would I want to meet in a fairy tale?",
+          "options": [
+            "A talking rabbit",
+            "A kind witch",
+            "A huge giant",
+            "A tiny fairy"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Which season would I choose to have all year?",
+          "options": [
+            "Spring with cherry blossoms",
+            "Summer with beach trips",
+            "Fall with colorful leaves",
+            "Winter with snow"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "How would I use a new talent for singing or dancing?",
+          "options": [
+            "I'd perform onstage.",
+            "I'd show off at karaoke.",
+            "I'd enjoy it alone in my room.",
+            "I'd make videos and post them."
+          ]
+        },
+        {
+          "n": 36,
+          "text": "What would I do if I became huge for a day?",
+          "options": [
+            "I'd try touching the clouds.",
+            "I'd sit on a mountain.",
+            "I'd carry a friend on my shoulders.",
+            "I'd carefully stay lying down."
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Where would I go if I were a bus driver for a day?",
+          "options": [
+            "The beach",
+            "An amusement park",
+            "Country roads",
+            "I'd stick to the assigned route."
+          ]
+        },
+        {
+          "n": 38,
+          "text": "What would I say if I could send my past self one message?",
+          "options": [
+            "Don't worry.",
+            "Have more fun.",
+            "Don't say that.",
+            "Go to bed early."
+          ]
+        },
+        {
+          "n": 39,
+          "text": "What would I ask first if my future self visited?",
+          "options": [
+            "Am I doing well?",
+            "Are you still close to my friends now?",
+            "What should I watch out for?",
+            "What did you have for dinner?"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "What would I do if I had twice as much time for one day?",
+          "options": [
+            "I'd have all the fun I wanted.",
+            "I'd sleep twice.",
+            "I'd learn something I've wanted to learn.",
+            "I'd see all my friends."
+          ]
+        },
+        {
+          "n": 41,
+          "text": "What would I do if I got a ticket to space?",
+          "options": [
+            "I'd leave right away.",
+            "I'd ask for a ticket for a friend too.",
+            "I'd give it away because I'd be scared.",
+            "I'd pack a snack bag first."
+          ]
+        },
+        {
+          "n": 42,
+          "text": "What would I do first if I suddenly became famous?",
+          "options": [
+            "I'd practice my autograph.",
+            "I'd pull my hat down low.",
+            "I'd brag to my friends.",
+            "I'd live as usual."
+          ]
+        },
+        {
+          "n": 43,
+          "text": "What would I do if I were a dog for a day?",
+          "options": [
+            "I'd chase a ball.",
+            "I'd cuddle in someone's arms.",
+            "I'd fetch shoes.",
+            "I'd lie in the sun."
+          ]
+        },
+        {
+          "n": 44,
+          "text": "What would I do if I found a bottle that granted three wishes?",
+          "options": [
+            "I'd use them all right away.",
+            "I'd save them my whole life.",
+            "I'd share them with a friend.",
+            "I'd first ask who's inside."
+          ]
+        },
+        {
+          "n": 45,
+          "text": "What part of the day would I be happiest about if I went back to school for a day?",
+          "options": [
+            "Lunchtime",
+            "Gym class",
+            "Break time",
+            "Going-home time"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "What would my fridge say to me if it could talk?",
+          "options": [
+            "You opened me again?",
+            "Eat that first.",
+            "Stop coming by at night.",
+            "I'm empty. Fill me up."
+          ]
+        },
+        {
+          "n": 47,
+          "text": "What kind of movie would my day make?",
+          "options": [
+            "A comedy",
+            "A quiet movie",
+            "An adventure movie",
+            "A movie with long sleeping scenes"
+          ]
+        },
+        {
+          "n": 48,
+          "text": "What would I do with friends during a nighttime power outage?",
+          "options": [
+            "I'd tell scary stories.",
+            "I'd make shadow puppets with a flashlight.",
+            "I'd gather the remaining snacks.",
+            "I'd just fall asleep."
+          ]
+        },
+        {
+          "n": 49,
+          "text": "What shop or food would be named after me?",
+          "options": [
+            "Bread",
+            "Noodles",
+            "Ice cream",
+            "A game shop"
+          ]
+        },
+        {
+          "n": 50,
+          "text": "What would I do if I spoke a language perfectly for one day?",
+          "options": [
+            "I'd travel to that country.",
+            "I'd watch movies without translation.",
+            "I'd make a friend from another country.",
+            "I'd show off to my friends."
+          ]
+        },
+        {
+          "n": 51,
+          "text": "What animal would I keep if I could have one in my yard?",
+          "options": [
+            "A pony",
+            "A duck",
+            "A goat",
+            "A panda"
+          ]
+        },
+        {
+          "n": 52,
+          "text": "How would I like to get around instead of walking, starting tomorrow?",
+          "options": [
+            "I'd fly.",
+            "I'd roll.",
+            "I'd teleport.",
+            "Someone would carry me on their back."
+          ]
+        },
+        {
+          "n": 53,
+          "text": "What would I do if a friend and I found the last cookie together?",
+          "options": [
+            "I'd split it in half.",
+            "I'd let my friend have it.",
+            "We'd play rock-paper-scissors.",
+            "It's already in my mouth."
+          ]
+        },
+        {
+          "n": 54,
+          "text": "What would I organize for a one-time neighborhood festival?",
+          "options": [
+            "A food market",
+            "A singing contest",
+            "A running race",
+            "An evening movie screening"
+          ]
+        },
+        {
+          "n": 55,
+          "text": "What photo would I enter if I could spend a day inside one?",
+          "options": [
+            "A childhood photo",
+            "A travel photo",
+            "A photo with friends",
+            "A food photo"
+          ]
+        },
+        {
+          "n": 56,
+          "text": "What would a new holiday based on my idea be called?",
+          "options": [
+            "Nap Day",
+            "Snack Day",
+            "Friends Day",
+            "Do-Nothing Day"
+          ]
+        },
+        {
+          "n": 57,
+          "text": "What would I do if I got a week off?",
+          "options": [
+            "I'd take a trip far away.",
+            "I'd get plenty of rest at home.",
+            "I'd try something I've wanted to learn.",
+            "I'd keep meeting up with friends."
+          ]
+        },
+        {
+          "n": 58,
+          "text": "What would I do if I were a school principal for a day?",
+          "options": [
+            "I'd get rid of homework.",
+            "I'd make lunch longer.",
+            "I'd take everyone on a field trip.",
+            "I'd send everyone home early."
+          ]
+        },
+        {
+          "n": 59,
+          "text": "What would I do first if I suddenly found myself in another country?",
+          "options": [
+            "I'd eat first.",
+            "I'd find a map.",
+            "I'd talk to someone.",
+            "I'd look around first."
+          ]
+        },
+        {
+          "n": 60,
+          "text": "What would I do if I got an island in my name?",
+          "options": [
+            "I'd invite my friends.",
+            "I'd live quietly alone.",
+            "I'd build a playground.",
+            "I'd raise animals."
+          ]
+        },
+        {
+          "n": 61,
+          "text": "What would I do if I could hear people's thoughts for a day?",
+          "options": [
+            "I'd listen to a friend's thoughts first.",
+            "I'd keep my ears covered.",
+            "I'd use it to pick gifts.",
+            "I'd surprise a friend."
+          ]
+        },
+        {
+          "n": 62,
+          "text": "What would I do if I rented an entire movie theater?",
+          "options": [
+            "I'd watch my favorite movies back-to-back.",
+            "I'd put our photos on the big screen.",
+            "I'd play games with friends.",
+            "I'd lie down and sleep."
+          ]
+        },
+        {
+          "n": 63,
+          "text": "What talent would I choose if a fairy offered me one?",
+          "options": [
+            "Singing",
+            "Cooking",
+            "Sports",
+            "Drawing"
+          ]
+        },
+        {
+          "n": 64,
+          "text": "What would I do if I lived in the countryside for a month?",
+          "options": [
+            "I'd tend a vegetable garden.",
+            "I'd play with neighborhood dogs.",
+            "I'd take naps.",
+            "I'd ride a bike."
+          ]
+        },
+        {
+          "n": 65,
+          "text": "What would I do if no one recognized me for a day?",
+          "options": [
+            "I'd dance as I walked.",
+            "I'd travel alone.",
+            "I'd live as usual.",
+            "I'd play a prank on a friend."
+          ]
+        },
+        {
+          "n": 66,
+          "text": "What kind of comic would have me as its main character?",
+          "options": [
+            "A funny everyday-life comic",
+            "An adventure comic",
+            "A mystery comic",
+            "A cooking comic"
+          ]
+        },
+        {
+          "n": 67,
+          "text": "What role would I have as a secret agent?",
+          "options": [
+            "The agent leading the way",
+            "The agent planning the mission",
+            "The agent handling the gear",
+            "The agent in charge of snacks"
+          ]
+        },
+        {
+          "n": 68,
+          "text": "Where would I fly if I were a bird for a day?",
+          "options": [
+            "Across the ocean",
+            "My school's roof",
+            "A friend's window",
+            "A high mountaintop"
+          ]
+        },
+        {
+          "n": 69,
+          "text": "What would I handle if I opened a shop with friends?",
+          "options": [
+            "Greeting customers",
+            "Cooking",
+            "The register",
+            "Decorating the shop"
+          ]
+        },
+        {
+          "n": 70,
+          "text": "What would I do if the power went out for a day?",
+          "options": [
+            "I'd go to bed early.",
+            "I'd go see a friend.",
+            "I'd read a paper book.",
+            "I'd look at the stars."
+          ]
+        },
+        {
+          "n": 71,
+          "text": "What kind of game would I invent that became popular?",
+          "options": [
+            "A physical game",
+            "A talking game",
+            "A deduction game",
+            "A game played lying down"
+          ]
+        },
+        {
+          "n": 72,
+          "text": "What day would I choose to live again?",
+          "options": [
+            "A field trip day",
+            "The first day of school break",
+            "A day full of laughter with a friend",
+            "Today"
+          ]
+        },
+        {
+          "n": 73,
+          "text": "What would my bag say to me if it could talk?",
+          "options": [
+            "This is too heavy.",
+            "Throw out some receipts.",
+            "When are you eating those snacks?",
+            "Don't leave me behind."
+          ]
+        },
+        {
+          "n": 74,
+          "text": "What would I try if a friend and I switched roles for a day?",
+          "options": [
+            "I'd try talking like my friend.",
+            "I'd follow my friend's daily schedule.",
+            "I'd lounge around in my friend's room.",
+            "I'd immediately ask to switch back."
+          ]
+        },
+        {
+          "n": 75,
+          "text": "What would I do if I spent a day inside my favorite book?",
+          "options": [
+            "I'd help the main character.",
+            "I'd try the food.",
+            "I'd just watch from a distance.",
+            "I'd change the ending."
+          ]
+        },
+        {
+          "n": 76,
+          "text": "What kind of TV show would I appear on?",
+          "options": [
+            "A quiz show",
+            "A singing show",
+            "An eating show",
+            "A travel show"
+          ]
+        },
+        {
+          "n": 77,
+          "text": "What would I do with the extra time if a day had 48 hours?",
+          "options": [
+            "I'd sleep more.",
+            "I'd take up more hobbies.",
+            "I'd see more people.",
+            "I'd catch up on things."
+          ]
+        },
+        {
+          "n": 78,
+          "text": "Where would I put a teleportation door?",
+          "options": [
+            "Outside school or work",
+            "At a friend's house",
+            "At the beach",
+            "At a good restaurant"
+          ]
+        },
+        {
+          "n": 79,
+          "text": "What would the opening scene be in a fairy tale I wrote?",
+          "options": [
+            "A little house in the woods",
+            "An unexpected letter",
+            "A talking cat",
+            "The main character sleeping in"
+          ]
+        },
+        {
+          "n": 80,
+          "text": "What would I do if I were an orchestra conductor for a day?",
+          "options": [
+            "I'd wave my arms with flair.",
+            "I'd spend longer bowing than conducting.",
+            "I'd only pick fast pieces.",
+            "I'd wait for applause at the end."
+          ]
+        },
+        {
+          "n": 81,
+          "text": "What would I talk about if my friends got together ten years from now?",
+          "options": [
+            "Trips I've taken",
+            "Things I've experienced at work",
+            "Old memories of days like today",
+            "A new hobby I'm into"
+          ]
+        }
+      ]
+    },
+    "likes": {
+      "next": 82,
+      "items": [
+        {
+          "n": 1,
+          "text": "What's my favorite snack?",
+          "options": [
+            "Spicy rice cakes",
+            "Bread",
+            "Packaged snacks",
+            "Fruit"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "What gift would make me happiest?",
+          "options": [
+            "A handwritten letter",
+            "Delicious food",
+            "Something I've wanted",
+            "A day spent together"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "What's my favorite time of day?",
+          "options": [
+            "Early morning",
+            "After lunch",
+            "Around sunset",
+            "At night when everyone is asleep"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "What do I want to do on a rainy day?",
+          "options": [
+            "I'd eat savory Korean pancakes.",
+            "I'd look out the window.",
+            "I'd walk with an umbrella.",
+            "I'd stay under the blankets."
+          ]
+        },
+        {
+          "n": 5,
+          "text": "What's my favorite season?",
+          "options": [
+            "Spring",
+            "Summer",
+            "Fall",
+            "Winter"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "What kind of movie would I choose?",
+          "options": [
+            "A comedy",
+            "A horror movie",
+            "A tearjerker",
+            "An animated movie"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "What ice cream flavor would I choose?",
+          "options": [
+            "Vanilla",
+            "Chocolate",
+            "Strawberry",
+            "Mint chocolate chip"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "What's my favorite ingredient in seaweed rice rolls?",
+          "options": [
+            "Pickled radish",
+            "Egg",
+            "Ham",
+            "Tuna"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "What do I always add to instant noodles?",
+          "options": [
+            "Egg",
+            "Cheese",
+            "Green onion",
+            "I don't add anything."
+          ]
+        },
+        {
+          "n": 10,
+          "text": "What trip would I most like to take?",
+          "options": [
+            "The beach",
+            "A mountain cabin",
+            "A big city",
+            "A vacation at home"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "What would I ride first at an amusement park?",
+          "options": [
+            "The fastest roller coaster",
+            "The carousel",
+            "The haunted house",
+            "I'd skip the rides and just eat."
+          ]
+        },
+        {
+          "n": 12,
+          "text": "What filling would I choose for a fish-shaped pastry?",
+          "options": [
+            "Sweet red bean",
+            "Sweet cream",
+            "Both",
+            "I don't like fish-shaped pastries."
+          ]
+        },
+        {
+          "n": 13,
+          "text": "What's my favorite sound?",
+          "options": [
+            "Rain",
+            "Meat sizzling",
+            "Laughter",
+            "Hearing that a package has arrived"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "What would I eat for breakfast on a weekend?",
+          "options": [
+            "Rice and soup",
+            "Bread and milk",
+            "Yesterday's leftover fried chicken",
+            "I'd sleep through breakfast."
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Where do I head first in a convenience store?",
+          "options": [
+            "Instant noodles",
+            "Snacks",
+            "Drinks",
+            "New items"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "What's my most treasured possession?",
+          "options": [
+            "My phone",
+            "My blanket",
+            "An old stuffed animal",
+            "A box of letters"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "What's my favorite color?",
+          "options": [
+            "Blue",
+            "Pink",
+            "Black",
+            "Green"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "What would I order with spicy rice cakes?",
+          "options": [
+            "Fried snacks",
+            "Korean blood sausage",
+            "Seaweed rice rolls",
+            "Rice balls"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "What's the first thing I look for in summer?",
+          "options": [
+            "Watermelon",
+            "Shaved ice with sweet red beans",
+            "A spot in front of the fan",
+            "The beach"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "What would I wear on a day off?",
+          "options": [
+            "Pajamas",
+            "Comfortable workout clothes",
+            "I'd still dress up.",
+            "Yesterday's clothes"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "What do I want to eat at night?",
+          "options": [
+            "Fried chicken",
+            "Instant noodles",
+            "Spicy rice cakes",
+            "I only think about food, then go to sleep."
+          ]
+        },
+        {
+          "n": 22,
+          "text": "What would I sing first at karaoke?",
+          "options": [
+            "A dance song",
+            "A sad song",
+            "A cartoon theme song",
+            "An old song my parents like"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Where would I go first at a festival?",
+          "options": [
+            "A snack stand",
+            "The performance stage",
+            "A game booth",
+            "The haunted house"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "What unusual animal would I want as a pet?",
+          "options": [
+            "A capybara",
+            "A penguin",
+            "An alpaca",
+            "A baby dragon"
+          ]
+        },
+        {
+          "n": 25,
+          "text": "What makes me lose track of time?",
+          "options": [
+            "Playing games",
+            "Chatting",
+            "Watching videos",
+            "Lying down"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "What do I grab first when eating fried chicken?",
+          "options": [
+            "A drumstick",
+            "A wing",
+            "A breast",
+            "The pickled radish that comes with it"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "What's my favorite soup or stew?",
+          "options": [
+            "Kimchi stew",
+            "Soybean paste stew",
+            "Seaweed soup",
+            "Rice cake soup"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "What do I pick up first at a bakery?",
+          "options": [
+            "A cream-filled bun",
+            "A salted butter roll",
+            "A sweet red bean bun",
+            "A slice of cake"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "What's my favorite fruit?",
+          "options": [
+            "Strawberries",
+            "Peaches",
+            "Mandarin oranges",
+            "Grapes"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "What noodle dish would I choose?",
+          "options": [
+            "Noodles in black bean sauce",
+            "Spicy seafood noodle soup",
+            "Cold buckwheat noodles",
+            "Knife-cut noodle soup"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "What drink would I choose?",
+          "options": [
+            "Cold water",
+            "A sweet milk drink",
+            "Fizzy soda",
+            "Warm tea"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "What's my favorite flower?",
+          "options": [
+            "Cherry blossoms",
+            "Sunflowers",
+            "Roses",
+            "Wildflowers"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "What weather would make me happiest?",
+          "options": [
+            "A bright, sunny day",
+            "A rainy day",
+            "A snowy day",
+            "A cool, cloudy day"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "What music do I most enjoy listening to?",
+          "options": [
+            "Upbeat dance music",
+            "Quiet songs",
+            "Energetic band music",
+            "Old songs"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "What do I most enjoy watching?",
+          "options": [
+            "TV dramas",
+            "Funny variety shows",
+            "Animal videos",
+            "Cooking videos"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "What's my favorite kind of game?",
+          "options": [
+            "Board games",
+            "Physical games",
+            "Phone games",
+            "Chatting is my favorite way to have fun."
+          ]
+        },
+        {
+          "n": 37,
+          "text": "What moment do I look forward to most each day?",
+          "options": [
+            "Waking up",
+            "Mealtime",
+            "Finishing work",
+            "Getting into bed"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "What's my favorite spot at home?",
+          "options": [
+            "My bed",
+            "The couch",
+            "My desk",
+            "By the window"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "What's my favorite smell?",
+          "options": [
+            "Freshly cooked rice",
+            "Soil after rain",
+            "Baking bread",
+            "A new book"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "What's my favorite thing to do on a trip?",
+          "options": [
+            "Eat delicious food",
+            "Enjoy the scenery",
+            "Take pictures",
+            "Lounge around where I'm staying"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "What winter snack makes me happiest?",
+          "options": [
+            "Roasted sweet potatoes",
+            "Steamed buns",
+            "Mandarin oranges",
+            "Fish cake broth"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "What kind of gift wrapping do I like?",
+          "options": [
+            "A box with a ribbon",
+            "A paper bag",
+            "Hand-drawn wrapping",
+            "No wrapping at all"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "What's my favorite kind of exercise?",
+          "options": [
+            "Walking",
+            "Cycling",
+            "Ball games",
+            "Breathing"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "What kind of clothes do I like most?",
+          "options": [
+            "Comfortable clothes",
+            "Neat, simple clothes",
+            "Brightly colored clothes",
+            "Clothes that match a friend's"
+          ]
+        },
+        {
+          "n": 45,
+          "text": "What do I always order at a Korean snack shop?",
+          "options": [
+            "Fried seaweed noodle rolls",
+            "Fish cakes",
+            "Spicy chewy noodles",
+            "Eggs"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "What am I happiest to see on the dinner table?",
+          "options": [
+            "Breaded pork cutlets",
+            "Curry",
+            "Rolled omelet",
+            "A sausage side dish"
+          ]
+        },
+        {
+          "n": 47,
+          "text": "What kind of stories do I like most?",
+          "options": [
+            "Funny mistakes",
+            "Amazing stories",
+            "Heartwarming stories",
+            "Scary stories"
+          ]
+        },
+        {
+          "n": 48,
+          "text": "What sweet treat would I choose?",
+          "options": [
+            "Chocolate",
+            "Candy",
+            "Cake",
+            "Sweet rice cakes"
+          ]
+        },
+        {
+          "n": 49,
+          "text": "What would I do first at the beach?",
+          "options": [
+            "I'd jump in the water.",
+            "I'd build a sandcastle.",
+            "I'd watch the waves.",
+            "I'd look for grilled clams."
+          ]
+        },
+        {
+          "n": 50,
+          "text": "What's my favorite way to travel?",
+          "options": [
+            "Train",
+            "Bicycle",
+            "Boat",
+            "A bus with a window seat"
+          ]
+        },
+        {
+          "n": 51,
+          "text": "What would I like to put in my room?",
+          "options": [
+            "A big stuffed animal",
+            "A potted plant",
+            "A small lamp",
+            "A snack box"
+          ]
+        },
+        {
+          "n": 52,
+          "text": "What's my favorite way to greet someone?",
+          "options": [
+            "Waving",
+            "A high five",
+            "A light hug",
+            "Calling their name loudly"
+          ]
+        },
+        {
+          "n": 53,
+          "text": "What's my favorite month?",
+          "options": [
+            "April, when flowers bloom",
+            "August, with summer vacation",
+            "October, when leaves change color",
+            "December, when I look forward to snow"
+          ]
+        },
+        {
+          "n": 54,
+          "text": "What am I happiest to find in a picnic lunch?",
+          "options": [
+            "Seaweed rice rolls",
+            "Rice-filled tofu pockets",
+            "Fruit",
+            "Octopus-shaped sausages"
+          ]
+        },
+        {
+          "n": 55,
+          "text": "What way of speaking makes me feel comfortable?",
+          "options": [
+            "Someone who speaks gently",
+            "Someone who speaks openly and directly",
+            "Someone who laughs a lot",
+            "Someone who doesn't talk much"
+          ]
+        },
+        {
+          "n": 56,
+          "text": "What's my favorite childhood game?",
+          "options": [
+            "Hide-and-seek",
+            "Jacks",
+            "Paper tile flipping",
+            "Elastic jump rope"
+          ]
+        },
+        {
+          "n": 57,
+          "text": "What's my favorite day of the week?",
+          "options": [
+            "Friday",
+            "Saturday",
+            "Sunday",
+            "Any day off is good."
+          ]
+        },
+        {
+          "n": 58,
+          "text": "Where do I most want to go on a day off?",
+          "options": [
+            "A quiet tea shop",
+            "A bookstore",
+            "A park",
+            "My own bed"
+          ]
+        },
+        {
+          "n": 59,
+          "text": "What kind of book would I choose?",
+          "options": [
+            "An adventure story",
+            "A mystery",
+            "A heartwarming everyday-life story",
+            "A story told in comics"
+          ]
+        },
+        {
+          "n": 60,
+          "text": "What do I eat at the movies?",
+          "options": [
+            "Savory popcorn",
+            "Sweet popcorn",
+            "Just a drink",
+            "I don't eat anything."
+          ]
+        },
+        {
+          "n": 61,
+          "text": "How do I like to travel?",
+          "options": [
+            "With a packed schedule",
+            "With a relaxed schedule",
+            "With no schedule",
+            "With a schedule a friend made"
+          ]
+        },
+        {
+          "n": 62,
+          "text": "What's my favorite sandwich filling?",
+          "options": [
+            "Egg",
+            "Ham and cheese",
+            "Vegetables",
+            "Strawberries and cream"
+          ]
+        },
+        {
+          "n": 63,
+          "text": "What pizza would I order?",
+          "options": [
+            "Cheese pizza",
+            "Meat pizza",
+            "Sweet potato pizza",
+            "Different toppings on each half"
+          ]
+        },
+        {
+          "n": 64,
+          "text": "What seasonal morning do I like most?",
+          "options": [
+            "A spring morning",
+            "A summer dawn",
+            "A fall morning",
+            "A snowy winter morning"
+          ]
+        },
+        {
+          "n": 65,
+          "text": "What kind of stationery do I like most?",
+          "options": [
+            "Pretty notebooks",
+            "Pens that write smoothly",
+            "Cute stickers",
+            "Colored pencils"
+          ]
+        },
+        {
+          "n": 66,
+          "text": "What's my favorite Korean holiday food?",
+          "options": [
+            "Filled half-moon rice cakes",
+            "Savory pancakes",
+            "Stir-fried glass noodles",
+            "Braised short ribs"
+          ]
+        },
+        {
+          "n": 67,
+          "text": "Where do I most like listening to music?",
+          "options": [
+            "By a bus window",
+            "On my bed",
+            "On a walking path",
+            "At my desk"
+          ]
+        },
+        {
+          "n": 68,
+          "text": "What performance would I most like to see?",
+          "options": [
+            "A singer's concert",
+            "A play",
+            "A dance performance",
+            "A magic show"
+          ]
+        },
+        {
+          "n": 69,
+          "text": "What animal could I watch all day?",
+          "options": [
+            "Dogs",
+            "Cats",
+            "Otters",
+            "Dolphins"
+          ]
+        },
+        {
+          "n": 70,
+          "text": "What hobby would I choose to do together?",
+          "options": [
+            "Cooking",
+            "Exercise",
+            "Drawing",
+            "Gaming"
+          ]
+        },
+        {
+          "n": 71,
+          "text": "What's my favorite street snack?",
+          "options": [
+            "Sweet filled pancakes",
+            "Fish-shaped pastries",
+            "Skewers",
+            "Fish cakes"
+          ]
+        },
+        {
+          "n": 72,
+          "text": "What food do I crave most on a rainy day?",
+          "options": [
+            "Savory Korean pancakes",
+            "Knife-cut noodle soup",
+            "Instant noodles",
+            "Warm soup with rice"
+          ]
+        },
+        {
+          "n": 73,
+          "text": "What color sky do I like most?",
+          "options": [
+            "A bright blue sky",
+            "A pink sunset",
+            "A purple evening sky",
+            "A starry night sky"
+          ]
+        },
+        {
+          "n": 74,
+          "text": "What do I most enjoy doing with friends?",
+          "options": [
+            "Eating delicious food",
+            "Chatting endlessly",
+            "Being active",
+            "Being together while doing our own things"
+          ]
+        },
+        {
+          "n": 75,
+          "text": "What do I always want after a meal?",
+          "options": [
+            "A sweet dessert",
+            "A cold drink",
+            "Warm tea",
+            "Somewhere to lie down"
+          ]
+        },
+        {
+          "n": 76,
+          "text": "What was my favorite part of school?",
+          "options": [
+            "Gym class",
+            "Music class",
+            "Art class",
+            "Lunchtime"
+          ]
+        },
+        {
+          "n": 77,
+          "text": "What news would excite me most?",
+          "options": [
+            "Getting more days off",
+            "A friend coming over",
+            "A package arriving",
+            "A new release of something I like"
+          ]
+        },
+        {
+          "n": 78,
+          "text": "What's my favorite time for a walk?",
+          "options": [
+            "Early morning",
+            "Midday",
+            "Around sunset",
+            "Late evening"
+          ]
+        },
+        {
+          "n": 79,
+          "text": "How do I most like being celebrated?",
+          "options": [
+            "Everyone singing together",
+            "Quietly receiving a letter",
+            "Having a delicious meal",
+            "Being surprised"
+          ]
+        },
+        {
+          "n": 80,
+          "text": "What kind of game do I like most?",
+          "options": [
+            "Thinking games",
+            "Games of luck",
+            "Team games",
+            "Solo games"
+          ]
+        },
+        {
+          "n": 81,
+          "text": "What's my favorite way to end the day?",
+          "options": [
+            "Taking a warm shower or bath",
+            "Watching videos",
+            "Talking to a friend on the phone",
+            "Falling asleep right away"
+          ]
+        }
+      ]
+    },
+    "romance": {
+      "next": 54,
+      "items": [
+        {
+          "n": 1,
+          "text": "How would I tell someone I have feelings for them?",
+          "options": [
+            "I'd tell them face-to-face.",
+            "I'd write a letter.",
+            "I'd send a message.",
+            "I'd never manage to say it."
+          ]
+        },
+        {
+          "n": 2,
+          "text": "What happens when I'm around someone I like?",
+          "options": [
+            "I talk more.",
+            "I go quiet.",
+            "I tease them for no reason.",
+            "I'm just like my usual self."
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Where would I want to go on a first date?",
+          "options": [
+            "An amusement park",
+            "A movie theater",
+            "A good restaurant",
+            "A neighborhood walk"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "What words make me feel most excited?",
+          "options": [
+            "What are you doing?",
+            "I missed you.",
+            "Have you eaten?",
+            "Get home safely."
+          ]
+        },
+        {
+          "n": 5,
+          "text": "What matters most in my ideal match?",
+          "options": [
+            "Sharing a sense of humor",
+            "A kind way of speaking",
+            "Liking the same foods",
+            "Keeping in touch well"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "What gives away my feelings for someone?",
+          "options": [
+            "I keep looking at them.",
+            "I bring them snacks.",
+            "I say their name often.",
+            "No one ever finds out."
+          ]
+        },
+        {
+          "n": 7,
+          "text": "What would I want to do for an anniversary?",
+          "options": [
+            "I'd exchange letters.",
+            "I'd eat something delicious.",
+            "I'd spend the day as usual.",
+            "I'd prepare a surprise gift."
+          ]
+        },
+        {
+          "n": 8,
+          "text": "How often would I like to be in touch?",
+          "options": [
+            "All day",
+            "Once in the morning and once at night",
+            "Only when there's something to say",
+            "Save it all for when we meet"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "What would I do if someone told me they had feelings for me?",
+          "options": [
+            "I'd answer right there.",
+            "I'd ask for a day to think.",
+            "I'd burst out laughing first.",
+            "I'd freeze."
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Where would I like us to walk together?",
+          "options": [
+            "A path lined with cherry blossoms",
+            "The beach at night",
+            "A market street",
+            "The playground near home"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "What would I want to give someone I like?",
+          "options": [
+            "Homemade snacks",
+            "A single flower",
+            "A playlist of favorite songs",
+            "Half my umbrella"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "What do I do when I watch a romance movie?",
+          "options": [
+            "I cry before the main character does.",
+            "I squirm because it's so cheesy.",
+            "I just eat popcorn.",
+            "I look up the ending first."
+          ]
+        },
+        {
+          "n": 13,
+          "text": "What would I say while we watched the rain through a window?",
+          "options": [
+            "Where should we go when the rain stops?",
+            "Look at that raindrop.",
+            "Let's remember this moment.",
+            "I'd watch without saying anything."
+          ]
+        },
+        {
+          "n": 14,
+          "text": "What would I do if we said the same word at the same time?",
+          "options": [
+            "I'd laugh and move on.",
+            "I'd see if we could match again.",
+            "I'd make it an inside joke.",
+            "I'd ask why they thought of it."
+          ]
+        },
+        {
+          "n": 15,
+          "text": "What do I do when someone I like replies?",
+          "options": [
+            "I reply in one second.",
+            "I make myself wait three minutes.",
+            "I show a friend first.",
+            "I scream first."
+          ]
+        },
+        {
+          "n": 16,
+          "text": "What would I do if I ran into someone I like on the street?",
+          "options": [
+            "I'd run over and say hi.",
+            "My voice would get higher.",
+            "I'd hide behind a sign.",
+            "I'd pretend not to notice and regret it all night."
+          ]
+        },
+        {
+          "n": 17,
+          "text": "What would I do if someone I like smiled at me?",
+          "options": [
+            "I'd smile back.",
+            "I'd turn around to see if someone was behind me.",
+            "I'd freeze.",
+            "I'd spend all day wondering why they smiled."
+          ]
+        },
+        {
+          "n": 18,
+          "text": "What would I want us to call each other?",
+          "options": [
+            "A pet name so sweet it's embarrassing",
+            "A funny nickname only we understand",
+            "Animal names",
+            "Just our names"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "What would I do if I were late for a date?",
+          "options": [
+            "I'd call while running.",
+            "I'd bring flowers.",
+            "I'd offer a snack.",
+            "I'd pretend I was already there."
+          ]
+        },
+        {
+          "n": 20,
+          "text": "What would I look at in a movie theater with someone I like?",
+          "options": [
+            "The movie",
+            "The person beside me",
+            "The popcorn",
+            "I'd be too nervous to look at anything."
+          ]
+        },
+        {
+          "n": 21,
+          "text": "What would I do if someone I like were laughing with someone else?",
+          "options": [
+            "I'd join in and laugh too.",
+            "I'd pretend I didn't see.",
+            "I'd chew my snacks hard.",
+            "I'd vent to a friend."
+          ]
+        },
+        {
+          "n": 22,
+          "text": "How long would our first phone call last?",
+          "options": [
+            "I'd hang up after one minute.",
+            "About ten minutes",
+            "About an hour",
+            "Until I fell asleep"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "What talent would I want to show someone I like?",
+          "options": [
+            "Singing",
+            "Cooking",
+            "A funny dance",
+            "Endless chatting"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "What would I do if my stomach growled just as I was about to share my feelings?",
+          "options": [
+            "I'd laugh.",
+            "I'd pretend I didn't hear it.",
+            "I'd suggest eating first.",
+            "I'd decide to tell them later."
+          ]
+        },
+        {
+          "n": 25,
+          "text": "What place would feel most exciting romantically?",
+          "options": [
+            "Side-by-side seats on a bus",
+            "A quiet library",
+            "A line for a ride",
+            "Seats outside a convenience store"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "What do I do when I hear a love song?",
+          "options": [
+            "I imagine I'm the main character.",
+            "I sing along loudly.",
+            "I skip it because it's too cheesy.",
+            "I think about who to send the lyrics to."
+          ]
+        },
+        {
+          "n": 27,
+          "text": "What would I do for someone I like when the first snow falls?",
+          "options": [
+            "I'd call right away.",
+            "I'd send a picture of the snow.",
+            "I'd ask to meet up.",
+            "I'd wait for them to contact me."
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Who do I tell first when I start liking someone?",
+          "options": [
+            "My closest friend",
+            "My family",
+            "My journal",
+            "I don't tell anyone."
+          ]
+        },
+        {
+          "n": 29,
+          "text": "What do I do after listening to a song someone I like recommended?",
+          "options": [
+            "I play it on repeat all day.",
+            "I send my thoughts right away.",
+            "I analyze what the lyrics mean.",
+            "I recommend a song too."
+          ]
+        },
+        {
+          "n": 30,
+          "text": "What would I do if I ended up sitting beside someone I like?",
+          "options": [
+            "I'd start a conversation.",
+            "I'd look straight ahead.",
+            "I'd offer a snack.",
+            "I'd rummage through my bag for no reason."
+          ]
+        },
+        {
+          "n": 31,
+          "text": "What would I do if someone I like said they were lost?",
+          "options": [
+            "I'd go get them right away.",
+            "I'd give directions over the phone.",
+            "I'd send them a map.",
+            "I'd want to get lost with them."
+          ]
+        },
+        {
+          "n": 32,
+          "text": "What would I bring on a picnic together?",
+          "options": [
+            "A lunch I packed myself",
+            "A picnic blanket for two",
+            "Music to listen to together",
+            "A camera"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "What happens when I hear the name of someone I like?",
+          "options": [
+            "I immediately pay attention.",
+            "I pretend not to know them.",
+            "A smile spreads across my face.",
+            "I say something unrelated for no reason."
+          ]
+        },
+        {
+          "n": 34,
+          "text": "What would a letter about my feelings be like?",
+          "options": [
+            "It would be just three lines.",
+            "It would be more than five pages.",
+            "It would have more drawings than words.",
+            "I'd write it but couldn't give it to them."
+          ]
+        },
+        {
+          "n": 35,
+          "text": "What would I do at my first meal with someone I like?",
+          "options": [
+            "I'd eat less than usual.",
+            "I'd eat well, as usual.",
+            "I'd be too busy looking after them to eat.",
+            "I'd talk so much my food would get cold."
+          ]
+        },
+        {
+          "n": 36,
+          "text": "How would I say goodbye as we parted ways?",
+          "options": [
+            "I'd give a big wave.",
+            "I'd ask them to let me know when they got home.",
+            "I'd go one more stop with them.",
+            "I'd turn back to look several times."
+          ]
+        },
+        {
+          "n": 37,
+          "text": "What would I do if we took a picture together?",
+          "options": [
+            "I'd stand close.",
+            "I'd stand a step away.",
+            "I'd make a playful face.",
+            "I'd secretly keep the photo."
+          ]
+        },
+        {
+          "n": 38,
+          "text": "What would I do if I learned what someone I like treasures?",
+          "options": [
+            "I'd try learning about it too.",
+            "I'd remember it and do something thoughtful later.",
+            "I'd ask them to tell me more.",
+            "I'd get a little jealous for no reason."
+          ]
+        },
+        {
+          "n": 39,
+          "text": "What little thing would I like to do together?",
+          "options": [
+            "Say good morning",
+            "Shop for groceries",
+            "Watch a movie and chat",
+            "Walk together quietly"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "What do I do when someone I like takes a while to reply?",
+          "options": [
+            "I wait patiently.",
+            "I keep checking my screen.",
+            "I try to focus on something else.",
+            "I send another message."
+          ]
+        },
+        {
+          "n": 41,
+          "text": "What would I do if I fell in front of someone I like?",
+          "options": [
+            "I'd jump right up.",
+            "I'd laugh with them.",
+            "I'd stay sitting until they helped.",
+            "I'd kick the blankets that night in embarrassment."
+          ]
+        },
+        {
+          "n": 42,
+          "text": "What kind of person am I drawn to?",
+          "options": [
+            "Someone who smiles easily",
+            "Someone who listens well",
+            "Someone who works hard at what they do",
+            "Someone who's quirky and fun"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "What would I do if someone I like cooked for me and it tasted strange?",
+          "options": [
+            "I'd say it was delicious and eat it all.",
+            "I'd be honest.",
+            "We'd make it again together.",
+            "I'd burst out laughing first."
+          ]
+        },
+        {
+          "n": 44,
+          "text": "What would I do while sharing an umbrella with someone I like?",
+          "options": [
+            "I'd tilt it toward them.",
+            "I'd deliberately walk slowly.",
+            "I'd feel awkward and only talk about the weather.",
+            "I'd hope for more rain."
+          ]
+        },
+        {
+          "n": 45,
+          "text": "What would I do if I saw someone I like at a festival?",
+          "options": [
+            "I'd ask them to look around with me.",
+            "I'd just wave from a distance.",
+            "I'd keep running into them as if by chance.",
+            "I'd bring a friend along as a shield."
+          ]
+        },
+        {
+          "n": 46,
+          "text": "What do I do when someone I like seems to be having a hard time?",
+          "options": [
+            "I quietly stay beside them.",
+            "I try hard to make them laugh.",
+            "I secretly leave them a snack.",
+            "I gently ask what's wrong."
+          ]
+        },
+        {
+          "n": 47,
+          "text": "Am I usually the first to express my feelings?",
+          "options": [
+            "I go first without hesitating.",
+            "I drop hints and wait.",
+            "I hold back until they say something.",
+            "I let them know indirectly through a friend."
+          ]
+        },
+        {
+          "n": 48,
+          "text": "What would I do if someone I like gave me a nickname?",
+          "options": [
+            "I'd only want to use that nickname.",
+            "I'd pretend not to like it.",
+            "I'd give them one too.",
+            "I'd think about it all day."
+          ]
+        },
+        {
+          "n": 49,
+          "text": "What do I do the night before we meet?",
+          "options": [
+            "I choose what to wear.",
+            "I practice what to say.",
+            "I look up places to go.",
+            "I go to bed early but can't sleep."
+          ]
+        },
+        {
+          "n": 50,
+          "text": "What do I do when someone I like compliments me?",
+          "options": [
+            "I compliment them right back.",
+            "I lower my head.",
+            "I ask them to say it again.",
+            "I go home and dance by myself."
+          ]
+        },
+        {
+          "n": 51,
+          "text": "What would I do if we watched the stars together?",
+          "options": [
+            "I'd pretend to know the constellations.",
+            "I'd make a wish.",
+            "I'd quietly glance at them.",
+            "I'd ask if they were cold."
+          ]
+        },
+        {
+          "n": 52,
+          "text": "How do I choose a gift that expresses my feelings?",
+          "options": [
+            "I think about it for a week.",
+            "I make it myself.",
+            "I choose based on something they said.",
+            "I ask a friend."
+          ]
+        },
+        {
+          "n": 53,
+          "text": "What would I do if someone I like said we should meet again?",
+          "options": [
+            "I'd ask when right away.",
+            "I'd simply say that sounds good.",
+            "I'd suggest three dates.",
+            "I'd turn away and smile brightly."
+          ]
+        }
+      ]
+    },
+    "number": {
+      "next": 80,
+      "items": [
+        {
+          "n": 1,
+          "text": "How many alarms do I set?",
+          "options": [
+            "One",
+            "Three",
+            "More than five.",
+            "I don't set any."
+          ]
+        },
+        {
+          "n": 2,
+          "text": "How many unread messages are on my phone?",
+          "options": [
+            "None.",
+            "About ten",
+            "About a hundred",
+            "Too many to count."
+          ]
+        },
+        {
+          "n": 3,
+          "text": "How early do I arrive when meeting someone?",
+          "options": [
+            "Ten minutes early",
+            "Right on time",
+            "Five minutes late",
+            "I contact them when I leave."
+          ]
+        },
+        {
+          "n": 4,
+          "text": "How many times a day do I look in the mirror?",
+          "options": [
+            "Once or twice",
+            "About five times",
+            "Every time I pass one",
+            "I've never counted."
+          ]
+        },
+        {
+          "n": 5,
+          "text": "What spice level do I choose for spicy rice cakes?",
+          "options": [
+            "Mild",
+            "Medium",
+            "Hot",
+            "Extra hot"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "How many photos do I have?",
+          "options": [
+            "About a hundred",
+            "About a thousand",
+            "More than ten thousand.",
+            "I delete them right after taking them."
+          ]
+        },
+        {
+          "n": 7,
+          "text": "What's the most times I've watched the same movie?",
+          "options": [
+            "Once is enough.",
+            "Two or three times",
+            "More than five times.",
+            "Until I know the lines by heart"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "What time do I get up on weekends?",
+          "options": [
+            "The same time as weekdays",
+            "Around 10 a.m.",
+            "Around lunchtime",
+            "After sunset"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "How many packs of instant noodles do I cook at once?",
+          "options": [
+            "Half a pack",
+            "One pack",
+            "Two packs",
+            "I even add rice to the broth."
+          ]
+        },
+        {
+          "n": 10,
+          "text": "What do I throw first in rock-paper-scissors?",
+          "options": [
+            "Scissors",
+            "Rock",
+            "Paper",
+            "It changes every time."
+          ]
+        },
+        {
+          "n": 11,
+          "text": "How many times do I say \"Five more minutes\" in the morning?",
+          "options": [
+            "I don't.",
+            "Once",
+            "Three times",
+            "I end up sleeping another hour."
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Once I start watching funny videos, how many do I watch?",
+          "options": [
+            "One",
+            "Five",
+            "Twenty",
+            "Until morning"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "How many times a day do I say \"I'm hungry\"?",
+          "options": [
+            "Never.",
+            "Once at every mealtime",
+            "About ten times",
+            "I'm saying it right now."
+          ]
+        },
+        {
+          "n": 14,
+          "text": "How much fried chicken can I eat?",
+          "options": [
+            "Two pieces",
+            "Four pieces",
+            "Half a chicken",
+            "A whole chicken"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "How long can I wait with spicy rice cakes in front of me?",
+          "options": [
+            "One second",
+            "Ten seconds",
+            "Until I've taken a picture",
+            "Until everyone arrives"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "How long can I last in a try-not-to-laugh contest?",
+          "options": [
+            "I laugh before it starts.",
+            "Three seconds",
+            "Thirty seconds",
+            "I make it to the end."
+          ]
+        },
+        {
+          "n": 17,
+          "text": "When do I scream in a haunted house?",
+          "options": [
+            "Before I even go in",
+            "After three seconds",
+            "About halfway through",
+            "I don't scream at all."
+          ]
+        },
+        {
+          "n": 18,
+          "text": "How far do I run when I see a bug?",
+          "options": [
+            "One step",
+            "Five steps",
+            "All the way outside",
+            "The bug runs away."
+          ]
+        },
+        {
+          "n": 19,
+          "text": "How long do I sulk?",
+          "options": [
+            "Three minutes",
+            "An hour",
+            "A day",
+            "Until someone gives me a snack"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "How long can I keep a secret?",
+          "options": [
+            "Forever",
+            "A month",
+            "A day",
+            "I've already told someone."
+          ]
+        },
+        {
+          "n": 21,
+          "text": "How long do I stick with a new hobby?",
+          "options": [
+            "Three days",
+            "A week",
+            "Three months",
+            "For life"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "How many times in a row do I play a favorite song?",
+          "options": [
+            "Once",
+            "Three times",
+            "Ten times",
+            "Until I'm tired of it"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "How long can I go without my phone?",
+          "options": [
+            "Ten minutes",
+            "An hour",
+            "A day",
+            "Even a week is no problem."
+          ]
+        },
+        {
+          "n": 24,
+          "text": "How many excuses do I prepare when I'm late?",
+          "options": [
+            "I tell the truth.",
+            "One",
+            "Three",
+            "Enough to make people laugh"
+          ]
+        },
+        {
+          "n": 25,
+          "text": "How many songs do I sing solo at karaoke?",
+          "options": [
+            "I only clap.",
+            "One song",
+            "Five songs",
+            "I don't let go of the mic."
+          ]
+        },
+        {
+          "n": 26,
+          "text": "How many photos do I take per day on a trip?",
+          "options": [
+            "One or two",
+            "About twenty",
+            "More than a hundred.",
+            "I photograph all the food and nothing else."
+          ]
+        },
+        {
+          "n": 27,
+          "text": "How long does it take me to finish a meal?",
+          "options": [
+            "Five minutes",
+            "Fifteen minutes",
+            "Thirty minutes",
+            "I'm the last one still eating."
+          ]
+        },
+        {
+          "n": 28,
+          "text": "How long does it take me to get ready to go out?",
+          "options": [
+            "Ten minutes",
+            "Thirty minutes",
+            "An hour",
+            "Even two hours isn't enough."
+          ]
+        },
+        {
+          "n": 29,
+          "text": "How long after waking up do I get out of bed?",
+          "options": [
+            "Right away.",
+            "Ten minutes",
+            "Thirty minutes",
+            "I can't get out."
+          ]
+        },
+        {
+          "n": 30,
+          "text": "How long does it take me to reply to a message?",
+          "options": [
+            "Under a minute",
+            "About an hour",
+            "A day",
+            "I think I've already replied."
+          ]
+        },
+        {
+          "n": 31,
+          "text": "How long do my phone calls last?",
+          "options": [
+            "One minute",
+            "Ten minutes",
+            "An hour",
+            "Until the battery dies"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "How often do I make plans with people each month?",
+          "options": [
+            "Once",
+            "Three times",
+            "Ten times",
+            "Every day."
+          ]
+        },
+        {
+          "n": 33,
+          "text": "How long does it take me to finish a book?",
+          "options": [
+            "A day",
+            "A week",
+            "A month",
+            "I stop on the first page."
+          ]
+        },
+        {
+          "n": 34,
+          "text": "How long does it take me to choose what to eat?",
+          "options": [
+            "Three seconds",
+            "One minute",
+            "Ten minutes",
+            "Someone else ends up choosing."
+          ]
+        },
+        {
+          "n": 35,
+          "text": "How much of a song's lyrics do I memorize?",
+          "options": [
+            "Just the first line",
+            "Just the chorus",
+            "The whole song",
+            "I make up all the words."
+          ]
+        },
+        {
+          "n": 36,
+          "text": "How many friends' phone numbers do I know by heart?",
+          "options": [
+            "None.",
+            "One",
+            "Three",
+            "More than ten."
+          ]
+        },
+        {
+          "n": 37,
+          "text": "How many times a day do I burst out laughing?",
+          "options": [
+            "Once or twice",
+            "Ten times",
+            "A hundred times",
+            "I'm laughing right now."
+          ]
+        },
+        {
+          "n": 38,
+          "text": "How many times do I check that the door is locked?",
+          "options": [
+            "Once",
+            "Twice",
+            "Three times",
+            "I turn back to check after leaving."
+          ]
+        },
+        {
+          "n": 39,
+          "text": "How long am I careful with new shoes?",
+          "options": [
+            "A day",
+            "A week",
+            "A month",
+            "I'm rough with them from day one."
+          ]
+        },
+        {
+          "n": 40,
+          "text": "How often do I look for my phone when it's in my bag?",
+          "options": [
+            "I never need to look.",
+            "Once a day",
+            "Five times",
+            "I look for it even when it's in my hand."
+          ]
+        },
+        {
+          "n": 41,
+          "text": "How long do I stick with a puzzle I can't solve?",
+          "options": [
+            "One minute",
+            "Ten minutes",
+            "An hour",
+            "Until I solve it"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "How long am I willing to wait in line for a good restaurant?",
+          "options": [
+            "Five minutes",
+            "Thirty minutes",
+            "An hour",
+            "I never wait in line."
+          ]
+        },
+        {
+          "n": 43,
+          "text": "How many times do I go off-topic while telling a story?",
+          "options": [
+            "I don't.",
+            "Once",
+            "Three times",
+            "I forget the original story."
+          ]
+        },
+        {
+          "n": 44,
+          "text": "How many times a day do I think about taking a nap?",
+          "options": [
+            "I don't.",
+            "Once",
+            "Five times",
+            "I'm thinking about it now."
+          ]
+        },
+        {
+          "n": 45,
+          "text": "How many times in a row can I go on a ride?",
+          "options": [
+            "I can't go on it even once.",
+            "Once",
+            "Three times",
+            "Until closing time"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "How many times can I kick a shuttlecock without dropping it?",
+          "options": [
+            "I can't kick it even once.",
+            "Three times",
+            "Ten times",
+            "I can keep going forever."
+          ]
+        },
+        {
+          "n": 47,
+          "text": "How long after deciding to clean my room do I do it?",
+          "options": [
+            "Right away.",
+            "Tomorrow",
+            "Next week",
+            "I only decide to do it."
+          ]
+        },
+        {
+          "n": 48,
+          "text": "How often could I eat my favorite food in a week?",
+          "options": [
+            "Once",
+            "Three times",
+            "Every day",
+            "Every meal"
+          ]
+        },
+        {
+          "n": 49,
+          "text": "How likely am I to have my eyes closed in a group photo?",
+          "options": [
+            "Almost never.",
+            "One in ten times",
+            "Half the time",
+            "Almost every time"
+          ]
+        },
+        {
+          "n": 50,
+          "text": "How often do I leave my umbrella behind on rainy days?",
+          "options": [
+            "Never.",
+            "Sometimes",
+            "Often",
+            "I don't have an umbrella anymore."
+          ]
+        },
+        {
+          "n": 51,
+          "text": "How long into a movie do I fall asleep?",
+          "options": [
+            "I don't.",
+            "Ten minutes",
+            "An hour",
+            "During the ads"
+          ]
+        },
+        {
+          "n": 52,
+          "text": "How long do I stay obsessed with one song?",
+          "options": [
+            "A day",
+            "A week",
+            "A month",
+            "A year"
+          ]
+        },
+        {
+          "n": 53,
+          "text": "How many rounds can I last in a word-chain game?",
+          "options": [
+            "One round",
+            "Three rounds",
+            "Ten rounds",
+            "I never lose."
+          ]
+        },
+        {
+          "n": 54,
+          "text": "How many stores do I visit to pick a gift?",
+          "options": [
+            "One",
+            "Three",
+            "More than five.",
+            "I make it instead of going shopping."
+          ]
+        },
+        {
+          "n": 55,
+          "text": "How often do I check the weather each day?",
+          "options": [
+            "I don't.",
+            "Once",
+            "Three times",
+            "I look out the window."
+          ]
+        },
+        {
+          "n": 56,
+          "text": "How many times do I rewrite a reply to a friend?",
+          "options": [
+            "I don't.",
+            "Once",
+            "Three times",
+            "I start writing, then delete it."
+          ]
+        },
+        {
+          "n": 57,
+          "text": "How many times do I look back at a restaurant menu?",
+          "options": [
+            "Once",
+            "Twice",
+            "Until it's time to order",
+            "I order my usual."
+          ]
+        },
+        {
+          "n": 58,
+          "text": "How many episodes of a good TV drama do I watch in a day?",
+          "options": [
+            "One episode",
+            "Three episodes",
+            "All of them",
+            "I don't watch."
+          ]
+        },
+        {
+          "n": 59,
+          "text": "How many books are in my room?",
+          "options": [
+            "Fewer than ten.",
+            "About thirty",
+            "More than a hundred.",
+            "I've never counted."
+          ]
+        },
+        {
+          "n": 60,
+          "text": "How many trips would I like to take each year?",
+          "options": [
+            "One",
+            "Two or three",
+            "One every month",
+            "I like home best."
+          ]
+        },
+        {
+          "n": 61,
+          "text": "How much do I eat when I open a box of snacks?",
+          "options": [
+            "One piece",
+            "Three pieces",
+            "Half the box",
+            "I eat it all."
+          ]
+        },
+        {
+          "n": 62,
+          "text": "How quickly do I turn off my morning alarm?",
+          "options": [
+            "One second",
+            "Ten seconds",
+            "When a whole song ends",
+            "I turn it off and go back to sleep."
+          ]
+        },
+        {
+          "n": 63,
+          "text": "How often do I wear my favorite outfit each week?",
+          "options": [
+            "Once",
+            "Two or three times",
+            "Whenever it's clean",
+            "I save it and don't wear it."
+          ]
+        },
+        {
+          "n": 64,
+          "text": "How often do I look out the window each day?",
+          "options": [
+            "Hardly ever.",
+            "A few times",
+            "Whenever I have a moment",
+            "I practically live by the window."
+          ]
+        },
+        {
+          "n": 65,
+          "text": "How many years do I keep going to a favorite restaurant?",
+          "options": [
+            "Less than a year",
+            "About three years",
+            "Nearly ten years",
+            "I always try new restaurants."
+          ]
+        },
+        {
+          "n": 66,
+          "text": "How far ahead of a deadline do I finish?",
+          "options": [
+            "A week before",
+            "A day before",
+            "On the day",
+            "One minute before"
+          ]
+        },
+        {
+          "n": 67,
+          "text": "How soon do I contact a friend after we say goodbye?",
+          "options": [
+            "Right away",
+            "An hour later",
+            "The next day",
+            "Not until we meet again."
+          ]
+        },
+        {
+          "n": 68,
+          "text": "How long does it take me to choose a movie?",
+          "options": [
+            "One minute",
+            "Ten minutes",
+            "Thirty minutes",
+            "I fall asleep while choosing."
+          ]
+        },
+        {
+          "n": 69,
+          "text": "How many new songs do I discover each month?",
+          "options": [
+            "One or two",
+            "About ten",
+            "Too many to count",
+            "I only listen to songs I already know."
+          ]
+        },
+        {
+          "n": 70,
+          "text": "How many pens are in my bag?",
+          "options": [
+            "None.",
+            "One",
+            "Three",
+            "More than ten."
+          ]
+        },
+        {
+          "n": 71,
+          "text": "How many times do I reconsider before deleting a photo?",
+          "options": [
+            "I delete it right away.",
+            "Once",
+            "Three times",
+            "I never delete photos."
+          ]
+        },
+        {
+          "n": 72,
+          "text": "How many more rounds do I play after losing a game?",
+          "options": [
+            "I stop.",
+            "One round",
+            "Three rounds",
+            "Until I win"
+          ]
+        },
+        {
+          "n": 73,
+          "text": "How often do I double-check where we're meeting?",
+          "options": [
+            "I don't.",
+            "Once",
+            "When I leave and when I arrive",
+            "I keep asking my friend."
+          ]
+        },
+        {
+          "n": 74,
+          "text": "How many hours a day do I listen to music?",
+          "options": [
+            "Hardly at all.",
+            "One hour",
+            "Three hours",
+            "I listen until bedtime."
+          ]
+        },
+        {
+          "n": 75,
+          "text": "How many pages of a new notebook do I write neatly in?",
+          "options": [
+            "The first page",
+            "Ten pages",
+            "Half the notebook",
+            "All of it"
+          ]
+        },
+        {
+          "n": 76,
+          "text": "How long do I keep laughing once I start?",
+          "options": [
+            "I stop quickly.",
+            "One minute",
+            "Ten minutes",
+            "I laugh again whenever I remember it."
+          ]
+        },
+        {
+          "n": 77,
+          "text": "How long do I stop to look at something on the street?",
+          "options": [
+            "I don't stop.",
+            "One minute",
+            "Ten minutes",
+            "I forget I'm meeting someone."
+          ]
+        },
+        {
+          "n": 78,
+          "text": "How many friends' birthdays do I know by heart?",
+          "options": [
+            "One or two",
+            "Five",
+            "More than ten.",
+            "My calendar remembers for me."
+          ]
+        },
+        {
+          "n": 79,
+          "text": "How many times do I get my password wrong in a row?",
+          "options": [
+            "I don't get it wrong.",
+            "Once",
+            "Three times",
+            "I make a new one."
+          ]
+        }
+      ]
+    },
+    "result": {
+      "next": 31,
+      "items": [
+        {
+          "n": 1,
+          "text": "Everyone got it right. {name} is easy to read."
+        },
+        {
+          "n": 2,
+          "text": "No one got it right. {name}, are you really the person we know?"
+        },
+        {
+          "n": 3,
+          "text": "Only one person got it right. They're the only one who knows what {name} is thinking."
+        },
+        {
+          "n": 4,
+          "text": "The guesses were split evenly. {name} has two sides."
+        },
+        {
+          "n": 5,
+          "text": "Everyone was surprised by {name}'s answer."
+        },
+        {
+          "n": 6,
+          "text": "Correct! You know enough to write a guide to {name}."
+        },
+        {
+          "n": 7,
+          "text": "Wrong! {name} looks hurt."
+        },
+        {
+          "n": 8,
+          "text": "The least popular answer was the right one."
+        },
+        {
+          "n": 9,
+          "text": "Everyone picked the same wrong answer. You were wrong, but you thought alike."
+        },
+        {
+          "n": 10,
+          "text": "Even {name} took a while to choose."
+        },
+        {
+          "n": 11,
+          "text": "Everyone was surprised. There's this side to {name} too."
+        },
+        {
+          "n": 12,
+          "text": "Everyone was confident until the answer was revealed."
+        },
+        {
+          "n": 13,
+          "text": "{name} is smiling with satisfaction right now."
+        },
+        {
+          "n": 14,
+          "text": "We learned something new about {name} today."
+        },
+        {
+          "n": 15,
+          "text": "If you got it right, you can stand a little taller."
+        },
+        {
+          "n": 16,
+          "text": "{name}, tell us briefly why you chose that answer."
+        },
+        {
+          "n": 17,
+          "text": "Everyone knew a slightly different side of {name}."
+        },
+        {
+          "n": 18,
+          "text": "If you got it wrong, try asking {name} to grab a meal."
+        },
+        {
+          "n": 19,
+          "text": "{name}'s answer was much more honest than expected."
+        },
+        {
+          "n": 20,
+          "text": "Someone got it right without hesitating. They know suspiciously well."
+        },
+        {
+          "n": 21,
+          "text": "Only {name} was sure about this answer."
+        },
+        {
+          "n": 22,
+          "text": "{name}, how did you keep that to yourself all this time?"
+        },
+        {
+          "n": 23,
+          "text": "{name} is nodding."
+        },
+        {
+          "n": 24,
+          "text": "This question could give you plenty to talk about with {name}."
+        },
+        {
+          "n": 25,
+          "text": "{name} gives a knowing look to whoever got it right."
+        },
+        {
+          "n": 26,
+          "text": "It's okay if you got it wrong. Now you know."
+        },
+        {
+          "n": 27,
+          "text": "{name} is harder to figure out than expected."
+        },
+        {
+          "n": 28,
+          "text": "Everyone had a laugh when they saw the answer."
+        },
+        {
+          "n": 29,
+          "text": "{name}, how long have you felt that way?"
+        },
+        {
+          "n": 30,
+          "text": "This answer will give you something to discuss next time."
+        }
+      ]
+    },
+    "title": {
+      "next": 27,
+      "items": [
+        {
+          "n": 1,
+          "text": "The mind detective with the most correct guesses"
+        },
+        {
+          "n": 2,
+          "text": "The innocent soul who didn't get one right"
+        },
+        {
+          "n": 3,
+          "text": "The hardest mystery to read"
+        },
+        {
+          "n": 4,
+          "text": "The open book everyone guessed correctly"
+        },
+        {
+          "n": 5,
+          "text": "The close friends who guessed each other best"
+        },
+        {
+          "n": 6,
+          "text": "The lucky guesser"
+        },
+        {
+          "n": 7,
+          "text": "The person with the quirkiest answer"
+        },
+        {
+          "n": 8,
+          "text": "The sharp observer who alone got it right"
+        },
+        {
+          "n": 9,
+          "text": "The person who keeps surprising us"
+        },
+        {
+          "n": 10,
+          "text": "The top observer who's watched friends closely"
+        },
+        {
+          "n": 11,
+          "text": "The individualist who always chose differently"
+        },
+        {
+          "n": 12,
+          "text": "The careful thinker who overthought the right answer"
+        },
+        {
+          "n": 13,
+          "text": "The brave one who chose without hesitation"
+        },
+        {
+          "n": 14,
+          "text": "The detective who got better as the game went on"
+        },
+        {
+          "n": 15,
+          "text": "The new friend we'd like to know better"
+        },
+        {
+          "n": 16,
+          "text": "The person whose choices always made us laugh"
+        },
+        {
+          "n": 17,
+          "text": "The person who knows everyone equally well"
+        },
+        {
+          "n": 18,
+          "text": "The challenger we're excited to see next round"
+        },
+        {
+          "n": 19,
+          "text": "The person most surprised by the answers"
+        },
+        {
+          "n": 20,
+          "text": "The determined one who trusted their instincts"
+        },
+        {
+          "n": 21,
+          "text": "The quiet expert collecting correct answers"
+        },
+        {
+          "n": 22,
+          "text": "The memory champion who remembers what friends say"
+        },
+        {
+          "n": 23,
+          "text": "The deep thinker who pondered every choice"
+        },
+        {
+          "n": 24,
+          "text": "The person who stayed confident even when wrong"
+        },
+        {
+          "n": 25,
+          "text": "The newcomer we'll get to know from today"
+        },
+        {
+          "n": 26,
+          "text": "The surprise champion who confused everyone"
+        }
+      ]
+    }
+  },
+  "ui": {
+    "label": {
+      "title": "Guess My Mind",
+      "count": "{n} people",
+      "start.button": "Let's start!",
+      "how.button": "See how to play",
+      "how": "How to play",
+      "how.done": "Got it",
+      "turn.label": "It's {name}'s turn, number {n} of {total}",
+      "hide.button": "I'll hide this answer!",
+      "partner.button": "I know them better!",
+      "guess.button": "I'll choose this!",
+      "skip.question": "I'll skip this question",
+      "bet.yes": "They'll get it right",
+      "bet.no": "They'll get it wrong",
+      "call.button": "I think it's {name}!",
+      "call.wait": "Choose one person",
+      "call.right": "I think they got it right",
+      "call.wrong": "I think they got it wrong",
+      "right": "Correct!",
+      "bet.won": "You won the bet!",
+      "match.button": "Did the compatibility match get it right?",
+      "call.open": "What did {name} predict?",
+      "next.button": "{name} is up next!",
+      "final.button": "Let's see today's matches!",
+      "pair.button": "I'll see the next card",
+      "pair.title": "{name}'s match today",
+      "pair.head": "Today's match is {name}!",
+      "answer.head": "{option}!",
+      "dots.label": "Card {n} of {total}",
+      "sum.title": "Results at a glance",
+      "sum.who": "{name}'s results",
+      "sum.partner": "The compatibility reading's match",
+      "sum.today": "Today's best guesser",
+      "sum.pair": "{a} and {b}",
+      "sum.box": "Compatibility and today",
+      "sum.score": "Score",
+      "points": "{n} points",
+      "sum.again": "Let's play again with new questions!",
+      "sum.decide": "I'll decide what we do next",
+      "sum.other": "I'll play another game"
+    },
+    "sentence": {
+      "start.head": "Will the compatibility reading be right,{br}or will we?",
+      "start.sub": "{name} goes first.",
+      "how.hide": "The person taking a turn secretly chooses an answer.",
+      "how.guess": "Everyone else guesses that person's answer. A correct guess earns 1 point.",
+      "how.bet": "You also bet on whether the compatibility reading's match will guess correctly.",
+      "how.call": "The person taking a turn picks who guessed correctly. A correct pick earns 2 points.",
+      "how.two": "The person taking a turn guesses whether their friend got it right. A correct guess earns 2 points.",
+      "hide.sub": "Choose what {name} really thinks.",
+      "partner.head": "According to the compatibility reading,{br}{name} knows {main}'s mind best.",
+      "partner.sub": "Is that really true?",
+      "guess.sub": "What did {name} choose?",
+      "bet.head": "Will {name} get it right?",
+      "bet.sub": "A correct bet earns 1 point.",
+      "call.head": "Who guessed what I was thinking?",
+      "call.two": "Did {name} get it right?",
+      "call.sub": "A correct choice earns 2 points.",
+      "answer.sub": "This is what {name} really thinks.",
+      "answer.none": "No one got it right.",
+      "match.yes": "The compatibility reading was right!",
+      "match.no": "The compatibility reading missed today!",
+      "match.sub.vowel": "{name} chose \"{option}.\"",
+      "match.sub.consonant": "{name} chose \"{option}.\"",
+      "bet.lost": "No one won the bet.",
+      "called.yes": "{name} knew all along!",
+      "called.no": "The prediction was wrong!",
+      "called.sub.pick": "They thought {name} would get it right.",
+      "called.sub.miss": "They thought {name} would get it right, but that wasn't the case.",
+      "called.sub.right": "They thought their friend had gotten it right.",
+      "called.sub.wrong": "They thought their friend had gotten it wrong.",
+      "called.sub.other": "Their friend's answer wasn't what they expected.",
+      "pair.agree": "Both the compatibility reading and today's game chose {name}!",
+      "pair.sub": "They guessed what {main} was thinking.",
+      "pair.partner": "The compatibility reading's match was {name}.",
+      "pair.agree.sub": "It's just what the compatibility reading said. Congratulations!",
+      "pair.none": "No one got it right today.",
+      "pair.none.sub": "Try getting to know {main}'s thoughts better.",
+      "sum.knows": "Today, {name} knew{br}what {main} was thinking.",
+      "sum.nobody": "We asked what {main} was thinking.\nNo one got it right today.",
+      "sum.said": "The compatibility reading chose {name}.",
+      "sum.agree": "The compatibility reading was really accurate!",
+      "sum.differ": "{name}, you'll have to try harder!",
+      "sum.missed": "It was a little off today.",
+      "sum.hit": "You guessed their thoughts too!"
+    }
+  }
+}

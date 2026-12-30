@@ -1,0 +1,290 @@
+{
+  "game": "lobby",
+  "buckets": {
+    "label": {
+      "next": 43,
+      "items": [
+        {
+          "n": 1,
+          "key": "back",
+          "text": "Go back"
+        },
+        {
+          "n": 2,
+          "key": "title",
+          "text": "Group games"
+        },
+        {
+          "n": 3,
+          "key": "people",
+          "text": "{n} people"
+        },
+        {
+          "n": 4,
+          "key": "range",
+          "text": "{min}–{max} people"
+        },
+        {
+          "n": 5,
+          "key": "own",
+          "text": "Each person"
+        },
+        {
+          "n": 6,
+          "key": "tier.short",
+          "text": "3-minute games"
+        },
+        {
+          "n": 7,
+          "key": "game.bomb",
+          "text": "Feelings Bomb"
+        },
+        {
+          "n": 8,
+          "key": "game.mafia",
+          "text": "The Mafia Within"
+        },
+        {
+          "n": 9,
+          "key": "game.idealType",
+          "text": "Everyone's Ideal Type"
+        },
+        {
+          "n": 10,
+          "key": "game.noticeCard",
+          "text": "One Card to Read the Room"
+        },
+        {
+          "n": 11,
+          "key": "game.mindGauge",
+          "text": "Feelings Scale"
+        },
+        {
+          "n": 12,
+          "key": "game.surpriseBox",
+          "text": "Surprise Box"
+        },
+        {
+          "n": 13,
+          "key": "game.balloon",
+          "text": "How Far Will the Balloon Go?"
+        },
+        {
+          "n": 14,
+          "key": "game.mindMatch",
+          "text": "Guess My Feelings"
+        },
+        {
+          "n": 15,
+          "key": "game.decide",
+          "text": "Decide What to Do Together"
+        },
+        {
+          "n": 16,
+          "key": "phones.one",
+          "text": "We'll pass one phone around"
+        },
+        {
+          "n": 17,
+          "key": "phones.each",
+          "text": "We'll each use our own phone"
+        },
+        {
+          "n": 18,
+          "key": "seats.number",
+          "text": "No. {n}"
+        },
+        {
+          "n": 19,
+          "key": "seats.confirm",
+          "text": "This order is right"
+        },
+        {
+          "n": 20,
+          "key": "seats.again",
+          "text": "I'll tap again"
+        },
+        {
+          "n": 21,
+          "key": "mood.fun",
+          "text": "Lighthearted"
+        },
+        {
+          "n": 22,
+          "key": "mood.tease",
+          "text": "Teasing"
+        },
+        {
+          "n": 23,
+          "key": "mood.heart",
+          "text": "True feelings"
+        },
+        {
+          "n": 24,
+          "key": "mood.auto",
+          "text": "Yeona, choose for us"
+        },
+        {
+          "n": 25,
+          "key": "close",
+          "text": "Close Friends mode"
+        },
+        {
+          "n": 26,
+          "key": "own.invite",
+          "text": "I'll invite friends"
+        },
+        {
+          "n": 27,
+          "key": "own.other",
+          "text": "I'll choose another game"
+        },
+        {
+          "n": 28,
+          "key": "line.bomb",
+          "text": "It goes off while you're holding it!"
+        },
+        {
+          "n": 29,
+          "key": "line.mafia",
+          "text": "The culprit is among us"
+        },
+        {
+          "n": 30,
+          "key": "line.idealType",
+          "text": "Who's my ideal type?"
+        },
+        {
+          "n": 31,
+          "key": "line.noticeCard",
+          "text": "Match, and you both lose!"
+        },
+        {
+          "n": 32,
+          "key": "line.mindGauge",
+          "text": "Where do my feelings fall?"
+        },
+        {
+          "n": 33,
+          "key": "line.surpriseBox",
+          "text": "A gift or a surprise?"
+        },
+        {
+          "n": 34,
+          "key": "line.balloon",
+          "text": "Keep going or get off?"
+        },
+        {
+          "n": 35,
+          "key": "line.mindMatch",
+          "text": "Are we a good match?"
+        },
+        {
+          "n": 36,
+          "key": "line.decide",
+          "text": "What should we do next?"
+        },
+        {
+          "n": 37,
+          "key": "enter",
+          "text": "I'll choose a game!"
+        },
+        {
+          "n": 38,
+          "key": "who.head",
+          "text": "Who's playing?"
+        },
+        {
+          "n": 39,
+          "key": "who.go",
+          "text": "We'll play with these {n} people"
+        },
+        {
+          "n": 40,
+          "key": "who.more",
+          "text": "Choose {n} more people"
+        },
+        {
+          "n": 41,
+          "key": "who.less",
+          "text": "Remove {n} people"
+        },
+        {
+          "n": 42,
+          "key": "who.tag",
+          "text": "You've chosen {n} out of {max} people"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 14,
+      "items": [
+        {
+          "n": 11,
+          "key": "who.tap",
+          "text": "You can play with {min} to {max} people.\nTap people in seating order."
+        },
+        {
+          "n": 12,
+          "key": "who.full",
+          "text": "All spots are filled. To make a change, tap a selected person to remove them."
+        },
+        {
+          "n": 13,
+          "key": "who.drop",
+          "text": "You can play with {min} to {max} people.\nTap anyone sitting out to remove them."
+        },
+        {
+          "n": 1,
+          "key": "list.head",
+          "text": "What game should we play?"
+        },
+        {
+          "n": 2,
+          "key": "limit.min",
+          "text": "You need at least {n} people"
+        },
+        {
+          "n": 3,
+          "key": "limit.max",
+          "text": "You can play with up to {n} people"
+        },
+        {
+          "n": 4,
+          "key": "phones.head",
+          "text": "How will you use your phones?"
+        },
+        {
+          "n": 5,
+          "key": "seats.head",
+          "text": "Tap people in seating order"
+        },
+        {
+          "n": 6,
+          "key": "mood.head",
+          "text": "What kind of mood would you like?"
+        },
+        {
+          "n": 7,
+          "key": "own.head",
+          "text": "Everyone needs their own phone"
+        },
+        {
+          "n": 8,
+          "key": "own.text",
+          "text": "It's fun when everyone taps at the same time."
+        },
+        {
+          "n": 9,
+          "key": "failed.head",
+          "text": "We couldn't load the game"
+        },
+        {
+          "n": 10,
+          "key": "failed.text",
+          "text": "Check your internet connection and tap again."
+        }
+      ]
+    }
+  }
+}

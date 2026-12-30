@@ -1,0 +1,350 @@
+{
+  "game": "ending",
+  "buckets": {
+    "label": {
+      "next": 33,
+      "items": [
+        {
+          "n": 1,
+          "key": "pick.title",
+          "text": "Compatibility to view together"
+        },
+        {
+          "n": 2,
+          "key": "person.title",
+          "text": "{name}'s compatibility"
+        },
+        {
+          "n": 3,
+          "key": "pair.title",
+          "text": "Your compatibility as a pair"
+        },
+        {
+          "n": 4,
+          "key": "secret.title",
+          "text": "Compatibility to view privately"
+        },
+        {
+          "n": 5,
+          "key": "sum.title",
+          "text": "Results at a glance"
+        },
+        {
+          "n": 6,
+          "key": "people",
+          "text": "{n} people"
+        },
+        {
+          "n": 7,
+          "key": "dots",
+          "text": "Card {n} of {total}"
+        },
+        {
+          "n": 8,
+          "key": "whos",
+          "text": "{name}'s results"
+        },
+        {
+          "n": 9,
+          "key": "group.sub",
+          "text": "{name} and this group"
+        },
+        {
+          "n": 10,
+          "key": "neighbour.sub",
+          "text": "{name}, sitting next to you"
+        },
+        {
+          "n": 11,
+          "key": "best.sub",
+          "text": "Your best match"
+        },
+        {
+          "n": 12,
+          "key": "fortune.sub",
+          "text": "Today's fortune in a sentence"
+        },
+        {
+          "n": 13,
+          "key": "duo.relation.sub",
+          "text": "The two of you in Saju"
+        },
+        {
+          "n": 14,
+          "key": "duo.fortune.sub",
+          "text": "{name}'s fortune today in a sentence"
+        },
+        {
+          "n": 15,
+          "key": "box.saju",
+          "text": "Our relationship in Saju"
+        },
+        {
+          "n": 16,
+          "key": "box.fortune",
+          "text": "Today's fortune"
+        },
+        {
+          "n": 17,
+          "key": "fortune.do",
+          "text": "Something good to try today"
+        },
+        {
+          "n": 18,
+          "key": "lucky.color",
+          "text": "Lucky color"
+        },
+        {
+          "n": 19,
+          "key": "lucky.number",
+          "text": "Lucky number"
+        },
+        {
+          "n": 20,
+          "key": "next.card",
+          "text": "See the next card"
+        },
+        {
+          "n": 21,
+          "key": "next.sum",
+          "text": "See results at a glance!"
+        },
+        {
+          "n": 22,
+          "key": "again",
+          "text": "Play again"
+        },
+        {
+          "n": 23,
+          "key": "birthday.add",
+          "text": "Enter my birthday"
+        },
+        {
+          "n": 24,
+          "key": "birthday.next",
+          "text": "Go to the next person"
+        },
+        {
+          "n": 25,
+          "key": "pick.head",
+          "text": "Whose compatibility should we see first?"
+        },
+        {
+          "n": 26,
+          "key": "secret.open",
+          "text": "Shh! There's one more thing to see privately."
+        },
+        {
+          "n": 27,
+          "key": "secret.sum",
+          "text": "Only {name} should press and hold."
+        },
+        {
+          "n": 28,
+          "key": "birthday.head",
+          "text": "Just enter your birthday to open it."
+        },
+        {
+          "n": 29,
+          "key": "best.pair",
+          "text": "The best-matched pair"
+        },
+        {
+          "n": 30,
+          "key": "group.all",
+          "text": "Our group"
+        },
+        {
+          "n": 31,
+          "key": "doubt.head",
+          "text": "{name}, who was most suspicious"
+        },
+        {
+          "n": 32,
+          "key": "far.head",
+          "text": "{name}, who placed their pin farthest away"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 36,
+      "items": [
+        {
+          "n": 1,
+          "key": "role.mvp",
+          "text": "You get along well with just about anyone."
+        },
+        {
+          "n": 2,
+          "key": "role.leader",
+          "text": "You tend to lead the group."
+        },
+        {
+          "n": 3,
+          "key": "role.moodMaker",
+          "text": "You tend to liven things up."
+        },
+        {
+          "n": 4,
+          "key": "role.breaker",
+          "text": "You get along equally well with everyone."
+        },
+        {
+          "n": 5,
+          "key": "role.wood",
+          "text": "You tend to be the first to start something new."
+        },
+        {
+          "n": 6,
+          "key": "role.fire",
+          "text": "You tend to happily take the initiative."
+        },
+        {
+          "n": 7,
+          "key": "role.earth",
+          "text": "You tend to help in a relaxed, supportive way."
+        },
+        {
+          "n": 8,
+          "key": "role.metal",
+          "text": "You tend to take care of the details."
+        },
+        {
+          "n": 9,
+          "key": "role.water",
+          "text": "You tend to pay close attention to those around you."
+        },
+        {
+          "n": 10,
+          "key": "close.generate",
+          "text": "You support each other."
+        },
+        {
+          "n": 11,
+          "key": "close.same",
+          "text": "You tend to have a lot in common."
+        },
+        {
+          "n": 12,
+          "key": "close.control",
+          "text": "You tend to complement each other's differences."
+        },
+        {
+          "n": 13,
+          "key": "close.neutral",
+          "text": "The more you talk, the better you get to know each other."
+        },
+        {
+          "n": 14,
+          "key": "note.generate",
+          "text": "This is especially good when starting something new."
+        },
+        {
+          "n": 15,
+          "key": "note.same",
+          "text": "It's easy to find things to talk about together."
+        },
+        {
+          "n": 16,
+          "key": "note.control",
+          "text": "Getting to know your differences helps."
+        },
+        {
+          "n": 17,
+          "key": "note.neutral",
+          "text": "It's even better when you listen to each other."
+        },
+        {
+          "n": 18,
+          "key": "best.toMe",
+          "text": "{name} gives you support."
+        },
+        {
+          "n": 19,
+          "key": "best.fromMe",
+          "text": "You give {name} support."
+        },
+        {
+          "n": 20,
+          "key": "best.same",
+          "text": "You have a lot in common with {name}."
+        },
+        {
+          "n": 21,
+          "key": "best.control",
+          "text": "You and {name} look out for each other."
+        },
+        {
+          "n": 22,
+          "key": "best.neutral",
+          "text": "You feel at ease with {name}."
+        },
+        {
+          "n": 23,
+          "key": "duo.feed",
+          "text": "{from} gives {to} support."
+        },
+        {
+          "n": 24,
+          "key": "duo.same",
+          "text": "{from} and {to} have a lot in common."
+        },
+        {
+          "n": 25,
+          "key": "duo.control",
+          "text": "{from} and {to} look out for each other."
+        },
+        {
+          "n": 26,
+          "key": "duo.neutral",
+          "text": "{from} and {to} feel at ease together."
+        },
+        {
+          "n": 27,
+          "key": "duo.snack",
+          "text": "{name}, you buy the snacks today."
+        },
+        {
+          "n": 28,
+          "key": "duo.share",
+          "text": "Share today's snacks nicely."
+        },
+        {
+          "n": 29,
+          "key": "distance.head",
+          "text": "Don't share snacks with {name}."
+        },
+        {
+          "n": 30,
+          "key": "distance.text",
+          "text": "Keeping a little distance today will feel more comfortable."
+        },
+        {
+          "n": 31,
+          "key": "tie.toMe",
+          "text": "This person gives you support."
+        },
+        {
+          "n": 32,
+          "key": "tie.fromMe",
+          "text": "This is someone you want to support."
+        },
+        {
+          "n": 33,
+          "key": "tie.same",
+          "text": "You tend to have a lot in common."
+        },
+        {
+          "n": 34,
+          "key": "tie.control",
+          "text": "You're different, but you help each other."
+        },
+        {
+          "n": 35,
+          "key": "tie.neutral",
+          "text": "You tend to feel at ease together."
+        }
+      ]
+    }
+  }
+}

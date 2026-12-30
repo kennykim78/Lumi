@@ -1,0 +1,284 @@
+{
+  "grade": {
+    "default": [
+      "You're close to a perfect match. It's hard to meet someone who suits you this well.",
+      "You're a very good match. Things flow naturally when you're together.",
+      "Your compatibility is good. With a little adjustment, this can be a comfortable relationship for a long time.",
+      "You're a fairly easy match. You'll see each other's good qualities as you get to know each other.",
+      "You're somewhat different, so this takes effort. Accepting your differences gives you a lot to learn from each other.",
+      "You're likely to clash. Speaking more calmly makes the relationship much smoother.",
+      "You're out of sync right now. It's better to give each other time without rushing."
+    ],
+    "date": [
+      "You connect as well as you excite each other. On a day like today, it's fine to open up a little more.",
+      "Your dating compatibility makes being together comfortable and fun. Your pace matches well.",
+      "Today's compatibility is fairly good. Get closer slowly while checking what the other person wants.",
+      "You're still getting to know each other. One question will help bring you closer.",
+      "Awkwardness may come before excitement. It's better to take it slowly without forcing things.",
+      "Your timing can easily be a little off today. Keep things light today.",
+      "Today's compatibility reading encourages you not to rush. Consider how the other person feels before sharing your feelings."
+    ],
+    "work": [
+      "You bring out tremendous results when you work together. Even a big task feels easy with the two of you.",
+      "You work well together. Once you divide the roles, things move smoothly.",
+      "You're a fairly easy match for collaboration. Respecting each other's methods brings good results.",
+      "You're still learning to work together. Frequent communication will help.",
+      "Your different work styles may cause friction. Divide your roles clearly.",
+      "Disagreements can come up often today. Reach a conclusion after your emotions settle.",
+      "Right now, it's better to stay with your own responsibilities than collaborate. Some distance is the answer."
+    ],
+    "bond": [
+      "You could become inseparable best friends. A friend like this is rare.",
+      "You're a pair who keep laughing when you're together. This friendship will last.",
+      "You're a comfortable friendship match. You get along without having to try hard.",
+      "Things may still feel awkward, but you'll grow closer with time.",
+      "Today's compatibility reading encourages care with differences of opinion. If you think differently, ask each other why.",
+      "Today's compatibility reading encourages care with your words. Avoid subjects that make the other person uncomfortable.",
+      "There's some distance between you right now. You'll both feel more comfortable if you don't force closeness."
+    ]
+  },
+  "zodiac": {
+    "samhap": [
+      "{A} and {B} belong to a three-animal harmony group in the Chinese zodiac. It's one of the best combinations, where three animals come together to form one powerful energy.",
+      "You share a three-animal harmony connection. You naturally make up for each other's shortcomings and grow together.",
+      "Your Chinese zodiac animals fit together in three-animal harmony. You're a dependable pair whose presence makes both work and relationships go smoothly.",
+      "{A} and {B} are a dependable pair connected through three-animal harmony. You naturally make up for what the other lacks.",
+      "Your relationship carries the energy of three-animal harmony. When you focus together, even things you couldn't manage alone become easy.",
+      "Your Chinese zodiac animals fit in three-animal harmony, so being together doubles your good fortune. You're an exceptional match who support and encourage each other."
+    ],
+    "yukhap": [
+      "{A} and {B} form one of the six harmony pairs in the Chinese zodiac. You're a compatible pair who are drawn to each other.",
+      "You're connected as one of the six harmony pairs. It's an affectionate connection that puts you at ease when you sit together.",
+      "Your Chinese zodiac animals form one of the six harmony pairs. An attraction between you naturally brings you closer.",
+      "{A} and {B} are an affectionate match within the six harmony pairs. Being near each other gently puts you at ease.",
+      "Your relationship has the qualities of one of the six harmony pairs. It's a comfortable connection where you're drawn to each other without much effort.",
+      "Your Chinese zodiac animals form one of the six harmony pairs, so time together feels very natural. Your affection deepens the longer you know each other."
+    ],
+    "chung": [
+      "{A} and {B} have clashing Chinese zodiac animals. Being opposites can cause conflict, but it also challenges you and helps you grow.",
+      "You face each other in a zodiac clash. There's strong tension, but using that energy well helps you both grow greatly.",
+      "Your Chinese zodiac animals clash directly. Your differences give you much to learn from each other, so try respecting them.",
+      "{A} and {B} face each other with clashing energy. As much as you clash, you also challenge each other to grow.",
+      "A zodiac clash connects you, so your qualities are opposite. Respecting those differences lets you discover things you couldn't see alone.",
+      "Your Chinese zodiac animals clash, creating tension. But managing that tension well makes this a relationship where you help each other grow more than anyone else could."
+    ],
+    "hyung": [
+      "{A} and {B} have a zodiac friction pattern. The closer you get, the more sensitive you can become, so it's good to watch your tone.",
+      "Your Chinese zodiac animals have a friction pattern. Small things may bother you, so respect each other's space.",
+      "There's a friction pattern between your Chinese zodiac animals. Approaching each other carefully can actually make your relationship stronger.",
+      "{A} and {B} have a friction pattern that calls for more care as you grow closer. Gentler words and actions make the relationship much smoother.",
+      "Your relationship has a friction pattern, so small things can put you on edge. Respecting each other's space can actually help it last longer.",
+      "Your Chinese zodiac animals share some friction energy. Knowing and respecting each other's sensitive points can actually make your relationship stronger."
+    ],
+    "hae": [
+      "{A} and {B} have a zodiac harm pattern. Misunderstandings can arise easily, so asking directly is safer than assuming.",
+      "Your relationship has a zodiac harm pattern. Small disagreements can easily grow, so try resolving hurt feelings on the day they arise.",
+      "Your Chinese zodiac animals meet in a harm pattern. Checking in often about each other's feelings can prevent misunderstandings.",
+      "{A} and {B} have harm energy, which makes misunderstandings easy to develop. Asking how the other person feels as things arise is safer than assuming.",
+      "Your relationship has a zodiac harm pattern. A habit of talking honestly helps resolve small disagreements before they grow.",
+      "Your Chinese zodiac animals meet in a harm pattern, so avoid silently making assumptions. Checking in often about what each of you really feels reduces misunderstandings."
+    ],
+    "none": [
+      "{A} and {B} have no special harmony or clash in the Chinese zodiac. That lets you connect simply, just as you are.",
+      "Your Chinese zodiac animals are a fairly ordinary match. With no strong attraction or major clash, your efforts shape the relationship.",
+      "Your Chinese zodiac connection is fairly ordinary. The time you build together matters more than a predetermined match.",
+      "{A} and {B} have no particular harmony or clash in the Chinese zodiac. Without a predetermined connection, the time you create together becomes your compatibility.",
+      "Your Chinese zodiac animals have a simple, uncomplicated connection. With no strong attraction or conflict, you can build things slowly without rushing.",
+      "You aren't a special harmony match, but that gives you more freedom. How your relationship develops is entirely up to the two of you."
+    ]
+  },
+  "element": {
+    "aFeedsB": [
+      "This is a generating relationship, where {A}'s energy supports {B}. It's a warm connection where the more {A} gives, the more {B} grows.",
+      "In the five elements, {A} encourages {B}. When {A} leads the way, {B} grows with support.",
+      "Energy flows from {A} to {B}. In this match, {A}'s kindness helps {B} grow.",
+      "{A}'s energy flows to {B} and adds strength. It's a generating relationship where {B} thrives when {A} leads the way.",
+      "In the five elements, {A} nourishes {B}. The generosity of {A} gives {B} a good foundation for growth.",
+      "Warmth spreads from {A} to {B}. It's a warm match where the more {A} gives, the stronger {B} becomes."
+    ],
+    "bFeedsA": [
+      "This is a generating relationship, where {B}'s energy supports {A}. The more {B} offers support, the more {A} shines.",
+      "In the five elements, {B} encourages {A}. When {B} offers support nearby, {A} becomes stronger.",
+      "Energy flows from {B} to {A}. In this match, {B}'s consideration gives {A} great strength.",
+      "{B}'s energy flows to {A} and adds strength. It's a generating relationship where {A} shines more when {B} provides support from behind.",
+      "In the five elements, {B} nourishes {A}. The generosity of {B} gives {A} a good foundation for growth.",
+      "Warmth spreads from {B} to {A}. It's a warm match where the more {B} gives, the stronger {A} becomes."
+    ],
+    "aControlsB": [
+      "In the five elements, this is a controlling relationship where {A} regulates {B}. Both feel more comfortable when {A} eases up a little.",
+      "{A}'s energy puts pressure on {B}. Balance comes when {A} leads while respecting {B}'s pace.",
+      "This is a relationship where {A} keeps {B} in check. There's tension, but it can become a source of strength when {A} leads kindly.",
+      "In the five elements, this is a controlling relationship where {A} regulates {B}. Both people feel more comfortable when {A} eases up just a little.",
+      "{A}'s energy constrains {B}. Tension becomes strength when {A} leads while considering {B}'s pace.",
+      "This is a relationship where {A} holds {B} in check. There's tension, but {B} actually feels more supported when {A} leads kindly."
+    ],
+    "bControlsA": [
+      "In the five elements, this is a controlling relationship where {B} regulates {A}. Things become much gentler between you when {B} steps back a little.",
+      "{B}'s energy puts pressure on {A}. Balance comes when {B} leads while considering {A}'s feelings.",
+      "This is a relationship where {B} keeps {A} in check. There's tension, but the relationship grows stronger when {B} is considerate.",
+      "In the five elements, this is a controlling relationship where {B} regulates {A}. Both people feel more comfortable when {B} eases up just a little.",
+      "{B}'s energy constrains {A}. Tension becomes strength when {B} leads while considering {A}'s pace.",
+      "This is a relationship where {B} holds {A} in check. There's tension, but {A} actually feels more supported when {B} leads kindly."
+    ],
+    "same": [
+      "{A} and {B} have the same element. Your similar qualities give you much in common, but you also need to watch for shared stubbornness.",
+      "You share the same energy. This is a same-element harmony relationship, with the comfort of understanding each other without words.",
+      "Having the same element helps you understand each other well. But when neither of you will yield, it's good for one person to ease up.",
+      "{A} and {B} share the same element. There's comfort in understanding each other without needing an explanation.",
+      "Your energies have the same qualities, so you work well together. But if you're both being stubborn, it's good for one person to step back.",
+      "Having the same element gives you similar tastes and pace. Your similarities make you comfortable, and you can watch out for your shared weaknesses together."
+    ],
+    "neutral": [
+      "{A} and {B} have a neutral relationship in the five elements, with no particular push or pull. Your efforts are what shape the relationship.",
+      "Your elemental energies connect calmly. With no set generating or controlling relationship, you can comfortably be yourselves together.",
+      "Your elements fit together reasonably well. It's a balanced relationship without strong attraction or conflict.",
+      "{A} and {B} have a calm relationship in the five elements, without a push or pull. The care you both put in gives the relationship its character.",
+      "Your elemental energies connect gently. With no set generating or controlling relationship, you can comfortably be yourselves together.",
+      "Your energies fit together easily. It's a balanced match that continues gently without major ups and downs."
+    ]
+  },
+  "saju": {
+    "complement": [
+      "The five elements in the Saju readings of {A} and {B} fill each other's gaps perfectly. You're a rare complementary pair, with one person having exactly the energy the other lacks.",
+      "When your Saju readings are combined, the gaps disappear. It's an ideal match in which each has the energy the other lacks.",
+      "Your Saju elements complement each other completely. It's a dependable relationship where being together turns each person's weaknesses into strengths.",
+      "The gaps in the Saju readings of {A} and {B} fit each other exactly. One has the energy the other lacks, making you complete together.",
+      "When your five elements are combined, the gaps disappear. It's a rare match where you supply what the other lacks.",
+      "Your Saju readings make up for each other's shortcomings. Being together quietly turns each person's weaknesses into strengths."
+    ],
+    "partialComplement": [
+      "{A} and {B} complement each other in one part of your Saju energy. It isn't complete, but you still provide valuable support to each other.",
+      "Your Saju readings partly complement each other. One person's strength fills a gap for the other.",
+      "Your Saju elements support each other in one area. Making good use of that area makes your relationship much more comfortable.",
+      "{A} and {B} complement each other in one part of your Saju. It isn't complete, but being together feels reassuring.",
+      "Your five elements work together in one area. Making good use of that strength makes your relationship much smoother.",
+      "Your Saju readings partly complement each other. Dividing roles by what each does well naturally covers the weaker areas."
+    ],
+    "amplify": [
+      "{A} and {B} have the same strong energy in your Saju readings. It's an intense match where that energy doubles when you're together.",
+      "Your prominent elements overlap. Energy gathers in the same direction, making it powerful when used well and excessive when taken too far.",
+      "The dominant energies in your Saju readings are similar. You amplify each other, so maintaining balance makes you a powerful pair.",
+      "{A} and {B} share the same strong element, doubling your energy. Your strength gathers in the same direction, making it powerful when used well.",
+      "Your prominent energies align. You encourage each other, so avoiding excess gives you a great deal of drive.",
+      "The dominant qualities in your Saju readings are similar, so your spark grows when you're together. Keeping your balance gives you the strength to push anything forward."
+    ],
+    "neutral": [
+      "The Saju readings of {A} and {B} have a calm relationship, without particularly filling gaps or overlapping. That makes you comfortable together without pressure.",
+      "Your five-element profiles fit together reasonably well. With no set complement or amplification, you can meet each other as you are.",
+      "Your Saju energies connect calmly. It's a balanced match that can stay comfortable for a long time, even without strong attraction.",
+      "The Saju readings of {A} and {B} have a calm relationship, without filling gaps or overlapping. That makes you comfortable together without placing demands on each other.",
+      "Your five-element profiles fit together easily. With no set complement or amplification, you can meet each other as you are.",
+      "Your Saju energies connect gently. It's a balanced match that can stay comfortable for a long time, even without strong attraction."
+    ]
+  },
+  "star": {
+    "same": [
+      "{A} and {B} have the same star sign element. You see the world similarly and communicate easily.",
+      "Your star signs share the same element. Similar feelings make you comfortable, but you also need to watch out for shared weaknesses.",
+      "Having the same star sign element helps you understand each other well. Your similar qualities make this a match where you don't tire of each other, even after a long time together.",
+      "{A} and {B} share the same star sign element, so they see the world in similar ways. They feel comfortable together and find it easy to talk.",
+      "Your star signs share the same element. Similar feelings make things warm and comfortable, but you need to look at your shared weaknesses together.",
+      "Sharing the same star sign element helps you stay in step. You don't tire of being together easily, even over time."
+    ],
+    "synergy": [
+      "{A} and {B} have star sign elements that support each other. Like fire and air or earth and water, they bring out more in each other when they're together.",
+      "Your star signs are a good match. You make up for what the other person lacks and work well together.",
+      "Your star sign elements are in harmony. Being together naturally brings out the good in each of you.",
+      "{A} and {B} have star sign elements that support each other. Like fire and air, they burn brighter together.",
+      "Your star signs work well together. You fill in what the other person is missing and make a good team.",
+      "Your star sign elements are in harmony, so being together naturally brings out your good qualities. The more time you spend together, the more you shine."
+    ],
+    "tension": [
+      "{A} and {B} have opposing star sign elements. Like fire and water or earth and air, they can easily clash, but they also challenge each other just as much.",
+      "There's tension between your star sign elements. Your differences give you a lot to learn, and respecting them can help you challenge each other in good ways.",
+      "Your star sign elements oppose each other. There's tension, but making an effort to understand each other can actually deepen your relationship.",
+      "{A} and {B} have opposing star sign elements. Like fire and water, they can easily clash, but they also make each other more aware.",
+      "There's tension between the elements of your star signs. Your differences give you a lot to learn, and respecting them can help you challenge each other in good ways.",
+      "Your star sign elements strongly oppose each other. Taking steps toward understanding each other can actually deepen your relationship."
+    ],
+    "neutral": [
+      "{A} and {B} have star sign elements that neither strongly attract nor repel each other. That makes being together simple and easy, without pressure.",
+      "Your star sign elements are an average match. There's no strong attraction or conflict, so the effort you both make builds your relationship.",
+      "The connection between your star sign elements is calm. Without a set pattern of compatibility, what you create together matters more.",
+      "{A} and {B} have star sign elements that neither attract nor repel each other. That makes being together easy and straightforward.",
+      "Your star sign elements are an average match. There's no strong attraction or conflict, so the care you put in builds your relationship.",
+      "The connection between your star sign elements is calm. The story you write together matters more than a set pattern of compatibility."
+    ]
+  },
+  "tarot": {
+    "upright": [
+      "The relationship card for {A} and {B} came out upright. It's a good sign that things between them are going smoothly and healthily right now.",
+      "Your relationship tarot card came out upright. It means your feelings for each other are clear and easy to express.",
+      "An upright card reflects your relationship. Right now, your relationship's energy is moving in a positive direction.",
+      "The relationship card for {A} and {B} came out upright. It's a welcome sign that they're communicating their feelings clearly right now.",
+      "An upright card reflects your relationship. It means things between you are gentle and healthy.",
+      "Your relationship tarot card came out upright. Today has a positive feeling, and it's a good day to open up a little more."
+    ],
+    "reversed": [
+      "The relationship card for {A} and {B} came out reversed. It's a sign to pause, see how things are going, and consider each other's feelings.",
+      "Your relationship tarot card came out reversed. It means now is a time to slow down and be more understanding of each other.",
+      "A reversed card reflects your relationship. If something feels stuck, working through it honestly will help things move forward again.",
+      "The relationship card for {A} and {B} came out reversed. It's a sign to slow down for a moment and consider each other's feelings.",
+      "A reversed card reflects your relationship. If something feels stuck, speaking honestly about it will help things move forward again.",
+      "Your relationship tarot card came out upside down. Now is a time to pause and understand each other rather than rush."
+    ]
+  },
+  "dateTemp": {
+    "aFeedsB": [
+      "There's a warm, supportive feeling between you today. If one of you opens up first, things naturally become warmer.",
+      "The supportive connection makes conversation flow easily today. It's a good time to comfortably take turns leading.",
+      "When one person feels relaxed, it puts the other person at ease. Today, reaching out first feels natural and doesn't create pressure."
+    ],
+    "bFeedsA": [
+      "There's a supportive warmth that helps you both feel more energized. Listening to the other person makes the mood gentler.",
+      "There's a warm, encouraging feeling between you today. Small signs of interest are especially well received.",
+      "There's a comfortable warmth today. Matching the other person's pace helps feelings open up naturally."
+    ],
+    "aControlsB": [
+      "A little back-and-forth tension adds excitement. Don't rush too much, and enjoy the pace.",
+      "Your differences create a spark. Today, those differences feel appealing.",
+      "A little tension adds life to your conversation. Taking your time as you get closer leaves a more lasting impression."
+    ],
+    "bControlsA": [
+      "There's a lively tension today that leaves no time for boredom. It's good to take your time as you get closer.",
+      "You challenge each other a little. Today, that energy is well suited to turning into excitement.",
+      "There's a lively back-and-forth between you today. Enjoying the moment instead of rushing to a conclusion makes things warmer."
+    ],
+    "same": [
+      "Your similar ways give you plenty of moments of understanding. Use that comfort to find more common ground.",
+      "You share the same energy today, so conversation comes easily. Your similarities make it easy to grow closer naturally.",
+      "There's a warm feeling today that helps you understand each other quickly. Try starting with something you both enjoy."
+    ],
+    "neutral": [
+      "Things feel calm between you. It's a good day to get to know each other without rushing.",
+      "There's an easy, comfortable feeling between you. Small signs of interest are especially well received today.",
+      "Things are quietly warming up. As you take your time talking, you'll naturally grow closer."
+    ]
+  },
+  "dateTempCaption": {
+    "warm": [
+      "Your compatibility is fairly good based on the five elements.",
+      "You can reach out first without pressure.",
+      "Feelings warm up easily today.",
+      "Getting closer feels pleasant today."
+    ],
+    "spark": [
+      "The five-element reading suggests respecting each other's differences.",
+      "Tension turns into excitement.",
+      "It's a good day to enjoy the pace.",
+      "Things go better if you don't rush."
+    ],
+    "easy": [
+      "You both have the same element.",
+      "Conversation flows easily today.",
+      "Use the traits of your shared element to understand each other.",
+      "It's a good time to find more common ground."
+    ],
+    "calm": [
+      "Things feel calm between you.",
+      "It's a good time to get to know each other slowly.",
+      "There's no need to rush today.",
+      "Taking your time suits the mood."
+    ]
+  }
+}

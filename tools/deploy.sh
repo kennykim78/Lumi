@@ -57,6 +57,8 @@ cp -r api content cron index.php .htaccess ._deploy/
 cp sql/migrate.sql sql/apply-migrations.sh ._deploy/sql/
 rm -f ._deploy/api/config.local.php ._deploy/api/config.local.example.php
 find ._deploy -name '*.test.*' -delete 2>/dev/null || true
+# 번역 4개 언어는 법무·개인정보 검토 전에는 싣지 않는다(.vercelignore 와 같은 목록).
+rm -rf ._deploy/content/en ._deploy/content/ja ._deploy/content/ru ._deploy/content/zh-Hans
 
 SSH="ssh -i $KEY -p $SSH_PORT -o BatchMode=yes -o StrictHostKeyChecking=accept-new $SSH_USER@$SSH_HOST"
 

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "signs": {
+    "aries": [
+      "Today is a good day to take the lead. Get started on something you've put off.",
+      "It's a day full of energy. Along with your pace, check your direction, too.",
+      "Luck supports new attempts. Take the step you've been hesitating over.",
+      "Your drive gets the people around you moving. Add a kind word, and it's perfect."
+    ],
+    "taurus": [
+      "There's no need to rush today. Steadiness is your greatest strength today.",
+      "Your senses feel more alive today. Treat yourself to something you like.",
+      "A small opportunity comes amid stability. Discover something new in familiar surroundings.",
+      "People lean on you because you're dependable. It's okay to take care of yourself first today."
+    ],
+    "gemini": [
+      "Conversation comes easily today. Start talking first, and good news will come.",
+      "Your curiosity opens up possibilities today. Take a little time to learn about something you've wondered about.",
+      "Focusing on one of several options will bring unexpected results.",
+      "Your wit livens things up. Put some effort into listening today, too."
+    ],
+    "cancer": [
+      "You're more sensitive to feelings today. Share some warmth with someone close to you.",
+      "Your intuition is good today. It's okay to follow your feelings.",
+      "A comfortable place restores your energy. Take a break without pushing yourself.",
+      "Your kindness gives someone great support."
+    ],
+    "leo": [
+      "You stand out today. Your presence alone makes the mood brighter.",
+      "Confidence leads to good results. Express what you've been wanting.",
+      "It's a good day to receive attention. Just help the people beside you receive some, too.",
+      "Warm leadership works well today."
+    ],
+    "virgo": [
+      "It's a good day to get organized. Finish the things you've put off, one at a time.",
+      "Your attention to detail stands out today. Doing the little things well builds a lot of trust.",
+      "Your plans work out well. Don't try too hard to make everything perfect.",
+      "Your thoughtfulness puts the people around you at ease."
+    ],
+    "libra": [
+      "It's a good day to find balance. Calmly make a decision you've been putting off.",
+      "Relationships become easier today. Reach out first, and you'll get a response.",
+      "You feel more open to beautiful things. Enjoy what you love as much as you'd like.",
+      "Your ability to get along with others creates a comfortable mood."
+    ],
+    "scorpio": [
+      "You become more absorbed in your work today. Focusing on one thing brings great results.",
+      "Your intuition and insight are good today. Listen to your inner feelings.",
+      "It's a good day to discover an overlooked opportunity.",
+      "Your sincerity strengthens your relationships."
+    ],
+    "sagittarius": [
+      "It's a good day to look ahead. New learning or travel plans go well.",
+      "Your optimism brings luck. Try something without putting too much pressure on yourself.",
+      "Thinking freely helps you find a way past an obstacle.",
+      "Your positivity gives energy to the people around you."
+    ],
+    "capricorn": [
+      "It's a good day to make steady progress. Today's diligence becomes tomorrow's results.",
+      "Your sense of responsibility builds trust. Just remember to schedule rest, too.",
+      "Today brings you one step closer to your goal.",
+      "Your persistence finally pays off."
+    ],
+    "aquarius": [
+      "Bright ideas come to you today. Trust your different perspective.",
+      "New connections or groups bring positive energy.",
+      "Thinking freely solves the problem.",
+      "Your individuality is especially appealing today."
+    ],
+    "pisces": [
+      "Your feelings become richer today. Enjoy art or music that speaks to you.",
+      "Empathy brings warmth to your relationships. Express your feelings.",
+      "Your intuition is good today. It's a good idea to write down any inspiration that comes to you.",
+      "Your warmth comforts someone."
+    ]
+  }
+}

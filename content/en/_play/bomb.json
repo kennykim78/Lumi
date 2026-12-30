@@ -1,0 +1,6906 @@
+{
+  "game": "bomb",
+  "buckets": {
+    "naming": {
+      "next": 49,
+      "items": [
+        {
+          "n": 1,
+          "text": "Name one yellow food."
+        },
+        {
+          "n": 2,
+          "text": "Name one thing that's always in your fridge."
+        },
+        {
+          "n": 3,
+          "text": "Name one thing with wheels."
+        },
+        {
+          "n": 4,
+          "text": "Name one animal with four legs."
+        },
+        {
+          "n": 5,
+          "text": "Tell us the first thing you grab at a convenience store."
+        },
+        {
+          "n": 6,
+          "text": "Give us one excuse you use when you're late."
+        },
+        {
+          "n": 7,
+          "text": "Name one thing that tastes good in instant noodles."
+        },
+        {
+          "n": 8,
+          "text": "Name the most useless thing in your bag."
+        },
+        {
+          "n": 9,
+          "text": "Name one animal that lives in the ocean."
+        },
+        {
+          "n": 10,
+          "text": "Tell us one thing you used to hear a lot at school."
+        },
+        {
+          "n": 11,
+          "text": "Name one thing you can do under the covers."
+        },
+        {
+          "n": 12,
+          "text": "Name a food whose smell alone makes you hungry."
+        },
+        {
+          "n": 13,
+          "text": "Name a food you think of on rainy days."
+        },
+        {
+          "n": 14,
+          "text": "Name one thing you can put in your pocket."
+        },
+        {
+          "n": 15,
+          "text": "Name one thing you always pack for a trip."
+        },
+        {
+          "n": 16,
+          "text": "Tell us one thing your mom says a lot."
+        },
+        {
+          "n": 17,
+          "text": "Give us your excuse for not doing your homework."
+        },
+        {
+          "n": 18,
+          "text": "Name something you only feel like doing the night before a test."
+        },
+        {
+          "n": 19,
+          "text": "Name one item on a snack bar menu."
+        },
+        {
+          "n": 20,
+          "text": "Name one red fruit."
+        },
+        {
+          "n": 21,
+          "text": "Name one thing that flies."
+        },
+        {
+          "n": 22,
+          "text": "Name one thing at an amusement park."
+        },
+        {
+          "n": 23,
+          "text": "Name something you'd pack for a picnic lunch."
+        },
+        {
+          "n": 24,
+          "text": "Name one snack you only eat in winter."
+        },
+        {
+          "n": 25,
+          "text": "Name one thing sold at a stationery store."
+        },
+        {
+          "n": 26,
+          "text": "Name one main character from a cartoon."
+        },
+        {
+          "n": 27,
+          "text": "Name one food you can eat in a single bite."
+        },
+        {
+          "n": 28,
+          "text": "Tell us what you always check out at a friend's house."
+        },
+        {
+          "n": 29,
+          "text": "Name something that needs a hole to be useful."
+        },
+        {
+          "n": 30,
+          "text": "Name something that makes a sound to tell you it's done."
+        },
+        {
+          "n": 31,
+          "text": "Name something that gets smaller as you use it."
+        },
+        {
+          "n": 32,
+          "text": "Name something your mom never lets you throw away."
+        },
+        {
+          "n": 33,
+          "text": "Name something that always leaves you with just one of a pair when you lose it."
+        },
+        {
+          "n": 34,
+          "text": "Name a food that makes your mouth water just hearing its name."
+        },
+        {
+          "n": 35,
+          "text": "Name one thing that feels good to touch."
+        },
+        {
+          "n": 36,
+          "text": "Name something that makes you scream if you step on it at night."
+        },
+        {
+          "n": 37,
+          "text": "Tell us something you used to do secretly in class."
+        },
+        {
+          "n": 38,
+          "text": "Name a school lunch side dish you'd run to get."
+        },
+        {
+          "n": 39,
+          "text": "Name something you really shouldn't shake before opening."
+        },
+        {
+          "n": 40,
+          "text": "Name a snack you can't stop eating once you open the bag."
+        },
+        {
+          "n": 41,
+          "text": "Name something you keep finding under your bed."
+        },
+        {
+          "n": 42,
+          "text": "Name something that's always at your grandmother's house."
+        },
+        {
+          "n": 43,
+          "text": "Name a song someone always sings at karaoke."
+        },
+        {
+          "n": 44,
+          "text": "Name the animal at the zoo that seems the laziest."
+        },
+        {
+          "n": 45,
+          "text": "Name something that makes your heart drop when you drop it."
+        },
+        {
+          "n": 46,
+          "text": "Tell us something you always do at night on a school trip."
+        },
+        {
+          "n": 47,
+          "text": "Name something you could wear backward without anyone noticing."
+        },
+        {
+          "n": 48,
+          "text": "Name a food that would make everyone stare if you ate it at the movies."
+        }
+      ]
+    },
+    "letters": {
+      "next": 37,
+      "items": [
+        {
+          "n": 1,
+          "text": "Name one word that starts with G."
+        },
+        {
+          "n": 2,
+          "text": "Name one two-syllable word with both syllables ending in a vowel sound."
+        },
+        {
+          "n": 3,
+          "text": "Name one word that ends in G."
+        },
+        {
+          "n": 4,
+          "text": "Name a food with four letters."
+        },
+        {
+          "n": 5,
+          "text": "Say a word that's spelled the same backward and forward."
+        },
+        {
+          "n": 6,
+          "text": "Say a word that starts with the first letter of your name."
+        },
+        {
+          "n": 7,
+          "text": "Say a word that has the same letter twice."
+        },
+        {
+          "n": 8,
+          "text": "Make up a two-line poem, starting the lines with T and R, from \"tree.\""
+        },
+        {
+          "n": 9,
+          "text": "Say a word that starts with the last letter of the previous person's answer."
+        },
+        {
+          "n": 10,
+          "text": "Describe how you feel in three words."
+        },
+        {
+          "n": 11,
+          "text": "Make up a two-line poem, starting the lines with N and O, from \"noodles.\""
+        },
+        {
+          "n": 12,
+          "text": "Say your name backward three times."
+        },
+        {
+          "n": 13,
+          "text": "Name one one-letter word."
+        },
+        {
+          "n": 14,
+          "text": "Describe how hungry you are in five words."
+        },
+        {
+          "n": 15,
+          "text": "Name an animal whose name ends in Y."
+        },
+        {
+          "n": 16,
+          "text": "Make up a two-line poem using the first two letters of the name of the person next to you."
+        },
+        {
+          "n": 17,
+          "text": "Say \"She sells seashells by the seashore\" once without making a mistake."
+        },
+        {
+          "n": 18,
+          "text": "Say a two-syllable word with both syllables ending in a consonant sound."
+        },
+        {
+          "n": 19,
+          "text": "Say a three-letter word that starts with S."
+        },
+        {
+          "n": 20,
+          "text": "Say a word that imitates a sound or action. Something like \"twinkle.\""
+        },
+        {
+          "n": 21,
+          "text": "Say a word that contains \"eye\" but has nothing to do with a face."
+        },
+        {
+          "n": 22,
+          "text": "Say a word that contains \"hand\" but isn't a body part."
+        },
+        {
+          "n": 23,
+          "text": "Add a funny word after \"fluffy.\""
+        },
+        {
+          "n": 24,
+          "text": "Ask a silly question that starts with \"Why.\""
+        },
+        {
+          "n": 25,
+          "text": "Compliment some food without saying \"delicious.\""
+        },
+        {
+          "n": 26,
+          "text": "Name a place that ends in \"room.\""
+        },
+        {
+          "n": 27,
+          "text": "Add \"king\" to any word to make a new nickname."
+        },
+        {
+          "n": 28,
+          "text": "Quickly finish the sentence \"From today on, I...\""
+        },
+        {
+          "n": 29,
+          "text": "Add one word after \"The world's most unfairly treated...\""
+        },
+        {
+          "n": 30,
+          "text": "Add \"noodles\" after the name of the person next to you and tell us the flavor."
+        },
+        {
+          "n": 31,
+          "text": "Turn your name into a robot name."
+        },
+        {
+          "n": 32,
+          "text": "Say a word without your lips touching."
+        },
+        {
+          "n": 33,
+          "text": "Read the previous person's answer backward."
+        },
+        {
+          "n": 34,
+          "text": "Act really surprised without saying \"Wow.\""
+        },
+        {
+          "n": 35,
+          "text": "Finish the sentence \"If I were a mosquito...\""
+        },
+        {
+          "n": 36,
+          "text": "Make up a sound that sounds hungrier than a stomach growl."
+        }
+      ]
+    },
+    "us": {
+      "next": 35,
+      "items": [
+        {
+          "n": 1,
+          "text": "Name one thing the person next to you is good at."
+        },
+        {
+          "n": 2,
+          "text": "What would you name this group?"
+        },
+        {
+          "n": 3,
+          "text": "Name somewhere you'd like this group to go together next."
+        },
+        {
+          "n": 4,
+          "text": "If this group were a food, what would it be?"
+        },
+        {
+          "n": 5,
+          "text": "Give the previous person a fitting nickname."
+        },
+        {
+          "n": 6,
+          "text": "Tell us about the time we laughed the hardest."
+        },
+        {
+          "n": 7,
+          "text": "If we started a band, what would your role be?"
+        },
+        {
+          "n": 8,
+          "text": "Tell us your role in this group."
+        },
+        {
+          "n": 9,
+          "text": "Make up a motto for our group."
+        },
+        {
+          "n": 10,
+          "text": "If our story were a movie, what would the title be?"
+        },
+        {
+          "n": 11,
+          "text": "Tell the previous person one thing you're grateful to them for."
+        },
+        {
+          "n": 12,
+          "text": "If you went to a deserted island with these people, what would you do?"
+        },
+        {
+          "n": 13,
+          "text": "Compare the person next to you to an animal."
+        },
+        {
+          "n": 14,
+          "text": "What color should this group's matching outfits be?"
+        },
+        {
+          "n": 15,
+          "text": "If we opened a restaurant, what would we sell?"
+        },
+        {
+          "n": 16,
+          "text": "Tell us the tastiest thing you've had here today."
+        },
+        {
+          "n": 17,
+          "text": "Tell us what you really want to eat at our next get-together."
+        },
+        {
+          "n": 18,
+          "text": "Describe your first impression of the previous person in one word."
+        },
+        {
+          "n": 19,
+          "text": "Name one job that would suit the person next to you."
+        },
+        {
+          "n": 20,
+          "text": "If our group appeared on TV, what kind of show would it be?"
+        },
+        {
+          "n": 21,
+          "text": "Tell us what you feel most confident doing in this group."
+        },
+        {
+          "n": 22,
+          "text": "Give a quick compliment to the person getting the bomb next."
+        },
+        {
+          "n": 23,
+          "text": "Make up a password for our group's secret base."
+        },
+        {
+          "n": 24,
+          "text": "Make the sound effect that would play when our group arrives."
+        },
+        {
+          "n": 25,
+          "text": "Our group made the news. Come up with the headline."
+        },
+        {
+          "n": 26,
+          "text": "If we were master thieves, what would we go steal?"
+        },
+        {
+          "n": 27,
+          "text": "If the previous person were a video game hero, what would their special move be called?"
+        },
+        {
+          "n": 28,
+          "text": "If a typhoon were named after the person next to you, what would it sweep away?"
+        },
+        {
+          "n": 29,
+          "text": "Decide what test someone must pass to join our group."
+        },
+        {
+          "n": 30,
+          "text": "Decide what the next person who arrives late has to do."
+        },
+        {
+          "n": 31,
+          "text": "Choose one vegetable to represent our group."
+        },
+        {
+          "n": 32,
+          "text": "If we started a school, what would the first class be?"
+        },
+        {
+          "n": 33,
+          "text": "Advertise the person next to you as a brand of instant noodles."
+        },
+        {
+          "n": 34,
+          "text": "Name something our group could probably never do."
+        }
+      ]
+    },
+    "imagine": {
+      "next": 49,
+      "items": [
+        {
+          "n": 1,
+          "text": "Tell us the first thing you'd do if you became invisible."
+        },
+        {
+          "n": 2,
+          "text": "If you could be an animal for a day, what would you want to be?"
+        },
+        {
+          "n": 3,
+          "text": "Introduce Earth to an alien in one sentence."
+        },
+        {
+          "n": 4,
+          "text": "If a snack were named after you, what flavor would it be?"
+        },
+        {
+          "n": 5,
+          "text": "If you could stop time, when would you stop it?"
+        },
+        {
+          "n": 6,
+          "text": "If your fridge could talk, what would it say to you?"
+        },
+        {
+          "n": 7,
+          "text": "If you became king, what would be the first law you'd make?"
+        },
+        {
+          "n": 8,
+          "text": "If zombies appeared, what would you pick up to fight them?"
+        },
+        {
+          "n": 9,
+          "text": "If your phone reported you to the police, what would the crime be?"
+        },
+        {
+          "n": 10,
+          "text": "If your alarm clock wrote you a letter, what would the first line be?"
+        },
+        {
+          "n": 11,
+          "text": "If you created a new public holiday, what would it celebrate?"
+        },
+        {
+          "n": 12,
+          "text": "If your life were a TV drama, what would today's episode be called?"
+        },
+        {
+          "n": 13,
+          "text": "If you could choose one superpower, what would it be?"
+        },
+        {
+          "n": 14,
+          "text": "What would your bed want to say to you?"
+        },
+        {
+          "n": 15,
+          "text": "If food fell from the sky, what would you want it to be?"
+        },
+        {
+          "n": 16,
+          "text": "If a dog could talk, what would it say first?"
+        },
+        {
+          "n": 17,
+          "text": "Name the first ride at an amusement park you created."
+        },
+        {
+          "n": 18,
+          "text": "If people remembered you in one sentence 100 years from now, what would they say?"
+        },
+        {
+          "n": 19,
+          "text": "If your shoes rated today, how many stars would they give it?"
+        },
+        {
+          "n": 20,
+          "text": "If you opened a store on the moon, what would you sell?"
+        },
+        {
+          "n": 21,
+          "text": "If you were a fairy, what kind would you be?"
+        },
+        {
+          "n": 22,
+          "text": "If a day had 30 hours, what would you do with the extra six?"
+        },
+        {
+          "n": 23,
+          "text": "Where do you think your missing sock is right now?"
+        },
+        {
+          "n": 24,
+          "text": "If you had a pet dinosaur, what would you name it?"
+        },
+        {
+          "n": 25,
+          "text": "Name the club formed by the socks in your washing machine."
+        },
+        {
+          "n": 26,
+          "text": "Make up a delivery confirmation text from a snail delivery service."
+        },
+        {
+          "n": 27,
+          "text": "If you added a new floor to an elevator, what would you call it?"
+        },
+        {
+          "n": 28,
+          "text": "Give the moon a nickname for the day it turns square."
+        },
+        {
+          "n": 29,
+          "text": "Your shadow ran away. Why?"
+        },
+        {
+          "n": 30,
+          "text": "If you could say just one thing to a mosquito, what would it be?"
+        },
+        {
+          "n": 31,
+          "text": "The pigeons are having a meeting. What are they talking about?"
+        },
+        {
+          "n": 32,
+          "text": "Your robot vacuum left home. What did its note say?"
+        },
+        {
+          "n": 33,
+          "text": "Say what the last piece of fried chicken would say."
+        },
+        {
+          "n": 34,
+          "text": "What's the strangest thing your pillow has heard you say in your sleep?"
+        },
+        {
+          "n": 35,
+          "text": "If a song played every time you farted, what would it be?"
+        },
+        {
+          "n": 36,
+          "text": "If an alien gave Earth a star rating, how many stars would it get?"
+        },
+        {
+          "n": 37,
+          "text": "If your phone talked in its sleep, what would it say?"
+        },
+        {
+          "n": 38,
+          "text": "If a fish-shaped pastry swam away, where would it go?"
+        },
+        {
+          "n": 39,
+          "text": "What are ghosts most afraid of?"
+        },
+        {
+          "n": 40,
+          "text": "What's the first rule at a school with a cat as the principal?"
+        },
+        {
+          "n": 41,
+          "text": "If you became a zombie, what sound would you make as you walked around?"
+        },
+        {
+          "n": 42,
+          "text": "What does Santa do in the summer?"
+        },
+        {
+          "n": 43,
+          "text": "If applause played every time you spoke, where would you want to go?"
+        },
+        {
+          "n": 44,
+          "text": "Where would a fan go on winter vacation?"
+        },
+        {
+          "n": 45,
+          "text": "Say what an alien would say after trying spicy rice cakes for the first time."
+        },
+        {
+          "n": 46,
+          "text": "If you had a remote control for your life, which button would you press first?"
+        },
+        {
+          "n": 47,
+          "text": "A penguin just transferred to our class. Introduce yourself as the penguin."
+        },
+        {
+          "n": 48,
+          "text": "Say what the kimchi in the fridge would say to a newly arrived cake."
+        }
+      ]
+    },
+    "sound": {
+      "next": 45,
+      "items": [
+        {
+          "n": 1,
+          "text": "Imitate a creaking door."
+        },
+        {
+          "n": 2,
+          "text": "Make the sound of an angry duck."
+        },
+        {
+          "n": 3,
+          "text": "Give today's weather report like a news anchor."
+        },
+        {
+          "n": 4,
+          "text": "Make the sound of eating noodles."
+        },
+        {
+          "n": 5,
+          "text": "Imitate an alarm."
+        },
+        {
+          "n": 6,
+          "text": "Say hello like a robot."
+        },
+        {
+          "n": 7,
+          "text": "Make the sound of a dinosaur born today."
+        },
+        {
+          "n": 8,
+          "text": "Imitate a subway announcement."
+        },
+        {
+          "n": 9,
+          "text": "Imitate the previous person's way of talking."
+        },
+        {
+          "n": 10,
+          "text": "Say \"Hi\" in the most surprised voice in the world."
+        },
+        {
+          "n": 11,
+          "text": "Make the sound of a mosquito flying."
+        },
+        {
+          "n": 12,
+          "text": "Make just the beat with your mouth, without singing."
+        },
+        {
+          "n": 13,
+          "text": "Make the sound of a sleepy lion."
+        },
+        {
+          "n": 14,
+          "text": "Make the sound of opening a soda bottle."
+        },
+        {
+          "n": 15,
+          "text": "Describe what's happening right now like a soccer commentator."
+        },
+        {
+          "n": 16,
+          "text": "Say \"Have you eaten?\" in a grandmother's voice."
+        },
+        {
+          "n": 17,
+          "text": "Make the sound of a hungry cat asking for food."
+        },
+        {
+          "n": 18,
+          "text": "Talk like a ghost asking for directions."
+        },
+        {
+          "n": 19,
+          "text": "Say your name in a baby's voice."
+        },
+        {
+          "n": 20,
+          "text": "Announce the arrival like an airplane captain."
+        },
+        {
+          "n": 21,
+          "text": "Make the sound of popcorn popping."
+        },
+        {
+          "n": 22,
+          "text": "Say a magic spell like a wizard."
+        },
+        {
+          "n": 23,
+          "text": "Say \"Hurry up\" in the slowest voice in the world."
+        },
+        {
+          "n": 24,
+          "text": "Make the sound of secretly opening a bag of snacks."
+        },
+        {
+          "n": 25,
+          "text": "Imitate the sound of peeling off a long strip of tape."
+        },
+        {
+          "n": 26,
+          "text": "Make the sound of a zipper stopping halfway."
+        },
+        {
+          "n": 27,
+          "text": "Imagine a doorbell ringing underwater and make that sound."
+        },
+        {
+          "n": 28,
+          "text": "Make up the sound of clouds bumping into each other."
+        },
+        {
+          "n": 29,
+          "text": "Make a sound effect for the moment you figure something out."
+        },
+        {
+          "n": 30,
+          "text": "Make up the sound of a thought suddenly escaping."
+        },
+        {
+          "n": 31,
+          "text": "Use your mouth to make the sound of trying and failing to hold in a fart."
+        },
+        {
+          "n": 32,
+          "text": "Make the sound of a toy duck tumbling down the stairs."
+        },
+        {
+          "n": 33,
+          "text": "Make the roar of a dragon that just ate spicy rice cakes."
+        },
+        {
+          "n": 34,
+          "text": "You thought it was a text you wanted, but it was an ad. Let us hear your sigh."
+        },
+        {
+          "n": 35,
+          "text": "Make the sound of sucking the last sip through a straw."
+        },
+        {
+          "n": 36,
+          "text": "Sell us fresh air like a TV shopping host."
+        },
+        {
+          "n": 37,
+          "text": "Shout \"Your delivery has arrived, my lord!\" like an actor in a historical drama."
+        },
+        {
+          "n": 38,
+          "text": "Say \"Homework returns\" in a movie trailer voice."
+        },
+        {
+          "n": 39,
+          "text": "Laugh like a goat."
+        },
+        {
+          "n": 40,
+          "text": "Make the sound of a robot vacuum hitting a wall."
+        },
+        {
+          "n": 41,
+          "text": "Say \"And finally\" like a principal whose speech never ends."
+        },
+        {
+          "n": 42,
+          "text": "Make the hurried crow of a rooster that overslept."
+        },
+        {
+          "n": 43,
+          "text": "Make the sound of a king snoring."
+        },
+        {
+          "n": 44,
+          "text": "Make the sound of a microwave telling you it's done."
+        }
+      ]
+    },
+    "opposite": {
+      "next": 37,
+      "items": [
+        {
+          "n": 1,
+          "text": "Say the opposite of \"fast.\""
+        },
+        {
+          "n": 2,
+          "text": "Say something that's the exact opposite of how you feel right now."
+        },
+        {
+          "n": 3,
+          "text": "Name something that would be strange to do in winter."
+        },
+        {
+          "n": 4,
+          "text": "Name something you'd never put in the fridge."
+        },
+        {
+          "n": 5,
+          "text": "Say a word as unrelated as possible to the previous person's answer."
+        },
+        {
+          "n": 6,
+          "text": "Name something you shouldn't do in a library."
+        },
+        {
+          "n": 7,
+          "text": "Tell a lie as if it were true."
+        },
+        {
+          "n": 8,
+          "text": "Name the world's most useless invention."
+        },
+        {
+          "n": 9,
+          "text": "Name the food that fits summer the least."
+        },
+        {
+          "n": 10,
+          "text": "Answer yes without saying \"yes.\" Are you having fun?"
+        },
+        {
+          "n": 11,
+          "text": "Name the most awkward thing to receive as a gift."
+        },
+        {
+          "n": 12,
+          "text": "Name something a cat would never do."
+        },
+        {
+          "n": 13,
+          "text": "Name something strange to bring to a swimming pool."
+        },
+        {
+          "n": 14,
+          "text": "Name something you shouldn't put on ice cream."
+        },
+        {
+          "n": 15,
+          "text": "Say something that would get you in big trouble at a wedding."
+        },
+        {
+          "n": 16,
+          "text": "Say you don't want it without saying \"no.\" Do you want the bomb?"
+        },
+        {
+          "n": 17,
+          "text": "Give the world's shortest excuse."
+        },
+        {
+          "n": 18,
+          "text": "Tell us roughly what time it is without using numbers."
+        },
+        {
+          "n": 19,
+          "text": "Name the thing a snowman would hate most."
+        },
+        {
+          "n": 20,
+          "text": "Say what you least want to do right now in an excited voice."
+        },
+        {
+          "n": 21,
+          "text": "Make a complaint that sounds like a compliment."
+        },
+        {
+          "n": 22,
+          "text": "Describe something completely ordinary as if it were an amazing discovery."
+        },
+        {
+          "n": 23,
+          "text": "Add a useless feature to something useful."
+        },
+        {
+          "n": 24,
+          "text": "Give something fast a slow-sounding name."
+        },
+        {
+          "n": 25,
+          "text": "Give something quiet a noisy nickname."
+        },
+        {
+          "n": 26,
+          "text": "Say something that would hurt a tiger's feelings."
+        },
+        {
+          "n": 27,
+          "text": "Name something that would make a burglar leave disappointed."
+        },
+        {
+          "n": 28,
+          "text": "Name the most useless thing to bring to a deserted island."
+        },
+        {
+          "n": 29,
+          "text": "Name a place where you always feel like laughing even though you shouldn't."
+        },
+        {
+          "n": 30,
+          "text": "Name something strange to dip fried chicken in."
+        },
+        {
+          "n": 31,
+          "text": "Name the world's weakest superpower."
+        },
+        {
+          "n": 32,
+          "text": "Show us a greeting that would never catch on."
+        },
+        {
+          "n": 33,
+          "text": "Say \"I'm sorry\" without sounding sorry at all."
+        },
+        {
+          "n": 34,
+          "text": "Give an excuse you use when you're full but want to eat more."
+        },
+        {
+          "n": 35,
+          "text": "Say what a wizard who forgot their broom would say while getting on a bus."
+        },
+        {
+          "n": 36,
+          "text": "Say what a fire-breathing dragon would say after eating hot soup."
+        }
+      ]
+    },
+    "body": {
+      "next": 25,
+      "items": [
+        {
+          "n": 1,
+          "text": "Turn around once while holding the bomb, then pass it."
+        },
+        {
+          "n": 2,
+          "text": "Show us your most confident face for three seconds."
+        },
+        {
+          "n": 3,
+          "text": "Make a heart with your hands and show it to the person next to you."
+        },
+        {
+          "n": 4,
+          "text": "Pass it while pretending to swim."
+        },
+        {
+          "n": 5,
+          "text": "Wiggle your shoulders like a penguin."
+        },
+        {
+          "n": 6,
+          "text": "Clap three times, then pass it."
+        },
+        {
+          "n": 7,
+          "text": "Close your eyes and touch your nose with your finger."
+        },
+        {
+          "n": 8,
+          "text": "Stand on one foot and shout \"Take the bomb!\""
+        },
+        {
+          "n": 9,
+          "text": "High-five the person next to you, then pass it."
+        },
+        {
+          "n": 10,
+          "text": "Pass the bomb as gracefully as you possibly can."
+        },
+        {
+          "n": 11,
+          "text": "Pass it while pretending to lift something heavy."
+        },
+        {
+          "n": 12,
+          "text": "Wink, then pass it. If you can't wink, you can close both eyes."
+        },
+        {
+          "n": 13,
+          "text": "Pretend to pick up a star with your fingertips and put it in your pocket."
+        },
+        {
+          "n": 14,
+          "text": "Present the bomb with an open palm as if it were a museum exhibit, then pass it."
+        },
+        {
+          "n": 15,
+          "text": "Gently lull the bomb to sleep like a baby, then pass it."
+        },
+        {
+          "n": 16,
+          "text": "Say goodbye to the bomb, then pass it."
+        },
+        {
+          "n": 17,
+          "text": "Pass it while fussing as if you're holding a hot potato."
+        },
+        {
+          "n": 18,
+          "text": "Say hello using only your eyebrows."
+        },
+        {
+          "n": 19,
+          "text": "Catch an invisible mosquito and strike a victory pose."
+        },
+        {
+          "n": 20,
+          "text": "Express \"I don't want to\" using only your shoulders."
+        },
+        {
+          "n": 21,
+          "text": "Copy the previous person's pose exactly."
+        },
+        {
+          "n": 22,
+          "text": "Pass it with short arms like a T. rex."
+        },
+        {
+          "n": 23,
+          "text": "Act surprised in slow motion."
+        },
+        {
+          "n": 24,
+          "text": "Make two fingers dance excitedly."
+        }
+      ]
+    },
+    "three": {
+      "next": 23,
+      "items": [
+        {
+          "n": 1,
+          "text": "Name three foods you like in one breath."
+        },
+        {
+          "n": 2,
+          "text": "Quickly name three animals."
+        },
+        {
+          "n": 3,
+          "text": "Name three things you can see in this room."
+        },
+        {
+          "n": 4,
+          "text": "Name three colors, but not in rainbow order."
+        },
+        {
+          "n": 5,
+          "text": "Name three fruits, starting with the smallest."
+        },
+        {
+          "n": 6,
+          "text": "Name three things you do after waking up."
+        },
+        {
+          "n": 7,
+          "text": "Quickly call out the names of three people here."
+        },
+        {
+          "n": 8,
+          "text": "Name three forms of transportation, starting with the slowest."
+        },
+        {
+          "n": 9,
+          "text": "Name three snacks in order of how much you like them."
+        },
+        {
+          "n": 10,
+          "text": "Quickly name three countries."
+        },
+        {
+          "n": 11,
+          "text": "Name three round things."
+        },
+        {
+          "n": 12,
+          "text": "Name three sounds you might hear on a picnic."
+        },
+        {
+          "n": 13,
+          "text": "Name three things to eat with spicy rice cakes."
+        },
+        {
+          "n": 14,
+          "text": "Name three ways to wake yourself up when you're sleepy."
+        },
+        {
+          "n": 15,
+          "text": "Give three excuses for not doing your homework in a very serious voice."
+        },
+        {
+          "n": 16,
+          "text": "Name three yellow things."
+        },
+        {
+          "n": 17,
+          "text": "Name three scary things in a cute voice."
+        },
+        {
+          "n": 18,
+          "text": "Say three convenience store snacks as if you're rapping."
+        },
+        {
+          "n": 19,
+          "text": "Say three things you say when you want to go home."
+        },
+        {
+          "n": 20,
+          "text": "Let us hear three different laughs in a row."
+        },
+        {
+          "n": 21,
+          "text": "Give three reasons it's dangerous outside the covers."
+        },
+        {
+          "n": 22,
+          "text": "Name the three most exciting moments at school."
+        }
+      ]
+    },
+    "pick": {
+      "next": 19,
+      "items": [
+        {
+          "n": 1,
+          "text": "Choose black bean noodles or spicy seafood noodle soup, then pass it."
+        },
+        {
+          "n": 2,
+          "text": "Shout \"Summer\" or \"Winter,\" then pass it."
+        },
+        {
+          "n": 3,
+          "text": "Shout \"Dogs\" or \"Cats.\""
+        },
+        {
+          "n": 4,
+          "text": "Tell us where you'd rather go right now: the ocean or the mountains."
+        },
+        {
+          "n": 5,
+          "text": "Tell us how you like fried chicken: with sauce or plain."
+        },
+        {
+          "n": 6,
+          "text": "Tell us which you're better at: getting up early or staying up late."
+        },
+        {
+          "n": 7,
+          "text": "Choose the power to fly or the power to stop time."
+        },
+        {
+          "n": 8,
+          "text": "Choose a lifetime of only summer or only winter."
+        },
+        {
+          "n": 9,
+          "text": "Tell us which end of a fish-shaped pastry you eat first: the head or the tail."
+        },
+        {
+          "n": 10,
+          "text": "Choose what to add to spicy rice cakes: eggs or fried snacks."
+        },
+        {
+          "n": 11,
+          "text": "Choose between adding rice to your noodle broth or adding more noodles."
+        },
+        {
+          "n": 12,
+          "text": "Choose our ride for an adventure: a house on wheels or a flying teacup."
+        },
+        {
+          "n": 13,
+          "text": "Choose which dragon you'd live with: one that snores or one that talks in its sleep."
+        },
+        {
+          "n": 14,
+          "text": "Choose between wearing wet socks forever or wearing your clothes inside out forever."
+        },
+        {
+          "n": 15,
+          "text": "Choose between having four arms or four eyes."
+        },
+        {
+          "n": 16,
+          "text": "Choose between having french fries for fingers or noodles for hair."
+        },
+        {
+          "n": 17,
+          "text": "Choose between walking backward all day or singing everything you say all day."
+        },
+        {
+          "n": 18,
+          "text": "Choose which you'd share a room with: one clever mosquito or a hundred clueless ones."
+        }
+      ]
+    },
+    "romance": {
+      "next": 21,
+      "items": [
+        {
+          "n": 1,
+          "text": "Tell us the first words you'd want to hear from someone telling you they like you."
+        },
+        {
+          "n": 2,
+          "text": "Name a snack you'd give someone you like."
+        },
+        {
+          "n": 3,
+          "text": "Name one place you'd like to go on a first date."
+        },
+        {
+          "n": 4,
+          "text": "Describe a moment that gives you butterflies in one word."
+        },
+        {
+          "n": 5,
+          "text": "Tell us a habit you have around someone you like."
+        },
+        {
+          "n": 6,
+          "text": "Name just one quality your ideal match would have."
+        },
+        {
+          "n": 7,
+          "text": "Make up the first line of a handwritten letter right now."
+        },
+        {
+          "n": 8,
+          "text": "Name one way to keep your crush a secret."
+        },
+        {
+          "n": 9,
+          "text": "Tell us who you'd tell first if you started liking someone."
+        },
+        {
+          "n": 10,
+          "text": "If you shared an umbrella, which side would you stand on?"
+        },
+        {
+          "n": 11,
+          "text": "Say \"Don't go\" like the main character in a TV drama."
+        },
+        {
+          "n": 12,
+          "text": "Describe the perfect weather for telling someone you like them."
+        },
+        {
+          "n": 13,
+          "text": "Say what you'd say after watching the sunset together."
+        },
+        {
+          "n": 14,
+          "text": "Someone you like just texted back. Make the sound you'd make right now."
+        },
+        {
+          "n": 15,
+          "text": "What name would you save your crush's number under?"
+        },
+        {
+          "n": 16,
+          "text": "Your stomach growled just as you were about to say you like someone. What would you say?"
+        },
+        {
+          "n": 17,
+          "text": "You've run into them for the third time while pretending it's a coincidence. Give an excuse."
+        },
+        {
+          "n": 18,
+          "text": "Sing just one line of a song you'd like to listen to with someone you like."
+        },
+        {
+          "n": 19,
+          "text": "Use your mouth to make the sound of your heart racing with excitement."
+        },
+        {
+          "n": 20,
+          "text": "Make up one silly nickname just for the two of you."
+        }
+      ]
+    },
+    "rule": {
+      "next": 14,
+      "items": [
+        {
+          "n": 1,
+          "text": "This round goes in reverse. Pass to the left."
+        },
+        {
+          "n": 2,
+          "text": "Whisper your answers this round."
+        },
+        {
+          "n": 3,
+          "text": "End every answer with \"Woof\" this round."
+        },
+        {
+          "n": 4,
+          "text": "Skip one person when you pass this round."
+        },
+        {
+          "n": 5,
+          "text": "Stand up to answer, then sit down this round."
+        },
+        {
+          "n": 6,
+          "text": "If you give the same answer as the previous person this round, answer once more."
+        },
+        {
+          "n": 7,
+          "text": "Use only your left hand to pass this round."
+        },
+        {
+          "n": 8,
+          "text": "Before answering this round, say the name of the person who received the bomb."
+        },
+        {
+          "n": 9,
+          "text": "If you laugh this round, answer once more."
+        },
+        {
+          "n": 10,
+          "text": "You can pass to anyone this round. Make eye contact before you pass."
+        },
+        {
+          "n": 11,
+          "text": "Answer as if you're singing this round."
+        },
+        {
+          "n": 12,
+          "text": "Use your lowest voice to answer this round."
+        },
+        {
+          "n": 13,
+          "text": "There are no rules this round. That's even scarier."
+        }
+      ]
+    },
+    "pace": {
+      "next": 15,
+      "items": [
+        {
+          "n": 1,
+          "text": "It's quiet for now.",
+          "pace": "slow"
+        },
+        {
+          "n": 2,
+          "text": "The fuse is burning slowly.",
+          "pace": "slow"
+        },
+        {
+          "n": 3,
+          "text": "There's time to catch your breath.",
+          "pace": "slow"
+        },
+        {
+          "n": 4,
+          "text": "The bomb is yawning.",
+          "pace": "slow"
+        },
+        {
+          "n": 5,
+          "text": "The fuse might be halfway gone.",
+          "pace": "normal"
+        },
+        {
+          "n": 6,
+          "text": "The ticking has gotten clearer.",
+          "pace": "normal"
+        },
+        {
+          "n": 7,
+          "text": "Your hands are starting to sweat.",
+          "pace": "normal"
+        },
+        {
+          "n": 8,
+          "text": "Pass it quickly!",
+          "pace": "fast"
+        },
+        {
+          "n": 9,
+          "text": "The fuse is dancing!",
+          "pace": "fast"
+        },
+        {
+          "n": 10,
+          "text": "The bomb has gotten hot!",
+          "pace": "fast"
+        },
+        {
+          "n": 11,
+          "text": "Keep your answer short and pass it fast!",
+          "pace": "fast"
+        },
+        {
+          "n": 12,
+          "text": "It's dangerous to be holding it now!",
+          "pace": "fast"
+        },
+        {
+          "n": 13,
+          "text": "It suddenly went quiet. That's even more suspicious.",
+          "pace": "trick"
+        },
+        {
+          "n": 14,
+          "text": "Thought it was going to explode? Not yet.",
+          "pace": "trick"
+        }
+      ]
+    },
+    "boom": {
+      "next": 13,
+      "items": [
+        {
+          "n": 1,
+          "text": "Boom! It went off in {name}'s hands."
+        },
+        {
+          "n": 2,
+          "text": "Boom! {name}, is your hair okay?"
+        },
+        {
+          "n": 3,
+          "text": "Boom! The bomb chose {name}."
+        },
+        {
+          "n": 4,
+          "text": "Boom! {name} put a little too much care into that answer."
+        },
+        {
+          "n": 5,
+          "text": "Boom! {name}, you should've passed it faster."
+        },
+        {
+          "n": 6,
+          "text": "Boom! {name} handled today's fireworks."
+        },
+        {
+          "n": 7,
+          "text": "Boom! {name}'s hands wouldn't let go of the bomb."
+        },
+        {
+          "n": 8,
+          "text": "Boom! Looks like the bomb didn't want to leave {name}."
+        },
+        {
+          "n": 9,
+          "text": "Boom! {name}, everyone saw that face you just made."
+        },
+        {
+          "n": 10,
+          "text": "Boom! Give it up for {name}, who saved everyone."
+        },
+        {
+          "n": 11,
+          "text": "Boom! {name}, one more pass and you would've been safe."
+        },
+        {
+          "n": 12,
+          "text": "Boom! Looks like the bomb wanted to hear {name}'s answer too."
+        }
+      ]
+    },
+    "title": {
+      "next": 11,
+      "items": [
+        {
+          "n": 1,
+          "text": "The bomb's favorite person"
+        },
+        {
+          "n": 2,
+          "text": "The fastest hands at passing the bomb"
+        },
+        {
+          "n": 3,
+          "text": "The brave soul who held it longest"
+        },
+        {
+          "n": 4,
+          "text": "The buddies who passed it to each other most"
+        },
+        {
+          "n": 5,
+          "text": "The lucky hands it never exploded in"
+        },
+        {
+          "n": 6,
+          "text": "The person who passed it right away"
+        },
+        {
+          "n": 7,
+          "text": "The storyteller with the longest answers"
+        },
+        {
+          "n": 8,
+          "text": "The careful person who skipped the most"
+        },
+        {
+          "n": 9,
+          "text": "Today's fireworks coordinator"
+        },
+        {
+          "n": 10,
+          "text": "The hard worker who delivered the bomb most"
+        }
+      ]
+    },
+    "slot": {
+      "next": 1045,
+      "items": [
+        {
+          "n": 1,
+          "text": "Name one word that starts with N.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 2,
+          "text": "Name one word that starts with D.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 3,
+          "text": "Name one word that starts with M.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 4,
+          "text": "Name one word that starts with B.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 5,
+          "text": "Name one word that starts with S.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 6,
+          "text": "Name one word that starts with A.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 7,
+          "text": "Name one word that starts with J.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 8,
+          "text": "Name one word that starts with CH.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 9,
+          "text": "Name one word that starts with K.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 10,
+          "text": "Name one word that starts with T.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 11,
+          "text": "Name one word that starts with P.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 12,
+          "text": "Name one word that starts with H.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 13,
+          "text": "Name one word that starts with GO.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 14,
+          "text": "Name one word that starts with NO.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 15,
+          "text": "Name one word that starts with DO.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 16,
+          "text": "Name one word that starts with MO.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 17,
+          "text": "Name one word that starts with BO.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 18,
+          "text": "Name one word that starts with SO.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 19,
+          "text": "Name one word that starts with O.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 20,
+          "text": "Name one word that starts with JO.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 21,
+          "text": "Name one word that starts with SU.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 22,
+          "text": "Name one word that starts with W.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 23,
+          "text": "Name one word that starts with JU.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 24,
+          "text": "Name one word that starts with GI.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 25,
+          "text": "Name one word that starts with BI.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 26,
+          "text": "Name one word that starts with SH.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 27,
+          "text": "Name one word that starts with E.",
+          "g": "14hy2s"
+        },
+        {
+          "n": 28,
+          "text": "Name one word that ends in K.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 29,
+          "text": "Name one word that ends in LY.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 30,
+          "text": "Name one word that ends in Y.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 31,
+          "text": "Name one word that ends in S.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 32,
+          "text": "Name one word that ends in ER.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 33,
+          "text": "Name one word that ends in D.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 34,
+          "text": "Name one word that ends in M.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 35,
+          "text": "Name one word that ends in A.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 36,
+          "text": "Name one word that ends in NG.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 37,
+          "text": "Name one word that ends in L.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 38,
+          "text": "Name one word that ends in O.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 39,
+          "text": "Name one word that ends in B.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 40,
+          "text": "Name one word that ends in E.",
+          "g": "1oh4vl4"
+        },
+        {
+          "n": 41,
+          "text": "Name one red thing.",
+          "g": "jt4q9n"
+        },
+        {
+          "n": 42,
+          "text": "Name one blue thing.",
+          "g": "jt4q9n"
+        },
+        {
+          "n": 43,
+          "text": "Name one green thing.",
+          "g": "jt4q9n"
+        },
+        {
+          "n": 44,
+          "text": "Name one white thing.",
+          "g": "jt4q9n"
+        },
+        {
+          "n": 45,
+          "text": "Name one black thing.",
+          "g": "jt4q9n"
+        },
+        {
+          "n": 46,
+          "text": "Name one pink thing.",
+          "g": "jt4q9n"
+        },
+        {
+          "n": 47,
+          "text": "Name one purple thing.",
+          "g": "jt4q9n"
+        },
+        {
+          "n": 48,
+          "text": "Name one orange thing.",
+          "g": "jt4q9n"
+        },
+        {
+          "n": 49,
+          "text": "Name one thing in a classroom.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 50,
+          "text": "Name one thing in a kitchen.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 51,
+          "text": "Name one thing in a bathroom.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 52,
+          "text": "Name one thing in a park.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 53,
+          "text": "Name one thing at a market.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 54,
+          "text": "Name one thing on a bus.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 55,
+          "text": "Name one thing in a movie theater.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 56,
+          "text": "Name one thing at the beach.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 57,
+          "text": "Name one thing in a library.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 58,
+          "text": "Name one thing on a playing field.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 59,
+          "text": "Name one thing in a convenience store.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 60,
+          "text": "Name one thing at a playground.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 61,
+          "text": "Name one thing on a rooftop.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 62,
+          "text": "Name one thing in a subway station.",
+          "g": "sq9axp"
+        },
+        {
+          "n": 63,
+          "text": "Name something you shouldn't do in a classroom.",
+          "g": "zrl2zo"
+        },
+        {
+          "n": 64,
+          "text": "Name something you shouldn't do in a movie theater.",
+          "g": "zrl2zo"
+        },
+        {
+          "n": 65,
+          "text": "Name something you shouldn't do on a bus.",
+          "g": "zrl2zo"
+        },
+        {
+          "n": 66,
+          "text": "Name something you shouldn't do in an elevator.",
+          "g": "zrl2zo"
+        },
+        {
+          "n": 67,
+          "text": "Name something you shouldn't do in an exam room.",
+          "g": "zrl2zo"
+        },
+        {
+          "n": 68,
+          "text": "Name something you shouldn't do in a restaurant.",
+          "g": "zrl2zo"
+        },
+        {
+          "n": 69,
+          "text": "Name something you shouldn't do at a swimming pool.",
+          "g": "zrl2zo"
+        },
+        {
+          "n": 70,
+          "text": "Name something you shouldn't do in a museum.",
+          "g": "zrl2zo"
+        },
+        {
+          "n": 71,
+          "text": "Make up a two-line poem, starting the lines with F and R, from \"friend.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 72,
+          "text": "Make up a two-line poem, starting the lines with B and O, from \"bomb.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 73,
+          "text": "Make up a two-line poem, starting the lines with W and E, from \"weekend.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 74,
+          "text": "Make up a two-line poem, starting the lines with C and H, from \"chicken.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 75,
+          "text": "Make up a two-line poem, starting the lines with V and A, from \"vacation.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 76,
+          "text": "Make up a two-line poem, starting the lines with P and O, from \"potato.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 77,
+          "text": "Make up a two-line poem, starting the lines with U and M, from \"umbrella.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 78,
+          "text": "Make up a two-line poem, starting the lines with R and I, from \"rice roll.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 79,
+          "text": "Make up a two-line poem, starting the lines with C and L, from \"cloud.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 80,
+          "text": "Make up a two-line poem, starting the lines with S and E, from \"sea.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 81,
+          "text": "Make up a two-line poem, starting the lines with W and H, from \"whale.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 82,
+          "text": "Make up a two-line poem, starting the lines with S and O, from \"socks.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 83,
+          "text": "Make up a two-line poem, starting the lines with Y and A, from \"yawn.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 84,
+          "text": "Make up a two-line poem, starting the lines with D and U, from \"dumpling.\"",
+          "g": "1pcdrcu"
+        },
+        {
+          "n": 85,
+          "text": "Make the sound of an angry chick.",
+          "g": "lg8ikg"
+        },
+        {
+          "n": 86,
+          "text": "Make the sound of a sleepy cow.",
+          "g": "lg8ikg"
+        },
+        {
+          "n": 87,
+          "text": "Make the sound of an excited dog.",
+          "g": "lg8ikg"
+        },
+        {
+          "n": 88,
+          "text": "Make the sound of a surprised goat.",
+          "g": "lg8ikg"
+        },
+        {
+          "n": 89,
+          "text": "Make the sound of a hungry tiger.",
+          "g": "lg8ikg"
+        },
+        {
+          "n": 90,
+          "text": "Make the sound of a sulking cat.",
+          "g": "lg8ikg"
+        },
+        {
+          "n": 91,
+          "text": "Make the sound of a shy wolf.",
+          "g": "lg8ikg"
+        },
+        {
+          "n": 92,
+          "text": "Make the sound of a busy sparrow.",
+          "g": "lg8ikg"
+        },
+        {
+          "n": 93,
+          "text": "Say \"I'm hungry\" like a king.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 94,
+          "text": "Say \"Let's go home\" like a king.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 95,
+          "text": "Say \"Take the bomb\" like a king.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 96,
+          "text": "Say \"Good night\" like a king.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 97,
+          "text": "Say \"Thank you\" like a king.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 98,
+          "text": "Say \"I'm hungry\" like a baby.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 99,
+          "text": "Say \"Let's go home\" like a baby.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 100,
+          "text": "Say \"Take the bomb\" like a baby.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 101,
+          "text": "Say \"Good night\" like a baby.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 102,
+          "text": "Say \"Thank you\" like a baby.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 103,
+          "text": "Say \"I'm hungry\" like a robot.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 104,
+          "text": "Say \"Let's go home\" like a robot.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 105,
+          "text": "Say \"Take the bomb\" like a robot.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 106,
+          "text": "Say \"Good night\" like a robot.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 107,
+          "text": "Say \"Thank you\" like a robot.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 108,
+          "text": "Say \"I'm hungry\" like a wizard.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 109,
+          "text": "Say \"Let's go home\" like a wizard.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 110,
+          "text": "Say \"Take the bomb\" like a wizard.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 111,
+          "text": "Say \"Good night\" like a wizard.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 112,
+          "text": "Say \"Thank you\" like a wizard.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 113,
+          "text": "Say \"I'm hungry\" like a detective.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 114,
+          "text": "Say \"Let's go home\" like a detective.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 115,
+          "text": "Say \"Take the bomb\" like a detective.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 116,
+          "text": "Say \"Good night\" like a detective.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 117,
+          "text": "Say \"Thank you\" like a detective.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 118,
+          "text": "Say \"I'm hungry\" like a teacher.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 119,
+          "text": "Say \"Let's go home\" like a teacher.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 120,
+          "text": "Say \"Take the bomb\" like a teacher.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 121,
+          "text": "Say \"Good night\" like a teacher.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 122,
+          "text": "Say \"Thank you\" like a teacher.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 123,
+          "text": "Say \"I'm hungry\" like a pirate.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 124,
+          "text": "Say \"Let's go home\" like a pirate.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 125,
+          "text": "Say \"Take the bomb\" like a pirate.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 126,
+          "text": "Say \"Good night\" like a pirate.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 127,
+          "text": "Say \"Thank you\" like a pirate.",
+          "g": "1mfa8um"
+        },
+        {
+          "n": 128,
+          "text": "Tell us the best thing to do on a rainy day.",
+          "g": "5c1kxz"
+        },
+        {
+          "n": 129,
+          "text": "Tell us the best thing to do on a snowy day.",
+          "g": "5c1kxz"
+        },
+        {
+          "n": 130,
+          "text": "Tell us the best thing to do on the first day of school break.",
+          "g": "5c1kxz"
+        },
+        {
+          "n": 131,
+          "text": "Tell us the best thing to do on the day exams end.",
+          "g": "5c1kxz"
+        },
+        {
+          "n": 132,
+          "text": "Tell us the best thing to do on a Sunday evening.",
+          "g": "5c1kxz"
+        },
+        {
+          "n": 133,
+          "text": "Tell us the best thing to do on a sleepless night.",
+          "g": "5c1kxz"
+        },
+        {
+          "n": 134,
+          "text": "Tell us the best thing to do on your birthday morning.",
+          "g": "5c1kxz"
+        },
+        {
+          "n": 135,
+          "text": "Say the opposite of \"hot.\"",
+          "g": "11tmz19"
+        },
+        {
+          "n": 136,
+          "text": "Say the opposite of \"high.\"",
+          "g": "11tmz19"
+        },
+        {
+          "n": 137,
+          "text": "Say the opposite of \"noisy.\"",
+          "g": "11tmz19"
+        },
+        {
+          "n": 138,
+          "text": "Say the opposite of \"heavy.\"",
+          "g": "11tmz19"
+        },
+        {
+          "n": 139,
+          "text": "Say the opposite of \"sweet.\"",
+          "g": "11tmz19"
+        },
+        {
+          "n": 140,
+          "text": "Say the opposite of \"far.\"",
+          "g": "11tmz19"
+        },
+        {
+          "n": 141,
+          "text": "Say the opposite of \"bright.\"",
+          "g": "11tmz19"
+        },
+        {
+          "n": 142,
+          "text": "Say the opposite of \"wide.\"",
+          "g": "11tmz19"
+        },
+        {
+          "n": 143,
+          "text": "Say the opposite of \"thick.\"",
+          "g": "11tmz19"
+        },
+        {
+          "n": 144,
+          "text": "Say the opposite of \"long.\"",
+          "g": "11tmz19"
+        },
+        {
+          "n": 145,
+          "text": "Say your name in the voice of a sulking duck.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 146,
+          "text": "Say your name in the voice of a sulking lion.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 147,
+          "text": "Say your name in the voice of a sulking mosquito.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 148,
+          "text": "Say your name in the voice of a sulking dragon.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 149,
+          "text": "Say your name in the voice of a sulking goat.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 150,
+          "text": "Say your name in the voice of a sulking cat.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 151,
+          "text": "Say your name in the voice of a sulking T. rex.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 152,
+          "text": "Say your name in the voice of a sulking penguin.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 153,
+          "text": "Say your name in the voice of a sulking parrot.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 154,
+          "text": "Say your name in the voice of a sulking hippo.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 155,
+          "text": "Say your name in the voice of a sleepy duck.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 156,
+          "text": "Say your name in the voice of a sleepy lion.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 157,
+          "text": "Say your name in the voice of a sleepy mosquito.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 158,
+          "text": "Say your name in the voice of a sleepy dragon.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 159,
+          "text": "Say your name in the voice of a sleepy goat.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 160,
+          "text": "Say your name in the voice of a sleepy cat.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 161,
+          "text": "Say your name in the voice of a sleepy T. rex.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 162,
+          "text": "Say your name in the voice of a sleepy penguin.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 163,
+          "text": "Say your name in the voice of a sleepy parrot.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 164,
+          "text": "Say your name in the voice of a sleepy hippo.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 165,
+          "text": "Say your name in the voice of a hungry duck.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 166,
+          "text": "Say your name in the voice of a hungry lion.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 167,
+          "text": "Say your name in the voice of a hungry mosquito.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 168,
+          "text": "Say your name in the voice of a hungry dragon.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 169,
+          "text": "Say your name in the voice of a hungry goat.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 170,
+          "text": "Say your name in the voice of a hungry cat.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 171,
+          "text": "Say your name in the voice of a hungry T. rex.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 172,
+          "text": "Say your name in the voice of a hungry penguin.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 173,
+          "text": "Say your name in the voice of a hungry parrot.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 174,
+          "text": "Say your name in the voice of a hungry hippo.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 175,
+          "text": "Say your name in the voice of a duck showing off.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 176,
+          "text": "Say your name in the voice of a lion showing off.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 177,
+          "text": "Say your name in the voice of a mosquito showing off.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 178,
+          "text": "Say your name in the voice of a dragon showing off.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 179,
+          "text": "Say your name in the voice of a goat showing off.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 180,
+          "text": "Say your name in the voice of a cat showing off.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 181,
+          "text": "Say your name in the voice of a T. rex showing off.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 182,
+          "text": "Say your name in the voice of a penguin showing off.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 183,
+          "text": "Say your name in the voice of a parrot showing off.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 184,
+          "text": "Say your name in the voice of a hippo showing off.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 185,
+          "text": "Say your name in the voice of a duck in love.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 186,
+          "text": "Say your name in the voice of a lion in love.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 187,
+          "text": "Say your name in the voice of a mosquito in love.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 188,
+          "text": "Say your name in the voice of a dragon in love.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 189,
+          "text": "Say your name in the voice of a goat in love.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 190,
+          "text": "Say your name in the voice of a cat in love.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 191,
+          "text": "Say your name in the voice of a T. rex in love.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 192,
+          "text": "Say your name in the voice of a penguin in love.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 193,
+          "text": "Say your name in the voice of a parrot in love.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 194,
+          "text": "Say your name in the voice of a hippo in love.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 195,
+          "text": "Say your name in the voice of a scared duck.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 196,
+          "text": "Say your name in the voice of a scared lion.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 197,
+          "text": "Say your name in the voice of a scared mosquito.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 198,
+          "text": "Say your name in the voice of a scared dragon.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 199,
+          "text": "Say your name in the voice of a scared goat.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 200,
+          "text": "Say your name in the voice of a scared cat.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 201,
+          "text": "Say your name in the voice of a scared T. rex.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 202,
+          "text": "Say your name in the voice of a scared penguin.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 203,
+          "text": "Say your name in the voice of a scared parrot.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 204,
+          "text": "Say your name in the voice of a scared hippo.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 205,
+          "text": "Say your name in the voice of an excited duck.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 206,
+          "text": "Say your name in the voice of an excited lion.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 207,
+          "text": "Say your name in the voice of an excited mosquito.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 208,
+          "text": "Say your name in the voice of an excited dragon.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 209,
+          "text": "Say your name in the voice of an excited goat.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 210,
+          "text": "Say your name in the voice of an excited cat.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 211,
+          "text": "Say your name in the voice of an excited T. rex.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 212,
+          "text": "Say your name in the voice of an excited penguin.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 213,
+          "text": "Say your name in the voice of an excited parrot.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 214,
+          "text": "Say your name in the voice of an excited hippo.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 215,
+          "text": "Say your name in the voice of a duck that's been treated unfairly.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 216,
+          "text": "Say your name in the voice of a lion that's been treated unfairly.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 217,
+          "text": "Say your name in the voice of a mosquito that's been treated unfairly.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 218,
+          "text": "Say your name in the voice of a dragon that's been treated unfairly.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 219,
+          "text": "Say your name in the voice of a goat that's been treated unfairly.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 220,
+          "text": "Say your name in the voice of a cat that's been treated unfairly.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 221,
+          "text": "Say your name in the voice of a T. rex that's been treated unfairly.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 222,
+          "text": "Say your name in the voice of a penguin that's been treated unfairly.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 223,
+          "text": "Say your name in the voice of a parrot that's been treated unfairly.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 224,
+          "text": "Say your name in the voice of a hippo that's been treated unfairly.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 225,
+          "text": "Say your name in the voice of a bored duck.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 226,
+          "text": "Say your name in the voice of a bored lion.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 227,
+          "text": "Say your name in the voice of a bored mosquito.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 228,
+          "text": "Say your name in the voice of a bored dragon.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 229,
+          "text": "Say your name in the voice of a bored goat.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 230,
+          "text": "Say your name in the voice of a bored cat.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 231,
+          "text": "Say your name in the voice of a bored T. rex.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 232,
+          "text": "Say your name in the voice of a bored penguin.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 233,
+          "text": "Say your name in the voice of a bored parrot.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 234,
+          "text": "Say your name in the voice of a bored hippo.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 235,
+          "text": "Say your name in the voice of a duck that just woke up.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 236,
+          "text": "Say your name in the voice of a lion that just woke up.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 237,
+          "text": "Say your name in the voice of a mosquito that just woke up.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 238,
+          "text": "Say your name in the voice of a dragon that just woke up.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 239,
+          "text": "Say your name in the voice of a goat that just woke up.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 240,
+          "text": "Say your name in the voice of a cat that just woke up.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 241,
+          "text": "Say your name in the voice of a T. rex that just woke up.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 242,
+          "text": "Say your name in the voice of a penguin that just woke up.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 243,
+          "text": "Say your name in the voice of a parrot that just woke up.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 244,
+          "text": "Say your name in the voice of a hippo that just woke up.",
+          "g": "iteqjr"
+        },
+        {
+          "n": 245,
+          "text": "Say \"Your delivery is here\" like the lead in a historical drama.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 246,
+          "text": "Say \"I didn't do my homework\" like the lead in a historical drama.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 247,
+          "text": "Say \"You're the culprit\" like the lead in a historical drama.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 248,
+          "text": "Say \"Give me just one bite\" like the lead in a historical drama.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 249,
+          "text": "Say \"I'm not sulking\" like the lead in a historical drama.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 250,
+          "text": "Say \"Just five more minutes\" like the lead in a historical drama.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 251,
+          "text": "Say \"This is mine\" like the lead in a historical drama.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 252,
+          "text": "Say \"Save me\" like the lead in a historical drama.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 253,
+          "text": "Say \"I finally found it\" like the lead in a historical drama.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 254,
+          "text": "Say \"I love you, spicy rice cakes\" like the lead in a historical drama.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 255,
+          "text": "Say \"Your delivery is here\" like a spy.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 256,
+          "text": "Say \"I didn't do my homework\" like a spy.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 257,
+          "text": "Say \"You're the culprit\" like a spy.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 258,
+          "text": "Say \"Give me just one bite\" like a spy.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 259,
+          "text": "Say \"I'm not sulking\" like a spy.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 260,
+          "text": "Say \"Just five more minutes\" like a spy.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 261,
+          "text": "Say \"This is mine\" like a spy.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 262,
+          "text": "Say \"Save me\" like a spy.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 263,
+          "text": "Say \"I finally found it\" like a spy.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 264,
+          "text": "Say \"I love you, spicy rice cakes\" like a spy.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 265,
+          "text": "Say \"Your delivery is here\" like a sleepy baby.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 266,
+          "text": "Say \"I didn't do my homework\" like a sleepy baby.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 267,
+          "text": "Say \"You're the culprit\" like a sleepy baby.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 268,
+          "text": "Say \"Give me just one bite\" like a sleepy baby.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 269,
+          "text": "Say \"I'm not sulking\" like a sleepy baby.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 270,
+          "text": "Say \"Just five more minutes\" like a sleepy baby.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 271,
+          "text": "Say \"This is mine\" like a sleepy baby.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 272,
+          "text": "Say \"Save me\" like a sleepy baby.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 273,
+          "text": "Say \"I finally found it\" like a sleepy baby.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 274,
+          "text": "Say \"I love you, spicy rice cakes\" like a sleepy baby.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 275,
+          "text": "Say \"Your delivery is here\" as if you're speaking underwater.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 276,
+          "text": "Say \"I didn't do my homework\" as if you're speaking underwater.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 277,
+          "text": "Say \"You're the culprit\" as if you're speaking underwater.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 278,
+          "text": "Say \"Give me just one bite\" as if you're speaking underwater.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 279,
+          "text": "Say \"I'm not sulking\" as if you're speaking underwater.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 280,
+          "text": "Say \"Just five more minutes\" as if you're speaking underwater.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 281,
+          "text": "Say \"This is mine\" as if you're speaking underwater.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 282,
+          "text": "Say \"Save me\" as if you're speaking underwater.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 283,
+          "text": "Say \"I finally found it\" as if you're speaking underwater.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 284,
+          "text": "Say \"I love you, spicy rice cakes\" as if you're speaking underwater.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 285,
+          "text": "Say \"Your delivery is here\" as if you're rapping.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 286,
+          "text": "Say \"I didn't do my homework\" as if you're rapping.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 287,
+          "text": "Say \"You're the culprit\" as if you're rapping.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 288,
+          "text": "Say \"Give me just one bite\" as if you're rapping.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 289,
+          "text": "Say \"I'm not sulking\" as if you're rapping.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 290,
+          "text": "Say \"Just five more minutes\" as if you're rapping.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 291,
+          "text": "Say \"This is mine\" as if you're rapping.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 292,
+          "text": "Say \"Save me\" as if you're rapping.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 293,
+          "text": "Say \"I finally found it\" as if you're rapping.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 294,
+          "text": "Say \"I love you, spicy rice cakes\" as if you're rapping.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 295,
+          "text": "Say \"Your delivery is here\" while switching from crying to laughing.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 296,
+          "text": "Say \"I didn't do my homework\" while switching from crying to laughing.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 297,
+          "text": "Say \"You're the culprit\" while switching from crying to laughing.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 298,
+          "text": "Say \"Give me just one bite\" while switching from crying to laughing.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 299,
+          "text": "Say \"I'm not sulking\" while switching from crying to laughing.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 300,
+          "text": "Say \"Just five more minutes\" while switching from crying to laughing.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 301,
+          "text": "Say \"This is mine\" while switching from crying to laughing.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 302,
+          "text": "Say \"Save me\" while switching from crying to laughing.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 303,
+          "text": "Say \"I finally found it\" while switching from crying to laughing.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 304,
+          "text": "Say \"I love you, spicy rice cakes\" while switching from crying to laughing.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 305,
+          "text": "Say \"Your delivery is here\" like a broken robot.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 306,
+          "text": "Say \"I didn't do my homework\" like a broken robot.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 307,
+          "text": "Say \"You're the culprit\" like a broken robot.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 308,
+          "text": "Say \"Give me just one bite\" like a broken robot.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 309,
+          "text": "Say \"I'm not sulking\" like a broken robot.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 310,
+          "text": "Say \"Just five more minutes\" like a broken robot.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 311,
+          "text": "Say \"This is mine\" like a broken robot.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 312,
+          "text": "Say \"Save me\" like a broken robot.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 313,
+          "text": "Say \"I finally found it\" like a broken robot.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 314,
+          "text": "Say \"I love you, spicy rice cakes\" like a broken robot.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 315,
+          "text": "Say \"Your delivery is here\" like a ghost.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 316,
+          "text": "Say \"I didn't do my homework\" like a ghost.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 317,
+          "text": "Say \"You're the culprit\" like a ghost.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 318,
+          "text": "Say \"Give me just one bite\" like a ghost.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 319,
+          "text": "Say \"I'm not sulking\" like a ghost.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 320,
+          "text": "Say \"Just five more minutes\" like a ghost.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 321,
+          "text": "Say \"This is mine\" like a ghost.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 322,
+          "text": "Say \"Save me\" like a ghost.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 323,
+          "text": "Say \"I finally found it\" like a ghost.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 324,
+          "text": "Say \"I love you, spicy rice cakes\" like a ghost.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 325,
+          "text": "Say \"Your delivery is here\" like a soccer commentator.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 326,
+          "text": "Say \"I didn't do my homework\" like a soccer commentator.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 327,
+          "text": "Say \"You're the culprit\" like a soccer commentator.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 328,
+          "text": "Say \"Give me just one bite\" like a soccer commentator.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 329,
+          "text": "Say \"I'm not sulking\" like a soccer commentator.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 330,
+          "text": "Say \"Just five more minutes\" like a soccer commentator.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 331,
+          "text": "Say \"This is mine\" like a soccer commentator.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 332,
+          "text": "Say \"Save me\" like a soccer commentator.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 333,
+          "text": "Say \"I finally found it\" like a soccer commentator.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 334,
+          "text": "Say \"I love you, spicy rice cakes\" like a soccer commentator.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 335,
+          "text": "Say \"Your delivery is here\" as if you're whispering a secret.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 336,
+          "text": "Say \"I didn't do my homework\" as if you're whispering a secret.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 337,
+          "text": "Say \"You're the culprit\" as if you're whispering a secret.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 338,
+          "text": "Say \"Give me just one bite\" as if you're whispering a secret.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 339,
+          "text": "Say \"I'm not sulking\" as if you're whispering a secret.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 340,
+          "text": "Say \"Just five more minutes\" as if you're whispering a secret.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 341,
+          "text": "Say \"This is mine\" as if you're whispering a secret.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 342,
+          "text": "Say \"Save me\" as if you're whispering a secret.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 343,
+          "text": "Say \"I finally found it\" as if you're whispering a secret.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 344,
+          "text": "Say \"I love you, spicy rice cakes\" as if you're whispering a secret.",
+          "g": "2uab0u"
+        },
+        {
+          "n": 345,
+          "text": "Give cheese-flavored spicy rice cakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 346,
+          "text": "Give cheese-flavored fish-shaped pastries a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 347,
+          "text": "Give cheese-flavored seaweed rice rolls a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 348,
+          "text": "Give cheese-flavored shaved ice a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 349,
+          "text": "Give cheese-flavored corn dogs a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 350,
+          "text": "Give cheese-flavored dumplings a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 351,
+          "text": "Give cheese-flavored waffles a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 352,
+          "text": "Give cheese-flavored ramen a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 353,
+          "text": "Give cheese-flavored sweet pancakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 354,
+          "text": "Give cheese-flavored sweet-and-sour pork a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 355,
+          "text": "Give watermelon-flavored spicy rice cakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 356,
+          "text": "Give watermelon-flavored fish-shaped pastries a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 357,
+          "text": "Give watermelon-flavored seaweed rice rolls a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 358,
+          "text": "Give watermelon-flavored shaved ice a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 359,
+          "text": "Give watermelon-flavored corn dogs a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 360,
+          "text": "Give watermelon-flavored dumplings a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 361,
+          "text": "Give watermelon-flavored waffles a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 362,
+          "text": "Give watermelon-flavored ramen a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 363,
+          "text": "Give watermelon-flavored sweet pancakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 364,
+          "text": "Give watermelon-flavored sweet-and-sour pork a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 365,
+          "text": "Give mint-flavored spicy rice cakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 366,
+          "text": "Give mint-flavored fish-shaped pastries a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 367,
+          "text": "Give mint-flavored seaweed rice rolls a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 368,
+          "text": "Give mint-flavored shaved ice a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 369,
+          "text": "Give mint-flavored corn dogs a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 370,
+          "text": "Give mint-flavored dumplings a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 371,
+          "text": "Give mint-flavored waffles a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 372,
+          "text": "Give mint-flavored ramen a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 373,
+          "text": "Give mint-flavored sweet pancakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 374,
+          "text": "Give mint-flavored sweet-and-sour pork a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 375,
+          "text": "Give kimchi-flavored spicy rice cakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 376,
+          "text": "Give kimchi-flavored fish-shaped pastries a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 377,
+          "text": "Give kimchi-flavored seaweed rice rolls a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 378,
+          "text": "Give kimchi-flavored shaved ice a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 379,
+          "text": "Give kimchi-flavored corn dogs a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 380,
+          "text": "Give kimchi-flavored dumplings a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 381,
+          "text": "Give kimchi-flavored waffles a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 382,
+          "text": "Give kimchi-flavored ramen a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 383,
+          "text": "Give kimchi-flavored sweet pancakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 384,
+          "text": "Give kimchi-flavored sweet-and-sour pork a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 385,
+          "text": "Give chocolate-flavored spicy rice cakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 386,
+          "text": "Give chocolate-flavored fish-shaped pastries a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 387,
+          "text": "Give chocolate-flavored seaweed rice rolls a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 388,
+          "text": "Give chocolate-flavored shaved ice a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 389,
+          "text": "Give chocolate-flavored corn dogs a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 390,
+          "text": "Give chocolate-flavored dumplings a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 391,
+          "text": "Give chocolate-flavored waffles a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 392,
+          "text": "Give chocolate-flavored ramen a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 393,
+          "text": "Give chocolate-flavored sweet pancakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 394,
+          "text": "Give chocolate-flavored sweet-and-sour pork a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 395,
+          "text": "Give sweet-potato-flavored spicy rice cakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 396,
+          "text": "Give sweet-potato-flavored fish-shaped pastries a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 397,
+          "text": "Give sweet-potato-flavored seaweed rice rolls a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 398,
+          "text": "Give sweet-potato-flavored shaved ice a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 399,
+          "text": "Give sweet-potato-flavored corn dogs a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 400,
+          "text": "Give sweet-potato-flavored dumplings a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 401,
+          "text": "Give sweet-potato-flavored waffles a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 402,
+          "text": "Give sweet-potato-flavored ramen a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 403,
+          "text": "Give sweet-potato-flavored sweet pancakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 404,
+          "text": "Give sweet-potato-flavored sweet-and-sour pork a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 405,
+          "text": "Give garlic-flavored spicy rice cakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 406,
+          "text": "Give garlic-flavored fish-shaped pastries a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 407,
+          "text": "Give garlic-flavored seaweed rice rolls a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 408,
+          "text": "Give garlic-flavored shaved ice a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 409,
+          "text": "Give garlic-flavored corn dogs a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 410,
+          "text": "Give garlic-flavored dumplings a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 411,
+          "text": "Give garlic-flavored waffles a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 412,
+          "text": "Give garlic-flavored ramen a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 413,
+          "text": "Give garlic-flavored sweet pancakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 414,
+          "text": "Give garlic-flavored sweet-and-sour pork a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 415,
+          "text": "Give banana-flavored spicy rice cakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 416,
+          "text": "Give banana-flavored fish-shaped pastries a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 417,
+          "text": "Give banana-flavored seaweed rice rolls a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 418,
+          "text": "Give banana-flavored shaved ice a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 419,
+          "text": "Give banana-flavored corn dogs a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 420,
+          "text": "Give banana-flavored dumplings a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 421,
+          "text": "Give banana-flavored waffles a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 422,
+          "text": "Give banana-flavored ramen a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 423,
+          "text": "Give banana-flavored sweet pancakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 424,
+          "text": "Give banana-flavored sweet-and-sour pork a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 425,
+          "text": "Give curry-flavored spicy rice cakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 426,
+          "text": "Give curry-flavored fish-shaped pastries a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 427,
+          "text": "Give curry-flavored seaweed rice rolls a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 428,
+          "text": "Give curry-flavored shaved ice a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 429,
+          "text": "Give curry-flavored corn dogs a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 430,
+          "text": "Give curry-flavored dumplings a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 431,
+          "text": "Give curry-flavored waffles a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 432,
+          "text": "Give curry-flavored ramen a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 433,
+          "text": "Give curry-flavored sweet pancakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 434,
+          "text": "Give curry-flavored sweet-and-sour pork a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 435,
+          "text": "Give cotton-candy-flavored spicy rice cakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 436,
+          "text": "Give cotton-candy-flavored fish-shaped pastries a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 437,
+          "text": "Give cotton-candy-flavored seaweed rice rolls a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 438,
+          "text": "Give cotton-candy-flavored shaved ice a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 439,
+          "text": "Give cotton-candy-flavored corn dogs a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 440,
+          "text": "Give cotton-candy-flavored dumplings a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 441,
+          "text": "Give cotton-candy-flavored waffles a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 442,
+          "text": "Give cotton-candy-flavored ramen a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 443,
+          "text": "Give cotton-candy-flavored sweet pancakes a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 444,
+          "text": "Give cotton-candy-flavored sweet-and-sour pork a new name.",
+          "g": "o4c56u"
+        },
+        {
+          "n": 445,
+          "text": "Sell a mole a pair of sunglasses.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 446,
+          "text": "Sell a mole a jump rope.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 447,
+          "text": "Sell a mole an umbrella.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 448,
+          "text": "Sell a mole a pair of sneakers.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 449,
+          "text": "Sell a mole a toothbrush.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 450,
+          "text": "Sell a mole a comb.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 451,
+          "text": "Sell a mole a blanket.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 452,
+          "text": "Sell a mole a bicycle.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 453,
+          "text": "Sell a mole a scarf.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 454,
+          "text": "Sell a mole a pair of rain boots.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 455,
+          "text": "Sell a giraffe a pair of sunglasses.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 456,
+          "text": "Sell a giraffe a jump rope.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 457,
+          "text": "Sell a giraffe an umbrella.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 458,
+          "text": "Sell a giraffe a pair of sneakers.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 459,
+          "text": "Sell a giraffe a toothbrush.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 460,
+          "text": "Sell a giraffe a comb.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 461,
+          "text": "Sell a giraffe a blanket.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 462,
+          "text": "Sell a giraffe a bicycle.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 463,
+          "text": "Sell a giraffe a scarf.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 464,
+          "text": "Sell a giraffe a pair of rain boots.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 465,
+          "text": "Sell an octopus a pair of sunglasses.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 466,
+          "text": "Sell an octopus a jump rope.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 467,
+          "text": "Sell an octopus an umbrella.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 468,
+          "text": "Sell an octopus a pair of sneakers.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 469,
+          "text": "Sell an octopus a toothbrush.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 470,
+          "text": "Sell an octopus a comb.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 471,
+          "text": "Sell an octopus a blanket.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 472,
+          "text": "Sell an octopus a bicycle.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 473,
+          "text": "Sell an octopus a scarf.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 474,
+          "text": "Sell an octopus a pair of rain boots.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 475,
+          "text": "Sell a desert fox a pair of sunglasses.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 476,
+          "text": "Sell a desert fox a jump rope.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 477,
+          "text": "Sell a desert fox an umbrella.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 478,
+          "text": "Sell a desert fox a pair of sneakers.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 479,
+          "text": "Sell a desert fox a toothbrush.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 480,
+          "text": "Sell a desert fox a comb.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 481,
+          "text": "Sell a desert fox a blanket.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 482,
+          "text": "Sell a desert fox a bicycle.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 483,
+          "text": "Sell a desert fox a scarf.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 484,
+          "text": "Sell a desert fox a pair of rain boots.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 485,
+          "text": "Sell a sea otter a pair of sunglasses.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 486,
+          "text": "Sell a sea otter a jump rope.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 487,
+          "text": "Sell a sea otter an umbrella.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 488,
+          "text": "Sell a sea otter a pair of sneakers.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 489,
+          "text": "Sell a sea otter a toothbrush.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 490,
+          "text": "Sell a sea otter a comb.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 491,
+          "text": "Sell a sea otter a blanket.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 492,
+          "text": "Sell a sea otter a bicycle.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 493,
+          "text": "Sell a sea otter a scarf.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 494,
+          "text": "Sell a sea otter a pair of rain boots.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 495,
+          "text": "Sell an elephant a pair of sunglasses.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 496,
+          "text": "Sell an elephant a jump rope.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 497,
+          "text": "Sell an elephant an umbrella.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 498,
+          "text": "Sell an elephant a pair of sneakers.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 499,
+          "text": "Sell an elephant a toothbrush.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 500,
+          "text": "Sell an elephant a comb.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 501,
+          "text": "Sell an elephant a blanket.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 502,
+          "text": "Sell an elephant a bicycle.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 503,
+          "text": "Sell an elephant a scarf.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 504,
+          "text": "Sell an elephant a pair of rain boots.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 505,
+          "text": "Sell a parrot a pair of sunglasses.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 506,
+          "text": "Sell a parrot a jump rope.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 507,
+          "text": "Sell a parrot an umbrella.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 508,
+          "text": "Sell a parrot a pair of sneakers.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 509,
+          "text": "Sell a parrot a toothbrush.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 510,
+          "text": "Sell a parrot a comb.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 511,
+          "text": "Sell a parrot a blanket.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 512,
+          "text": "Sell a parrot a bicycle.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 513,
+          "text": "Sell a parrot a scarf.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 514,
+          "text": "Sell a parrot a pair of rain boots.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 515,
+          "text": "Sell a frog a pair of sunglasses.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 516,
+          "text": "Sell a frog a jump rope.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 517,
+          "text": "Sell a frog an umbrella.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 518,
+          "text": "Sell a frog a pair of sneakers.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 519,
+          "text": "Sell a frog a toothbrush.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 520,
+          "text": "Sell a frog a comb.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 521,
+          "text": "Sell a frog a blanket.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 522,
+          "text": "Sell a frog a bicycle.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 523,
+          "text": "Sell a frog a scarf.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 524,
+          "text": "Sell a frog a pair of rain boots.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 525,
+          "text": "Sell a penguin a pair of sunglasses.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 526,
+          "text": "Sell a penguin a jump rope.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 527,
+          "text": "Sell a penguin an umbrella.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 528,
+          "text": "Sell a penguin a pair of sneakers.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 529,
+          "text": "Sell a penguin a toothbrush.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 530,
+          "text": "Sell a penguin a comb.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 531,
+          "text": "Sell a penguin a blanket.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 532,
+          "text": "Sell a penguin a bicycle.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 533,
+          "text": "Sell a penguin a scarf.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 534,
+          "text": "Sell a penguin a pair of rain boots.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 535,
+          "text": "Sell a kangaroo a pair of sunglasses.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 536,
+          "text": "Sell a kangaroo a jump rope.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 537,
+          "text": "Sell a kangaroo an umbrella.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 538,
+          "text": "Sell a kangaroo a pair of sneakers.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 539,
+          "text": "Sell a kangaroo a toothbrush.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 540,
+          "text": "Sell a kangaroo a comb.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 541,
+          "text": "Sell a kangaroo a blanket.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 542,
+          "text": "Sell a kangaroo a bicycle.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 543,
+          "text": "Sell a kangaroo a scarf.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 544,
+          "text": "Sell a kangaroo a pair of rain boots.",
+          "g": "14aqcso"
+        },
+        {
+          "n": 545,
+          "text": "You meet a zombie at a convenience store. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 546,
+          "text": "You meet an alien at a convenience store. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 547,
+          "text": "You meet a dinosaur at a convenience store. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 548,
+          "text": "You meet Santa at a convenience store. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 549,
+          "text": "You meet a talking cat at a convenience store. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 550,
+          "text": "You meet a king at a convenience store. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 551,
+          "text": "You meet yourself from 10 years in the future at a convenience store. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 552,
+          "text": "You meet a ghost at a convenience store. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 553,
+          "text": "You meet a robot at a convenience store. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 554,
+          "text": "You meet a baby dragon at a convenience store. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 555,
+          "text": "You meet a zombie in an elevator. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 556,
+          "text": "You meet an alien in an elevator. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 557,
+          "text": "You meet a dinosaur in an elevator. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 558,
+          "text": "You meet Santa in an elevator. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 559,
+          "text": "You meet a talking cat in an elevator. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 560,
+          "text": "You meet a king in an elevator. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 561,
+          "text": "You meet yourself from 10 years in the future in an elevator. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 562,
+          "text": "You meet a ghost in an elevator. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 563,
+          "text": "You meet a robot in an elevator. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 564,
+          "text": "You meet a baby dragon in an elevator. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 565,
+          "text": "You meet a zombie in a classroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 566,
+          "text": "You meet an alien in a classroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 567,
+          "text": "You meet a dinosaur in a classroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 568,
+          "text": "You meet Santa in a classroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 569,
+          "text": "You meet a talking cat in a classroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 570,
+          "text": "You meet a king in a classroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 571,
+          "text": "You meet yourself from 10 years in the future in a classroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 572,
+          "text": "You meet a ghost in a classroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 573,
+          "text": "You meet a robot in a classroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 574,
+          "text": "You meet a baby dragon in a classroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 575,
+          "text": "You meet a zombie at karaoke. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 576,
+          "text": "You meet an alien at karaoke. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 577,
+          "text": "You meet a dinosaur at karaoke. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 578,
+          "text": "You meet Santa at karaoke. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 579,
+          "text": "You meet a talking cat at karaoke. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 580,
+          "text": "You meet a king at karaoke. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 581,
+          "text": "You meet yourself from 10 years in the future at karaoke. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 582,
+          "text": "You meet a ghost at karaoke. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 583,
+          "text": "You meet a robot at karaoke. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 584,
+          "text": "You meet a baby dragon at karaoke. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 585,
+          "text": "You meet a zombie outside a restroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 586,
+          "text": "You meet an alien outside a restroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 587,
+          "text": "You meet a dinosaur outside a restroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 588,
+          "text": "You meet Santa outside a restroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 589,
+          "text": "You meet a talking cat outside a restroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 590,
+          "text": "You meet a king outside a restroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 591,
+          "text": "You meet yourself from 10 years in the future outside a restroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 592,
+          "text": "You meet a ghost outside a restroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 593,
+          "text": "You meet a robot outside a restroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 594,
+          "text": "You meet a baby dragon outside a restroom. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 595,
+          "text": "You meet a zombie at a bus stop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 596,
+          "text": "You meet an alien at a bus stop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 597,
+          "text": "You meet a dinosaur at a bus stop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 598,
+          "text": "You meet Santa at a bus stop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 599,
+          "text": "You meet a talking cat at a bus stop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 600,
+          "text": "You meet a king at a bus stop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 601,
+          "text": "You meet yourself from 10 years in the future at a bus stop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 602,
+          "text": "You meet a ghost at a bus stop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 603,
+          "text": "You meet a robot at a bus stop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 604,
+          "text": "You meet a baby dragon at a bus stop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 605,
+          "text": "You meet a zombie at a playground. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 606,
+          "text": "You meet an alien at a playground. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 607,
+          "text": "You meet a dinosaur at a playground. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 608,
+          "text": "You meet Santa at a playground. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 609,
+          "text": "You meet a talking cat at a playground. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 610,
+          "text": "You meet a king at a playground. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 611,
+          "text": "You meet yourself from 10 years in the future at a playground. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 612,
+          "text": "You meet a ghost at a playground. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 613,
+          "text": "You meet a robot at a playground. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 614,
+          "text": "You meet a baby dragon at a playground. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 615,
+          "text": "You meet a zombie at a snack shop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 616,
+          "text": "You meet an alien at a snack shop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 617,
+          "text": "You meet a dinosaur at a snack shop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 618,
+          "text": "You meet Santa at a snack shop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 619,
+          "text": "You meet a talking cat at a snack shop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 620,
+          "text": "You meet a king at a snack shop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 621,
+          "text": "You meet yourself from 10 years in the future at a snack shop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 622,
+          "text": "You meet a ghost at a snack shop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 623,
+          "text": "You meet a robot at a snack shop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 624,
+          "text": "You meet a baby dragon at a snack shop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 625,
+          "text": "You meet a zombie at a movie theater. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 626,
+          "text": "You meet an alien at a movie theater. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 627,
+          "text": "You meet a dinosaur at a movie theater. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 628,
+          "text": "You meet Santa at a movie theater. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 629,
+          "text": "You meet a talking cat at a movie theater. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 630,
+          "text": "You meet a king at a movie theater. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 631,
+          "text": "You meet yourself from 10 years in the future at a movie theater. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 632,
+          "text": "You meet a ghost at a movie theater. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 633,
+          "text": "You meet a robot at a movie theater. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 634,
+          "text": "You meet a baby dragon at a movie theater. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 635,
+          "text": "You meet a zombie on your rooftop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 636,
+          "text": "You meet an alien on your rooftop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 637,
+          "text": "You meet a dinosaur on your rooftop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 638,
+          "text": "You meet Santa on your rooftop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 639,
+          "text": "You meet a talking cat on your rooftop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 640,
+          "text": "You meet a king on your rooftop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 641,
+          "text": "You meet yourself from 10 years in the future on your rooftop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 642,
+          "text": "You meet a ghost on your rooftop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 643,
+          "text": "You meet a robot on your rooftop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 644,
+          "text": "You meet a baby dragon on your rooftop. Say your opening line.",
+          "g": "y4rp4r"
+        },
+        {
+          "n": 645,
+          "text": "Say the first line of a mosquito's diary.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 646,
+          "text": "Say the first line of a mosquito's love letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 647,
+          "text": "Say the first line of a mosquito's apology letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 648,
+          "text": "Say the first line of a mosquito's pop song.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 649,
+          "text": "Say the first line of a mosquito's autobiography.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 650,
+          "text": "Say the first line of a mosquito's birthday invitation.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 651,
+          "text": "Say the first line of a mosquito's essay about what it did wrong.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 652,
+          "text": "Say the first line of a mosquito's award acceptance speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 653,
+          "text": "Say the first line of a mosquito's note about running away from home.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 654,
+          "text": "Say the first line of a mosquito's class president speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 655,
+          "text": "Say the first line of a robot vacuum's diary.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 656,
+          "text": "Say the first line of a robot vacuum's love letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 657,
+          "text": "Say the first line of a robot vacuum's apology letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 658,
+          "text": "Say the first line of a robot vacuum's pop song.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 659,
+          "text": "Say the first line of a robot vacuum's autobiography.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 660,
+          "text": "Say the first line of a robot vacuum's birthday invitation.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 661,
+          "text": "Say the first line of a robot vacuum's essay about what it did wrong.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 662,
+          "text": "Say the first line of a robot vacuum's award acceptance speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 663,
+          "text": "Say the first line of a robot vacuum's note about running away from home.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 664,
+          "text": "Say the first line of a robot vacuum's class president speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 665,
+          "text": "Say the first line of the last piece of fried chicken's diary.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 666,
+          "text": "Say the first line of the last piece of fried chicken's love letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 667,
+          "text": "Say the first line of the last piece of fried chicken's apology letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 668,
+          "text": "Say the first line of the last piece of fried chicken's pop song.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 669,
+          "text": "Say the first line of the last piece of fried chicken's autobiography.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 670,
+          "text": "Say the first line of the last piece of fried chicken's birthday invitation.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 671,
+          "text": "Say the first line of the last piece of fried chicken's essay about what it did wrong.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 672,
+          "text": "Say the first line of the last piece of fried chicken's award acceptance speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 673,
+          "text": "Say the first line of the last piece of fried chicken's note about running away from home.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 674,
+          "text": "Say the first line of the last piece of fried chicken's class president speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 675,
+          "text": "Say the first line of a sock's diary after it loses its match.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 676,
+          "text": "Say the first line of a sock's love letter after it loses its match.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 677,
+          "text": "Say the first line of a sock's apology letter after it loses its match.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 678,
+          "text": "Say the first line of a sock's pop song after it loses its match.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 679,
+          "text": "Say the first line of a sock's autobiography after it loses its match.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 680,
+          "text": "Say the first line of a sock's birthday invitation after it loses its match.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 681,
+          "text": "Say the first line of a sock's essay about what it did wrong after it loses its match.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 682,
+          "text": "Say the first line of a sock's award acceptance speech after it loses its match.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 683,
+          "text": "Say the first line of a sock's note about running away from home after it loses its match.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 684,
+          "text": "Say the first line of a sock's class president speech after it loses its match.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 685,
+          "text": "Say the first line of Monday's diary.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 686,
+          "text": "Say the first line of Monday's love letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 687,
+          "text": "Say the first line of Monday's apology letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 688,
+          "text": "Say the first line of Monday's pop song.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 689,
+          "text": "Say the first line of Monday's autobiography.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 690,
+          "text": "Say the first line of Monday's birthday invitation.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 691,
+          "text": "Say the first line of Monday's essay about what it did wrong.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 692,
+          "text": "Say the first line of Monday's award acceptance speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 693,
+          "text": "Say the first line of Monday's note about running away from home.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 694,
+          "text": "Say the first line of Monday's class president speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 695,
+          "text": "Say the first line of an alarm clock's diary.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 696,
+          "text": "Say the first line of an alarm clock's love letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 697,
+          "text": "Say the first line of an alarm clock's apology letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 698,
+          "text": "Say the first line of an alarm clock's pop song.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 699,
+          "text": "Say the first line of an alarm clock's autobiography.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 700,
+          "text": "Say the first line of an alarm clock's birthday invitation.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 701,
+          "text": "Say the first line of an alarm clock's essay about what it did wrong.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 702,
+          "text": "Say the first line of an alarm clock's award acceptance speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 703,
+          "text": "Say the first line of an alarm clock's note about running away from home.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 704,
+          "text": "Say the first line of an alarm clock's class president speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 705,
+          "text": "Say the first line of a pigeon's diary.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 706,
+          "text": "Say the first line of a pigeon's love letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 707,
+          "text": "Say the first line of a pigeon's apology letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 708,
+          "text": "Say the first line of a pigeon's pop song.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 709,
+          "text": "Say the first line of a pigeon's autobiography.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 710,
+          "text": "Say the first line of a pigeon's birthday invitation.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 711,
+          "text": "Say the first line of a pigeon's essay about what it did wrong.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 712,
+          "text": "Say the first line of a pigeon's award acceptance speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 713,
+          "text": "Say the first line of a pigeon's note about running away from home.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 714,
+          "text": "Say the first line of a pigeon's class president speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 715,
+          "text": "Say the first line of a snowman's diary.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 716,
+          "text": "Say the first line of a snowman's love letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 717,
+          "text": "Say the first line of a snowman's apology letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 718,
+          "text": "Say the first line of a snowman's pop song.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 719,
+          "text": "Say the first line of a snowman's autobiography.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 720,
+          "text": "Say the first line of a snowman's birthday invitation.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 721,
+          "text": "Say the first line of a snowman's essay about what it did wrong.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 722,
+          "text": "Say the first line of a snowman's award acceptance speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 723,
+          "text": "Say the first line of a snowman's note about running away from home.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 724,
+          "text": "Say the first line of a snowman's class president speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 725,
+          "text": "Say the first line of a cold plate of spicy rice cakes' diary.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 726,
+          "text": "Say the first line of a cold plate of spicy rice cakes' love letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 727,
+          "text": "Say the first line of a cold plate of spicy rice cakes' apology letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 728,
+          "text": "Say the first line of a cold plate of spicy rice cakes' pop song.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 729,
+          "text": "Say the first line of a cold plate of spicy rice cakes' autobiography.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 730,
+          "text": "Say the first line of a cold plate of spicy rice cakes' birthday invitation.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 731,
+          "text": "Say the first line of a cold plate of spicy rice cakes' essay about what it did wrong.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 732,
+          "text": "Say the first line of a cold plate of spicy rice cakes' award acceptance speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 733,
+          "text": "Say the first line of a cold plate of spicy rice cakes' note about running away from home.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 734,
+          "text": "Say the first line of a cold plate of spicy rice cakes' class president speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 735,
+          "text": "Say the first line of a triangular rice ball's diary.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 736,
+          "text": "Say the first line of a triangular rice ball's love letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 737,
+          "text": "Say the first line of a triangular rice ball's apology letter.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 738,
+          "text": "Say the first line of a triangular rice ball's pop song.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 739,
+          "text": "Say the first line of a triangular rice ball's autobiography.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 740,
+          "text": "Say the first line of a triangular rice ball's birthday invitation.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 741,
+          "text": "Say the first line of a triangular rice ball's essay about what it did wrong.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 742,
+          "text": "Say the first line of a triangular rice ball's award acceptance speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 743,
+          "text": "Say the first line of a triangular rice ball's note about running away from home.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 744,
+          "text": "Say the first line of a triangular rice ball's class president speech.",
+          "g": "6qatbf"
+        },
+        {
+          "n": 745,
+          "text": "Give a one-line ad for chewy rice doughnuts in the voice of a historical drama character.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 746,
+          "text": "Give a one-line ad for chewy rice doughnuts as a rap.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 747,
+          "text": "Give a one-line ad for chewy rice doughnuts while holding back tears.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 748,
+          "text": "Give a one-line ad for chewy rice doughnuts in a whisper.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 749,
+          "text": "Give a one-line ad for chewy rice doughnuts as a scary story.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 750,
+          "text": "Give a one-line ad for chewy rice doughnuts like a soccer commentator.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 751,
+          "text": "Give a one-line ad for chewy rice doughnuts in baby talk.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 752,
+          "text": "Give a one-line ad for chewy rice doughnuts in a robot voice.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 753,
+          "text": "Give a one-line ad for chewy rice doughnuts as a declaration of love.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 754,
+          "text": "Give a one-line ad for chewy rice doughnuts as breaking news.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 755,
+          "text": "Give a one-line ad for roasted sweet potatoes in the voice of a historical drama character.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 756,
+          "text": "Give a one-line ad for roasted sweet potatoes as a rap.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 757,
+          "text": "Give a one-line ad for roasted sweet potatoes while holding back tears.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 758,
+          "text": "Give a one-line ad for roasted sweet potatoes in a whisper.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 759,
+          "text": "Give a one-line ad for roasted sweet potatoes as a scary story.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 760,
+          "text": "Give a one-line ad for roasted sweet potatoes like a soccer commentator.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 761,
+          "text": "Give a one-line ad for roasted sweet potatoes in baby talk.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 762,
+          "text": "Give a one-line ad for roasted sweet potatoes in a robot voice.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 763,
+          "text": "Give a one-line ad for roasted sweet potatoes as a declaration of love.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 764,
+          "text": "Give a one-line ad for roasted sweet potatoes as breaking news.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 765,
+          "text": "Give a one-line ad for crispy toasted rice in the voice of a historical drama character.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 766,
+          "text": "Give a one-line ad for crispy toasted rice as a rap.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 767,
+          "text": "Give a one-line ad for crispy toasted rice while holding back tears.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 768,
+          "text": "Give a one-line ad for crispy toasted rice in a whisper.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 769,
+          "text": "Give a one-line ad for crispy toasted rice as a scary story.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 770,
+          "text": "Give a one-line ad for crispy toasted rice like a soccer commentator.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 771,
+          "text": "Give a one-line ad for crispy toasted rice in baby talk.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 772,
+          "text": "Give a one-line ad for crispy toasted rice in a robot voice.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 773,
+          "text": "Give a one-line ad for crispy toasted rice as a declaration of love.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 774,
+          "text": "Give a one-line ad for crispy toasted rice as breaking news.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 775,
+          "text": "Give a one-line ad for steamed corn in the voice of a historical drama character.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 776,
+          "text": "Give a one-line ad for steamed corn as a rap.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 777,
+          "text": "Give a one-line ad for steamed corn while holding back tears.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 778,
+          "text": "Give a one-line ad for steamed corn in a whisper.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 779,
+          "text": "Give a one-line ad for steamed corn as a scary story.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 780,
+          "text": "Give a one-line ad for steamed corn like a soccer commentator.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 781,
+          "text": "Give a one-line ad for steamed corn in baby talk.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 782,
+          "text": "Give a one-line ad for steamed corn in a robot voice.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 783,
+          "text": "Give a one-line ad for steamed corn as a declaration of love.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 784,
+          "text": "Give a one-line ad for steamed corn as breaking news.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 785,
+          "text": "Give a one-line ad for Korean blood sausage in the voice of a historical drama character.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 786,
+          "text": "Give a one-line ad for Korean blood sausage as a rap.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 787,
+          "text": "Give a one-line ad for Korean blood sausage while holding back tears.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 788,
+          "text": "Give a one-line ad for Korean blood sausage in a whisper.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 789,
+          "text": "Give a one-line ad for Korean blood sausage as a scary story.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 790,
+          "text": "Give a one-line ad for Korean blood sausage like a soccer commentator.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 791,
+          "text": "Give a one-line ad for Korean blood sausage in baby talk.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 792,
+          "text": "Give a one-line ad for Korean blood sausage in a robot voice.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 793,
+          "text": "Give a one-line ad for Korean blood sausage as a declaration of love.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 794,
+          "text": "Give a one-line ad for Korean blood sausage as breaking news.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 795,
+          "text": "Give a one-line ad for egg bread in the voice of a historical drama character.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 796,
+          "text": "Give a one-line ad for egg bread as a rap.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 797,
+          "text": "Give a one-line ad for egg bread while holding back tears.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 798,
+          "text": "Give a one-line ad for egg bread in a whisper.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 799,
+          "text": "Give a one-line ad for egg bread as a scary story.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 800,
+          "text": "Give a one-line ad for egg bread like a soccer commentator.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 801,
+          "text": "Give a one-line ad for egg bread in baby talk.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 802,
+          "text": "Give a one-line ad for egg bread in a robot voice.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 803,
+          "text": "Give a one-line ad for egg bread as a declaration of love.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 804,
+          "text": "Give a one-line ad for egg bread as breaking news.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 805,
+          "text": "Give a one-line ad for cup noodles in the voice of a historical drama character.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 806,
+          "text": "Give a one-line ad for cup noodles as a rap.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 807,
+          "text": "Give a one-line ad for cup noodles while holding back tears.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 808,
+          "text": "Give a one-line ad for cup noodles in a whisper.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 809,
+          "text": "Give a one-line ad for cup noodles as a scary story.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 810,
+          "text": "Give a one-line ad for cup noodles like a soccer commentator.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 811,
+          "text": "Give a one-line ad for cup noodles in baby talk.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 812,
+          "text": "Give a one-line ad for cup noodles in a robot voice.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 813,
+          "text": "Give a one-line ad for cup noodles as a declaration of love.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 814,
+          "text": "Give a one-line ad for cup noodles as breaking news.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 815,
+          "text": "Give a one-line ad for bibimbap rice bowls in the voice of a historical drama character.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 816,
+          "text": "Give a one-line ad for bibimbap rice bowls as a rap.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 817,
+          "text": "Give a one-line ad for bibimbap rice bowls while holding back tears.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 818,
+          "text": "Give a one-line ad for bibimbap rice bowls in a whisper.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 819,
+          "text": "Give a one-line ad for bibimbap rice bowls as a scary story.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 820,
+          "text": "Give a one-line ad for bibimbap rice bowls like a soccer commentator.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 821,
+          "text": "Give a one-line ad for bibimbap rice bowls in baby talk.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 822,
+          "text": "Give a one-line ad for bibimbap rice bowls in a robot voice.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 823,
+          "text": "Give a one-line ad for bibimbap rice bowls as a declaration of love.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 824,
+          "text": "Give a one-line ad for bibimbap rice bowls as breaking news.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 825,
+          "text": "Give a one-line ad for ice cream in the voice of a historical drama character.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 826,
+          "text": "Give a one-line ad for ice cream as a rap.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 827,
+          "text": "Give a one-line ad for ice cream while holding back tears.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 828,
+          "text": "Give a one-line ad for ice cream in a whisper.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 829,
+          "text": "Give a one-line ad for ice cream as a scary story.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 830,
+          "text": "Give a one-line ad for ice cream like a soccer commentator.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 831,
+          "text": "Give a one-line ad for ice cream in baby talk.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 832,
+          "text": "Give a one-line ad for ice cream in a robot voice.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 833,
+          "text": "Give a one-line ad for ice cream as a declaration of love.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 834,
+          "text": "Give a one-line ad for ice cream as breaking news.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 835,
+          "text": "Give a one-line ad for kimchi pancakes in the voice of a historical drama character.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 836,
+          "text": "Give a one-line ad for kimchi pancakes as a rap.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 837,
+          "text": "Give a one-line ad for kimchi pancakes while holding back tears.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 838,
+          "text": "Give a one-line ad for kimchi pancakes in a whisper.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 839,
+          "text": "Give a one-line ad for kimchi pancakes as a scary story.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 840,
+          "text": "Give a one-line ad for kimchi pancakes like a soccer commentator.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 841,
+          "text": "Give a one-line ad for kimchi pancakes in baby talk.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 842,
+          "text": "Give a one-line ad for kimchi pancakes in a robot voice.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 843,
+          "text": "Give a one-line ad for kimchi pancakes as a declaration of love.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 844,
+          "text": "Give a one-line ad for kimchi pancakes as breaking news.",
+          "g": "17tlqcp"
+        },
+        {
+          "n": 845,
+          "text": "Make a short sentence starting with \"Finally\" and ending with \"ran away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 846,
+          "text": "Make a short sentence starting with \"Finally\" and ending with \"ate.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 847,
+          "text": "Make a short sentence starting with \"Finally\" and ending with \"burst.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 848,
+          "text": "Make a short sentence starting with \"Finally\" and ending with \"cried.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 849,
+          "text": "Make a short sentence starting with \"Finally\" and ending with \"danced.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 850,
+          "text": "Make a short sentence starting with \"Finally\" and ending with \"disappeared.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 851,
+          "text": "Make a short sentence starting with \"Finally\" and ending with \"got bigger.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 852,
+          "text": "Make a short sentence starting with \"Finally\" and ending with \"got caught.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 853,
+          "text": "Make a short sentence starting with \"Finally\" and ending with \"fell asleep.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 854,
+          "text": "Make a short sentence starting with \"Finally\" and ending with \"flew away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 855,
+          "text": "Make a short sentence starting with \"Suddenly\" and ending with \"ran away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 856,
+          "text": "Make a short sentence starting with \"Suddenly\" and ending with \"ate.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 857,
+          "text": "Make a short sentence starting with \"Suddenly\" and ending with \"burst.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 858,
+          "text": "Make a short sentence starting with \"Suddenly\" and ending with \"cried.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 859,
+          "text": "Make a short sentence starting with \"Suddenly\" and ending with \"danced.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 860,
+          "text": "Make a short sentence starting with \"Suddenly\" and ending with \"disappeared.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 861,
+          "text": "Make a short sentence starting with \"Suddenly\" and ending with \"got bigger.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 862,
+          "text": "Make a short sentence starting with \"Suddenly\" and ending with \"got caught.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 863,
+          "text": "Make a short sentence starting with \"Suddenly\" and ending with \"fell asleep.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 864,
+          "text": "Make a short sentence starting with \"Suddenly\" and ending with \"flew away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 865,
+          "text": "Make a short sentence starting with \"Honestly\" and ending with \"ran away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 866,
+          "text": "Make a short sentence starting with \"Honestly\" and ending with \"ate.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 867,
+          "text": "Make a short sentence starting with \"Honestly\" and ending with \"burst.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 868,
+          "text": "Make a short sentence starting with \"Honestly\" and ending with \"cried.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 869,
+          "text": "Make a short sentence starting with \"Honestly\" and ending with \"danced.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 870,
+          "text": "Make a short sentence starting with \"Honestly\" and ending with \"disappeared.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 871,
+          "text": "Make a short sentence starting with \"Honestly\" and ending with \"got bigger.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 872,
+          "text": "Make a short sentence starting with \"Honestly\" and ending with \"got caught.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 873,
+          "text": "Make a short sentence starting with \"Honestly\" and ending with \"fell asleep.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 874,
+          "text": "Make a short sentence starting with \"Honestly\" and ending with \"flew away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 875,
+          "text": "Make a short sentence starting with \"Surprisingly\" and ending with \"ran away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 876,
+          "text": "Make a short sentence starting with \"Surprisingly\" and ending with \"ate.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 877,
+          "text": "Make a short sentence starting with \"Surprisingly\" and ending with \"burst.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 878,
+          "text": "Make a short sentence starting with \"Surprisingly\" and ending with \"cried.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 879,
+          "text": "Make a short sentence starting with \"Surprisingly\" and ending with \"danced.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 880,
+          "text": "Make a short sentence starting with \"Surprisingly\" and ending with \"disappeared.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 881,
+          "text": "Make a short sentence starting with \"Surprisingly\" and ending with \"got bigger.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 882,
+          "text": "Make a short sentence starting with \"Surprisingly\" and ending with \"got caught.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 883,
+          "text": "Make a short sentence starting with \"Surprisingly\" and ending with \"fell asleep.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 884,
+          "text": "Make a short sentence starting with \"Surprisingly\" and ending with \"flew away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 885,
+          "text": "Make a short sentence starting with \"Strangely\" and ending with \"ran away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 886,
+          "text": "Make a short sentence starting with \"Strangely\" and ending with \"ate.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 887,
+          "text": "Make a short sentence starting with \"Strangely\" and ending with \"burst.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 888,
+          "text": "Make a short sentence starting with \"Strangely\" and ending with \"cried.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 889,
+          "text": "Make a short sentence starting with \"Strangely\" and ending with \"danced.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 890,
+          "text": "Make a short sentence starting with \"Strangely\" and ending with \"disappeared.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 891,
+          "text": "Make a short sentence starting with \"Strangely\" and ending with \"got bigger.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 892,
+          "text": "Make a short sentence starting with \"Strangely\" and ending with \"got caught.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 893,
+          "text": "Make a short sentence starting with \"Strangely\" and ending with \"fell asleep.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 894,
+          "text": "Make a short sentence starting with \"Strangely\" and ending with \"flew away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 895,
+          "text": "Make a short sentence starting with \"Last night\" and ending with \"ran away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 896,
+          "text": "Make a short sentence starting with \"Last night\" and ending with \"ate.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 897,
+          "text": "Make a short sentence starting with \"Last night\" and ending with \"burst.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 898,
+          "text": "Make a short sentence starting with \"Last night\" and ending with \"cried.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 899,
+          "text": "Make a short sentence starting with \"Last night\" and ending with \"danced.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 900,
+          "text": "Make a short sentence starting with \"Last night\" and ending with \"disappeared.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 901,
+          "text": "Make a short sentence starting with \"Last night\" and ending with \"got bigger.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 902,
+          "text": "Make a short sentence starting with \"Last night\" and ending with \"got caught.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 903,
+          "text": "Make a short sentence starting with \"Last night\" and ending with \"fell asleep.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 904,
+          "text": "Make a short sentence starting with \"Last night\" and ending with \"flew away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 905,
+          "text": "Make a short sentence starting with \"Grandma\" and ending with \"ran away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 906,
+          "text": "Make a short sentence starting with \"Grandma\" and ending with \"ate.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 907,
+          "text": "Make a short sentence starting with \"Grandma\" and ending with \"burst.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 908,
+          "text": "Make a short sentence starting with \"Grandma\" and ending with \"cried.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 909,
+          "text": "Make a short sentence starting with \"Grandma\" and ending with \"danced.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 910,
+          "text": "Make a short sentence starting with \"Grandma\" and ending with \"disappeared.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 911,
+          "text": "Make a short sentence starting with \"Grandma\" and ending with \"got bigger.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 912,
+          "text": "Make a short sentence starting with \"Grandma\" and ending with \"got caught.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 913,
+          "text": "Make a short sentence starting with \"Grandma\" and ending with \"fell asleep.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 914,
+          "text": "Make a short sentence starting with \"Grandma\" and ending with \"flew away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 915,
+          "text": "Make a short sentence starting with \"Secretly\" and ending with \"ran away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 916,
+          "text": "Make a short sentence starting with \"Secretly\" and ending with \"ate.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 917,
+          "text": "Make a short sentence starting with \"Secretly\" and ending with \"burst.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 918,
+          "text": "Make a short sentence starting with \"Secretly\" and ending with \"cried.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 919,
+          "text": "Make a short sentence starting with \"Secretly\" and ending with \"danced.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 920,
+          "text": "Make a short sentence starting with \"Secretly\" and ending with \"disappeared.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 921,
+          "text": "Make a short sentence starting with \"Secretly\" and ending with \"got bigger.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 922,
+          "text": "Make a short sentence starting with \"Secretly\" and ending with \"got caught.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 923,
+          "text": "Make a short sentence starting with \"Secretly\" and ending with \"fell asleep.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 924,
+          "text": "Make a short sentence starting with \"Secretly\" and ending with \"flew away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 925,
+          "text": "Make a short sentence starting with \"Our dog\" and ending with \"ran away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 926,
+          "text": "Make a short sentence starting with \"Our dog\" and ending with \"ate.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 927,
+          "text": "Make a short sentence starting with \"Our dog\" and ending with \"burst.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 928,
+          "text": "Make a short sentence starting with \"Our dog\" and ending with \"cried.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 929,
+          "text": "Make a short sentence starting with \"Our dog\" and ending with \"danced.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 930,
+          "text": "Make a short sentence starting with \"Our dog\" and ending with \"disappeared.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 931,
+          "text": "Make a short sentence starting with \"Our dog\" and ending with \"got bigger.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 932,
+          "text": "Make a short sentence starting with \"Our dog\" and ending with \"got caught.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 933,
+          "text": "Make a short sentence starting with \"Our dog\" and ending with \"fell asleep.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 934,
+          "text": "Make a short sentence starting with \"Our dog\" and ending with \"flew away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 935,
+          "text": "Make a short sentence starting with \"Before the teacher noticed\" and ending with \"ran away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 936,
+          "text": "Make a short sentence starting with \"Before the teacher noticed\" and ending with \"ate.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 937,
+          "text": "Make a short sentence starting with \"Before the teacher noticed\" and ending with \"burst.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 938,
+          "text": "Make a short sentence starting with \"Before the teacher noticed\" and ending with \"cried.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 939,
+          "text": "Make a short sentence starting with \"Before the teacher noticed\" and ending with \"danced.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 940,
+          "text": "Make a short sentence starting with \"Before the teacher noticed\" and ending with \"disappeared.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 941,
+          "text": "Make a short sentence starting with \"Before the teacher noticed\" and ending with \"got bigger.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 942,
+          "text": "Make a short sentence starting with \"Before the teacher noticed\" and ending with \"got caught.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 943,
+          "text": "Make a short sentence starting with \"Before the teacher noticed\" and ending with \"fell asleep.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 944,
+          "text": "Make a short sentence starting with \"Before the teacher noticed\" and ending with \"flew away.\"",
+          "g": "s0a0f5"
+        },
+        {
+          "n": 945,
+          "text": "What would happen if you used a watermelon as an umbrella?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 946,
+          "text": "What would happen if you used a pizza as an umbrella?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 947,
+          "text": "What would happen if you used sandwich bread as an umbrella?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 948,
+          "text": "What would happen if you used cotton candy as an umbrella?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 949,
+          "text": "What would happen if you used a pot as an umbrella?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 950,
+          "text": "What would happen if you used a balloon as an umbrella?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 951,
+          "text": "What would happen if you used spaghetti as an umbrella?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 952,
+          "text": "What would happen if you used a snowball as an umbrella?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 953,
+          "text": "What would happen if you used tofu as an umbrella?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 954,
+          "text": "What would happen if you used a giant gummy candy as an umbrella?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 955,
+          "text": "What would happen if you used a watermelon as a pillow?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 956,
+          "text": "What would happen if you used a pizza as a pillow?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 957,
+          "text": "What would happen if you used sandwich bread as a pillow?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 958,
+          "text": "What would happen if you used cotton candy as a pillow?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 959,
+          "text": "What would happen if you used a pot as a pillow?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 960,
+          "text": "What would happen if you used a balloon as a pillow?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 961,
+          "text": "What would happen if you used spaghetti as a pillow?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 962,
+          "text": "What would happen if you used a snowball as a pillow?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 963,
+          "text": "What would happen if you used tofu as a pillow?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 964,
+          "text": "What would happen if you used a giant gummy candy as a pillow?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 965,
+          "text": "What would happen if you used watermelons as shoes?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 966,
+          "text": "What would happen if you used pizzas as shoes?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 967,
+          "text": "What would happen if you used sandwich bread as shoes?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 968,
+          "text": "What would happen if you used cotton candy as shoes?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 969,
+          "text": "What would happen if you used pots as shoes?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 970,
+          "text": "What would happen if you used balloons as shoes?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 971,
+          "text": "What would happen if you used spaghetti as shoes?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 972,
+          "text": "What would happen if you used snowballs as shoes?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 973,
+          "text": "What would happen if you used tofu as shoes?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 974,
+          "text": "What would happen if you used giant gummy candies as shoes?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 975,
+          "text": "What would happen if you used a watermelon as a spoon?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 976,
+          "text": "What would happen if you used a pizza as a spoon?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 977,
+          "text": "What would happen if you used sandwich bread as a spoon?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 978,
+          "text": "What would happen if you used cotton candy as a spoon?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 979,
+          "text": "What would happen if you used a pot as a spoon?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 980,
+          "text": "What would happen if you used a balloon as a spoon?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 981,
+          "text": "What would happen if you used spaghetti as a spoon?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 982,
+          "text": "What would happen if you used a snowball as a spoon?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 983,
+          "text": "What would happen if you used tofu as a spoon?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 984,
+          "text": "What would happen if you used a giant gummy candy as a spoon?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 985,
+          "text": "What would happen if you used a watermelon as a bag?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 986,
+          "text": "What would happen if you used a pizza as a bag?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 987,
+          "text": "What would happen if you used sandwich bread as a bag?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 988,
+          "text": "What would happen if you used cotton candy as a bag?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 989,
+          "text": "What would happen if you used a pot as a bag?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 990,
+          "text": "What would happen if you used a balloon as a bag?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 991,
+          "text": "What would happen if you used spaghetti as a bag?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 992,
+          "text": "What would happen if you used a snowball as a bag?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 993,
+          "text": "What would happen if you used tofu as a bag?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 994,
+          "text": "What would happen if you used a giant gummy candy as a bag?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 995,
+          "text": "What would happen if you used a watermelon as a hat?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 996,
+          "text": "What would happen if you used a pizza as a hat?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 997,
+          "text": "What would happen if you used sandwich bread as a hat?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 998,
+          "text": "What would happen if you used cotton candy as a hat?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 999,
+          "text": "What would happen if you used a pot as a hat?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1000,
+          "text": "What would happen if you used a balloon as a hat?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1001,
+          "text": "What would happen if you used spaghetti as a hat?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1002,
+          "text": "What would happen if you used a snowball as a hat?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1003,
+          "text": "What would happen if you used tofu as a hat?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1004,
+          "text": "What would happen if you used a giant gummy candy as a hat?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1005,
+          "text": "What would happen if you used watermelons as wheels?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1006,
+          "text": "What would happen if you used pizzas as wheels?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1007,
+          "text": "What would happen if you used sandwich bread as wheels?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1008,
+          "text": "What would happen if you used cotton candy as wheels?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1009,
+          "text": "What would happen if you used pots as wheels?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1010,
+          "text": "What would happen if you used balloons as wheels?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1011,
+          "text": "What would happen if you used spaghetti as wheels?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1012,
+          "text": "What would happen if you used snowballs as wheels?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1013,
+          "text": "What would happen if you used tofu as wheels?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1014,
+          "text": "What would happen if you used giant gummy candies as wheels?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1015,
+          "text": "What would happen if you used a watermelon as a chalkboard?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1016,
+          "text": "What would happen if you used a pizza as a chalkboard?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1017,
+          "text": "What would happen if you used sandwich bread as a chalkboard?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1018,
+          "text": "What would happen if you used cotton candy as a chalkboard?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1019,
+          "text": "What would happen if you used a pot as a chalkboard?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1020,
+          "text": "What would happen if you used a balloon as a chalkboard?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1021,
+          "text": "What would happen if you used spaghetti as a chalkboard?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1022,
+          "text": "What would happen if you used a snowball as a chalkboard?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1023,
+          "text": "What would happen if you used tofu as a chalkboard?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1024,
+          "text": "What would happen if you used a giant gummy candy as a chalkboard?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1025,
+          "text": "What would happen if you used a watermelon as a blanket?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1026,
+          "text": "What would happen if you used a pizza as a blanket?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1027,
+          "text": "What would happen if you used sandwich bread as a blanket?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1028,
+          "text": "What would happen if you used cotton candy as a blanket?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1029,
+          "text": "What would happen if you used a pot as a blanket?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1030,
+          "text": "What would happen if you used a balloon as a blanket?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1031,
+          "text": "What would happen if you used spaghetti as a blanket?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1032,
+          "text": "What would happen if you used a snowball as a blanket?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1033,
+          "text": "What would happen if you used tofu as a blanket?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1034,
+          "text": "What would happen if you used a giant gummy candy as a blanket?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1035,
+          "text": "What would happen if you used a watermelon as a phone?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1036,
+          "text": "What would happen if you used a pizza as a phone?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1037,
+          "text": "What would happen if you used sandwich bread as a phone?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1038,
+          "text": "What would happen if you used cotton candy as a phone?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1039,
+          "text": "What would happen if you used a pot as a phone?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1040,
+          "text": "What would happen if you used a balloon as a phone?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1041,
+          "text": "What would happen if you used spaghetti as a phone?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1042,
+          "text": "What would happen if you used a snowball as a phone?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1043,
+          "text": "What would happen if you used tofu as a phone?",
+          "g": "tfjyjq"
+        },
+        {
+          "n": 1044,
+          "text": "What would happen if you used a giant gummy candy as a phone?",
+          "g": "tfjyjq"
+        }
+      ]
+    }
+  },
+  "ui": {
+    "label": {
+      "title": "Heart Bomb",
+      "art.bomb": "Bomb",
+      "art.boom": "A friend startled by the bomb going off",
+      "close": "Close Friends Mode",
+      "person": "{name}",
+      "start": "{name} goes first!",
+      "sound.off": "Turn off sound and vibration",
+      "sound.on": "Turn on sound and vibration",
+      "holding": "{name} is holding it",
+      "pace.slow": "Tick... tock...",
+      "pace.tick": "Tick",
+      "pace.last": "Tick!",
+      "question.other": "Switch questions",
+      "penalty.draw": "Draw a penalty for {name}!",
+      "penalty.none": "Skip the penalty and see results",
+      "penalty.done": "See results",
+      "path.title": "The bomb's path",
+      "times": "{n} times",
+      "match.button": "See my compatibility",
+      "match.title": "{name}'s compatibility",
+      "match.next": "See the next card",
+      "dots.label": "Card {n} of {total}",
+      "sum.title": "Results at a glance",
+      "sum.who": "{name}'s results",
+      "sum.record": "Bomb record",
+      "sum.total": "Total passes",
+      "sum.gave": "Passes I made",
+      "sum.got": "Passes I received",
+      "sum.to": "Who did you pass it to?",
+      "sum.pair": "{a} and {b}",
+      "sum.pair.title": "The two who passed it back and forth most",
+      "sum.best.note": "You also made the most passes!",
+      "sum.again": "Pass the bomb again!",
+      "sum.other": "Choose another game",
+      "sum.decide": "Decide what to do next",
+      "count.1": "one",
+      "count.2": "two",
+      "count.3": "three",
+      "count.4": "four",
+      "count.5": "five",
+      "count.6": "six",
+      "count.7": "seven",
+      "count.8": "eight",
+      "count.9": "nine",
+      "count.10": "ten",
+      "count.20": "twenty",
+      "count.20.alone": "twenty",
+      "count.30": "thirty",
+      "count.40": "forty",
+      "count.50": "fifty",
+      "count.60": "sixty",
+      "count.70": "seventy",
+      "count.80": "eighty",
+      "count.90": "ninety"
+    },
+    "sentence": {
+      "start.head": "Pass it before it goes off!",
+      "pace.again": "Oh, it slowed down again.",
+      "pass.ask": "Who will you pass it to?",
+      "boom.head": "Boom! {name}, you got caught!",
+      "boom.after": "It went off after {n} passes.",
+      "boom.none": "It went off before anyone passed it.",
+      "path.head": "{a} and {b} passed it back and forth\n{n} times!",
+      "path.none": "It wasn't passed to anyone.",
+      "match.head": "You're a good match, even when you pass the bomb to each other.",
+      "match.gave": "You passed it to {name} {n} times.",
+      "sum.out": "{name}, boom!",
+      "sum.out.why": "You were holding the bomb at the end.",
+      "sum.safe": "{name}, you survived!",
+      "sum.safe.why": "You passed the bomb successfully.",
+      "sum.pair.even": "You passed it to each other {n} times each.",
+      "sum.pair.both": "You two passed it back and forth the most."
+    }
+  }
+}

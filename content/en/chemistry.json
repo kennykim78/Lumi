@@ -1,0 +1,1250 @@
+[
+  {
+    "id": "c_bestMatch_pos_01",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B} are the most compatible pair in this group. Sit across from each other and chat."
+  },
+  {
+    "id": "c_bestMatch_pos_02",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B} are the most compatible pair in this group. Say hello to each other first."
+  },
+  {
+    "id": "c_bestMatch_pos_03",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, talk about what you'd like to do together. Find something you both enjoy."
+  },
+  {
+    "id": "c_bestMatch_pos_04",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B} are the most compatible pair in this group. Take turns talking."
+  },
+  {
+    "id": "c_bestMatch_pos_05",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, have a relaxed chat. Be honest about what you'd like to share."
+  },
+  {
+    "id": "c_bestMatch_pos_06",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, ask {B} what they need help with. Find ways to help each other."
+  },
+  {
+    "id": "c_bestMatch_pos_07",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, share something you enjoyed recently. Let each other finish talking, too."
+  },
+  {
+    "id": "c_bestMatch_pos_08",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, ask {B} what they're enjoying these days. Find something you have in common."
+  },
+  {
+    "id": "c_bestMatch_pos_09",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, say what you want out loud. If you're unsure what the other person means, ask directly."
+  },
+  {
+    "id": "c_seating_pos_01",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, sit across from each other. Choose a topic you'd both like to discuss."
+  },
+  {
+    "id": "c_seating_pos_02",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "Have {B} sit next to {A}. Invite someone else to join the conversation, too."
+  },
+  {
+    "id": "c_seating_pos_03",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "Sit near {A} and {B}. Invite both of them to chat with you."
+  },
+  {
+    "id": "c_seating_pos_04",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, sit in the middle. Say hello to the people on either side of you, too."
+  },
+  {
+    "id": "c_seating_pos_05",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, sit side by side. Take some time to talk to each other."
+  },
+  {
+    "id": "c_seating_pos_06",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "Have {B} sit to the left of {A}. First, check that both are comfortable with those seats."
+  },
+  {
+    "id": "c_seating_pos_07",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "If there are window seats, have {A} and {B} sit there. It's fine to switch if other seats are more comfortable."
+  },
+  {
+    "id": "c_seating_pos_08",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, sit where you can see each other's faces. Get comfortable and chat."
+  },
+  {
+    "id": "c_whoPays_pos_01",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, decide together how to split the cost."
+  },
+  {
+    "id": "c_whoPays_pos_02",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} has been chosen to handle the bill. Discuss how to split the cost with {B}."
+  },
+  {
+    "id": "c_whoPays_pos_03",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} has been chosen to handle the bill. {B}, check the amount you'll contribute."
+  },
+  {
+    "id": "c_whoPays_pos_04",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} has been chosen to handle the bill. {B}, help check the amount due."
+  },
+  {
+    "id": "c_whoPays_pos_05",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} has been chosen to handle the bill. First, agree with {B} on an amount you can comfortably afford."
+  },
+  {
+    "id": "c_whoPays_pos_06",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} has been chosen to handle the bill. It's fine to split the cost with {B}."
+  },
+  {
+    "id": "c_whoPays_pos_07",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} has been chosen to handle the bill. Discuss with {B} whether to split it equally."
+  },
+  {
+    "id": "c_whoPays_pos_08",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, suggest the next get-together first. {B}, make a reservation for the place."
+  },
+  {
+    "id": "c_mvp_pos_01",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} is the MVP with the highest total compatibility score. Choose a topic to discuss together."
+  },
+  {
+    "id": "c_mvp_pos_02",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} is the MVP with the highest total compatibility score. Say hello to someone else first."
+  },
+  {
+    "id": "c_mvp_pos_03",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} has the highest total compatibility score with the others. They've been chosen as this group's MVP."
+  },
+  {
+    "id": "c_mvp_pos_04",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} is the MVP with the highest total compatibility score. Invite everyone to chat together."
+  },
+  {
+    "id": "c_mvp_pos_05",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} is the MVP with the highest total compatibility score. Ask someone else what they've been up to."
+  },
+  {
+    "id": "c_mvp_pos_06",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} is the MVP with the highest total compatibility score. Introduce people who haven't met before."
+  },
+  {
+    "id": "c_mvp_pos_07",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} is the MVP with the highest total compatibility score. Join the conversation as much as you're comfortable with."
+  },
+  {
+    "id": "c_mvp_pos_08",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, suggest one topic to discuss together."
+  },
+  {
+    "id": "c_game_pos_01",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, start the first game. Choose a simple game everyone knows."
+  },
+  {
+    "id": "c_game_pos_02",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, lead the game if you're comfortable with it. Explain the rules before you start."
+  },
+  {
+    "id": "c_game_pos_03",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, lead the game. Decide on the rules together with everyone who wants to play."
+  },
+  {
+    "id": "c_game_pos_04",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} has been chosen to get the game started. Ask everyone what game they'd like to play."
+  },
+  {
+    "id": "c_game_pos_05",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, suggest the first game. Start with whoever wants to join."
+  },
+  {
+    "id": "c_game_pos_06",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, lead the roulette game. Review the rules together before you start."
+  },
+  {
+    "id": "c_game_pos_07",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, ask the first question. Help others join the conversation, too."
+  },
+  {
+    "id": "c_game_pos_08",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, choose a game to play together. Ask the others if they'd like to join."
+  },
+  {
+    "id": "c_leader_pos_01",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, lead the get-together. Hear everyone's thoughts before choosing where to go next."
+  },
+  {
+    "id": "c_leader_pos_02",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, lead the get-together. When you move, tell everyone where to meet."
+  },
+  {
+    "id": "c_leader_pos_03",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, lead the get-together. Discuss what to do next together."
+  },
+  {
+    "id": "c_leader_pos_04",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, lead the get-together. If opinions differ, hear from one person at a time."
+  },
+  {
+    "id": "c_leader_pos_05",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, lead the get-together. Tell everyone the order you've agreed on."
+  },
+  {
+    "id": "c_leader_pos_06",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "If it's hard to decide, {A}, gather everyone's ideas. Check that everyone is comfortable with the decision."
+  },
+  {
+    "id": "c_leader_pos_07",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, lead the get-together. Ask people who haven't shared their thoughts yet, too."
+  },
+  {
+    "id": "c_leader_pos_08",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, suggest where to go next. Decide together when to leave, too."
+  },
+  {
+    "id": "c_villain_spicy_01",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, play a silly villain. Make up a funny villain greeting with {B}. It's fine to skip this if you don't want to."
+  },
+  {
+    "id": "c_villain_spicy_02",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, play a silly villain. Act out a short scene with {B} without making fun of each other. It's fine to skip this if you don't want to."
+  },
+  {
+    "id": "c_villain_spicy_03",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, play a silly villain. Make up a ridiculous villain plan with {B}. It's fine to skip this if you don't want to."
+  },
+  {
+    "id": "c_villain_spicy_04",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} and {B}, play silly villains. Act out a short villain scene only if you both want to."
+  },
+  {
+    "id": "c_villain_spicy_05",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, play a silly villain. Make up a funny villain chant with {B}. It's fine to skip this if you don't want to."
+  },
+  {
+    "id": "c_villain_spicy_06",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, play a silly villain. Take turns saying one villain line each with {B}. It's fine to skip this if you don't want to."
+  },
+  {
+    "id": "c_villain_spicy_07",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, play a silly villain. Make up a story with {B} about a villain doing something kind. It's fine to skip this if you don't want to."
+  },
+  {
+    "id": "c_villain_spicy_08",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, play a silly villain. Act out a scene with {B} only if you both want to."
+  },
+  {
+    "id": "c_moodMaker_pos_01",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of keeping the get-together fun. Choose one topic to discuss together."
+  },
+  {
+    "id": "c_moodMaker_pos_02",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of keeping the get-together fun. Ask everyone what they'd like to do together."
+  },
+  {
+    "id": "c_moodMaker_pos_03",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of keeping the get-together fun. Talk about something fun that happened recently."
+  },
+  {
+    "id": "c_moodMaker_pos_04",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, start a conversation with someone else."
+  },
+  {
+    "id": "c_moodMaker_pos_05",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of keeping the get-together fun. Suggest a new topic if the conversation slows down."
+  },
+  {
+    "id": "c_breaker_pos_01",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of breaks. Ask everyone if they'd like a short break."
+  },
+  {
+    "id": "c_breaker_pos_02",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of breaks. Check whether anyone wants to rest."
+  },
+  {
+    "id": "c_breaker_pos_03",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of breaks. Suggest a short break if an activity runs long."
+  },
+  {
+    "id": "c_breaker_pos_04",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, take charge of breaks. Ask if anyone needs water or another drink."
+  },
+  {
+    "id": "c_breaker_pos_05",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of breaks. Ask about taking a short break before the next activity."
+  },
+  {
+    "id": "c_bestMatch_pos_10",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B} are the most compatible pair in this group. Start by asking each other what you've been up to."
+  },
+  {
+    "id": "c_bestMatch_pos_11",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, start the conversation. It would be good for {B} to listen until you're finished."
+  },
+  {
+    "id": "c_seating_pos_09",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, sit at the same table. Ask each other what you'd like to talk about."
+  },
+  {
+    "id": "c_seating_pos_10",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, sit next to each other. Talk to the others sitting with you, too."
+  },
+  {
+    "id": "c_whoPays_pos_09",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, decide together how much each of you will pay."
+  },
+  {
+    "id": "c_whoPays_pos_10",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, help decide how to pay. {B}, look into places for the next get-together."
+  },
+  {
+    "id": "c_mvp_pos_09",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} is the MVP with the highest total compatibility score. Listen to what others have to say, too."
+  },
+  {
+    "id": "c_mvp_pos_10",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} is the MVP with the highest total compatibility score. Suggest taking a moment for everyone to introduce themselves by name."
+  },
+  {
+    "id": "c_game_pos_09",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, suggest a topic to start with. Ask someone else a casual question."
+  },
+  {
+    "id": "c_game_pos_10",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "If the conversation stops, {A}, ask a new question. Choose one everyone can answer comfortably."
+  },
+  {
+    "id": "c_leader_pos_09",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, ask about a date for the next get-together. Find a day that works for everyone attending."
+  },
+  {
+    "id": "c_moodMaker_pos_06",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, say hello to someone else first. You can also ask each other what you've been up to."
+  },
+  {
+    "id": "c_moodMaker_pos_07",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, smile and say hello to someone else first. Help everyone feel comfortable talking."
+  },
+  {
+    "id": "c_moodMaker_pos_08",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, suggest a new topic if the conversation slows down. Ask the others what they think."
+  },
+  {
+    "id": "c_breaker_pos_06",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, take charge of breaks. Help everyone take part at a pace they're comfortable with."
+  },
+  {
+    "id": "c_breaker_pos_07",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, take charge of breaks. Decide together whether to take a short break before continuing."
+  },
+  {
+    "id": "c_breaker_pos_08",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, take charge of breaks. Help anyone who wants a rest feel comfortable saying so."
+  },
+  {
+    "id": "c_missionPair_pos_01",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, share something you liked about your first impressions of each other. Just one thing each is fine."
+  },
+  {
+    "id": "c_missionPair_pos_02",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, share something you appreciated about each other. Keep it brief, with one thing each."
+  },
+  {
+    "id": "c_missionPair_pos_03",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, ask {B} one thing you're curious about. {B}, it's fine to skip it if you don't want to answer."
+  },
+  {
+    "id": "c_missionPair_pos_04",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, decide what to say for a toast together. One short greeting is fine."
+  },
+  {
+    "id": "c_missionPair_spicy_01",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, suggest a fun toast to {B}. If {B} wants to join, make the toast with your own drinks."
+  },
+  {
+    "id": "c_missionPair_spicy_02",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} and {B}, have a three-second staring contest if you want to. Whoever laughs first gets to suggest a pose for a photo."
+  },
+  {
+    "id": "c_missionPair_spicy_03",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, suggest a nickname you think {B} would like. Use it only if {B} says they like it."
+  },
+  {
+    "id": "c_missionRole_pos_01",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of the group photo. Take it with the people who want to be in it."
+  },
+  {
+    "id": "c_missionRole_pos_02",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, keep track of time during the get-together. If the conversation runs long, ask whether to change topics."
+  },
+  {
+    "id": "c_missionRole_pos_03",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, welcome anyone who's new. Say hello first and ask their name."
+  },
+  {
+    "id": "c_missionRole_pos_04",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, keep a record of the get-together. Write down one sentence everyone would like to remember."
+  },
+  {
+    "id": "c_missionRole_spicy_01",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, suggest one thing to eat next. Choose it if everyone is happy with it."
+  },
+  {
+    "id": "c_missionRole_spicy_02",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, address everyone extra politely by name for 30 minutes. It's fine to skip this if you don't want to."
+  },
+  {
+    "id": "c_missionRole_spicy_03",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A}, suggest a lighthearted rule for the next game. Use it only if everyone playing agrees."
+  },
+  {
+    "id": "c_bestMatch_pos_12",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, share something fun that happened recently. Ask each other what made it fun, too."
+  },
+  {
+    "id": "c_bestMatch_pos_13",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, choose a topic you'd like to discuss. It's fine to skip topics you're uncomfortable with."
+  },
+  {
+    "id": "c_bestMatch_pos_14",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, share what you'd each like to talk about. Let the other person finish speaking."
+  },
+  {
+    "id": "c_bestMatch_pos_15",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, talk about things you can both relate to. Ask what something means if it's hard to understand."
+  },
+  {
+    "id": "c_bestMatch_pos_16",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, start with what you'd like to share. {B}, listen and ask about anything you're curious about."
+  },
+  {
+    "id": "c_seating_pos_11",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, sit next to each other. Choose one topic to discuss together."
+  },
+  {
+    "id": "c_seating_pos_12",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "Have {B} sit across from {A}. Say hello to each other first."
+  },
+  {
+    "id": "c_seating_pos_13",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, sit side by side. Invite the people next to you to join the conversation, too."
+  },
+  {
+    "id": "c_seating_pos_14",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "Set up a seat for {B} next to {A}. Invite anyone who's new to sit with you, too."
+  },
+  {
+    "id": "c_seating_pos_15",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, sit side by side on the same side. Take turns listening to the others, too."
+  },
+  {
+    "id": "c_seating_pos_16",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, sit next to each other. Ask what you'd each like to discuss."
+  },
+  {
+    "id": "c_whoPays_pos_11",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, decide whether to handle the first bill. {B}, decide whether to cover the next snacks."
+  },
+  {
+    "id": "c_whoPays_pos_12",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, discuss how to split the cost. It's fine to say if the amount is more than you're comfortable spending."
+  },
+  {
+    "id": "c_whoPays_pos_13",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, decide whether to cover the meal. {B}, decide whether to cover the coffee."
+  },
+  {
+    "id": "c_whoPays_pos_14",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, help decide how to pay. {B}, suggest a place for the next get-together."
+  },
+  {
+    "id": "c_whoPays_pos_15",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} has been chosen to handle the bill. First, agree with {B} on how much each of you will pay."
+  },
+  {
+    "id": "c_whoPays_pos_16",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, decide whether to handle the bill. {B}, decide whether to make the reservation for the next get-together."
+  },
+  {
+    "id": "c_mvp_pos_11",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} is the MVP with the highest total compatibility score. Choose one thing everyone can talk about."
+  },
+  {
+    "id": "c_mvp_pos_12",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} is the MVP with the highest total compatibility score. Talk about something fun that happened recently."
+  },
+  {
+    "id": "c_mvp_pos_13",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} is the MVP with the highest total compatibility score. Ask the others what they think, too."
+  },
+  {
+    "id": "c_mvp_pos_14",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, say hello to someone you haven't had a chance to talk to yet. Take a moment to introduce yourselves."
+  },
+  {
+    "id": "c_mvp_pos_15",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} is the MVP with the highest total compatibility score. Feel free to share what's on your mind."
+  },
+  {
+    "id": "c_mvp_pos_16",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} is the MVP with the highest total compatibility score. Ask everyone what they'd enjoy doing together."
+  },
+  {
+    "id": "c_game_pos_11",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, start the first game. Explain the rules first."
+  },
+  {
+    "id": "c_game_pos_12",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, suggest a funny action for the game. Use it if everyone playing is comfortable with it."
+  },
+  {
+    "id": "c_game_pos_13",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, bring up a topic you'd like to discuss first. Ask the others what they think, too."
+  },
+  {
+    "id": "c_game_pos_14",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "If the conversation gets quiet, {A}, suggest a new topic. You can ask what everyone has enjoyed recently."
+  },
+  {
+    "id": "c_game_pos_15",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, start with a simple question. Let the others finish their answers, too."
+  },
+  {
+    "id": "c_game_pos_16",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, choose a topic to start with. Ask everyone if there's anything they'd like to talk about."
+  },
+  {
+    "id": "c_leader_pos_10",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, suggest where to go next. Check whether the others want to go, too."
+  },
+  {
+    "id": "c_leader_pos_11",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "If it's hard to decide, {A}, lay out the options. Hear everyone's thoughts and choose together."
+  },
+  {
+    "id": "c_leader_pos_12",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, lead the get-together. Tell everyone what's next."
+  },
+  {
+    "id": "c_leader_pos_13",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, ask about a date for the next get-together. Find a day when you can meet."
+  },
+  {
+    "id": "c_leader_pos_14",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, sum up the ideas shared so far. Ask whether you've missed anything, too."
+  },
+  {
+    "id": "c_leader_pos_15",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, lead the get-together. Hear differing opinions one at a time, too."
+  },
+  {
+    "id": "c_leader_pos_16",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, when there's a decision to make, ask what the others think. Sum up what you've heard."
+  },
+  {
+    "id": "c_moodMaker_pos_09",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of keeping the get-together fun. Suggest a game everyone can join."
+  },
+  {
+    "id": "c_moodMaker_pos_10",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of keeping the get-together fun. Start a conversation with someone else."
+  },
+  {
+    "id": "c_moodMaker_pos_11",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, suggest a topic everyone can discuss."
+  },
+  {
+    "id": "c_moodMaker_pos_12",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of keeping the get-together fun. Suggest a simple game if the conversation slows down."
+  },
+  {
+    "id": "c_moodMaker_pos_13",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, ask quieter people what they think, too. Give them time if they don't want to answer."
+  },
+  {
+    "id": "c_moodMaker_pos_14",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, start with a simple question. Let the others finish talking, too."
+  },
+  {
+    "id": "c_moodMaker_pos_15",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, smile and say hello to someone else. Ask what they'd like to discuss, too."
+  },
+  {
+    "id": "c_moodMaker_pos_16",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, bring up a new topic if the conversation slows down."
+  },
+  {
+    "id": "c_breaker_pos_09",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of breaks. Ask whether to keep going or take a short break."
+  },
+  {
+    "id": "c_breaker_pos_10",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of breaks. Ask everyone if they'd like to pause for some water."
+  },
+  {
+    "id": "c_breaker_pos_11",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of breaks. Hear everyone's thoughts before deciding when to rest."
+  },
+  {
+    "id": "c_breaker_pos_12",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, ask whether anyone wants a short break."
+  },
+  {
+    "id": "c_breaker_pos_13",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, ask about taking a short break if the conversation runs long."
+  },
+  {
+    "id": "c_breaker_pos_14",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, take charge of breaks. Ask whether there's time to take it easy before the next activity."
+  },
+  {
+    "id": "c_breaker_pos_15",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, take charge of breaks. Listen to anyone who wants to rest, too."
+  },
+  {
+    "id": "c_breaker_pos_16",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, take charge of breaks. Ask about taking a short break if the get-together runs long."
+  },
+  {
+    "id": "c_missionPair_pos_05",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, each choose an emoji that matches your mood today. Explain why you chose it, too."
+  },
+  {
+    "id": "c_missionPair_pos_06",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, talk about something you experienced together. Choose something you're both comfortable sharing."
+  },
+  {
+    "id": "c_missionPair_pos_07",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, name one good quality about {B}. Be specific about what you liked."
+  },
+  {
+    "id": "c_missionPair_pos_08",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, make up something everyone can shout together at the get-together. Keep it to one short sentence."
+  },
+  {
+    "id": "c_missionPair_pos_09",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} and {B}, share what you'd like to do together next time. Take turns naming one thing each."
+  },
+  {
+    "id": "c_missionPair_pos_10",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, share something new you learned about each other today. Just one thing each is fine."
+  },
+  {
+    "id": "c_missionPair_pos_11",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, ask {B} what they're enjoying most these days. Listen for as long as they want to share."
+  },
+  {
+    "id": "c_missionPair_pos_12",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, share what you liked about each other when you first met. Share something you've come to like since then, too."
+  },
+  {
+    "id": "c_missionPair_pos_13",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, decide what to do together at the next get-together. Choose something you both want to do."
+  },
+  {
+    "id": "c_missionPair_pos_14",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, tell {B} about one thing you're grateful for. Explain what help you appreciated."
+  },
+  {
+    "id": "c_missionPair_pos_15",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, choose a word that describes a good quality in the other person. Explain why you chose it, too."
+  },
+  {
+    "id": "c_missionPair_pos_16",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} and {B}, guess each other's favorite moment today. Ask each other whether you got it right."
+  },
+  {
+    "id": "c_missionRole_pos_05",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, suggest what to say for a toast. A short greeting to welcome the group is fine, too."
+  },
+  {
+    "id": "c_missionRole_pos_06",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, take charge of photos at the get-together. Before taking a photo, ask everyone who'll be in it if they're comfortable with it."
+  },
+  {
+    "id": "c_missionRole_pos_07",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, suggest a game to play together. Choose a simple game if the conversation slows down."
+  },
+  {
+    "id": "c_missionRole_pos_08",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, choose a song to listen to together. Ask the others what they'd like to hear, too."
+  },
+  {
+    "id": "c_missionRole_pos_09",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, lead the get-together. Tell everyone what you'll be doing next."
+  },
+  {
+    "id": "c_missionRole_pos_10",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A}, start a conversation with someone who hasn't spoken yet. Let them know it's fine to just listen."
+  },
+  {
+    "id": "c_missionRole_pos_11",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, keep track of time during the get-together. If one topic runs long, ask whether to talk about something else."
+  },
+  {
+    "id": "c_missionRole_pos_12",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, keep a record of the get-together. Write down one sentence everyone would like to remember."
+  },
+  {
+    "id": "c_missionRole_pos_13",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, introduce people who haven't met before. Give everyone time to say their name."
+  },
+  {
+    "id": "c_missionRole_pos_14",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, take charge of asking questions. Suggest a new topic if the conversation stops."
+  },
+  {
+    "id": "c_missionRole_pos_15",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, wrap up the get-together. Before everyone leaves, ask whether they'd like to meet again."
+  },
+  {
+    "id": "c_missionRole_pos_16",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A}, guide the order of speakers. Help anyone who wants to speak take a turn."
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "_seam": "네이티브 전용(expo-notifications) 콘텐츠 seam — 웹 소비처 없음. 삭제 금지(CLAUDE.md 폴더 스펙의 push 도메인 팩).",
+  "morning": {
+    "up": "Take some time this morning to organize today's tasks.",
+    "down": "Start your day calmly."
+  },
+  "evening": {
+    "up": "Look back this evening on what you finished today.",
+    "down": "Get some rest early today."
+  }
+}

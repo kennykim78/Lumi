@@ -1,0 +1,72 @@
+[
+  {
+    "id": "a_overall_general_01",
+    "domain": "overall",
+    "persona": "general",
+    "text": "Choose just one thing today and finish it.",
+    "timeHint": "Morning"
+  },
+  {
+    "id": "a_overall_general_02",
+    "domain": "overall",
+    "persona": "general",
+    "text": "Before bed, think of one thing you did well today.",
+    "timeHint": "Evening"
+  },
+  {
+    "id": "a_work_general_01",
+    "domain": "work",
+    "persona": "general",
+    "text": "Spend just 10 minutes on the task you've been putting off the most.",
+    "timeHint": "Morning"
+  },
+  {
+    "id": "a_work_general_02",
+    "domain": "work",
+    "persona": "general",
+    "text": "Read important emails one more time before sending them.",
+    "timeHint": "Afternoon"
+  },
+  {
+    "id": "a_money_general_01",
+    "domain": "money",
+    "persona": "general",
+    "text": "Leave impulse purchases in your cart for a day before deciding.",
+    "timeHint": "Evening"
+  },
+  {
+    "id": "a_money_general_02",
+    "domain": "money",
+    "persona": "general",
+    "text": "Before bed, write one line about what you spent today.",
+    "timeHint": "Evening"
+  },
+  {
+    "id": "a_love_general_01",
+    "domain": "love",
+    "persona": "general",
+    "text": "Send a quick hello to someone you're grateful for.",
+    "timeHint": "Lunchtime"
+  },
+  {
+    "id": "a_love_general_02",
+    "domain": "love",
+    "persona": "general",
+    "text": "Let the other person finish before you speak.",
+    "timeHint": "Afternoon"
+  },
+  {
+    "id": "a_health_general_01",
+    "domain": "health",
+    "persona": "general",
+    "text": "Take an easy 10-minute walk after lunch.",
+    "timeHint": "Lunchtime"
+  },
+  {
+    "id": "a_health_general_02",
+    "domain": "health",
+    "persona": "general",
+    "text": "Keep a glass of water nearby and drink from it often.",
+    "timeHint": "Morning"
+  }
+]
