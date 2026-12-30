@@ -30,7 +30,8 @@ const PLACEHOLDER = /\{[^{}]*\}/;
 /** W1: 화면 결론의 첫 완결문을 공유용 행동 요약으로 분리한다. 임의 글자 자르기 금지. */
 export function todayShareSentence(final) {
   checkSentence(final, 'final');
-  const first = /^(.+?[.!?])(?:\s|$)/u.exec(final.trim());
+  // Japanese and Chinese full stops end a sentence with no space after them.
+  const first = /^(.+?(?:[.!?](?=\s|$)|[。！？]))/u.exec(final.trim());
   // 45 is the Korean limit. Latin-script sentences are longer per meaning (vi packs: up to 92, 3 of 4 card lines).
   const max = first && /\p{Script=Hangul}/u.test(first[1]) ? 45 : 100;
   if (!first || [...first[1]].length > max) throw new Error('v2Share: invalid today summary');

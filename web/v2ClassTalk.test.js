@@ -49,9 +49,11 @@ test('the pack is complete and a missing line is noticed', () => {
   assert.equal(classPackReady({ ...pack, 'line.2': '' }), false);
 });
 
-test('Vietnamese screens get no play', async () => {
-  await env('vi');
-  assert.equal(mount(), null);
+test('every screen language gets the play', async () => {
+  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {
+    await env(lang);
+    assert.notEqual(mount(), null, lang);
+  }
 });
 
 test('with the school words and the chart pack the page leads to the result', async t => {

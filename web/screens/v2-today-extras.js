@@ -40,7 +40,7 @@ export const STYLES = `
 @media (max-width:359px) { .v2-talk__thing .talk-env__cd { font-size:14px; line-height:20px; padding-bottom:30px; } }
 `;
 
-/** Korean only. A pack that does not arrive leaves the talk as it is without the additions. */
+/** A pack that does not arrive leaves the talk as it is without the additions. */
 export async function loadExtrasPack() {
   let timer;
   try {

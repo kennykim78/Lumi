@@ -50,9 +50,11 @@ test('the pack is complete and a missing card is noticed', () => {
   assert.equal(decidePackReady({ ...pack, [cardKey('person', 2)]: '' }), false);
 });
 
-test('Vietnamese screens get no play', async () => {
-  await env('vi');
-  assert.equal(mount(), null);
+test('every screen language gets the play', async () => {
+  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {
+    await env(lang);
+    assert.notEqual(mount(), null, lang);
+  }
 });
 
 test('two questions, an envelope, the seal, then the card stays and the meaning button opens the result', async t => {

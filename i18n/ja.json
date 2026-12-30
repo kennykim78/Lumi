@@ -844,7 +844,7 @@
     "nicknameShort": "ニックネーム",
     "yearLabel": "年",
     "monthLabel": "月",
-    "dayLabel": "仕事",
+    "dayLabel": "日",
     "yearValue": "{y}年",
     "monthValue": "{m}月",
     "typeLabel": "直接入力",
@@ -854,7 +854,7 @@
     "pickYearMonthFirst": "先に年と月を選んでください。",
     "dayAria": "{y}年{m}月{d}日",
     "weekday": {
-      "0": "仕事",
+      "0": "日",
       "1": "月",
       "2": "火",
       "3": "水",
@@ -2023,7 +2023,7 @@
       "6": "土曜日"
     },
     "weekdayShort": {
-      "0": "仕事",
+      "0": "日",
       "1": "月",
       "2": "火",
       "3": "水",

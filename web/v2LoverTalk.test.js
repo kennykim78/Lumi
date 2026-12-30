@@ -52,9 +52,22 @@ const extra = { tarot, labels, shared };
 const mount = (more = {}) => mountLoverTalk({ body: new Node('div'), person, when, pairId, paired: null, pack, frame, ...extra, ...more });
 const press = (root, ...ids) => { for (const id of ids) { const node = act(root, id); assert.ok(node, id); node.click(); } };
 
-test('Vietnamese screens and incomplete packs get no play and save nothing', async () => {
-  await env('vi'); assert.equal(mount(), null); assert.equal(saved(), undefined);
-  await env(); assert.equal(mount({ pack: {} }), null);
+test('incomplete packs get no play and save nothing', async () => {
+  await env(); assert.equal(mount({ pack: {} }), null); assert.equal(saved(), undefined);
+});
+
+test('the play mounts in every other language with no Korean text', async () => {
+  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {
+    await env(lang);
+    const file = name => disk(`content/${lang}/${name}.json`);
+    const root = mount({ pack: file('_talk/lover-talk'), frame: file('_talk/frame-talk'), tarot: file('_v2/tarot'),
+      shared: { ...file('_talk/friend-result'), ...file('_talk/friend-talk') }, labels: { me: 'A', them: 'B' },
+      paired: judgeCouple(person, { birth: '1995-11-23' }, when) });
+    assert.ok(root, lang);
+    assert.doesNotMatch(words(root), /[가-힣]/u, lang);
+    toResult(root);
+    assert.doesNotMatch(words(root), /[가-힣]/u, `${lang} result`);
+  }
 });
 
 // The approved sample: partner to me is good, me to partner is caution, and the step stays on caution.

@@ -5,12 +5,13 @@ import { chatShareLayer, chatShareHash, beforeChatShare } from './0577-chat-shar
 import { beforeCiStatic } from './0583-ci-static.mjs';
 import { beforeLongNames } from './0585-long-names.mjs';
 import { beforeEmptyCells } from './0590-empty-cells.mjs';
+import { beforeKoGate } from './0599-ko-gate.mjs';
 
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 
 test('0577 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, { before, after, reverse }] of Object.entries(chatShareLayer.rows)) {
-    const source = beforeCiStatic(file, beforeLongNames(file, beforeEmptyCells(file, read(file)))), old = beforeChatShare(file, source);
+    const source = beforeCiStatic(file, beforeLongNames(file, beforeEmptyCells(file, beforeKoGate(file, read(file))))), old = beforeChatShare(file, source);
     assert.equal(chatShareHash(source), after, file);
     assert.equal(chatShareHash(old), before, file);
     assert.equal(beforeChatShare(file, old), old, file);

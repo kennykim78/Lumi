@@ -113,3 +113,41 @@ test('ranking: counts only with 5+, unique titles, bottom opens first, gathered 
     }
   }
 });
+
+// 번호표 is a queue ticket, not a vote.
+const VOTE = { ko: /(?<!번호)표/, en: /\bvot(es?|ed|ing)\b/i, ja: /票/, ru: /голос/i, 'zh-Hans': /票/, vi: /phiếu/i };
+
+/** The title lines dealRanking may choose from, per bucket, over many games of one size. */
+function offered(lang, players) {
+  const from = name => JSON.parse(readFileSync(new URL(`../../../content/${lang}/_play/${name}.json`, import.meta.url), 'utf8')).buckets;
+  const all = { ...from('ideal-type'), ...from('ideal-type.close') };
+  const seen = {};
+  for (let seed = 1; seed <= 30; seed += 1) {
+    const random = rng(seed * 10 + players);
+    const state = openAll(finish(cards(players, random), random));
+    dealRanking(state, all, random, (bucket, items) => {
+      seen[bucket] ??= new Map();
+      for (const item of items) seen[bucket].set(item.n, item.text);
+      return items[0];
+    });
+  }
+  return { all, seen };
+}
+
+test('hidden votes: no title offered speaks of a vote, in any language', () => {
+  for (const [lang, word] of Object.entries(VOTE)) {
+    for (const players of [3, 4]) {
+      for (const [bucket, lines] of Object.entries(offered(lang, players).seen)) {
+        for (const [n, text] of lines) assert.ok(!word.test(text), `${lang} ${bucket} ${n}: ${text}`);
+      }
+    }
+  }
+});
+
+test('hidden votes: the Korean lines offered are the ones offered before', () => {
+  const { all, seen } = offered('ko', 4);
+  for (const [bucket, lines] of Object.entries(seen)) {
+    const before = all[bucket].items.filter(item => !RANK_SKIP[bucket]?.includes(item.n) && !item.text.includes('표'));
+    assert.deepEqual([...lines.keys()].sort((a, b) => a - b), before.map(item => item.n), bucket);
+  }
+});

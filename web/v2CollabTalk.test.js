@@ -55,9 +55,11 @@ test('the two dice are different and stay the same all day', () => {
   }
 });
 
-test('Vietnamese screens get no play', async () => {
-  await env('vi');
-  assert.equal(mount(), null);
+test('every screen language gets the play', async () => {
+  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {
+    await env(lang);
+    assert.notEqual(mount(), null, lang);
+  }
 });
 
 test('two questions, a roll, one die kept, then it stays and the result can be opened', async t => {

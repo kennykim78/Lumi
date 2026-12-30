@@ -21,6 +21,7 @@ import { ART_ROCK } from '../ui/talkQuestions.js';
 // Frame and look follow the approved mock (2026-12-21_mock-friend.html); all colors use existing tokens.
 const STYLES = `${ART_ROCK}
 .v2-friend-talk { --ft-pick:color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); display:flex; flex-direction:column; min-width:0; margin:calc(-1 * var(--space-xl, 0px)); background:var(--color-bg); color:var(--color-text); font-size:16px; overflow-wrap:anywhere; word-break:keep-all; }
+:lang(ja) .v2-friend-talk, :lang(zh) .v2-friend-talk { word-break:normal; }
 .v2-friend-talk *, .v2-friend-talk *::before { box-sizing:border-box; }
 .v2-friend-talk[hidden], .v2-friend-talk [hidden] { display:none !important; }
 .v2-friend-talk p { margin:0; line-height:1.6; }

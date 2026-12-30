@@ -1,5 +1,5 @@
 /* A guest of the party room (frame 167) goes into the balloon the host started, with no tap.
- * join.js imports this only when v2Play and v2PlayInvite are on and the language is ko. */
+ * join.js imports this only when v2Play and v2PlayInvite are on. */
 import { openTable, deviceKey } from './table.js';
 
 const RETRY_MS = 5000;

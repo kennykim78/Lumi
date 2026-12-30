@@ -138,3 +138,11 @@ test('whole-leaf rows: the leaves of the pack come first and unchanged, and the 
   const base = pack('today-talk.json');
   for (const key of taken) for (const row of sentenceOnly) for (const sentence of row.s) assert.equal(sentenceStarts(base[key], sentence).length, 0, `${key}: ${sentence}`);
 });
+
+test('Japanese and Chinese full stops end a sentence with no space; Korean text reads as before', () => {
+  assert.deepEqual(sentenceStarts('一つ目。二つ目。三つ目！', '二つ目。'), [4]);
+  assert.deepEqual(sentenceStarts('真的吗？好的。', '好的。'), [4]);
+  assert.deepEqual(sentenceStarts('とても二つ目。', '二つ目。'), []);
+  assert.deepEqual(sentenceStarts('二つ目の話。', '二つ目'), []);
+  assert.deepEqual(sentenceStarts('그래요.괜찮아요.', '괜찮아요.'), []);
+});

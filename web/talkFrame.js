@@ -26,9 +26,6 @@ import { ensureV2Styles, backButton } from './screens/v2-skeleton-bits.js';
 import { TALK_STYLES, text, button, bubble, mine, questionControls } from './ui/talkQuestions.js';
 import { chatShareButton } from './screens/v2-share-button.js';
 
-/** Plays exist in Korean only; Vietnamese screens offer none. */
-export const talkOffered = (lang = getLanguage()) => lang === 'ko';
-
 const FRAME_KEYS = ['toneQuestion', ...TALK_TONES.flatMap(tone => [`tone.${tone}.label`, `tone.${tone}.last`]),
   'meaning', 'will', 'willDone', 'again'];
 export const framePackReady = pack => !!pack && FRAME_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
@@ -74,7 +71,7 @@ export function restoreTalkState(saved, play) {
 }
 
 export function mountTalk({ body, play, frame, when, self, face = 'work', pairId = null, onBack = null }) {
-  if (!talkOffered() || !framePackReady(frame)) return null;
+  if (!framePackReady(frame)) return null;
   ensureV2Styles();
   const progress = () => readAction(face, when, pairId, self).progress;
   let state = restoreTalkState(progress()?.talk?.[play.id], play);

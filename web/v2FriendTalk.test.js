@@ -144,23 +144,37 @@ const assertVietnamese = root => {
   assert.doesNotMatch(copy, /\p{Script=Hangul}|\{\w+\}|v2friendtalk\./u);
 };
 
-test('Vietnamese friend mounts through both entries and has no Korean at any stage or result', async () => {
-  for (const entry of [false, true]) for (const name of ['Minh', '']) {
-    await env({ locale: 'vi', entry });
+test('friend mounts through both entries in every other language and has no Korean at any stage or result', async () => {
+  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) for (const entry of [false, true]) for (const name of ['Minh', '']) {
+    await env({ locale: lang, entry });
     const root = await mount({ entry, friend: { ...partner, name } });
-    assert.equal(step(root), 'kind'); assertVietnamese(root);
-    assert.ok(requests.some(r => r.url.includes('/content/vi/_talk/friend-talk.json')));
+    assert.equal(step(root), 'kind', lang); assertVietnamese(root);
+    assert.ok(requests.some(r => r.url.includes(`/content/${lang}/_talk/friend-talk.json`)), lang);
     assert.ok(requests.every(r => !r.url.includes('/content/ko/')));
     for (const id of ['new', 'ok', 'no', 'throw', 'keep-1', 'keepOk']) {
       act(root, id).click(); assertVietnamese(root);
     }
     assert.equal(step(root), 'result');
-    const pack = disk('content/vi/_talk/friend-talk.json');
+    const pack = disk(`content/${lang}/_talk/friend-talk.json`);
     assert.ok(chat(root).textContent.includes(pack.disagree));
     for (const i of [0, 1, 2]) assert.equal(act(root, `msg-${i}`).textContent,
       name ? pack[friendKey(`msg.${i}`, when)].replace('{name}', name) : pack[friendKey(`msgPlain.${i}`, when)]);
     assert.deepEqual(saved().talk.dice, throwDice(pairId, when));
     assert.equal(one(root, 'v2-friend-talk__ring').textContent, String(friendScore(judgeCouple(person, partner, when)).value));
+  }
+});
+
+test('lover and coworker chats open from the couple steps in every other language', async () => {
+  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) for (const [face, file, first] of [['lover', 'lover-talk', 'heart'], ['work', 'coworker-talk', 'boss']]) {
+    await env({ locale: lang });
+    _setFlagsForTest({ v2LoverTalk: true, v2CoworkerTalk: true });
+    const root = await mount({ face, friend: { ...partner, name: 'Minh' } });
+    const opened = () => walk(root).some(n => n.getAttribute('data-talk-action') === first);
+    for (let i = 0; i < 100 && !opened(); i += 1) await new Promise(done => setTimeout(done, 10));
+    assert.ok(opened(), `${lang} ${face}`);
+    assert.ok(requests.some(r => r.url.includes(`/content/${lang}/_talk/${file}.json`)), `${lang} ${face}`);
+    assert.ok(requests.every(r => !r.url.includes('/content/ko/')), `${lang} ${face}`);
+    assertVietnamese(root);
   }
 });
 

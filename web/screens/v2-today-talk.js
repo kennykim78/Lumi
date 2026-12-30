@@ -58,6 +58,7 @@ const SLOT_ART = {
 // Geometry follows _workspace/play-plan/mock-today.html; colors come solely from the app tokens.
 const STYLES = `
 .v2-talk { display:flex; flex-direction:column; min-width:0; margin:calc(-1 * var(--space-xl, 0px)); background:var(--color-bg); color:var(--color-text); font-size:16px; overflow-wrap:anywhere; word-break:keep-all; }
+:lang(ja) .v2-talk, :lang(zh) .v2-talk { word-break:normal; }
 .v2-talk [hidden] { display:none !important; }
 .v2-talk *, .v2-talk *::before, .v2-talk *::after { box-sizing:border-box; }
 .v2-talk p { margin:0; line-height:1.6; }
@@ -115,6 +116,7 @@ const STYLES = `
 .v2-talk__strip button:first-child { border-left:0; }
 .v2-talk__strip .v2-talk__art svg { width:30px; height:30px; stroke:var(--color-primary); stroke-width:1.8; }
 .v2-talk__strip b { font-size:17px; }
+:lang(en) .v2-talk__strip b { font-size:15px; }
 .v2-talk__strip small { font-size:12px; }
 @media (max-width: 279px) {
   .v2-talk__topics, .v2-talk__strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -253,7 +255,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   showHead(false);
   const root = line('', 'v2-talk', 'section');
   const style = document.createElement('style'); root.appendChild(style);
-  const extrasOn = flag('v2TodayExtras') && getLanguage() === 'ko';
+  const extrasOn = flag('v2TodayExtras');
   style.textContent = STYLES;
   const bar = line('', 'v2-talk__bar', 'div');
   const back = button(t('v2steps.back'), () => { backTo('#/'); }, 'tap-hit');
@@ -1048,7 +1050,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       [pack, cardPack, added, wordings] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage()),
         // Without them (module or words missing) the talk opens as it is with the flag off.
         extrasOn ? import('./v2-today-extras.js').then(async parts => ({ parts, words: await parts.loadExtrasPack() })).catch(() => null) : null,
-        getLanguage() === 'ko' ? loadWordingsPack() : null]);
+        loadWordingsPack()]);
       if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');
       // The day picks one of the wordings of a sentence; without the list the talk reads its base sentences.
       const rows = rowsOf(wordings, WORDING_GROUPS.today);

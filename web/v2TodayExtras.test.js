@@ -132,6 +132,15 @@ test('a guess before the first card is answered after it, replays after a reload
   assert.equal(said(root).includes(words['guess.goodSay']) || said(root).includes(words['guess.badSay']), false);
 });
 
+for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) test(`${lang}: the additions show with no Korean text`, async ctx => {
+  await env(); await initI18n(lang); _resetV2Cache();
+  const root = await mount(); toPick(root);
+  ctx.mock.timers.enable({ apis: ['setTimeout'] }); finish(root, ctx); ctx.mock.timers.reset();
+  assert.ok(attr(talk(root), 'data-ask', 'why'), 'the questions under the result stand');
+  for (const k of ['why', 'how', 'must']) attr(talk(root), 'data-ask', k).click();
+  assert.doesNotMatch(said(root), /[가-힣]|\{[a-zA-Z]+\}/);
+});
+
 test('three questions under the result answer once each and stay after a reload and another reading', async ctx => {
   await env(); let root = await mount(); toPick(root);
   ctx.mock.timers.enable({ apis: ['setTimeout'] }); finish(root, ctx); ctx.mock.timers.reset();

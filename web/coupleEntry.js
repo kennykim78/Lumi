@@ -24,8 +24,8 @@ let start = null;
 export function coupleEntry(options) {
   ensureEntryStyles();
   start = null;
-  // New start (off by default · Korean only): stacked relation choices with the existing birth form below them.
-  return flag('v2CoupleStart') === true && getLanguage() === 'ko' ? coupleStart(options) : diceEntry(options);
+  // New start (off by default): stacked relation choices with the existing birth form below them.
+  return flag('v2CoupleStart') === true ? coupleStart(options) : diceEntry(options);
 }
 
 function textNode(tag, className, text) {

@@ -653,7 +653,7 @@ export function renderV2TodaySteps(person, when, query = '') {
     // 두 생일 후보를 지원하지 않는 fortune 엔진에는 임의의 한 후보를 넘기지 않는다.
     person.birth && !person.birthCandidates ? loadFortunePack(getLanguage()) : null,
     // Loaded only with the flag, so the first load of the app does not grow while it is off.
-    flag('v2P1Tools') === true && getLanguage() === 'ko' ? Promise.all([loadP1ToolsPack(), import('../p1Tools.js')]) : null,
+    flag('v2P1Tools') === true ? Promise.all([loadP1ToolsPack(), import('../p1Tools.js')]) : null,
   ]).then(([pack, tarotPack, ganjiPack, discoveryPack, fortunePack, p1]) => {
     const [p1Pack, p1Code] = p1 || [];
     if (!pack || (!tarotPack && (!paging || when === paging.today)) || !ganjiPack) {   // 팩을 못 실었다 — ⛔빈 화면으로 두지 않는다
@@ -1078,7 +1078,7 @@ export function renderV2TodaySteps(person, when, query = '') {
     const yut = yutDay ? yutReaction({ when, day: yutDay, band: toolReaction.band, interp: toolReaction.interp,
       flow: pack[FLOW_BY_BRANCH[toolReaction.branch]] }) : kept?.instrument === YUT ? kept : null;
     const dayTool = yut ? YUT : season;
-    const talkOn = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) && Boolean(fortunePack);
+    const talkOn = flag('v2TodayTalk') === true && Boolean(fortunePack);
     // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.
     const almanac = flag('v2Almanac') === true;
     const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor, almanac) : null;

@@ -50,9 +50,11 @@ test('the pack is complete, and no glass is longer than the time there is', () =
   for (const time of TIMES) assert.ok(Math.max(...sizesFor(time)) <= Number(time), time);
 });
 
-test('Vietnamese screens get no play', async () => {
-  await env('vi');
-  assert.equal(mount(), null);
+test('every screen language gets the play', async () => {
+  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {
+    await env(lang);
+    assert.notEqual(mount(), null, lang);
+  }
 });
 
 test('two questions, a size, the turn, then the glass stays with the meaning button', async t => {

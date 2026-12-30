@@ -13,7 +13,9 @@ export const TALK_WOOD = `--talk-wood-deep:var(--talk-obj-wood-deep);
 
 export const TALK_STYLES = `
 .talk { display:flex; flex-direction:column; gap:16px; min-width:0; color:var(--color-text); overflow-wrap:anywhere; word-break:keep-all; }
-.talk *, .talk *::before { box-sizing:border-box; }
+/* Japanese and Chinese have no spaces between words; keep-all pushes choices off the screen (as base.css). */
+:lang(ja) .talk, :lang(zh) .talk { word-break:normal; }
+.talk *,.talk *::before { box-sizing:border-box; }
 .talk [hidden] { display:none !important; }
 .talk p, .talk h2, .talk h3 { margin:0; line-height:1.6; }
 .talk button { min-height:48px; min-width:44px; font:inherit; white-space:normal; cursor:pointer; }

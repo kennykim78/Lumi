@@ -18,7 +18,7 @@ export const PAIR_STYLES = `
 [data-talk-play="collab"] .talk__slider, [data-talk-play="coworker"] .talk__slider { height:44px; min-height:44px; margin:0; }
 [data-talk-play="collab"] .talk__ends, [data-talk-play="coworker"] .talk__ends { line-height:18px; }
 /* Same mock: labels as wide as their words and 6px under the slider, the chosen step centred and bold. */
-[data-talk-play="collab"] .talk__ends span, [data-talk-play="coworker"] .talk__ends span { flex:none; }
+[data-talk-play="collab"] .talk__ends span, [data-talk-play="coworker"] .talk__ends span { flex:0 1 auto; }
 [data-talk-play="coworker"] .talk__slider + .talk__ends { margin-top:-10px; }
 [data-talk-play="coworker"] .talk__ends + output { min-height:24px; text-align:center; font-weight:600; }
 /* The answer heading takes focus for readers only; the page draws no ring on it. Controls keep theirs. */

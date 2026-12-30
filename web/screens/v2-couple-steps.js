@@ -625,9 +625,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   /* Friend, lover or work chat, same day: the pair whose chat was open last, so a reload starts from that chat instead of an empty form.
      Kept on this device under the friend face of the action store: the pair key it already has (and `lover` or `work`), gone the next day. */
   const talkOn = {
-    friend: !room && flag('v2FriendTalk') === true && ['ko', 'vi'].includes(getLanguage()),
-    lover: !room && flag('v2LoverTalk') === true && getLanguage() === 'ko',
-    work: !room && flag('v2CoworkerTalk') === true && getLanguage() === 'ko',
+    friend: !room && flag('v2FriendTalk') === true,
+    lover: !room && flag('v2LoverTalk') === true,
+    work: !room && flag('v2CoworkerTalk') === true,
   };
   let resumed = null;                                   // face of the chat to reopen
   const lastTalk = () => readAction('friend', when, null, stampOf(person, person.cal)).progress ?? null;
@@ -787,7 +787,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
             heading?.scrollIntoView?.({ block: 'nearest' });
           }
         };
-        if (face === 'friend' && !room && flag('v2FriendTalk') === true && ['ko', 'vi'].includes(getLanguage())) {
+        if (face === 'friend' && !room && flag('v2FriendTalk') === true) {
           const loading = line('t-body', t('v2friendtalk.loading'));
           steps.appendChild(loading);
           loadFriendTalkPack(getLanguage()).then(friendPack => {
@@ -802,10 +802,10 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
                 return [tomorrowNoteFor({ pack: discoveryPack, date: when })].filter(Boolean);
               } });
           });
-        } else if (face === 'lover' && !room && flag('v2LoverTalk') === true && getLanguage() === 'ko') {
+        } else if (face === 'lover' && !room && flag('v2LoverTalk') === true) {
           const loading = line('t-body', t('common.loading'));
           steps.appendChild(loading);
-          Promise.all([loadLoverTalkPack(), loadFrameTalkPack(), loadFriendTalkPack('ko')]).then(([loverPack, frame, shared]) => {
+          Promise.all([loadLoverTalkPack(), loadFrameTalkPack(), loadFriendTalkPack(getLanguage())]).then(([loverPack, frame, shared]) => {
             if (revision !== friendRevision || !Array.from(steps.children).includes(loading)) return;
             steps.removeChild(loading);
             const mounted = loverPack && frame
@@ -816,7 +816,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
             const chip = head.querySelector?.('.v2-step__face-chip');
             if (chip) { chip.textContent = loverPack.tag; head.className += ' v2-steps__head--talk'; }
           });
-        } else if (face === 'work' && !room && flag('v2CoworkerTalk') === true && getLanguage() === 'ko') {
+        } else if (face === 'work' && !room && flag('v2CoworkerTalk') === true) {
           const loading = line('t-body', t('common.loading'));
           steps.appendChild(loading);
           /* Loaded on demand: with the flag off nothing more is requested. */

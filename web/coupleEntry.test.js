@@ -119,6 +119,17 @@ test('06 flag off matches the pre-change DOM and storage through form, relation,
   assert.deepEqual(await walkFlow(renderV2CoupleSteps), await walkFlow(previous.renderV2CoupleSteps));
 });
 
+test('the new couple start mounts in every other language with no Korean text', async () => {
+  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {
+    await env(true, lang);
+    _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2CoupleStart: true });
+    const root = renderV2CoupleSteps(person, date);
+    assert.equal(byClass(root, 'entry-couple__dice').length, 0, `${lang}: the old dice entry must not show`);
+    const words = walk(root).filter(node => node.tag !== 'style' && node.tagName !== 'STYLE').map(node => node._text || '').join('\n');
+    assert.doesNotMatch(words, /[가-힣]/u, lang);
+  }
+});
+
 test('06 ko/vi entry renders together; roll and both slots precede required valid birth; back preserves choices', async () => {
   for (const locale of ['ko', 'vi']) {
     const storage = await env(true, locale);

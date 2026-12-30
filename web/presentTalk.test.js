@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { generateDaily } from '../engine/fortune.js';
 import { toBand } from '../engine/score.js';
 import { inspect, loadBaseline, excused, LIMIT } from '../tools/copy-plain.mjs';
-import { orderBlocks, restoreTalkState, framePackReady, talkOffered } from './talkFrame.js';
+import { orderBlocks, restoreTalkState, framePackReady } from './talkFrame.js';
 import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentSet, presentModel, autoSlip, daySticks, presentKey } from './presentTalk.js';
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
@@ -13,11 +13,6 @@ const raw = disk('content/ko/_talk/present-talk.json');
 // A renamed key has to throw here instead of reading as undefined (silent-read S6).
 const pack = strictKeys(raw, Object.keys(raw), 'presentTalk: present-talk.ko'), frame = disk('content/ko/_talk/frame-talk.json');
 const daily = (overall, scores) => ({ scores: { overall }, timeline: scores.map((score, i) => ({ slot: ['morning', 'afternoon', 'evening', 'night'][i], score })) });
-
-test('plays are offered in Korean only', () => {
-  assert.equal(talkOffered('ko'), true);
-  for (const lang of ['vi', 'en', '']) assert.equal(talkOffered(lang), false);
-});
 
 test('the pack has every sentence the rules can ask for', () => {
   assert.equal(presentPackReady(pack), true); assert.equal(framePackReady(frame), true);

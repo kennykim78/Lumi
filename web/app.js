@@ -857,7 +857,7 @@ function homeTodayLine(fortunePack) {
     const hour = typeof rawHour === 'number' ? rawHour : undefined;
     const person = v2PersonOf({ birth, hour, cal: getSelfBirthCal() });
     // The today conversation answers from the saju verdict, so this line does too: one verdict per day.
-    const talk = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage());
+    const talk = flag('v2TodayTalk') === true;
     return flag('v2Category4') === true && !talk
       ? todayLineFromScore(person, todayStr(), fortunePack)
       : todayLineBand(person, todayStr());
@@ -3269,7 +3269,7 @@ function renderToday() {
           params.delete('talk'); // left over after a reload on a chat
           history.replaceState(null, '', `#/today?${params.toString()}`);
           const talk = mode === 'school' ? SCHOOL_TALKS[tags[0]] || 'v2ExamTalk' : DRAWER_TALKS[tags[0]];
-          if (drawers && talk && flag(talk) === true && getLanguage() === 'ko') return openWorkTalk(talk, tags);
+          if (drawers && talk && flag(talk) === true) return openWorkTalk(talk, tags);
           return doReveal(tags);
         },
       });
@@ -3285,9 +3285,7 @@ function renderToday() {
           });
           const school = workDetailContext({ person, date, scenarioPack, mode: 'school' });
           drawers.push({ key: 'school', doText: school.workDo, avoidText: school.workAvoid });
-          if (getLanguage() === 'ko') {
-            for (const [key, name] of Object.entries(SCHOOL_TALKS)) if (flag(name) === true) drawers.push({ key });
-          }
+          for (const [key, name] of Object.entries(SCHOOL_TALKS)) if (flag(name) === true) drawers.push({ key });
           formHost.replaceChildren();
           mountWork(drawers);
           if (retried) focusScreen();
@@ -3358,7 +3356,7 @@ function renderToday() {
   const savedTags = autoReveal && isWork ? resumeLoad('work-focus')?.tags : null;
   const onTalk = isWork && new URLSearchParams(String(location.hash).split('?')[1] || '').has('talk');
   const talk = !autoReveal && onTalk ? resumeLoad('work-talk') : null;
-  if (hasSelf && WORK_TALKS[talk?.name] && flag(talk.name) === true && getLanguage() === 'ko') openWorkTalk(talk.name, talk.tags);
+  if (hasSelf && WORK_TALKS[talk?.name] && flag(talk.name) === true) openWorkTalk(talk.name, talk.tags);
   else if (hasSelf && savedTags?.length) doReveal(savedTags);
   else if (autoReveal && hasSelf) doReveal();
 
@@ -6618,7 +6616,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
   let boardOpen = false;
   let boardLoading = false;
   let packFailed = false; // only the retry or the open button asks for the card pack again
-  const playOn = flag('v2Play') === true && getLanguage() === 'ko';
+  const playOn = flag('v2Play') === true;
   let play = null; // group play, loaded only when it is on
 
   // 컴프 대기실 셸(room-waiting 모듈). data-act 는 이벤트 위임 → 소환 재렌더 후에도 핸들러 유지.
@@ -6985,7 +6983,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       loadPlay();
       play?.then(p => p?.entry(playBoardBtn));
     }
-    if (!playOn && flag('v2GroupTalk') === true && ['ko', 'vi'].includes(getLanguage()) && latestRoom.members.filter(m => m && m.birth).length >= 3) {
+    if (!playOn && flag('v2GroupTalk') === true && latestRoom.members.filter(m => m && m.birth).length >= 3) {
       const groupEntry = el('button', 'btn btn--ghost btn--block tap', t('v2grouptalk.entry'));
       groupEntry.type = 'button';
       let groupRoot = null, groupHost = null, groupClosed = false, groupBack = null;
@@ -8078,7 +8076,7 @@ function renderSettings() {
     spicyOptedOut: isSpicyOptedOut(),
     ...(flag('v2Sound') === true ? { soundOn: isSoundOn() } : {}),
     ...(flag('v2Music') === true ? { musicOn: isMusicOn() } : {}),
-    ...(flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) ? { talkTone: readTalkTone() } : {}),
+    ...(flag('v2TodayTalk') === true ? { talkTone: readTalkTone() } : {}),
     ...(flag('v2Move') === true ? { move: true } : {}),
     version: ENGINE_VERSION,
   });
@@ -8926,9 +8924,9 @@ function ageOneContext(minAge) {
   };
 }
 
-/** Today's talk can run without a birth date (four-category home, Korean). */
+/** Today's talk can run without a birth date (four-category home). */
 function birthlessTalk() {
-  return flag('ageOneTap') === true && flag('v2TodayTalk') === true && getLanguage() === 'ko';
+  return flag('ageOneTap') === true && flag('v2TodayTalk') === true;
 }
 
 /** `#/birth` — the same input form, opened later from today's result or home, with "enter it later". */

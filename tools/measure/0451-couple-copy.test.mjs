@@ -7,6 +7,7 @@ import {w10Reductions} from './0451-w10-copy.mjs';
 import {w12Reductions} from './0451-w12-copy.mjs';
 import test from 'node:test';
 import { beforeLanes1224c } from './0563-lanes-1224b.mjs';
+import { beforeKoGate, koGateLayer } from './0599-ko-gate.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -102,7 +103,7 @@ test('W2 보호: 엔진·시드·덱·기준 컴프·오늘 화면/공유 원본
   const changed=sourceChanges[p];
   if(changed)assert.equal(changed.before,expected,p+' W2→W3 이전 소스');
   // v2Art 가 손댄 원본은 승인된 지문을 확인한 뒤 그 전 원본으로 되돌려 잰다(0487).
-  const source=v2ArtRows.some(r=>r.file===p)?beforeV2ArtSource(p,read(p)):RECORDED_DOCS.has(p)?beforeLanes1224c(p,read(p))/* exact registered blocks only */:readFileSync(new URL('../../'+p,import.meta.url));
+  const source=v2ArtRows.some(r=>r.file===p)?beforeV2ArtSource(p,read(p)):RECORDED_DOCS.has(p)?beforeLanes1224c(p,read(p))/* exact registered blocks only */:koGateLayer.rows[p]?beforeKoGate(p,read(p))/* 0599, exact registered blocks only */:readFileSync(new URL('../../'+p,import.meta.url));
   assert.equal(createHash('sha256').update(source).digest('hex'),changed?.after??expected,p);
  }
  const now=beforeW4Versions(json('content/ko/_versions.json'));

@@ -55,9 +55,15 @@ test('the pack is complete and a missing line is noticed', () => {
   assert.ok(TIES.includes(AUTO_TIE));
 });
 
-test('Vietnamese screens get no play', async () => {
-  await env('vi');
-  assert.equal(mount(), null);
+test('the play mounts in every other language with no Korean text', async () => {
+  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {
+    await env(lang);
+    const file = name => disk(`content/${lang}/_talk/${name}.json`);
+    const root = mountCoworkerTalk({ body: new Node('div'), person, when, pairId: null, pack: file('coworker-talk'), frame: file('frame-talk') });
+    assert.ok(root, lang);
+    press(root, 'boss', 'ok');
+    assert.doesNotMatch(words(root), /[가-힣]/u, lang);
+  }
 });
 
 test('two questions, a knot on each thread, then the tie stays and there is no result', async () => {

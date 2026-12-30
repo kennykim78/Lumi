@@ -594,7 +594,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   const onPageShow = (e) => { if (e.persisted && !(boardOpen && latestRoom.openedAt) && moduleEl.isConnected) startGuestPoll(); };
   // The balloon on a phone each: it has its own poll, which goes on while a board is up.
   let balloon = null, gone = false;
-  if (meId && flag('v2Play') === true && flag('v2PlayInvite') === true && getLanguage() === 'ko') {
+  if (meId && flag('v2Play') === true && flag('v2PlayInvite') === true) {
     import('./play/guest.js').then(({ watchBalloon }) => {
       if (gone) return;
       balloon = watchBalloon({ slot: wrap, memberId: meId, room: () => latestRoom, reload: () => getRoom(roomId) });

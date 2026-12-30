@@ -51,11 +51,12 @@ const mount = () => mountExamTalk({ body: new Node('div'), person, when, daily, 
 const press = (root, ...ids) => { for (const id of ids) { const node = act(root, id); assert.ok(node, id); node.click(); } };
 const slide = (root, value) => { const node = slider(root); assert.ok(node, 'slider'); node.value = String(value); press(root, 'ok'); };
 
-test('Vietnamese screens and incomplete packs get no play and save nothing', async () => {
-  await env('vi'); const body = new Node('div');
-  assert.equal(mountExamTalk({ body, person, when, daily, pack, frame }), null);
-  assert.equal(body.children.length, 0); assert.equal(saved(), undefined);
-  await env(); assert.equal(mountExamTalk({ body, person, when, daily, pack: {}, frame }), null);
+test('every screen language gets the play, incomplete packs get none and save nothing', async () => {
+  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {
+    await env(lang);
+    assert.notEqual(mountExamTalk({ body: new Node('div'), person, when, daily, pack, frame }), null, lang);
+  }
+  await env(); const body = new Node('div'); assert.equal(mountExamTalk({ body, person, when, daily, pack: {}, frame }), null);
   assert.equal(mountExamTalk({ body, person, when, daily, pack, frame: null }), null);
 });
 

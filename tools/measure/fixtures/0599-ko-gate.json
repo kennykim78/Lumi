@@ -1,0 +1,362 @@
+{
+  "rows": {
+    "web/app.js": {
+      "reverse": [
+        [
+          "    const talk = flag('v2TodayTalk') === true;\n",
+          "    const talk = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage());\n",
+          1
+        ],
+        [
+          "          if (drawers && talk && flag(talk) === true) return openWorkTalk(talk, tags);\n",
+          "          if (drawers && talk && flag(talk) === true && getLanguage() === 'ko') return openWorkTalk(talk, tags);\n",
+          1
+        ],
+        [
+          "          for (const [key, name] of Object.entries(SCHOOL_TALKS)) if (flag(name) === true) drawers.push({ key });\n",
+          "          if (getLanguage() === 'ko') {\n            for (const [key, name] of Object.entries(SCHOOL_TALKS)) if (flag(name) === true) drawers.push({ key });\n          }\n",
+          1
+        ],
+        [
+          "  if (hasSelf && WORK_TALKS[talk?.name] && flag(talk.name) === true) openWorkTalk(talk.name, talk.tags);\n",
+          "  if (hasSelf && WORK_TALKS[talk?.name] && flag(talk.name) === true && getLanguage() === 'ko') openWorkTalk(talk.name, talk.tags);\n",
+          1
+        ],
+        [
+          "  const playOn = flag('v2Play') === true;\n",
+          "  const playOn = flag('v2Play') === true && getLanguage() === 'ko';\n",
+          1
+        ],
+        [
+          "    if (!playOn && flag('v2GroupTalk') === true && latestRoom.members.filter(m => m && m.birth).length >= 3) {\n",
+          "    if (!playOn && flag('v2GroupTalk') === true && ['ko', 'vi'].includes(getLanguage()) && latestRoom.members.filter(m => m && m.birth).length >= 3) {\n",
+          1
+        ],
+        [
+          "    ...(flag('v2TodayTalk') === true ? { talkTone: readTalkTone() } : {}),\n",
+          "    ...(flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) ? { talkTone: readTalkTone() } : {}),\n",
+          1
+        ],
+        [
+          "/** Today's talk can run without a birth date (four-category home). */\n",
+          "/** Today's talk can run without a birth date (four-category home, Korean). */\n",
+          1
+        ],
+        [
+          "  return flag('ageOneTap') === true && flag('v2TodayTalk') === true;\n",
+          "  return flag('ageOneTap') === true && flag('v2TodayTalk') === true && getLanguage() === 'ko';\n",
+          1
+        ]
+      ]
+    },
+    "web/coupleEntry.js": {
+      "reverse": [
+        [
+          "  // New start (off by default): stacked relation choices with the existing birth form below them.\n  return flag('v2CoupleStart') === true ? coupleStart(options) : diceEntry(options);\n",
+          "  // New start (off by default · Korean only): stacked relation choices with the existing birth form below them.\n  return flag('v2CoupleStart') === true && getLanguage() === 'ko' ? coupleStart(options) : diceEntry(options);\n",
+          1
+        ]
+      ]
+    },
+    "web/coupleEntry.test.js": {
+      "reverse": [
+        [
+          "\ntest('the new couple start mounts in every other language with no Korean text', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {\n    await env(true, lang);\n    _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2CoupleStart: true });\n    const root = renderV2CoupleSteps(person, date);\n    assert.equal(byClass(root, 'entry-couple__dice').length, 0, `${lang}: the old dice entry must not show`);\n    const words = walk(root).filter(node => node.tag !== 'style' && node.tagName !== 'STYLE').map(node => node._text || '').join('\\n');\n    assert.doesNotMatch(words, /[가-힣]/u, lang);\n  }\n});\n\ntest('06 ko/vi entry renders together; roll and both slots precede required valid birth; back preserves choices', async () => {\n",
+          "\ntest('06 ko/vi entry renders together; roll and both slots precede required valid birth; back preserves choices', async () => {\n",
+          1
+        ]
+      ]
+    },
+    "web/dayWordings.js": {
+      "reverse": [
+        [
+          "    // Japanese and Chinese full stops end a sentence with no space after them.\n    if ((from === 0 || /[.?!」”]\\s+$|[。！？]$/.test(before))\n      && (after === '' || /^\\s/.test(after) || /[。！？]$/.test(sentence))) found.push(from);\n",
+          "    if ((from === 0 || /[.?!」”]\\s+$/.test(before)) && (after === '' || /^\\s/.test(after))) found.push(from);\n",
+          1
+        ]
+      ]
+    },
+    "web/dayWordings.test.js": {
+      "reverse": [
+        [
+          "  for (const key of taken) for (const row of sentenceOnly) for (const sentence of row.s) assert.equal(sentenceStarts(base[key], sentence).length, 0, `${key}: ${sentence}`);\n});\n\ntest('Japanese and Chinese full stops end a sentence with no space; Korean text reads as before', () => {\n  assert.deepEqual(sentenceStarts('一つ目。二つ目。三つ目！', '二つ目。'), [4]);\n  assert.deepEqual(sentenceStarts('真的吗？好的。', '好的。'), [4]);\n  assert.deepEqual(sentenceStarts('とても二つ目。', '二つ目。'), []);\n  assert.deepEqual(sentenceStarts('二つ目の話。', '二つ目'), []);\n  assert.deepEqual(sentenceStarts('그래요.괜찮아요.', '괜찮아요.'), []);\n});\n",
+          "  for (const key of taken) for (const row of sentenceOnly) for (const sentence of row.s) assert.equal(sentenceStarts(base[key], sentence).length, 0, `${key}: ${sentence}`);\n});\n",
+          1
+        ]
+      ]
+    },
+    "web/emptyCells.test.js": {
+      "reverse": [
+        [
+          "// The empty cell is put into the ko words.\n",
+          "// The lover play itself opens in Korean only (talkOffered), so the empty cell is put into the ko words.\n",
+          1
+        ]
+      ]
+    },
+    "web/join.js": {
+      "reverse": [
+        [
+          "  if (meId && flag('v2Play') === true && flag('v2PlayInvite') === true) {\n",
+          "  if (meId && flag('v2Play') === true && flag('v2PlayInvite') === true && getLanguage() === 'ko') {\n",
+          1
+        ]
+      ]
+    },
+    "web/p1Tools.test.js": {
+      "reverse": [
+        [
+          "\nfor (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) test(`${lang}: each tool shows on its day with no Korean text`, async () => {\n  await env();\n  await initI18n(lang);\n  const words = JSON.parse(readFileSync(new URL(`../content/${lang}/_talk/p1-tools.json`, import.meta.url), 'utf8'));\n  for (const [id, when] of Object.entries(days)) {\n    const text = talk(await open(person, when)).textContent;\n    assert.ok(text.includes(words[id].say), `${id} ${when}`);\n    assert.doesNotMatch(text, /[가-힣]/u, `${id} ${when}`);\n  }\n});\n\nfor (const way of ['skipped', 'answered']) {\n",
+          "\nfor (const way of ['skipped', 'answered']) {\n",
+          1
+        ]
+      ]
+    },
+    "web/play/guest.js": {
+      "reverse": [
+        [
+          " * join.js imports this only when v2Play and v2PlayInvite are on. */\n",
+          " * join.js imports this only when v2Play and v2PlayInvite are on and the language is ko. */\n",
+          1
+        ]
+      ]
+    },
+    "web/play/open.js": {
+      "reverse": [
+        [
+          "/* Wire-in of the group play (job W). app.js imports this only when v2Play is on.\n",
+          "/* Wire-in of the group play (job W). app.js imports this only when v2Play is on and the language is ko.\n",
+          1
+        ]
+      ]
+    },
+    "web/play/rules/ideal-battle.js": {
+      "reverse": [
+        [
+          "export const RANK_SKIP = Object.freeze({ 'rank-first': [6], 'rank-middle': [1, 3, 9] });\n\n/** A title that speaks of a vote, in the words of each pack. */\nconst VOTE_WORD = /표|票|\\bvot(es?|ed|ing)\\b|голос|phiếu/i;\n\n/**\n * Frames 83-85: the ranking with a title line and one tease chip per person, dealt once per game.\n",
+          "export const RANK_SKIP = Object.freeze({ 'rank-first': [6], 'rank-middle': [1, 3, 9] });\n\n/**\n * Frames 83-85: the ranking with a title line and one tease chip per person, dealt once per game.\n",
+          1
+        ],
+        [
+          "    left[bucket] ??= (bank?.[bucket]?.items ?? []).filter(item => !RANK_SKIP[bucket]?.includes(item.n) && (counts || !VOTE_WORD.test(item.text)));\n",
+          "    left[bucket] ??= (bank?.[bucket]?.items ?? []).filter(item => !RANK_SKIP[bucket]?.includes(item.n) && (counts || !item.text.includes('표')));\n",
+          1
+        ]
+      ]
+    },
+    "web/play/rules/ideal-battle.test.js": {
+      "reverse": [
+        [
+          "    }\n  }\n});\n\n// 번호표 is a queue ticket, not a vote.\nconst VOTE = { ko: /(?<!번호)표/, en: /\\bvot(es?|ed|ing)\\b/i, ja: /票/, ru: /голос/i, 'zh-Hans': /票/, vi: /phiếu/i };\n\n/** The title lines dealRanking may choose from, per bucket, over many games of one size. */\nfunction offered(lang, players) {\n  const from = name => JSON.parse(readFileSync(new URL(`../../../content/${lang}/_play/${name}.json`, import.meta.url), 'utf8')).buckets;\n  const all = { ...from('ideal-type'), ...from('ideal-type.close') };\n  const seen = {};\n  for (let seed = 1; seed <= 30; seed += 1) {\n    const random = rng(seed * 10 + players);\n    const state = openAll(finish(cards(players, random), random));\n    dealRanking(state, all, random, (bucket, items) => {\n      seen[bucket] ??= new Map();\n      for (const item of items) seen[bucket].set(item.n, item.text);\n      return items[0];\n    });\n  }\n  return { all, seen };\n}\n\ntest('hidden votes: no title offered speaks of a vote, in any language', () => {\n  for (const [lang, word] of Object.entries(VOTE)) {\n    for (const players of [3, 4]) {\n      for (const [bucket, lines] of Object.entries(offered(lang, players).seen)) {\n        for (const [n, text] of lines) assert.ok(!word.test(text), `${lang} ${bucket} ${n}: ${text}`);\n      }\n    }\n  }\n});\n\ntest('hidden votes: the Korean lines offered are the ones offered before', () => {\n  const { all, seen } = offered('ko', 4);\n  for (const [bucket, lines] of Object.entries(seen)) {\n    const before = all[bucket].items.filter(item => !RANK_SKIP[bucket]?.includes(item.n) && !item.text.includes('표'));\n    assert.deepEqual([...lines.keys()].sort((a, b) => a - b), before.map(item => item.n), bucket);\n  }\n});\n",
+          "    }\n  }\n});\n",
+          1
+        ]
+      ]
+    },
+    "web/presentTalk.test.js": {
+      "reverse": [
+        [
+          "import { orderBlocks, restoreTalkState, framePackReady } from './talkFrame.js';\n",
+          "import { orderBlocks, restoreTalkState, framePackReady, talkOffered } from './talkFrame.js';\n",
+          1
+        ],
+        [
+          "\ntest('the pack has every sentence the rules can ask for', () => {\n",
+          "\ntest('plays are offered in Korean only', () => {\n  assert.equal(talkOffered('ko'), true);\n  for (const lang of ['vi', 'en', '']) assert.equal(talkOffered(lang), false);\n});\n\ntest('the pack has every sentence the rules can ask for', () => {\n",
+          1
+        ]
+      ]
+    },
+    "web/screens/v2-couple-steps.js": {
+      "reverse": [
+        [
+          "    friend: !room && flag('v2FriendTalk') === true,\n    lover: !room && flag('v2LoverTalk') === true,\n    work: !room && flag('v2CoworkerTalk') === true,\n",
+          "    friend: !room && flag('v2FriendTalk') === true && ['ko', 'vi'].includes(getLanguage()),\n    lover: !room && flag('v2LoverTalk') === true && getLanguage() === 'ko',\n    work: !room && flag('v2CoworkerTalk') === true && getLanguage() === 'ko',\n",
+          1
+        ],
+        [
+          "        if (face === 'friend' && !room && flag('v2FriendTalk') === true) {\n",
+          "        if (face === 'friend' && !room && flag('v2FriendTalk') === true && ['ko', 'vi'].includes(getLanguage())) {\n",
+          1
+        ],
+        [
+          "        } else if (face === 'lover' && !room && flag('v2LoverTalk') === true) {\n",
+          "        } else if (face === 'lover' && !room && flag('v2LoverTalk') === true && getLanguage() === 'ko') {\n",
+          1
+        ],
+        [
+          "          Promise.all([loadLoverTalkPack(), loadFrameTalkPack(), loadFriendTalkPack(getLanguage())]).then(([loverPack, frame, shared]) => {\n",
+          "          Promise.all([loadLoverTalkPack(), loadFrameTalkPack(), loadFriendTalkPack('ko')]).then(([loverPack, frame, shared]) => {\n",
+          1
+        ],
+        [
+          "        } else if (face === 'work' && !room && flag('v2CoworkerTalk') === true) {\n",
+          "        } else if (face === 'work' && !room && flag('v2CoworkerTalk') === true && getLanguage() === 'ko') {\n",
+          1
+        ]
+      ]
+    },
+    "web/screens/v2-friend-talk.js": {
+      "reverse": [
+        [
+          ".v2-friend-talk { --ft-pick:color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); display:flex; flex-direction:column; min-width:0; margin:calc(-1 * var(--space-xl, 0px)); background:var(--color-bg); color:var(--color-text); font-size:16px; overflow-wrap:anywhere; word-break:keep-all; }\n:lang(ja) .v2-friend-talk, :lang(zh) .v2-friend-talk { word-break:normal; }\n.v2-friend-talk *, .v2-friend-talk *::before { box-sizing:border-box; }\n",
+          ".v2-friend-talk { --ft-pick:color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); display:flex; flex-direction:column; min-width:0; margin:calc(-1 * var(--space-xl, 0px)); background:var(--color-bg); color:var(--color-text); font-size:16px; overflow-wrap:anywhere; word-break:keep-all; }\n.v2-friend-talk *, .v2-friend-talk *::before { box-sizing:border-box; }\n",
+          1
+        ]
+      ]
+    },
+    "web/screens/v2-today-extras.js": {
+      "reverse": [
+        [
+          "/** A pack that does not arrive leaves the talk as it is without the additions. */\n",
+          "/** Korean only. A pack that does not arrive leaves the talk as it is without the additions. */\n",
+          1
+        ]
+      ]
+    },
+    "web/screens/v2-today-steps.js": {
+      "reverse": [
+        [
+          "    flag('v2P1Tools') === true ? Promise.all([loadP1ToolsPack(), import('../p1Tools.js')]) : null,\n",
+          "    flag('v2P1Tools') === true && getLanguage() === 'ko' ? Promise.all([loadP1ToolsPack(), import('../p1Tools.js')]) : null,\n",
+          1
+        ],
+        [
+          "    const talkOn = flag('v2TodayTalk') === true && Boolean(fortunePack);\n",
+          "    const talkOn = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) && Boolean(fortunePack);\n",
+          1
+        ]
+      ]
+    },
+    "web/screens/v2-today-talk.js": {
+      "reverse": [
+        [
+          ".v2-talk { display:flex; flex-direction:column; min-width:0; margin:calc(-1 * var(--space-xl, 0px)); background:var(--color-bg); color:var(--color-text); font-size:16px; overflow-wrap:anywhere; word-break:keep-all; }\n:lang(ja) .v2-talk, :lang(zh) .v2-talk { word-break:normal; }\n.v2-talk [hidden] { display:none !important; }\n",
+          ".v2-talk { display:flex; flex-direction:column; min-width:0; margin:calc(-1 * var(--space-xl, 0px)); background:var(--color-bg); color:var(--color-text); font-size:16px; overflow-wrap:anywhere; word-break:keep-all; }\n.v2-talk [hidden] { display:none !important; }\n",
+          1
+        ],
+        [
+          ".v2-talk__strip b { font-size:17px; }\n:lang(en) .v2-talk__strip b { font-size:15px; }\n.v2-talk__strip small { font-size:12px; }\n",
+          ".v2-talk__strip b { font-size:17px; }\n.v2-talk__strip small { font-size:12px; }\n",
+          1
+        ],
+        [
+          "  const extrasOn = flag('v2TodayExtras');\n",
+          "  const extrasOn = flag('v2TodayExtras') && getLanguage() === 'ko';\n",
+          1
+        ],
+        [
+          "        loadWordingsPack()]);\n",
+          "        getLanguage() === 'ko' ? loadWordingsPack() : null]);\n",
+          1
+        ]
+      ]
+    },
+    "web/talkFrame.js": {
+      "reverse": [
+        [
+          "\nconst FRAME_KEYS = ['toneQuestion', ...TALK_TONES.flatMap(tone => [`tone.${tone}.label`, `tone.${tone}.last`]),\n",
+          "\n/** Plays exist in Korean only; Vietnamese screens offer none. */\nexport const talkOffered = (lang = getLanguage()) => lang === 'ko';\n\nconst FRAME_KEYS = ['toneQuestion', ...TALK_TONES.flatMap(tone => [`tone.${tone}.label`, `tone.${tone}.last`]),\n",
+          1
+        ],
+        [
+          "  if (!framePackReady(frame)) return null;\n",
+          "  if (!talkOffered() || !framePackReady(frame)) return null;\n",
+          1
+        ]
+      ]
+    },
+    "web/ui/companyResultParts.js": {
+      "reverse": [
+        [
+          "[data-talk-play=\"collab\"] .talk__ends span, [data-talk-play=\"coworker\"] .talk__ends span { flex:0 1 auto; }\n",
+          "[data-talk-play=\"collab\"] .talk__ends span, [data-talk-play=\"coworker\"] .talk__ends span { flex:none; }\n",
+          1
+        ]
+      ]
+    },
+    "web/ui/talkQuestions.js": {
+      "reverse": [
+        [
+          "/* Japanese and Chinese have no spaces between words; keep-all pushes choices off the screen (as base.css). */\n:lang(ja) .talk, :lang(zh) .talk { word-break:normal; }\n.talk *,.talk *::before { box-sizing:border-box; }\n",
+          ".talk *, .talk *::before { box-sizing:border-box; }\n",
+          1
+        ]
+      ]
+    },
+    "web/v2CoworkerTalk.test.js": {
+      "reverse": [
+        [
+          "test('the play mounts in every other language with no Korean text', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {\n    await env(lang);\n    const file = name => disk(`content/${lang}/_talk/${name}.json`);\n    const root = mountCoworkerTalk({ body: new Node('div'), person, when, pairId: null, pack: file('coworker-talk'), frame: file('frame-talk') });\n    assert.ok(root, lang);\n    press(root, 'boss', 'ok');\n    assert.doesNotMatch(words(root), /[가-힣]/u, lang);\n  }\n",
+          "test('Vietnamese screens get no play', async () => {\n  await env('vi');\n  assert.equal(mount(), null);\n",
+          1
+        ]
+      ]
+    },
+    "web/v2FriendTalk.test.js": {
+      "reverse": [
+        [
+          "test('friend mounts through both entries in every other language and has no Korean at any stage or result', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) for (const entry of [false, true]) for (const name of ['Minh', '']) {\n    await env({ locale: lang, entry });\n",
+          "test('Vietnamese friend mounts through both entries and has no Korean at any stage or result', async () => {\n  for (const entry of [false, true]) for (const name of ['Minh', '']) {\n    await env({ locale: 'vi', entry });\n",
+          1
+        ],
+        [
+          "    assert.equal(step(root), 'kind', lang); assertVietnamese(root);\n    assert.ok(requests.some(r => r.url.includes(`/content/${lang}/_talk/friend-talk.json`)), lang);\n",
+          "    assert.equal(step(root), 'kind'); assertVietnamese(root);\n    assert.ok(requests.some(r => r.url.includes('/content/vi/_talk/friend-talk.json')));\n",
+          1
+        ],
+        [
+          "    const pack = disk(`content/${lang}/_talk/friend-talk.json`);\n",
+          "    const pack = disk('content/vi/_talk/friend-talk.json');\n",
+          1
+        ],
+        [
+          "\ntest('lover and coworker chats open from the couple steps in every other language', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) for (const [face, file, first] of [['lover', 'lover-talk', 'heart'], ['work', 'coworker-talk', 'boss']]) {\n    await env({ locale: lang });\n    _setFlagsForTest({ v2LoverTalk: true, v2CoworkerTalk: true });\n    const root = await mount({ face, friend: { ...partner, name: 'Minh' } });\n    const opened = () => walk(root).some(n => n.getAttribute('data-talk-action') === first);\n    for (let i = 0; i < 100 && !opened(); i += 1) await new Promise(done => setTimeout(done, 10));\n    assert.ok(opened(), `${lang} ${face}`);\n    assert.ok(requests.some(r => r.url.includes(`/content/${lang}/_talk/${file}.json`)), `${lang} ${face}`);\n    assert.ok(requests.every(r => !r.url.includes('/content/ko/')), `${lang} ${face}`);\n    assertVietnamese(root);\n  }\n});\n\ntest('Vietnamese friend quick result and pack failure keep localized copy', async () => {\n",
+          "\ntest('Vietnamese friend quick result and pack failure keep localized copy', async () => {\n",
+          1
+        ]
+      ]
+    },
+    "web/v2LoverTalk.test.js": {
+      "reverse": [
+        [
+          "test('incomplete packs get no play and save nothing', async () => {\n  await env(); assert.equal(mount({ pack: {} }), null); assert.equal(saved(), undefined);\n});\n\ntest('the play mounts in every other language with no Korean text', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {\n    await env(lang);\n    const file = name => disk(`content/${lang}/${name}.json`);\n    const root = mount({ pack: file('_talk/lover-talk'), frame: file('_talk/frame-talk'), tarot: file('_v2/tarot'),\n      shared: { ...file('_talk/friend-result'), ...file('_talk/friend-talk') }, labels: { me: 'A', them: 'B' },\n      paired: judgeCouple(person, { birth: '1995-11-23' }, when) });\n    assert.ok(root, lang);\n    assert.doesNotMatch(words(root), /[가-힣]/u, lang);\n    toResult(root);\n    assert.doesNotMatch(words(root), /[가-힣]/u, `${lang} result`);\n  }\n",
+          "test('Vietnamese screens and incomplete packs get no play and save nothing', async () => {\n  await env('vi'); assert.equal(mount(), null); assert.equal(saved(), undefined);\n  await env(); assert.equal(mount({ pack: {} }), null);\n",
+          1
+        ]
+      ]
+    },
+    "web/v2Share.js": {
+      "reverse": [
+        [
+          "  // Japanese and Chinese full stops end a sentence with no space after them.\n  const first = /^(.+?(?:[.!?](?=\\s|$)|[。！？]))/u.exec(final.trim());\n",
+          "  const first = /^(.+?[.!?])(?:\\s|$)/u.exec(final.trim());\n",
+          1
+        ]
+      ]
+    },
+    "web/v2TodayExtras.test.js": {
+      "reverse": [
+        [
+          "\nfor (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) test(`${lang}: the additions show with no Korean text`, async ctx => {\n  await env(); await initI18n(lang); _resetV2Cache();\n  const root = await mount(); toPick(root);\n  ctx.mock.timers.enable({ apis: ['setTimeout'] }); finish(root, ctx); ctx.mock.timers.reset();\n  assert.ok(attr(talk(root), 'data-ask', 'why'), 'the questions under the result stand');\n  for (const k of ['why', 'how', 'must']) attr(talk(root), 'data-ask', k).click();\n  assert.doesNotMatch(said(root), /[가-힣]|\\{[a-zA-Z]+\\}/);\n});\n\ntest('three questions under the result answer once each and stay after a reload and another reading', async ctx => {\n",
+          "\ntest('three questions under the result answer once each and stay after a reload and another reading', async ctx => {\n",
+          1
+        ]
+      ]
+    },
+    "web/v2TodayTalk.test.js": {
+      "reverse": [
+        [
+          "for (const lang of ['en','ja','ru','zh-Hans','vi']) test(`${lang} talk runs to the result with no Korean sentence left`,async ctx=>{\n  await env({locale:lang});\n  const root=await mount(); assert.equal(step(root),'topic');\n",
+          "test('Vietnamese talk runs to the result with no Korean sentence left',async ctx=>{\n  await env({locale:'vi'}); const root=await mount(); assert.equal(step(root),'topic');\n",
+          1
+        ],
+        [
+          "  const pack=JSON.parse(readFileSync(new URL(`../content/${lang}/_talk/today-talk.json`,import.meta.url),'utf8'));\n  // The day may show another wording of the answer, so only the vi pack (unrotated here) is matched word for word.\n  if(lang==='vi') assert.ok(text.includes(pack['answer.work.good'])||text.includes(pack['answer.work.mid'])||text.includes(pack['answer.work.caution']));\n",
+          "  const pack=JSON.parse(readFileSync(new URL('../content/vi/_talk/today-talk.json',import.meta.url),'utf8'));\n  assert.ok(text.includes(pack['answer.work.good'])||text.includes(pack['answer.work.mid'])||text.includes(pack['answer.work.caution']));\n",
+          1
+        ]
+      ]
+    }
+  }
+}

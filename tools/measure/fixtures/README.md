@@ -28,6 +28,7 @@
 | `0596-open-language.json` | `tools/measure/0596-open-language.mjs` | 22 added vi UI entries (53 keys) | 12/30 open languages | exact reversal |
 | `0597-business-name.json` | `tools/measure/0597-business-name.mjs` | exact [current, before, count] blocks for the business-name-only legal text and its copy exception | K-042 | exact reversal |
 | `0598-push-on.json` | `tools/measure/0598-push-on.mjs` | exact [current, before, count] blocks for the kr push flag, its privacy text and the copy exceptions | K-043 | exact reversal |
+| `0599-ko-gate.json` | `tools/measure/0599-ko-gate.mjs` | exact [current, before, count] blocks for the plays opened in every language | ko-gated plan batches A, B, C, E, F0 | exact reversal |
 | `0490-vi-v2-lock.json` | `tools/measure/0490-vi-v2.test.mjs` | Korean source and Vietnamese v2 pack hashes and counts | 0490 Vietnamese v2 pack | Preserve the reviewed content bytes |
 | `0451-w10-source-lock.json` | `tools/measure/0451-w10-copy.test.mjs` | UI 설명 추가 역변환·행동 원본 해시 | 시작 해시와 검토된 변경 조각 | 계산·시드·전송·환영 동작 불변 |
 | `0451-w10-before.json` | `tools/measure/0451-w10-copy.test.mjs` | W10 직전 i18n·버전 | 시작 파일 복사 | 범위 밖·버전 보존 |

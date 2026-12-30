@@ -28,7 +28,9 @@ export function sentenceStarts(text, sentence) {
   for (let from = text.indexOf(sentence); from >= 0; from = text.indexOf(sentence, from + 1)) {
     const before = text.slice(0, from);
     const after = text.slice(from + sentence.length);
-    if ((from === 0 || /[.?!」”]\s+$/.test(before)) && (after === '' || /^\s/.test(after))) found.push(from);
+    // Japanese and Chinese full stops end a sentence with no space after them.
+    if ((from === 0 || /[.?!」”]\s+$|[。！？]$/.test(before))
+      && (after === '' || /^\s/.test(after) || /[。！？]$/.test(sentence))) found.push(from);
   }
   return found;
 }

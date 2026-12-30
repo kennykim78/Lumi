@@ -1,4 +1,4 @@
-/* Wire-in of the group play (job W). app.js imports this only when v2Play is on and the language is ko.
+/* Wire-in of the group play (job W). app.js imports this only when v2Play is on.
  * Owns the entry button's words and visibility, and one play screen over the room. Memory only. */
 import { loadPlayPack } from './pack.js';
 import { mountShell, ensurePlayStyles, loadAllSheets, useSheet, gameSheetInUse } from './shell.js';

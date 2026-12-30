@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { beforeLanguagePicker, LANGUAGE_PICKER } from './0595-language-picker.mjs';
+import { beforeKoGate } from './0599-ko-gate.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const lf = (s) => s.replaceAll('\r\n', '\n');
 
 test('0595 gives back the text before step 7 and rejects unregistered edits', () => {
   for (const [file, pairs] of Object.entries(LANGUAGE_PICKER)) {
-    const source = lf(readFileSync(new URL(file, ROOT), 'utf8'));
+    // 0599 (newer layer) changed app.js lines, so it is reversed first.
+    const source = beforeKoGate(file, lf(readFileSync(new URL(file, ROOT), 'utf8')));
     const old = beforeLanguagePicker(file, source);
     assert.notEqual(old, source, file);
     assert.equal(beforeLanguagePicker(file, old), old, file);

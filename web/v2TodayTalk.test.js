@@ -228,14 +228,16 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   assert.equal(readTalkTone(),null);
 });
 
-test('Vietnamese talk runs to the result with no Korean sentence left',async ctx=>{
-  await env({locale:'vi'}); const root=await mount(); assert.equal(step(root),'topic');
+for (const lang of ['en','ja','ru','zh-Hans','vi']) test(`${lang} talk runs to the result with no Korean sentence left`,async ctx=>{
+  await env({locale:lang});
+  const root=await mount(); assert.equal(step(root),'topic');
   ctx.mock.timers.enable({apis:['setTimeout']}); questions(root,{size:true}); finish(root,ctx);
   assert.equal(step(root),'result');
   const text=talk(root).all(n=>!n.children.length).map(n=>n.textContent).join(' ');
   assert.doesNotMatch(text,/[가-힣]|\{[a-zA-Z]+\}/);
-  const pack=JSON.parse(readFileSync(new URL('../content/vi/_talk/today-talk.json',import.meta.url),'utf8'));
-  assert.ok(text.includes(pack['answer.work.good'])||text.includes(pack['answer.work.mid'])||text.includes(pack['answer.work.caution']));
+  const pack=JSON.parse(readFileSync(new URL(`../content/${lang}/_talk/today-talk.json`,import.meta.url),'utf8'));
+  // The day may show another wording of the answer, so only the vi pack (unrotated here) is matched word for word.
+  if(lang==='vi') assert.ok(text.includes(pack['answer.work.good'])||text.includes(pack['answer.work.mid'])||text.includes(pack['answer.work.caution']));
 });
 
 test('every question, slider value and read index resumes; complete revisit shows result first',async ctx=>{

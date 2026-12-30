@@ -75,7 +75,7 @@ test('en friend result draws the same chart blocks as ko', async () => {
   clean(words(en));
 });
 
-// The lover play itself opens in Korean only (talkOffered), so the empty cell is put into the ko words.
+// The empty cell is put into the ko words.
 async function lover(date, cells = {}) {
   await env('ko');
   const body = mountLoverTalk({ body: document.createElement('div'), person, when: date, pairId,

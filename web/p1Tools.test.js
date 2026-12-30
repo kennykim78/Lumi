@@ -337,6 +337,17 @@ test('the flag is off by default; off, the tool is the one it was', async () => 
   for (const when of Object.values(days)) assert.equal(toolOf(await open(person, when)), undefined);
 });
 
+for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) test(`${lang}: each tool shows on its day with no Korean text`, async () => {
+  await env();
+  await initI18n(lang);
+  const words = JSON.parse(readFileSync(new URL(`../content/${lang}/_talk/p1-tools.json`, import.meta.url), 'utf8'));
+  for (const [id, when] of Object.entries(days)) {
+    const text = talk(await open(person, when)).textContent;
+    assert.ok(text.includes(words[id].say), `${id} ${when}`);
+    assert.doesNotMatch(text, /[가-힣]/u, `${id} ${when}`);
+  }
+});
+
 for (const way of ['skipped', 'answered']) {
   test(`another tool is offered after the tool is ${way}, and it starts from its own question`, async ctx => {
     await env();

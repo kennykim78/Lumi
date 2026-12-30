@@ -54,9 +54,11 @@ test('the four starts reach four different jobs', () => {
   assert.deepEqual(LANES.map(n => trace(n).end), [3, 2, 0, 1]);
 });
 
-test('Vietnamese screens get no play', async () => {
-  await env('vi');
-  assert.equal(mount(), null);
+test('every screen language gets the play', async () => {
+  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {
+    await env(lang);
+    assert.notEqual(mount(), null, lang);
+  }
 });
 
 test('with the school words and the chart pack the ladder leads to the result', async t => {
