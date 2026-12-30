@@ -27,7 +27,7 @@ const LOCALE_COUNTRY = { ko: 'KR', vi: 'VN' };
 export const LOCALE_TAG = Object.freeze({ ko: 'ko-KR', vi: 'vi-VN', en: 'en-US', ja: 'ja-JP', ru: 'ru-RU', 'zh-Hans': 'zh-CN' });
 
 /**
- * 저장된 언어 선호의 localStorage 키. 설정의 언어 행은 없어졌다(한국어 먼저 출시).
+ * 저장된 언어 선호의 localStorage 키. 설정의 언어 줄이 여기에 저장한다.
  */
 const LANG_KEY = 'lumi:lang';
 
@@ -73,6 +73,14 @@ const REGION_LOCALE = { kr: 'ko', vn: 'vi', jp: 'ja', ru: 'ru', cn: 'zh-Hans' };
 
 function multiLanguage() {
   return typeof window !== 'undefined' && Array.isArray(window.LUMI_CONFIG?.languages) && releaseLocales().length > 1;
+}
+
+/* Settings language picker (plan 12/30 step 7): each language in its own script, in the order of the approved mock. */
+export const LOCALE_NAME = Object.freeze({ ko: '한국어', en: 'English', vi: 'Tiếng Việt', ja: '日本語', ru: 'Русский', 'zh-Hans': '简体中文' });
+
+/** Languages the picker offers. Empty unless the release list has two or more. */
+export function pickableLanguages() {
+  return multiLanguage() ? Object.keys(LOCALE_NAME).filter((l) => releaseLocales().includes(l)) : [];
 }
 
 /** Lower-cased subtags of one device tag → locale code, 'traditional' (Chinese) or ''. */
@@ -154,7 +162,7 @@ export function getLanguage() {
 
 /**
  * 설정 언어 전환(T3). 지원 로케일이면 localStorage(lumi:lang)에 저장한다.
- * 지금은 부르는 화면이 없다(한국어 먼저 출시) — 베트남 출시 때 쓰려고 남긴다.
+ * 부르는 화면 = 설정의 언어 줄(내보내는 언어가 둘 이상일 때만 보인다).
  * 사전 재적재는 호출부가 화면을 재부팅(location.reload)해서 한다(throw 0).
  * @param {string} lang 'ko' | 'vi'
  * @returns {boolean} 저장됐으면 true

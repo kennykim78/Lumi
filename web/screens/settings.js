@@ -44,7 +44,7 @@
 //     onExport()            내보내기 행 탭(즉시 실행 · 슬롯 없음)
 //   이용약관/개인정보 행 = 실 <a href="#/legal/terms|privacy">(해시 라우팅 · 핸들러 불필요)
 
-import { t } from '../i18nClient.js';
+import { t, LOCALE_NAME } from '../i18nClient.js';
 import { isStorageBlocked } from '../identity.js';
 /* ★입구 주소 · 성별 칩 표 — 문의 표에서 집는다(주소 글자 0 · 0394 EN). */
 import { REPORT_ENTRY_HASH, GENDER_CHIPS } from '../v2Entries.js';
@@ -176,7 +176,8 @@ export function settingsHtml(ctx) {
       `<input type="checkbox" role="switch" class="settings-switch" data-act="toggle-spicy" aria-label="${esc(t('settings.spicyShow'))}" aria-describedby="settings-spicy-hint"${c.spicyOptedOut ? '' : ' checked'}>` +
       `</label>` +
       soundRow(c.soundOn) +
-      musicRow(c.musicOn)
+      musicRow(c.musicOn) +
+      (rows.language ? drillRow('language', 'settings.language', rows.language) : '')
   );
 
   const dataGroup = group(
@@ -285,6 +286,14 @@ export function mountSettings(container, ctx, handlers = {}) {
   if (exportBtn && typeof handlers.onExport === 'function') {
     exportBtn.addEventListener('click', () => handlers.onExport());
   }
+}
+
+/** Language slot (approved mock lang-picker-1230): one radio chip per language. */
+export function languageEditorHtml(languages, selected) {
+  const chips = languages.map((code) =>
+    `<button type="button" role="radio" aria-checked="${code === selected}" lang="${code}" data-lang="${code}" class="tap" style="${chipStyle(code === selected)}">${LOCALE_NAME[code]}</button>`
+  ).join('');
+  return `<div role="radiogroup" aria-label="${esc(t('settings.language'))}" style="display:flex;flex-direction:column;gap:8px;">${chips}</div>`;
 }
 
 /**

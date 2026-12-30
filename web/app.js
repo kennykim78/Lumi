@@ -9,7 +9,7 @@
  */
 import { backTo } from './backTo.js';
 import { firstChar } from './firstChar.js';
-import { initI18n, isI18nReady, t, getLanguage, getCountry, LOCALE_TAG } from './i18nClient.js';
+import { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, pickableLanguages, LOCALE_NAME, LOCALE_TAG } from './i18nClient.js';
 import {
   isAgeConfirmed,
   confirmAge,
@@ -91,7 +91,7 @@ import { mountHome, wordmark as homeWordmark } from './screens/home.js';
 import { mountPeopleList, updatePeopleRows } from './screens/people-list.js';
 import { mountPeopleEmpty } from './screens/people-empty.js';
 import { mountPeopleDetail } from './screens/people-detail.js';
-import { mountSettings, genderEditorHtml } from './screens/settings.js';
+import { mountSettings, genderEditorHtml, languageEditorHtml } from './screens/settings.js';
 /* ★v2 면 입구 셋 + 「나」 성별 칸(판정 0394 EN · 판 RC30-T 21a~21d) — 주소 · 갈래는 이 모듈이 든다(주소 글자 0). */
 import { reportEntryAction, personCuriousHold, curiousEntryLabel, CURIOUS_ENTRY_HASH, genderForJudge } from './v2Entries.js';
 import { mountHistory } from './screens/history-detail.js';
@@ -8054,8 +8054,16 @@ function personMeetupsSection(person) {
  * 인라인 편집기 · 삭제 2단계 확인)은 이 라우터가 기존 로직 그대로 그 슬롯에 주입한다.
  * ★ 저장 후 갱신은 부분 갱신(settingsRowRefresh)만 — mountSettings 전체 재마운트를 부르면
  *   편집기 슬롯(입력 중인 폼)까지 통째로 사라진다(입력값 유실 회귀 방지). */
+// Set before the reload that applies a new language, so focus returns to that row.
+const FOCUS_LANGUAGE_KEY = 'lumi:focus-language';
 function renderSettings() {
   const wrap = el('section', 'stack--loose stack');
+  try {
+    if (sessionStorage.getItem(FOCUS_LANGUAGE_KEY)) {
+      sessionStorage.removeItem(FOCUS_LANGUAGE_KEY);
+      setTimeout(() => wrap.querySelector('[data-row="language"]')?.focus({ preventScroll: true }), 0);
+    }
+  } catch { /* focus is best-effort */ }
   const moduleEl = el('div', 'settings-edit');
   wrap.appendChild(moduleEl);
 
@@ -8065,6 +8073,7 @@ function renderSettings() {
       name: settingsRowValue('name'),
       hour: settingsRowValue('hour'),
       gender: settingsRowValue('gender'),
+      ...(pickableLanguages().length ? { language: settingsRowValue('language') } : {}),
     },
     spicyOptedOut: isSpicyOptedOut(),
     ...(flag('v2Sound') === true ? { soundOn: isSoundOn() } : {}),
@@ -8120,6 +8129,7 @@ function settingsRowValue(rowKey) {
     if (g === 'M') return { valueText: t('settings.genderMale') };
     return { valueText: t('settings.notSet'), unset: true };
   }
+  if (rowKey === 'language') return { valueText: LOCALE_NAME[getLanguage()] };
   return { valueText: '' };
 }
 
@@ -8150,7 +8160,7 @@ function onSettingsRowTap(moduleEl, rowKey) {
   const slot = moduleEl.querySelector(`[data-slot="${rowKey}"]`);
   if (!slot) return;
   const open = slot.hidden;
-  const cancellable = ['birth', 'name', 'hour', 'gender'].includes(rowKey);
+  const cancellable = ['birth', 'name', 'hour', 'gender', 'language'].includes(rowKey);
   if (cancellable) {
     const snapshot = open ? undefined : slot.firstElementChild.settingsSnapshot;
     const editor = settingsBuildEditor(rowKey, moduleEl, snapshot);
@@ -8182,8 +8192,38 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
     rowKey === 'birth' ? { birth: getSelfBirth(), meta: getSelfBirthCal() } :
     rowKey === 'name' ? { value: getSelfName() } :
     rowKey === 'hour' ? { value: getSelfBirthHour() } :
-    rowKey === 'gender' ? { value: getSelfGender() } : null
+    rowKey === 'gender' ? { value: getSelfGender() } :
+    rowKey === 'language' ? { value: getLanguage() } : null
   );
+
+  if (rowKey === 'language') {
+    const box = el('div', 'stack--tight stack');
+    box.settingsSnapshot = snapshot;
+    let picked = snapshot.value;
+    box.innerHTML = languageEditorHtml(pickableLanguages(), picked);
+    box.addEventListener('click', (ev) => {
+      const chip = ev.target.closest?.('[data-lang]');
+      if (!chip) return;
+      picked = chip.dataset.lang;
+      box.querySelector('[role="radiogroup"]').outerHTML = languageEditorHtml(pickableLanguages(), picked);
+      box.querySelector(`[data-lang="${picked}"]`).focus();
+    });
+    const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
+    saveBtn.type = 'button';
+    saveBtn.addEventListener('click', () => {
+      if (picked === getLanguage()) {
+        onSettingsRowTap(moduleEl, rowKey);
+        moduleEl.querySelector(`[data-row="${rowKey}"]`)?.focus({ preventScroll: true });
+        return;
+      }
+      if (!setLanguage(picked)) { toast(t('error.saveFailed'), { failed: true }); return; }
+      location.hash = '#/settings';
+      try { sessionStorage.setItem(FOCUS_LANGUAGE_KEY, '1'); } catch { /* focus is best-effort */ }
+      location.reload();
+    });
+    box.append(saveBtn);
+    return box;
+  }
 
   if (rowKey === 'birth') {
     const box = el('div', 'stack--tight stack');

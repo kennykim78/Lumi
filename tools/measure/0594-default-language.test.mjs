@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { beforeDefaultLanguage, DEFAULT_LANGUAGE } from './0594-default-language.mjs';
+import { beforeLanguagePicker } from './0595-language-picker.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const lf = (s) => s.replaceAll('\r\n', '\n');
 
 test('0594 gives back the text before step 6 and rejects unregistered edits', () => {
   for (const [file, pairs] of Object.entries(DEFAULT_LANGUAGE)) {
-    const source = lf(readFileSync(new URL(file, ROOT), 'utf8'));
+    const source = beforeLanguagePicker(file, lf(readFileSync(new URL(file, ROOT), 'utf8'))); // 0595 (newer) first
     const old = beforeDefaultLanguage(file, source);
     assert.notEqual(old, source, file);
     assert.equal(beforeDefaultLanguage(file, old), old, file);
