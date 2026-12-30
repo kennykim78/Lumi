@@ -357,6 +357,78 @@
           1
         ]
       ]
+    },
+    "web/v2ClassTalk.test.js": {
+      "reverse": [
+        [
+          "test('every screen language gets the play', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {\n    await env(lang);\n    assert.notEqual(mount(), null, lang);\n  }\n",
+          "test('Vietnamese screens get no play', async () => {\n  await env('vi');\n  assert.equal(mount(), null);\n",
+          1
+        ]
+      ]
+    },
+    "web/v2CollabTalk.test.js": {
+      "reverse": [
+        [
+          "test('every screen language gets the play', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {\n    await env(lang);\n    assert.notEqual(mount(), null, lang);\n  }\n",
+          "test('Vietnamese screens get no play', async () => {\n  await env('vi');\n  assert.equal(mount(), null);\n",
+          1
+        ]
+      ]
+    },
+    "web/v2DecideTalk.test.js": {
+      "reverse": [
+        [
+          "test('every screen language gets the play', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {\n    await env(lang);\n    assert.notEqual(mount(), null, lang);\n  }\n",
+          "test('Vietnamese screens get no play', async () => {\n  await env('vi');\n  assert.equal(mount(), null);\n",
+          1
+        ]
+      ]
+    },
+    "web/v2ExamTalk.test.js": {
+      "reverse": [
+        [
+          "test('every screen language gets the play, incomplete packs get none and save nothing', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {\n    await env(lang);\n    assert.notEqual(mountExamTalk({ body: new Node('div'), person, when, daily, pack, frame }), null, lang);\n  }\n  await env(); const body = new Node('div'); assert.equal(mountExamTalk({ body, person, when, daily, pack: {}, frame }), null);\n",
+          "test('Vietnamese screens and incomplete packs get no play and save nothing', async () => {\n  await env('vi'); const body = new Node('div');\n  assert.equal(mountExamTalk({ body, person, when, daily, pack, frame }), null);\n  assert.equal(body.children.length, 0); assert.equal(saved(), undefined);\n  await env(); assert.equal(mountExamTalk({ body, person, when, daily, pack: {}, frame }), null);\n",
+          1
+        ]
+      ]
+    },
+    "web/v2FocusTalk.test.js": {
+      "reverse": [
+        [
+          "test('every screen language gets the play', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {\n    await env(lang);\n    assert.notEqual(mount(), null, lang);\n  }\n",
+          "test('Vietnamese screens get no play', async () => {\n  await env('vi');\n  assert.equal(mount(), null);\n",
+          1
+        ]
+      ]
+    },
+    "web/v2PresentTalk.test.js": {
+      "reverse": [
+        [
+          "test('every screen language gets the play, incomplete packs get none and save nothing', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {\n    await env(lang);\n    assert.notEqual(mountPresentTalk({ body: new Node('div'), person, when, daily, pack, frame }), null, lang);\n  }\n  await env(); const body = new Node('div'); assert.equal(mountPresentTalk({ body, person, when, daily, pack: {}, frame }), null);\n",
+          "test('Vietnamese screens and incomplete packs get no play and save nothing', async () => {\n  await env('vi'); const body = new Node('div');\n  assert.equal(mountPresentTalk({ body, person, when, daily, pack, frame }), null);\n  assert.equal(body.children.length, 0); assert.equal(saved(), undefined);\n  await env(); assert.equal(mountPresentTalk({ body, person, when, daily, pack: {}, frame }), null);\n",
+          1
+        ]
+      ]
+    },
+    "web/v2ProjectTalk.test.js": {
+      "reverse": [
+        [
+          "test('every screen language gets the play', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {\n    await env(lang);\n    assert.notEqual(mount(), null, lang);\n  }\n",
+          "test('Vietnamese screens get no play', async () => {\n  await env('vi');\n  assert.equal(mount(), null);\n",
+          1
+        ]
+      ]
+    },
+    "web/v2SchoolmateTalk.test.js": {
+      "reverse": [
+        [
+          "test('every screen language gets the play', async () => {\n  for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {\n    await env(lang);\n    assert.notEqual(mount(), null, lang);\n  }\n",
+          "test('Vietnamese screens get no play', async () => {\n  await env('vi');\n  assert.equal(mount(), null);\n",
+          1
+        ]
+      ]
     }
   }
 }
