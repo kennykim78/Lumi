@@ -72,6 +72,23 @@ test('T3 saved people are removed 1 year after the last save or edit, on create 
   at(migrate, 'ALTER TABLE saved_people ADD INDEX IF NOT EXISTS idx_saved_age (updated_at, created_at);');
 });
 
+test('T5 unanswered invites expire after 30 days, at most 30 open per owner', () => {
+  const clean = body('cron/cleanup.php', 'cleanup_old_saved_people');
+  // empty invite rows are deleted; the other rows only lose the link
+  assert.match(clean, /DELETE FROM saved_people\s+WHERE upgrade_token IS NOT NULL AND invited_at < NOW\(\) - INTERVAL 30 DAY\s+AND birth = '' AND nickname IS NULL/);
+  assert.match(clean, /UPDATE saved_people SET upgrade_token = NULL, push_token = NULL\s+WHERE upgrade_token IS NOT NULL AND invited_at < NOW\(\) - INTERVAL 30 DAY'/);
+  at(clean, 'SET invited_at = NOW() WHERE upgrade_token IS NOT NULL AND invited_at IS NULL');
+
+  at(body('api/save.php', 'save_upgrade'), 'AND (invited_at IS NULL OR invited_at >= NOW() - INTERVAL 30 DAY)');
+
+  at(src('api/save.php'), 'const INVITE_OPEN_MAX = 30;');
+  const invite = body('api/save.php', 'save_invite');
+  const swept = at(invite, 'cleanup_old_saved_people();');
+  const cut = at(invite, '>= INVITE_OPEN_MAX');
+  assert.ok(swept < cut && cut < at(invite, 'SET upgrade_token = ?, invited_at = NOW()'));
+  at(invite, 'ORDER BY invited_at LIMIT');
+});
+
 test('T1 share_create removes expired cards on every share, after the rate limit, before the insert', () => {
   const fn = body('api/share.php', 'share_create');
   const del = at(fn, "\n    q('DELETE FROM lumi_shares WHERE expires_at < NOW()');");

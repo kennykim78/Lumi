@@ -401,6 +401,9 @@ export const PROMISE_INSTRUMENTS = [
     instrument: 'web/deleteSync.test.js', measurable: true },
   { id: 'people-1-year', needle: '마지막으로 저장하거나 수정한 날부터 1년이 지나면', claim: 'saved people leave the server 1 year after the last save or edit',
     instrument: 'tools/server-data-removal.test.mjs', measurable: true },
+  { id: 'invite-30-days', needle: '답이 없는 초대 링크는 30일 뒤에 만료하고 지웁니다', claim: 'unanswered invite links expire and are removed after 30 days',
+    instrument: 'tools/server-data-removal.test.mjs', measurable: true,
+    note: 'T5 reads the PHP text only (no database); the cap of 30 open invites is checked there too, the policy text does not state it' },
   { id: 'ip-2-hours', needle: '이 기록은 두 시간이 지나면 지우는 대상이 되며', claim: 'request-limit rows (IP and count) are removed after 2 hours',
     instrument: 'tools/server-data-removal.test.mjs', measurable: true },
   { id: 'tab-record', needle: "탭을 닫거나 '내 데이터 삭제'를 누르면 지워집니다", claim: 'the tab record of a result goes with delete-my-data',
@@ -506,6 +509,7 @@ export const PROMISE_PROBES = Object.freeze({
   'delete-retry': /retryDeleteSync\(sync\.failed\)/,
   'people-1-year': /WHERE updated_at < NOW\(\) - INTERVAL 1 YEAR/,
   'ip-2-hours': /2 HOUR/,
+  'invite-30-days': /WHERE upgrade_token IS NOT NULL AND invited_at < NOW\\\(\\\) - INTERVAL 30 DAY/,
   'tab-record': /sessionStorage/,
   'invited-birth-saved': /save\('upgrade'[\s\S]*people\[0\]\.birth, '1992-03-04'/,
   'play-key-hashed': /hash\\\('sha256', \\\$key\\\)/,
@@ -540,7 +544,8 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 58;
+export const PROMISE_SENTENCE_BASELINE = 59;
+// 58 to 59 (2026-12-29, commit 276ceab1): unanswered invite links expire after 30 days. Registered: invite-30-days.
 // 55 to 58 (2026-12-28, Kenny approved the three privacy sentences): usage events and error reports. Registered: ga-usage-events, error-report-fields, error-report-scrubbed.
 // 52 to 55 (2026-12-27, Kenny approved sentence 13): the room record on the phone. Registered: the three room-record-* rows.
 // 43 to 52 (2026-12-26, Kenny turned the transfer on): the approved transfer text. Registered: the seven move-* rows.
