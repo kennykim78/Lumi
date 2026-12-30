@@ -459,6 +459,27 @@ export const PROMISE_INSTRUMENTS = [
   { id: 'room-record-delete', needle: "'내 데이터 삭제'를 누르면 바로 지워집니다",
     claim: 'delete-my-data removes the room record at once', instrument: null, measurable: false,
     note: 'Android app only (Rooms.java, branch wip/android-shell); seen on the emulator on 12/27, no test in this branch can see it' },
+  { id: 'push-token-saved', needle: '알림을 보내는 데 쓰는 임의의 값(알림 주소)이 서비스 서버에 저장됩니다',
+    claim: 'the push token goes to the server after a room is made or an invite link is sent',
+    instrument: 'web/push.test.js', measurable: true, note: 'measured against the mock that follows api/push.php; the phone permission is not seen' },
+  { id: 'push-install-number', needle: '이 앱 설치를 구분하는 임의의 번호가 만들어집니다',
+    claim: 'Firebase makes a random number for this app installation', instrument: null, measurable: false,
+    note: 'inside the Firebase library of the Android app (branch wip/android-shell); no test in this branch can see it' },
+  { id: 'push-to-google', needle: '이름과 생년월일은 보내지 않습니다',
+    claim: 'Google gets the token, the sentence kind and a hashed tag, no name and no birthday',
+    instrument: 'api/push.php', measurable: true, note: 'the message is read as code text, not on the wire' },
+  { id: 'push-tap-hours', needle: '방은 6시간, 초대는 30일까지만 쓰입니다',
+    claim: 'the page a tap opens stays on the phone, for 6 hours (room) or 30 days (invite)',
+    instrument: 'web/push.test.js', measurable: true, note: 'only the hours the page hands over; the Android side (Push.java, branch wip/android-shell) is not seen' },
+  { id: 'push-tap-erased', needle: "새 기록을 저장할 때나 '내 데이터 삭제'를 누를 때 지워집니다",
+    claim: 'the kept page address goes at the next save or with delete-my-data', instrument: null, measurable: false,
+    note: 'Android app only (Push.java, branch wip/android-shell); no test in this branch can see it' },
+  { id: 'push-room-token-gone', needle: '방 유효기간(6시간)이 지나면 방 데이터와 함께 파기됩니다',
+    claim: 'the room token is a column of the member row, which goes with the room',
+    instrument: 'sql/schema.sql', measurable: true, note: 'schema text only; the sweep itself is room-6h and purge-on-access' },
+  { id: 'push-invite-token-gone', needle: '상대가 생년월일을 입력하거나, 이용자가 그 사람을 지우거나, 초대한 지 30일이 지나면 파기됩니다',
+    claim: 'the invite token goes when the birthday is entered, the person is removed, or after 30 days',
+    instrument: 'tools/server-data-removal.test.mjs', measurable: true, note: 'the 30-day sweep only, as source text; birthday and removal are in api/push.php and api/save.php without a test here' },
   { id: 'contact', needle: '문의는 아래로 연락해 주세요', claim: '문의 연락처를 준다',
     instrument: null, measurable: false, note: 'contact details are in the text since 12/25; whether mail is answered cannot be measured here' },
 ];
@@ -509,7 +530,12 @@ export const PROMISE_PROBES = Object.freeze({
   'delete-retry': /retryDeleteSync\(sync\.failed\)/,
   'people-1-year': /WHERE updated_at < NOW\(\) - INTERVAL 1 YEAR/,
   'ip-2-hours': /2 HOUR/,
-  'invite-30-days': /WHERE upgrade_token IS NOT NULL AND invited_at < NOW\\\(\\\) - INTERVAL 30 DAY/,
+  'push-token-saved': /assert\.equal\(room\.pushTokens\.get\(room\.hostId\), TOKEN\)[\s\S]*assert\.equal\(await pushForPerson\(OWNER, PERSON\), true\)/,
+  'push-to-google': /'token' => \$token,\n\s*'data' => \['about' => \$tag\],[^\n]*\n\s*'android' => \[\n\s*'priority' => 'HIGH', 'ttl' => \$seconds \. 's',\n\s*'notification' => \['channel_id' => 'friend', 'tag' => \$tag, 'body_loc_key' => 'push_' \. \$sentence\],\n\s*\],\n\s*\]\];/,
+  'push-tap-hours': /hours: 6 \}[\s\S]*hours: 720 \}/,
+  'push-room-token-gone': /CREATE TABLE IF NOT EXISTS members \([^;]*?\n  push_token  VARCHAR\(512\) NULL,[\s\S]*?FOREIGN KEY \(room_id\) REFERENCES rooms \(id\) ON DELETE CASCADE/,
+  'push-invite-token-gone': /push_token = NULL\\s\+WHERE upgrade_token IS NOT NULL AND invited_at < NOW\\\(\\\) - INTERVAL 30 DAY/,
+  'invite-30-days':/WHERE upgrade_token IS NOT NULL AND invited_at < NOW\\\(\\\) - INTERVAL 30 DAY/,
   'tab-record': /sessionStorage/,
   'invited-birth-saved': /save\('upgrade'[\s\S]*people\[0\]\.birth, '1992-03-04'/,
   'play-key-hashed': /hash\\\('sha256', \\\$key\\\)/,
@@ -544,7 +570,8 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 59;
+export const PROMISE_SENTENCE_BASELINE = 65;
+// 59 to 65 (2026-12-30, K-043, Kenny opened the legal file once): app push messages. Registered: the seven push-* rows.
 // 58 to 59 (2026-12-29, commit 276ceab1): unanswered invite links expire after 30 days. Registered: invite-30-days.
 // 55 to 58 (2026-12-28, Kenny approved the three privacy sentences): usage events and error reports. Registered: ga-usage-events, error-report-fields, error-report-scrubbed.
 // 52 to 55 (2026-12-27, Kenny approved sentence 13): the room record on the phone. Registered: the three room-record-* rows.

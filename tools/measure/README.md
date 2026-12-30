@@ -311,6 +311,7 @@ tools/measure/<회차>-<이름>.mjs
 | `0595-language-picker.test.mjs` | exact reversal of the settings language row and picker; unregistered edits rejected | `0595` |
 | `0596-open-language.test.mjs` | exact reversal of the vi keys and open-language overflow fixes; Korean bar chart unchanged | `0596` |
 | `0597-business-name.test.mjs` | exact reversal of the 12/30 business-name-only legal text; no personal name in the legal text or privacy page | `0597` |
+| `0598-push-on.test.mjs` | exact reversal of the kr push flag and its privacy text; flag and text only together, vn off | `0598` |
 | `0589-locale-list.test.mjs` | exact reversal of the one locale list; rejects unregistered edits | `0589` |
 | `0588-seat7-ring.test.mjs` | exact reversal of the 12/29 wide ring at 7 seats; other seat counts byte-identical | `0588` |
 | `0587-seat10-ring.test.mjs` | exact reversal of the 12/29 8-10 seat ring; 2-7 and 11+ seats byte-identical | `0587` |
@@ -653,6 +654,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0596-open-language.test.mjs` | Exact reversal; unregistered edits left alone; Korean chart unchanged | current sources | source checks | |
 | `0597-business-name.mjs` | 12/30 legal text: business name only (K-042), and its copy exception; reversed inside 0578 before 0596; no new digests | fixtures/0597-business-name.json | exact registered blocks | no screen check |
 | `0597-business-name.test.mjs` | Exact reversal; unregistered edits rejected; personal name absent | current sources | source checks | |
+| `0598-push-on.mjs` | 12/30 app push messages on in kr with their privacy text (K-043), and the copy exceptions; reversed inside 0578 before 0597; no new digests | fixtures/0598-push-on.json | exact registered blocks | no screen check |
+| `0598-push-on.test.mjs` | Exact reversal; unregistered edits rejected; flag on in kr only, together with the privacy text | current sources | source checks | |
 | `0591-device-country.mjs` | 12/30 plan step 5: country follows the device region when more than one language is released; zh-Hans is sent as zh; reversed inside 0578 before 0590; no new digests | fixtures/0591-device-country.json | exact registered blocks | no screen check |
 | `0589-locale-list.mjs` | 12/30 plan step 3: one locale list and Korean fallback; reversed inside 0578 before 0588; no new digests | fixtures/0589-locale-list.json | exact registered blocks | no screen check |
 | `0588-seat7-ring.mjs` | 12/29 the 8-10 seat ring also at 7 seats; reversed inside 0578 before 0587; no new digests | fixtures/0588-seat7-ring.json | exact registered blocks | no screen check |

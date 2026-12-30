@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { dropAdded } from './0571-music.mjs';
 import { beforeBusinessName } from './0597-business-name.mjs';
+import { beforePushOn } from './0598-push-on.mjs';
 
 export const inviteLineLayer = JSON.parse(readFileSync(new URL('./fixtures/0592-invite-line.json', import.meta.url), 'utf8'));
 
@@ -12,8 +13,8 @@ export function beforeInviteLine(file, source) {
   if (typeof source !== 'string') { // Read as an object by older tests: only exactly registered values go back.
     if (!file.endsWith('.json')) return source;
     const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
-    // Compared with both registered states: the file as it is, and after 0597 (newer layer) was reversed.
-    return [current, beforeBusinessName(file, current)].reduce((value, state) =>
+    // Compared with each registered state: the file with and without 0598 and 0597 (newer layers) reversed.
+    return [current, beforePushOn(file, current)].flatMap((text) => [text, beforeBusinessName(file, text)]).reduce((value, state) =>
       dropAdded(value, JSON.parse(state), JSON.parse(beforeInviteLine(file, state))), source);
   }
   let text = source.replaceAll('\r\n', '\n');

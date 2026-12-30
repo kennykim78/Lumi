@@ -2,11 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeInviteLine, inviteLineLayer } from './0592-invite-line.mjs';
+import { beforePushOn } from './0598-push-on.mjs';
 
 test('0592 reverses exact blocks, rejects unregistered edits and adds no digests', () => {
   for (const [file, row] of Object.entries(inviteLineLayer.rows)) {
     assert.deepEqual(Object.keys(row), ['reverse']);
-    const source = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    // 0598 (newer layer) added text next to this sentence, so it is reversed first.
+    const source = beforePushOn(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
     const old = beforeInviteLine(file, source);
     assert.notEqual(old, source, file);
     assert.equal(beforeInviteLine(file, old), old, file);

@@ -2,11 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforePrivacySentences, privacySentencesLayer } from './0584-privacy-sentences.mjs';
+import { beforePushOn } from './0598-push-on.mjs';
 
 test('0584 reverses exact blocks, rejects unregistered edits and adds no digests', () => {
   for (const [file, row] of Object.entries(privacySentencesLayer.rows)) {
     assert.deepEqual(Object.keys(row), ['reverse']);
-    const source = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    // 0598 (newer layer) added text next to these sentences, so it is reversed first.
+    const source = beforePushOn(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
     const old = beforePrivacySentences(file, source);
     assert.notEqual(old, source, file);
     assert.equal(beforePrivacySentences(file, old), old, file);

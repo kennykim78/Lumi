@@ -19,11 +19,13 @@ import { beforeDefaultLanguage } from './0594-default-language.mjs';
 import { beforeLanguagePicker } from './0595-language-picker.mjs';
 import { beforeOpenLanguage } from './0596-open-language.mjs';
 import { beforeBusinessName } from './0597-business-name.mjs';
+import { beforePushOn } from './0598-push-on.mjs';
 
 export const yutReleaseLayer = JSON.parse(readFileSync(new URL('./fixtures/0578-yut-release.json', import.meta.url), 'utf8'));
 
 export function beforeYutRelease(file, source) {
-  source = beforeBusinessName(file, source); // 0597 (newest layer) comes first.
+  source = beforePushOn(file, source); // 0598 (newest layer) comes first.
+  source = beforeBusinessName(file, source); // 0597 comes next.
   source = beforeOpenLanguage(file, source); // 0596 comes next.
   source = beforeLanguagePicker(file, source); // 0595 comes next.
   source = beforeDefaultLanguage(file, source); // 0594 comes next.
