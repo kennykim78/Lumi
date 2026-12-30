@@ -17,11 +17,13 @@ import { beforeInviteLine } from './0592-invite-line.mjs';
 import { beforeViGaps } from './0593-vi-gaps.mjs';
 import { beforeDefaultLanguage } from './0594-default-language.mjs';
 import { beforeLanguagePicker } from './0595-language-picker.mjs';
+import { beforeOpenLanguage } from './0596-open-language.mjs';
 
 export const yutReleaseLayer = JSON.parse(readFileSync(new URL('./fixtures/0578-yut-release.json', import.meta.url), 'utf8'));
 
 export function beforeYutRelease(file, source) {
-  source = beforeLanguagePicker(file, source); // 0595 (newest layer) comes first.
+  source = beforeOpenLanguage(file, source); // 0596 (newest layer) comes first.
+  source = beforeLanguagePicker(file, source); // 0595 comes next.
   source = beforeDefaultLanguage(file, source); // 0594 comes next.
   source = beforeViGaps(file, source); // 0593 comes next.
   source = beforeInviteLine(file, source); // 0592 comes next.

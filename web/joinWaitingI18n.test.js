@@ -18,9 +18,8 @@ globalThis.fetch = async (url) => {
   return { ok: true, status: 200, json: async () => JSON.parse(body) };
 };
 
-// Approved waiting room words (mock-group frames 167/168) are Korean only: Vietnam paused (Kenny 12/22).
-// Exact keys, shown through the ko fallback; remove them on resume.
-const KO_ONLY = ['party.seatWaiting'];
+// Vietnamese resumed with the open-language plan (12/30): no waiting room word falls back to Korean.
+const KO_ONLY = [];
 const read = lang => JSON.parse(readFileSync(new URL(`../i18n/${lang}.json`, import.meta.url), 'utf8'));
 
 for (const lang of ['ko', 'vi']) {

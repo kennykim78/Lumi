@@ -343,6 +343,7 @@
       "tenGod": "Thập thần",
       "stage": "Thập nhị vận"
     },
+    "reviewCards": "Đọc lại lời giải các lá bài đã rút",
     "coupleTargetHelp": "Xem độ hợp của hai người theo ngày sinh của người ấy. Hãy nhập ngày sinh rồi nhấn “Tiếp”. Bạn có thể thêm tên và giờ sinh nếu biết.",
     "curiousTargetHelp": "Xem vận hôm nay theo ngày sinh của người này. Tính năng này không xác nhận tâm trạng hay hoàn cảnh hiện tại của họ. Hãy nhập ngày sinh rồi nhấn “Tiếp”.",
     "boardInputHelp": "Nhập ngày sinh của một đến bốn người khác. Ngày sinh của bạn được lấy từ thông tin đã lưu.",
@@ -773,7 +774,15 @@
       "avoidLabel": "Điều cần cẩn thận",
       "more": "Xem kết quả chi tiết",
       "tabWork": "Công ty, chỗ làm",
-      "tabSchool": "Trường học"
+      "tabSchool": "Trường học",
+      "schoolHelp": "Hãy mở một ngăn về chuyện bạn đang bận tâm hôm nay.",
+      "examTitle": "Mình sắp có bài kiểm tra",
+      "classTitle": "Mình bận tâm về tiết học hôm nay",
+      "classLine": "Lật trang sách để tìm một câu dành cho bạn.",
+      "projectTitle": "Mình có bài tập nhóm",
+      "projectLine": "Chơi bốc thang để chọn phần việc của mình.",
+      "schoolmateTitle": "Mình bận tâm về một người bạn ở trường",
+      "schoolmateLine": "Bẻ chiếc bánh quy để xem lời nhắn."
     },
     "bored": {
       "title": "Hôm nay rảnh rỗi, hãy dành thời gian thế này"
@@ -980,7 +989,11 @@
     "defaultNickname": "Tên mặc định",
     "hostTtlHint": "Chủ phòng cũng tham gia độ hợp nhóm. Phòng sẽ biến mất sau 6 giờ.",
     "codeInput": "Nhập mã",
-    "newRoomCta": "Tạo phòng mới"
+    "newRoomCta": "Tạo phòng mới",
+    "roomTitle": "Phòng nhóm",
+    "inviteTitle": "Hãy mời bạn bè vào nhé",
+    "seatWaiting": "Đang đợi",
+    "sendInvite": "Mình sẽ gửi link mời"
   },
   "result": {
     "pair": {
@@ -1261,7 +1274,10 @@
     },
     "nameExample": "Ví dụ: Linh",
     "nameOptional": "Tên gọi (tuỳ chọn)",
-    "readyHelp": "Bạn có thể mở lại màn hình các lá bài của nhóm này. Nhấn “Mở độ hợp cả nhóm” để quay lại màn hình bài."
+    "readyHelp": "Bạn có thể mở lại màn hình các lá bài của nhóm này. Nhấn “Mở độ hợp cả nhóm” để quay lại màn hình bài.",
+    "hostStarts": "{name} sẽ bắt đầu ngay thôi.",
+    "tauntLine": "Hạng chót cũng được công bố, nên chuẩn bị tinh thần nhé!",
+    "peekBoard": "Trong lúc đợi, mình xem thử độ hợp cả nhóm"
   },
   "signal": {
     "action": {
@@ -1608,6 +1624,7 @@
     "group": "Nhóm"
   },
   "people": {
+    "sentenceSubject": "Người này",
     "title": "Người của tôi",
     "placeholder": "Chia sẻ xong, mọi người sẽ hiện ở đây",
     "anonymous": "Chưa có tên",
@@ -1712,6 +1729,7 @@
     "language": "Ngôn ngữ",
     "languageImmediate": "Chọn ngôn ngữ hiển thị. Lựa chọn sẽ được áp dụng ngay và màn hình được tải lại.",
     "langKo": "Tiếng Hàn",
+    "move": "Đổi điện thoại",
     "langVi": "Tiếng Việt",
     "country": "Quốc gia",
     "about": "Về Yeona",
@@ -1798,7 +1816,9 @@
     "generic": "Có chút trục trặc",
     "notFound": "Không tìm thấy màn hình",
     "roomNotFound": "Không tìm thấy phòng",
-    "rateLimited": "Khoan đã, bạn thao tác hơi nhanh. Vui lòng thử lại sau giây lát."
+    "rateLimited": "Khoan đã, bạn thao tác hơi nhanh. Vui lòng thử lại sau giây lát.",
+    "saveFailed": "Không lưu được trên thiết bị này.",
+    "storageBlocked": "Hiện không thể lưu trên thiết bị này. Nếu đóng màn hình, nội dung đã nhập sẽ không được giữ lại."
   },
   "offline": {
     "partyUnstable": "Kết nối không ổn định. Đang thử kết nối lại",
@@ -2138,5 +2158,42 @@
     "pass": "Mình bỏ qua câu hỏi này nhé.",
     "loading": "Đang chuẩn bị trò chơi.",
     "unavailable": "Chưa tải được trò chơi. Bạn thử nhấn lại nhé."
+  },
+  "push": {
+    "joined": "Một người bạn đã vào phòng. Nhấn để xem nhé.",
+    "picked": "Người kia đã chọn bài. Bạn cũng chọn lá của mình nhé.",
+    "pickedBoth": "Người kia đã chọn bài. Giờ hai người có thể cùng xem kết quả.",
+    "birthday": "Người bạn bạn mời đã nhập ngày sinh. Xem kết quả của hai người nhé."
+  },
+  "move": {
+    "fromAge": "Mình sẽ chuyển dữ liệu từ điện thoại cũ",
+    "title": "Bạn đổi điện thoại?",
+    "intro": "Ngày sinh, tên, người đã lưu, các ghi chép trước đây và bộ sưu tập thẻ sẽ được chuyển sang điện thoại mới. Bạn không cần đăng ký thành viên.",
+    "which": "Bạn đang dùng điện thoại nào?",
+    "isOld": "Đây là điện thoại cũ",
+    "isNew": "Đây là điện thoại mới",
+    "codeTitle": "Hãy nhập mã này trên điện thoại mới",
+    "codeIntro": "Mở Yeona trên điện thoại mới rồi nhấn “Mình sẽ chuyển dữ liệu từ điện thoại cũ” ở cuối màn hình đầu tiên.",
+    "minSec": "{m} phút {s} giây",
+    "sec": "{s} giây",
+    "leftAfter": " nữa mã sẽ hết hạn. Mã chỉ dùng được một lần.",
+    "again": "Mình tạo mã mới",
+    "warn": "Ai biết mã này đều có thể lấy ghi chép của bạn. Đừng cho người khác biết.",
+    "enterTitle": "Hãy nhập mã từ điện thoại cũ",
+    "enterIntro": "Trên điện thoại cũ, vào Cài đặt, nhấn “Đổi điện thoại” rồi nhấn “Đây là điện thoại cũ” để thấy mã gồm 8 chữ số.",
+    "codeLabel": "Mã chuyển dữ liệu",
+    "codeHint": "Hãy nhập đủ 8 chữ số.",
+    "wrong": "Mã không đúng hoặc đã hết hạn. Hãy tạo mã mới trên điện thoại cũ.",
+    "take": "Mình chuyển dữ liệu",
+    "back": "Mình quay lại",
+    "replaceTitle": "Thay ghi chép trên điện thoại này?",
+    "replaceBody": "Ngày sinh và ghi chép đang có trên điện thoại này sẽ bị xóa và thay bằng ghi chép từ điện thoại cũ. Sau khi thay thì không thể hoàn tác.",
+    "replaceYes": "Mình đồng ý thay",
+    "doneTitle": "Đã chuyển xong toàn bộ",
+    "doneIntro": "Giờ bạn có thể xem tiếp trên điện thoại này.",
+    "keptTitle": "Ghi chép trên điện thoại cũ vẫn còn",
+    "keptBody": "Nếu bạn đưa điện thoại đó cho người khác, hãy vào Cài đặt và nhấn “Xóa dữ liệu của tôi”.",
+    "deleteConfirm": "Ngày sinh, tên, giờ sinh và giới tính của bạn trên thiết bị này sẽ bị xóa. Người đã lưu, lịch sử buổi gặp, lịch sử báo cáo, ghi chép thẻ hôm nay và cài đặt ứng dụng cũng bị xóa. Bộ sưu tập thẻ cũng bị xóa. Người đã lưu vẫn được giữ trên máy chủ để bạn tiếp tục dùng trên điện thoại mới. Xóa ở đây không xóa phòng và báo cáo trên máy chủ. Sau khi xóa thì không thể hoàn tác",
+    "start": "Mình bắt đầu"
   }
 }

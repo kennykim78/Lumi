@@ -45,6 +45,12 @@ body {
   overflow-wrap: break-word;
 }
 
+/* Japanese and Chinese have no spaces between words; keep-all would push sentences off the screen. */
+html:lang(ja) body,
+html:lang(zh) body {
+  word-break: normal;
+}
+
 button {
   font: inherit;
   color: inherit;

@@ -83,9 +83,14 @@ export function sortedBars({ items, ariaLabel, width = 320 } = {}) {
   // existed before factor wrapping; it must not change otherwise-fitting tags.
   const compactTrackW = Math.round(W * 0.34);
   const tagSpace = W - (P + compactTrackW + 24) - 6;
+  // Rough width in ems: full-width scripts 1, others about half.
+  const ems = s => Array.from(String(s || '')).reduce((a, c) => a + (c.codePointAt(0) >= 0x2E80 ? 1 : 0.52), 0);
   const stacked = list.some(it => it && it.keyLabel
     && Array.from(String(it.keyLabel).normalize('NFC')).length * 11
-      > tagSpace - Math.min(Array.from(String(it.label || '').normalize('NFC')).length, 6) * 14);
+      > tagSpace - Math.min(Array.from(String(it.label || '').normalize('NFC')).length, 6) * 14)
+    // Korean keeps the rule above. Other scripts also stack when label and tag cannot share the rail.
+    || (!list.some(it => /\p{Script=Hangul}/u.test(it?.label))
+      && list.some(it => ems(it?.label) * 14 + ems(it?.keyLabel) * 11 > tagSpace - 10));
   const ROW = stacked ? 72 : 32; // 1행 높이(≥28)
   const H = Math.max(96, P * 2 + list.length * ROW); // 최소 높이 96
   const trackW = stacked ? W - P * 2 : compactTrackW;
@@ -125,8 +130,12 @@ export function sortedBars({ items, ariaLabel, width = 320 } = {}) {
       ? `<text x="${labX}" y="${n(top + 30)}" font-size="11" dominant-baseline="middle" `
         + `fill="var(--color-text-muted)">${esc(keyLabel)}</text>`
       : `<tspan dx="6" font-size="11" fill="var(--color-text-muted)">${esc(keyLabel)}</tspan>`;
+    // A label longer than the stacked line is narrowed to fit (long non-Korean sentences).
+    const room = W - labX - 4;
+    const fit = stacked && !/\p{Script=Hangul}/u.test(label) && ems(label) * 14 > room
+      ? ' textLength="' + room + '" lengthAdjust="spacingAndGlyphs"' : '';
     const lab = `<text x="${labX}" y="${n(labelY)}" font-size="14" dominant-baseline="middle" `
-      + `fill="var(--color-text)">${esc(label)}${stacked ? '' : foot}</text>`;
+      + `fill="var(--color-text)"${fit}>${esc(label)}${stacked ? '' : foot}</text>`;
 
     return track + bar + sym + lab + (stacked ? foot : '');
   }).join('');

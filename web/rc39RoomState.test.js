@@ -14,9 +14,8 @@ import { fixedContextOptions, fixClock } from '../tools/harness-clock.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const OUT = resolve(ROOT, '_workspace/design/RC39', process.env.ROOM_PHASE === 'red' ? 'room-red' : 'room-green');
 const dict = lang => JSON.parse(readFileSync(resolve(ROOT, `i18n/${lang}.json`), 'utf8'));
-// Approved waiting room words (mock-group frames 167/168) are Korean only: Vietnam paused (Kenny 12/22).
-// Exact keys, shown through the ko fallback; remove them on resume.
-const KO_ONLY = ['join.tauntLine'];
+// Vietnamese resumed with the open-language plan (12/30): no waiting room word falls back to Korean.
+const KO_ONLY = [];
 const shown = (lang, path) => {
   const [group, name] = path.split('.');
   if (lang === 'ko' || !KO_ONLY.includes(path)) return dict(lang)[group][name];
