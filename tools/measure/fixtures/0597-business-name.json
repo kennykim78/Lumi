@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "content/ko/legal.json": {
+      "reverse": [
+        ["개발자(운영자): gluo(글루오), 개인정보 보호책임자: gluo(글루오) 개인정보 담당 부서,", "개발자(운영자): gluo(글루오) / 김경민, 개인정보 보호책임자: 김경민,", 1],
+        ["개발자(운영자): gluo(글루오), 문의 이메일", "개발자(운영자): gluo(글루오) / 김경민, 문의 이메일", 1]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "reverse": [
+        ["개발자(운영자): gluo(글루오), 개인정보 보호책임자: gluo(글루오) 개인정보 담당 부서,", "개발자(운영자): gluo(글루오) / 김경민, 개인정보 보호책임자: 김경민,", 2],
+        ["개발자(운영자): gluo(글루오), 문의 이메일", "개발자(운영자): gluo(글루오) / 김경민, 문의 이메일", 2],
+        ["Kenny 12/30 K-042: business name only, no personal name", "Kenny 12/25 decision 1: contact details approved as written", 4]
+      ]
+    }
+  }
+}

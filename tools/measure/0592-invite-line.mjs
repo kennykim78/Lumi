@@ -2,6 +2,7 @@
 // Newest layer, reversed inside 0578. Exact registered blocks with their exact count; no new digests.
 import { readFileSync } from 'node:fs';
 import { dropAdded } from './0571-music.mjs';
+import { beforeBusinessName } from './0597-business-name.mjs';
 
 export const inviteLineLayer = JSON.parse(readFileSync(new URL('./fixtures/0592-invite-line.json', import.meta.url), 'utf8'));
 
@@ -11,7 +12,9 @@ export function beforeInviteLine(file, source) {
   if (typeof source !== 'string') { // Read as an object by older tests: only exactly registered values go back.
     if (!file.endsWith('.json')) return source;
     const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
-    return dropAdded(source, JSON.parse(current), JSON.parse(beforeInviteLine(file, current)));
+    // Compared with both registered states: the file as it is, and after 0597 (newer layer) was reversed.
+    return [current, beforeBusinessName(file, current)].reduce((value, state) =>
+      dropAdded(value, JSON.parse(state), JSON.parse(beforeInviteLine(file, state))), source);
   }
   let text = source.replaceAll('\r\n', '\n');
   for (const [now, old, count] of row.reverse) {
