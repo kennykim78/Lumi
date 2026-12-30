@@ -1,0 +1,350 @@
+{
+  "game": "ending",
+  "buckets": {
+    "label": {
+      "next": 33,
+      "items": [
+        {
+          "n": 1,
+          "key": "pick.title",
+          "text": "Độ hợp cùng xem"
+        },
+        {
+          "n": 2,
+          "key": "person.title",
+          "text": "Độ hợp của {name}"
+        },
+        {
+          "n": 3,
+          "key": "pair.title",
+          "text": "Độ hợp hai người"
+        },
+        {
+          "n": 4,
+          "key": "secret.title",
+          "text": "Độ hợp xem riêng"
+        },
+        {
+          "n": 5,
+          "key": "sum.title",
+          "text": "Kết quả tổng quan"
+        },
+        {
+          "n": 6,
+          "key": "people",
+          "text": "{n} người"
+        },
+        {
+          "n": 7,
+          "key": "dots",
+          "text": "Trang {n}/{total}"
+        },
+        {
+          "n": 8,
+          "key": "whos",
+          "text": "Kết quả của {name}"
+        },
+        {
+          "n": 9,
+          "key": "group.sub",
+          "text": "{name} và buổi họp mặt này"
+        },
+        {
+          "n": 10,
+          "key": "neighbour.sub",
+          "text": "{name} ngồi bên cạnh"
+        },
+        {
+          "n": 11,
+          "key": "best.sub",
+          "text": "Người hợp nhất"
+        },
+        {
+          "n": 12,
+          "key": "fortune.sub",
+          "text": "Một lời về vận hôm nay"
+        },
+        {
+          "n": 13,
+          "key": "duo.relation.sub",
+          "text": "Xem hai người qua Tứ trụ"
+        },
+        {
+          "n": 14,
+          "key": "duo.fortune.sub",
+          "text": "Một lời về vận hôm nay của {name}"
+        },
+        {
+          "n": 15,
+          "key": "box.saju",
+          "text": "Mối quan hệ của chúng ta qua Tứ trụ"
+        },
+        {
+          "n": 16,
+          "key": "box.fortune",
+          "text": "Vận hôm nay"
+        },
+        {
+          "n": 17,
+          "key": "fortune.do",
+          "text": "Việc nên thử hôm nay"
+        },
+        {
+          "n": 18,
+          "key": "lucky.color",
+          "text": "Màu may mắn"
+        },
+        {
+          "n": 19,
+          "key": "lucky.number",
+          "text": "Số may mắn"
+        },
+        {
+          "n": 20,
+          "key": "next.card",
+          "text": "Xem trang tiếp theo"
+        },
+        {
+          "n": 21,
+          "key": "next.sum",
+          "text": "Xem tổng quan kết quả!"
+        },
+        {
+          "n": 22,
+          "key": "again",
+          "text": "Chơi thêm lần nữa"
+        },
+        {
+          "n": 23,
+          "key": "birthday.add",
+          "text": "Nhập ngày sinh"
+        },
+        {
+          "n": 24,
+          "key": "birthday.next",
+          "text": "Chuyển sang người tiếp theo"
+        },
+        {
+          "n": 25,
+          "key": "pick.head",
+          "text": "Xem Độ hợp của ai trước đây?"
+        },
+        {
+          "n": 26,
+          "key": "secret.open",
+          "text": "Suỵt! Còn một thứ nữa để xem một mình"
+        },
+        {
+          "n": 27,
+          "key": "secret.sum",
+          "text": "Chỉ riêng {name} hãy nhấn giữ nhé."
+        },
+        {
+          "n": 28,
+          "key": "birthday.head",
+          "text": "Chỉ cần nhập ngày sinh là mở ngay"
+        },
+        {
+          "n": 29,
+          "key": "best.pair",
+          "text": "Hai người hợp nhau nhất"
+        },
+        {
+          "n": 30,
+          "key": "group.all",
+          "text": "Buổi họp mặt của chúng ta"
+        },
+        {
+          "n": 31,
+          "key": "doubt.head",
+          "text": "{name} nghi ngờ nhiều nhất"
+        },
+        {
+          "n": 32,
+          "key": "far.head",
+          "text": "{name} cắm xa nhất"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 36,
+      "items": [
+        {
+          "n": 1,
+          "key": "role.mvp",
+          "text": "Hợp đều với tất cả mọi người"
+        },
+        {
+          "n": 2,
+          "key": "role.leader",
+          "text": "Thường là người dẫn dắt buổi họp mặt"
+        },
+        {
+          "n": 3,
+          "key": "role.moodMaker",
+          "text": "Thường là người khuấy động không khí"
+        },
+        {
+          "n": 4,
+          "key": "role.breaker",
+          "text": "Hòa đồng đều với mọi người"
+        },
+        {
+          "n": 5,
+          "key": "role.wood",
+          "text": "Thường là người bắt đầu việc mới trước"
+        },
+        {
+          "n": 6,
+          "key": "role.fire",
+          "text": "Hay vui vẻ xung phong trước"
+        },
+        {
+          "n": 7,
+          "key": "role.earth",
+          "text": "Hay âm thầm giúp đỡ ở bên cạnh"
+        },
+        {
+          "n": 8,
+          "key": "role.metal",
+          "text": "Hay chăm lo rất chu đáo"
+        },
+        {
+          "n": 9,
+          "key": "role.water",
+          "text": "Hay quan sát xung quanh rất tinh tế"
+        },
+        {
+          "n": 10,
+          "key": "close.generate",
+          "text": "Là cặp đôi luôn cổ vũ cho nhau"
+        },
+        {
+          "n": 11,
+          "key": "close.same",
+          "text": "Có khá nhiều điểm giống nhau"
+        },
+        {
+          "n": 12,
+          "key": "close.control",
+          "text": "Là cặp đôi bù trừ điểm khác biệt cho nhau"
+        },
+        {
+          "n": 13,
+          "key": "close.neutral",
+          "text": "Càng trò chuyện càng hiểu nhau hơn"
+        },
+        {
+          "n": 14,
+          "key": "note.generate",
+          "text": "Đặc biệt hợp khi cùng bắt đầu việc mới."
+        },
+        {
+          "n": 15,
+          "key": "note.same",
+          "text": "Dễ tìm chuyện để cùng trò chuyện."
+        },
+        {
+          "n": 16,
+          "key": "note.control",
+          "text": "Tìm hiểu điểm khác nhau sẽ rất có ích."
+        },
+        {
+          "n": 17,
+          "key": "note.neutral",
+          "text": "Lắng nghe câu chuyện của nhau thì càng tuyệt hơn."
+        },
+        {
+          "n": 18,
+          "key": "best.toMe",
+          "text": "{name} tiếp thêm sức mạnh cho bạn"
+        },
+        {
+          "n": 19,
+          "key": "best.fromMe",
+          "text": "Bạn là chỗ dựa cho {name}"
+        },
+        {
+          "n": 20,
+          "key": "best.same",
+          "text": "Bạn và {name} có nhiều điểm giống nhau"
+        },
+        {
+          "n": 21,
+          "key": "best.control",
+          "text": "Bạn và {name} luôn quan tâm lẫn nhau"
+        },
+        {
+          "n": 22,
+          "key": "best.neutral",
+          "text": "Bạn và {name} chơi với nhau rất thoải mái"
+        },
+        {
+          "n": 23,
+          "key": "duo.feed",
+          "text": "{from} tiếp thêm sức mạnh cho {to}"
+        },
+        {
+          "n": 24,
+          "key": "duo.same",
+          "text": "{from} và {to} có nhiều điểm giống nhau"
+        },
+        {
+          "n": 25,
+          "key": "duo.control",
+          "text": "{from} và {to} luôn quan tâm lẫn nhau"
+        },
+        {
+          "n": 26,
+          "key": "duo.neutral",
+          "text": "{from} và {to} chơi với nhau rất thoải mái"
+        },
+        {
+          "n": 27,
+          "key": "duo.snack",
+          "text": "Hôm nay {name} bao đồ ăn vặt nhé."
+        },
+        {
+          "n": 28,
+          "key": "duo.share",
+          "text": "Hôm nay mọi người cùng chia nhau đồ ăn vặt vui vẻ nhé."
+        },
+        {
+          "n": 29,
+          "key": "distance.head",
+          "text": "Đừng chia bánh kẹo với {name}"
+        },
+        {
+          "n": 30,
+          "key": "distance.text",
+          "text": "Hôm nay giữ khoảng cách một chút sẽ thoải mái hơn."
+        },
+        {
+          "n": 31,
+          "key": "tie.toMe",
+          "text": "Là người tiếp thêm sức mạnh cho bạn"
+        },
+        {
+          "n": 32,
+          "key": "tie.fromMe",
+          "text": "Là người bạn muốn tiếp thêm sức mạnh"
+        },
+        {
+          "n": 33,
+          "key": "tie.same",
+          "text": "Là người có nhiều điểm giống bạn"
+        },
+        {
+          "n": 34,
+          "key": "tie.control",
+          "text": "Tuy khác nhau nhưng lại hay giúp đỡ nhau"
+        },
+        {
+          "n": 35,
+          "key": "tie.neutral",
+          "text": "Là người ở bên cạnh rất thoải mái"
+        }
+      ]
+    }
+  }
+}

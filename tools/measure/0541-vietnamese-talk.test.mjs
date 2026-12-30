@@ -53,20 +53,21 @@ test('0541 both loaders isolate Vietnamese and Korean packs and retain Korean fa
   try {
     for (const [load, name] of [[loadFriendTalkPack, 'friend-talk'], [loadGroupTalkPack, 'group-talk']]) {
       const vi = await load('vi'), ko = await load('ko');
-      assert.deepEqual(vi, JSON.parse(read(`content/vi/_talk/${name}.json`)));
-      // Since d90580d5 the Korean friend pack also carries the chart words of the result; its own words win.
-      const extra = name === 'friend-talk' ? JSON.parse(read('content/ko/_talk/friend-result.json')) : {};
-      assert.deepEqual(ko, { ...extra, ...JSON.parse(read(`content/ko/_talk/${name}.json`)) });
+      // Since d90580d5 the friend pack also carries the chart words of the result; its own words win.
+      const extra = locale => name === 'friend-talk' ? JSON.parse(read(`content/${locale}/_talk/friend-result.json`)) : {};
+      assert.deepEqual(vi, { ...extra('vi'), ...JSON.parse(read(`content/vi/_talk/${name}.json`)) });
+      assert.deepEqual(ko, { ...extra('ko'), ...JSON.parse(read(`content/ko/_talk/${name}.json`)) });
       assert.notDeepEqual(vi, ko);
-      assert.equal(await load('vi'), vi);
-      // The Korean friend pack is merged on each call, so compare every value by identity: all come from the cache.
-      for (const again of [await load(), await load('unsupported')]) {
-        if (name !== 'friend-talk') { assert.equal(again, ko); continue; }
-        assert.deepEqual(Object.keys(again), Object.keys(ko));
-        for (const key of Object.keys(ko)) assert.equal(again[key], ko[key], key);
-      }
+      // The friend pack is merged on each call, so compare every value by identity: all come from the cache.
+      const same = (again, first) => {
+        if (name !== 'friend-talk') { assert.equal(again, first); return; }
+        assert.deepEqual(Object.keys(again), Object.keys(first));
+        for (const key of Object.keys(first)) assert.equal(again[key], first[key], key);
+      };
+      same(await load('vi'), vi);
+      for (const again of [await load(), await load('unsupported')]) same(again, ko);
     }
-    assert.equal(requests.length, 5);
+    assert.equal(requests.length, 6);
     for (const request of requests) { const url = new URL(request); assert.equal(url.protocol, 'file:'); assert.equal(url.search, ''); }
   } finally { globalThis.fetch = originalFetch; _resetV2Cache(); }
 });

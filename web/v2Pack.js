@@ -101,15 +101,12 @@ export function loadTalkPack(locale) {
 
 /** Per card obstacle and to-do sentences for the today chat. */
 export function loadTalkCardsPack(locale) {
-  // No Korean stand-in in the Vietnamese chat: it runs without the card sentences.
-  if (locale === 'vi') return Promise.resolve(null);
   return talkPack('talkCards', 'today-cards', locale);
 }
 
 /** Friend chat in the screen language; answers never enter a URL. */
 export function loadFriendTalkPack(locale) {
   const talk = talkPack('friendTalk', 'friend-talk', locale);
-  if (locale === 'vi') return talk;
   // Chart words of the result. Without them the chat still runs and draws no chart.
   const result = talkPack('friendResult', 'friend-result', locale);
   return Promise.all([talk, result]).then(([words, extra]) => words && { ...extra, ...words });

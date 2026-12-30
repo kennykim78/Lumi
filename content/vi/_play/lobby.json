@@ -1,0 +1,290 @@
+{
+  "game": "lobby",
+  "buckets": {
+    "label": {
+      "next": 43,
+      "items": [
+        {
+          "n": 1,
+          "key": "back",
+          "text": "Quay lại"
+        },
+        {
+          "n": 2,
+          "key": "title",
+          "text": "Trò chơi họp mặt"
+        },
+        {
+          "n": 3,
+          "key": "people",
+          "text": "{n} người"
+        },
+        {
+          "n": 4,
+          "key": "range",
+          "text": "{min}~{max} người"
+        },
+        {
+          "n": 5,
+          "key": "own",
+          "text": "Mỗi người một máy"
+        },
+        {
+          "n": 6,
+          "key": "tier.short",
+          "text": "Trò chơi 3 phút"
+        },
+        {
+          "n": 7,
+          "key": "game.bomb",
+          "text": "Bom trái tim"
+        },
+        {
+          "n": 8,
+          "key": "game.mafia",
+          "text": "Mafia trong lòng tôi"
+        },
+        {
+          "n": 9,
+          "key": "game.idealType",
+          "text": "Hình mẫu lý tưởng chung"
+        },
+        {
+          "n": 10,
+          "key": "game.noticeCard",
+          "text": "Một lá tinh ý"
+        },
+        {
+          "n": 11,
+          "key": "game.mindGauge",
+          "text": "Thước đo cảm xúc"
+        },
+        {
+          "n": 12,
+          "key": "game.surpriseBox",
+          "text": "Hộp bất ngờ"
+        },
+        {
+          "n": 13,
+          "key": "game.balloon",
+          "text": "Bóng bay tới đâu"
+        },
+        {
+          "n": 14,
+          "key": "game.mindMatch",
+          "text": "Đoán lòng tôi đi"
+        },
+        {
+          "n": 15,
+          "key": "game.decide",
+          "text": "Chọn việc làm cùng nhau"
+        },
+        {
+          "n": 16,
+          "key": "phones.one",
+          "text": "Dùng chung một máy chuyền tay"
+        },
+        {
+          "n": 17,
+          "key": "phones.each",
+          "text": "Mỗi người dùng máy riêng"
+        },
+        {
+          "n": 18,
+          "key": "seats.number",
+          "text": "{n} lần"
+        },
+        {
+          "n": 19,
+          "key": "seats.confirm",
+          "text": "Đúng thứ tự này rồi"
+        },
+        {
+          "n": 20,
+          "key": "seats.again",
+          "text": "Bấm lại"
+        },
+        {
+          "n": 21,
+          "key": "mood.fun",
+          "text": "Nhẹ nhàng"
+        },
+        {
+          "n": 22,
+          "key": "mood.tease",
+          "text": "Trêu đùa"
+        },
+        {
+          "n": 23,
+          "key": "mood.heart",
+          "text": "Tâm sự"
+        },
+        {
+          "n": 24,
+          "key": "mood.auto",
+          "text": "Để Yeona chọn giúp"
+        },
+        {
+          "n": 25,
+          "key": "close",
+          "text": "Chế độ bạn thân"
+        },
+        {
+          "n": 26,
+          "key": "own.invite",
+          "text": "Mời bạn bè"
+        },
+        {
+          "n": 27,
+          "key": "own.other",
+          "text": "Chọn trò chơi khác"
+        },
+        {
+          "n": 28,
+          "key": "line.bomb",
+          "text": "Cầm trên tay là bùm!"
+        },
+        {
+          "n": 29,
+          "key": "line.mafia",
+          "text": "Thủ phạm ở ngay trong đây"
+        },
+        {
+          "n": 30,
+          "key": "line.idealType",
+          "text": "Hình mẫu lý tưởng của tôi là ai?"
+        },
+        {
+          "n": 31,
+          "key": "line.noticeCard",
+          "text": "Trùng là cả hai cùng thua!"
+        },
+        {
+          "n": 32,
+          "key": "line.mindGauge",
+          "text": "Lòng tôi đang ở mức nào?"
+        },
+        {
+          "n": 33,
+          "key": "line.surpriseBox",
+          "text": "Quà tặng hay bất ngờ?"
+        },
+        {
+          "n": 34,
+          "key": "line.balloon",
+          "text": "Đi tiếp hay dừng lại?"
+        },
+        {
+          "n": 35,
+          "key": "line.mindMatch",
+          "text": "Có hợp nhau không nhỉ?"
+        },
+        {
+          "n": 36,
+          "key": "line.decide",
+          "text": "Tiếp theo làm gì nhỉ?"
+        },
+        {
+          "n": 37,
+          "key": "enter",
+          "text": "Chọn trò chơi!"
+        },
+        {
+          "n": 38,
+          "key": "who.head",
+          "text": "Ai sẽ chơi?"
+        },
+        {
+          "n": 39,
+          "key": "who.go",
+          "text": "Chơi với {n} người này"
+        },
+        {
+          "n": 40,
+          "key": "who.more",
+          "text": "Chọn thêm {n} người nữa"
+        },
+        {
+          "n": 41,
+          "key": "who.less",
+          "text": "Bỏ bớt {n} người"
+        },
+        {
+          "n": 42,
+          "key": "who.tag",
+          "text": "Đã chọn {n} trên {max} người"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 14,
+      "items": [
+        {
+          "n": 11,
+          "key": "who.tap",
+          "text": "Có thể chơi từ {min} đến {max} người.\nHãy bấm theo thứ tự chỗ ngồi."
+        },
+        {
+          "n": 12,
+          "key": "who.full",
+          "text": "Đã đủ người rồi. Muốn đổi thì bấm vào người đã chọn để bỏ ra."
+        },
+        {
+          "n": 13,
+          "key": "who.drop",
+          "text": "Có thể chơi từ {min} đến {max} người.\nHãy bấm vào người nghỉ để bỏ ra."
+        },
+        {
+          "n": 1,
+          "key": "list.head",
+          "text": "Mình chơi trò gì đây?"
+        },
+        {
+          "n": 2,
+          "key": "limit.min",
+          "text": "Chơi được từ {n} người trở lên"
+        },
+        {
+          "n": 3,
+          "key": "limit.max",
+          "text": "Chơi được tối đa {n} người"
+        },
+        {
+          "n": 4,
+          "key": "phones.head",
+          "text": "Mọi người sẽ dùng điện thoại thế nào?"
+        },
+        {
+          "n": 5,
+          "key": "seats.head",
+          "text": "Hãy bấm theo thứ tự chỗ ngồi"
+        },
+        {
+          "n": 6,
+          "key": "mood.head",
+          "text": "Bạn muốn chơi theo không khí nào?"
+        },
+        {
+          "n": 7,
+          "key": "own.head",
+          "text": "Mỗi người cần một điện thoại riêng"
+        },
+        {
+          "n": 8,
+          "key": "own.text",
+          "text": "Mọi người bấm cùng lúc mới vui đấy."
+        },
+        {
+          "n": 9,
+          "key": "failed.head",
+          "text": "Không tải được trò chơi"
+        },
+        {
+          "n": 10,
+          "key": "failed.text",
+          "text": "Hãy kiểm tra kết nối mạng rồi bấm lại nhé."
+        }
+      ]
+    }
+  }
+}

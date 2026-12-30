@@ -1,0 +1,205 @@
+{
+  "obstacleLead": "Mình đã xem điều cần cẩn thận qua lá thứ hai bạn chọn là “{name}”.",
+  "todoLead": "Đây là những việc phù hợp với ý nghĩa của lá thứ ba bạn chọn là “{name}”. Hãy chọn một trong ba việc nhé.",
+  "todoLeadOne": "Đây là việc phù hợp với ý nghĩa của lá thứ ba bạn chọn là “{name}”.",
+  "cards": {
+    "fool": {
+      "up": "Nếu cứ lo lắng mãi, ngay cả một khởi đầu nhỏ cũng có thể bị trì hoãn.",
+      "rev": "Nếu vội bắt đầu việc mới, bạn có thể bỏ sót sự chuẩn bị cần thiết.",
+      "todo": [
+        "Thử bắt đầu việc mình muốn làm trong 10 phút",
+        "Kiểm tra lại đồ cần mang trước khi ra ngoài",
+        "Thử đi dạo một đoạn ngắn theo con đường khác mọi ngày"
+      ]
+    },
+    "magician": {
+      "up": "Nếu vì tự tin mà ôm đồm nhiều việc, bạn có thể khó làm xong đến cùng.",
+      "rev": "Nếu cứ mở thêm nhiều việc mới, việc làm trước có thể bị đẩy lùi lại.",
+      "todo": [
+        "Hoàn thành trước một việc nhỏ bạn làm tốt",
+        "Chuẩn bị sẵn dụng cụ hoặc tài liệu cần dùng ngay lúc này",
+        "Làm xong một việc đang dở rồi mới bắt đầu việc tiếp theo"
+      ]
+    },
+    "high_priestess": {
+      "up": "Nếu chỉ nghĩ một mình quá lâu, bạn có thể lỡ thời điểm cần nói ra.",
+      "rev": "Nếu tin suy đoán như sự thật, có thể sẽ nảy sinh hiểu lầm.",
+      "todo": [
+        "Viết điều mình muốn thành một câu",
+        "Viết tách riêng sự thật đã kiểm chứng và điều mình suy đoán",
+        "Sắp xếp suy nghĩ 5 phút ở nơi yên tĩnh"
+      ]
+    },
+    "empress": {
+      "up": "Nếu không bớt đi chút việc nào, bạn có thể sẽ không có thời gian nghỉ ngơi thoải mái.",
+      "rev": "Nếu mải lo cho người khác mà hoãn việc của mình và giờ nghỉ, bạn sẽ nhanh mệt.",
+      "todo": [
+        "Tự pha cho mình một tách trà ấm",
+        "Dọn dẹp xung quanh chỗ ngồi trong 5 phút",
+        "Hỏi thăm người thân thiết xem đã ăn cơm chưa"
+      ]
+    },
+    "emperor": {
+      "up": "Nếu chỉ khăng khăng theo cách đã định, bạn có thể bỏ lỡ cách khác hay hơn.",
+      "rev": "Tình hình đã đổi mà vẫn giữ cách cũ thì việc có thể khó hơn.",
+      "todo": [
+        "Ghi trước một điều kiện nhất định phải giữ",
+        "Sắp xếp thứ tự lịch trình hôm nay",
+        "Xem lại một cách làm cũ xem giờ còn phù hợp không"
+      ]
+    },
+    "hierophant": {
+      "up": "Nếu chỉ làm theo cách quen thuộc, bạn có thể bỏ qua điểm không hợp với tình hình hiện tại.",
+      "rev": "Nếu cứ tiếp tục chỉ vì đã quen tay, sự bất tiện có thể dồn lại.",
+      "todo": [
+        "Hỏi người đã làm trước một cách làm",
+        "Đọc hết một lượt hướng dẫn hoặc giải thích",
+        "Xem lại một thói quen làm việc xem giờ còn cần thiết không"
+      ]
+    },
+    "lovers": {
+      "up": "Cố có cả hai thứ thì có thể bạn sẽ cứ trì hoãn quyết định.",
+      "rev": "Nếu chỉ quyết định theo ý mình, người kia có thể thấy tủi thân.",
+      "todo": [
+        "Ghi ra một điểm tốt cho mỗi lựa chọn đang phân vân",
+        "Việc cần quyết định chung thì hỏi ý kiến người kia trước",
+        "Nói lời cảm ơn trong một câu"
+      ]
+    },
+    "chariot": {
+      "up": "Vì muốn làm xong nhanh, bạn có thể bỏ qua bước kiểm tra.",
+      "rev": "Nếu chỉ chú trọng tốc độ, bạn có thể làm thiếu bước và phải làm lại.",
+      "todo": [
+        "Ghi lại một mục tiêu sẽ hoàn thành hôm nay",
+        "Chia thứ tự thành ba bước trước khi bắt đầu",
+        "Làm xong thì kiểm tra lại một lần xem có sót gì không"
+      ]
+    },
+    "strength": {
+      "up": "Nếu cứ cố tỏ ra ổn và nhịn chịu, gánh nặng có thể lớn hơn.",
+      "rev": "Nếu tự ôm một mình việc quá sức, bạn sẽ nhanh kiệt sức.",
+      "todo": [
+        "Nếu khó trả lời ngay, hãy xin thời gian để suy nghĩ",
+        "Hít thở chậm ba lần khi thấy bực bội",
+        "Hỏi xem có thể chia sẻ một việc quá sức không"
+      ]
+    },
+    "hermit": {
+      "up": "Nếu dành quá lâu để tự sắp xếp một mình, bạn có thể lỡ thời điểm nói chuyện với mọi người xung quanh.",
+      "rev": "Nếu muốn tự quyết hết mọi thứ, bạn có thể lặp đi lặp lại cùng một nỗi lo.",
+      "todo": [
+        "Tự ngồi 10 phút và viết ra nỗi lo của mình",
+        "Chia sẻ một nỗi lo với người bạn tin tưởng",
+        "Tạm tắt thông báo và tập trung vào một việc"
+      ]
+    },
+    "wheel": {
+      "up": "Tình hình đã đổi mà cứ bám theo kế hoạch ban đầu thì bạn có thể lúng túng.",
+      "rev": "Nếu cứ bám vào việc không thể thay đổi, bạn có thể bỏ lỡ việc mình có thể đổi được.",
+      "todo": [
+        "Kiểm tra xem lịch trình hôm nay có gì thay đổi không",
+        "Viết ra một điều bạn có thể thay đổi",
+        "Chuẩn bị sẵn một cách khác phòng khi bị trễ"
+      ]
+    },
+    "justice": {
+      "up": "Nếu chỉ xét đúng sai, bạn có thể bỏ qua cảm xúc của người kia.",
+      "rev": "Nếu chỉ nghe một phía rồi quyết định, bạn có thể đánh giá sai.",
+      "todo": [
+        "Kiểm tra hai sự thật trước khi quyết định",
+        "Nghe hết lời giải thích của người kia rồi mới nói ý mình",
+        "Kiểm tra lại giờ hẹn hoặc số tiền đã thỏa thuận"
+      ]
+    },
+    "hanged_man": {
+      "up": "Nếu cứ giữ mãi cùng một cách, việc đang bế tắc có thể vẫn bế tắc.",
+      "rev": "Nếu tiếc thời gian đã bỏ ra, bạn có thể lỡ thời điểm nên dừng lại.",
+      "todo": [
+        "Thử giải quyết việc đang kẹt bằng một cách khác",
+        "Hỏi ý kiến xem người khác sẽ làm thế nào",
+        "Viết ra một việc nên tiếp tục và một việc nên dừng"
+      ]
+    },
+    "death": {
+      "up": "Nếu cứ làm mãi những việc không cần thiết, bạn có thể thiếu thời gian cho việc thật sự cần làm.",
+      "rev": "Nếu mặc kệ thói quen gây bất tiện, chuyện cũ có thể lặp lại.",
+      "todo": [
+        "Bỏ đi một món đồ hoặc file không cần thiết",
+        "Chọn một việc sẽ dừng lại trong tuần này",
+        "Sửa một điều nhỏ nhất trong thói quen bạn muốn thay đổi"
+      ]
+    },
+    "temperance": {
+      "up": "Nếu cố chiều theo tất cả mọi người, lịch trình của bạn có thể trở nên gấp gáp.",
+      "rev": "Nếu nhận nhiều việc cùng lúc, bạn có thể khó làm tốt việc nào.",
+      "todo": [
+        "Chia rõ giờ làm việc và giờ nghỉ ngơi",
+        "Chọn một khung giờ cả hai đều thoải mái với người làm cùng",
+        "Giảm một việc chưa gấp để dành thời gian nghỉ"
+      ]
+    },
+    "devil": {
+      "up": "Bạn có thể tốn nhiều thời gian hoặc tiền bạc vào những việc lặp đi lặp lại chỉ vì thấy tiện.",
+      "rev": "Nếu chỉ tự gồng một mình, bạn có thể quay lại thói quen cũ.",
+      "todo": [
+        "Hôm nay giảm thời gian xem điện thoại hoặc TV đi 30 phút",
+        "Trước khi mua, tự hỏi xem có thật sự cần không",
+        "Nói với người bạn tin tưởng về thói quen bạn muốn giảm"
+      ]
+    },
+    "tower": {
+      "up": "Nếu tin rằng mọi thứ sẽ y như kế hoạch, bạn có thể lúng túng khi có việc bất ngờ xảy ra.",
+      "rev": "Nếu cố xử lý dồn dập các việc gấp cùng lúc, sai sót có thể tăng lên.",
+      "todo": [
+        "Ghi sẵn một phương án khác phòng khi việc trục trặc",
+        "Kiểm tra lại một lần nữa các file hoặc đồ vật quan trọng",
+        "Tách riêng việc cần làm ngay và việc làm sau"
+      ]
+    },
+    "star": {
+      "up": "Nếu chỉ nghĩ đến điều mong muốn, bạn có thể trì hoãn những hành động nhỏ.",
+      "rev": "Nếu mục tiêu quá lớn, bạn có thể thấy mệt ngay trước khi bắt đầu.",
+      "todo": [
+        "Làm một hành động nhỏ cho điều bạn mong muốn",
+        "Chia mục tiêu lớn thành phần vừa sức làm hôm nay",
+        "Viết ra một việc đang tiến triển tốt"
+      ]
+    },
+    "moon": {
+      "up": "Nếu tin những lời chưa chắc chắn, nỗi lo có thể lớn hơn.",
+      "rev": "Nếu cứ giữ suy nghĩ cũ, bạn có thể bỏ qua sự thật mới biết được.",
+      "todo": [
+        "Hỏi người hiểu rõ về một việc chưa chắc chắn",
+        "Kiểm tra lại nội dung một lần nữa trước khi quyết định quan trọng",
+        "Viết một nỗi lo đang nghĩ tới ra giấy"
+      ]
+    },
+    "sun": {
+      "up": "Vì đang vui, bạn có thể hứa nhiều hơn khả năng của mình.",
+      "rev": "Nếu cứ bỏ qua những việc đã làm tốt, bạn có thể không nhận ra điều gì đã giúp ích.",
+      "todo": [
+        "Đi bộ 10 phút ở nơi có ánh sáng",
+        "Nói ra một điều tốt đẹp trong ngày hôm nay",
+        "Trước khi hứa, hãy xem xét mình có làm được không"
+      ]
+    },
+    "judgement": {
+      "up": "Vì vội đưa ra kết luận, bạn có thể quên nhìn lại kinh nghiệm trước đây.",
+      "rev": "Nếu chỉ trách móc chuyện cũ, bạn có thể bỏ lỡ điều mình có thể sửa ngay lúc này.",
+      "todo": [
+        "Gửi một tin nhắn trả lời đã để lâu",
+        "Viết ra một bài học từ lần trước",
+        "Chọn một việc muốn làm lại kèm ngày cụ thể"
+      ]
+    },
+    "world": {
+      "up": "Vì nghĩ gần xong rồi, bạn có thể bỏ sót bước kiểm tra cuối cùng.",
+      "rev": "Nếu cứ trì hoãn việc kết thúc, chuyện đó có thể cứ vướng trong lòng mãi.",
+      "todo": [
+        "Làm nốt đến cùng một việc còn dang dở",
+        "Viết ra ba việc đã hoàn thành",
+        "Nói lời cảm ơn với người đã giúp đỡ bạn"
+      ]
+    }
+  }
+}

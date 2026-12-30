@@ -1,5 +1,6 @@
 // Real handlers and storage with a mini DOM. Layout is tested separately in Chromium when available.
 import { CARD_TODO_TAGS, talkRules } from './todayTalk.js';
+import { dayWording } from './friendTalk.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -388,7 +389,7 @@ test('opening and day strip use actual daily numbers; no fabricated timeline',as
   assert.deepEqual(one(talk(root),'v2-talk__strip').children.map(n=>n.getAttribute('data-slot')),daily.timeline.map(n=>n.slot));
 });
 
-test('the same answer reads differently on three days in a row, and the same on one day; Vietnamese keeps its base',async()=>{
+test('the same answer reads differently on three days in a row, and the same on one day, in Korean and Vietnamese',async()=>{
   const echo=async date=>{ const root=await mount(date); attr(talk(root),'data-topic','work').click(); return one(talk(root),'v2-talk__history').textContent; };
   const said=async(locale,date)=>{ await env({locale}); return echo(date); };
   const file=locale=>JSON.parse(readFileSync(new URL(`../content/${locale}/_talk/today-talk.json`,import.meta.url),'utf8'));
@@ -398,7 +399,8 @@ test('the same answer reads differently on three days in a row, and the same on 
     const text=await said('ko',date), shown=wordings.filter(sentence=>text.includes(sentence));
     assert.equal(shown.length,1,date); seen.push(shown[0]);
     assert.equal(await said('ko',date),text,date);
-    assert.ok((await said('vi',date)).includes(file('vi')['echo.work']),date);
+    // Vietnamese has no wordings list: the screen picks the key, .w2 or .w3 by day.
+    assert.ok((await said('vi',date)).includes(file('vi')[dayWording('echo.work',date)]),date);
   }
   assert.equal(new Set(seen).size,3);
 });

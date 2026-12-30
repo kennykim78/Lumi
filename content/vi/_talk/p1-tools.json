@@ -1,0 +1,670 @@
+{
+  "again": "Hôm nay bạn đã xem rồi. Tôi sẽ hiện kết quả trước nhé.",
+  "see": "Xem kết quả",
+  "other": "Đổi sang công cụ khác",
+  "answerTitle": "Câu trả lời của hôm nay",
+  "todoTitle": "Một việc nên thử hôm nay",
+  "reasonTitle": "Tại sao lại như vậy",
+  "whyLabel": "Vì sao hiện phần này trước",
+  "sameLabel": "Điều không thay đổi",
+  "same": "Dù chọn gì thì vận hôm nay tốt hay xấu vẫn không đổi.",
+  "josa": {
+    "topic": [
+      "",
+      ""
+    ],
+    "subject": [
+      "",
+      ""
+    ],
+    "object": [
+      "",
+      ""
+    ],
+    "copula": [
+      "",
+      ""
+    ],
+    "quoted": [
+      "",
+      ""
+    ],
+    "to": [
+      "",
+      ""
+    ],
+    "digits": "0123456789"
+  },
+  "pendulum": {
+    "name": "Lắc con lắc",
+    "say": "Nếu đang phân vân giữa hai lựa chọn, hãy thử hỏi con lắc nhé.",
+    "ask": "Bạn đang phân vân điều gì?",
+    "askSide": "Bạn đang phân vân về {name} à. Bạn muốn đặt bên nào là “Có”?",
+    "side": "Tôi sẽ để 「{side}」 là 「Có」.",
+    "rule": "Nếu con lắc đung đưa dọc là Có, đung đưa ngang là Không.",
+    "yesLine": "Có: {side}",
+    "noLine": "Không: {side}",
+    "act": "Lắc con lắc",
+    "help": "Nhấn vào con lắc để bắt đầu đung đưa.",
+    "swungYes": "Con lắc đã đung đưa dọc. Câu trả lời của con lắc là “Có”.",
+    "swungNo": "Con lắc đã đung đưa ngang. Câu trả lời của con lắc là “Không”.",
+    "keepYes": "Câu trả lời của con lắc là “Có”",
+    "keepNo": "Câu trả lời của con lắc là “Không”",
+    "answer": "Con lắc nghiêng về phía “{side}”.",
+    "reasonGood": "Vận hôm nay khá tốt nên con lắc đã đung đưa dọc.",
+    "reasonCare": "Vận hôm nay cần cẩn trọng nên con lắc đã đung đưa ngang.",
+    "why": "Vì bạn đã chọn {name}, nên phần giải thích phù hợp với {name} được hiển thị trước.",
+    "worries": [
+      {
+        "id": "call",
+        "topic": "people",
+        "name": "Liên lạc",
+        "me": "Tôi đang phân vân không biết có nên liên lạc không.",
+        "good": "Khi liên lạc, hãy thử bình tĩnh nói ra điều bạn muốn nói.",
+        "care": "Khi liên lạc, hãy đọc lại lời bạn định gửi thêm một lần nữa.",
+        "sides": [
+          {
+            "label": "Liên lạc hôm nay",
+            "todo": "Chỉ viết một dòng định gửi rồi gửi đi",
+            "tag": "Bắt đầu"
+          },
+          {
+            "label": "Liên lạc ngày mai",
+            "todo": "Ghi lại một dòng định gửi vào ngày mai",
+            "tag": "Kiểm tra"
+          }
+        ]
+      },
+      {
+        "id": "meet",
+        "topic": "rest",
+        "name": "Cuộc hẹn",
+        "me": "Tôi đang phân vân không biết có nên hẹn gặp không.",
+        "good": "Khi hẹn gặp, hãy thử nói trước thời gian bạn mong muốn.",
+        "care": "Khi hẹn gặp, hãy kiểm tra lại thời gian và địa điểm thêm một lần nữa.",
+        "sides": [
+          {
+            "label": "Gặp trong tuần này",
+            "todo": "Hỏi trước một ngày mà đối phương rảnh",
+            "tag": "Bắt đầu"
+          },
+          {
+            "label": "Gặp vào tuần sau",
+            "todo": "Ghi lại một ngày rảnh vào tuần sau",
+            "tag": "Kiểm tra"
+          }
+        ]
+      },
+      {
+        "id": "buy",
+        "topic": "money",
+        "name": "Món đồ muốn mua",
+        "me": "Tôi đang phân vân không biết có nên mua không.",
+        "good": "Khi chọn đồ, hãy thử giữ đúng số tiền bạn đã định trước.",
+        "care": "Khi chọn đồ, hãy kiểm tra kỹ giá cả và điều kiện.",
+        "sides": [
+          {
+            "label": "Mua hôm nay",
+            "todo": "Chỉ chọn một món trong số tiền đã định",
+            "tag": "Tiếp tục"
+          },
+          {
+            "label": "Suy nghĩ thêm một ngày",
+            "todo": "Ghi lại một dòng lý do muốn mua",
+            "tag": "Giảm bớt"
+          }
+        ]
+      },
+      {
+        "id": "talk",
+        "topic": "people",
+        "name": "Điều muốn nói",
+        "me": "Tôi đang phân vân không biết có nên nói ra không.",
+        "good": "Khi nói, hãy thử bắt đầu từ một điều bạn muốn truyền đạt nhất.",
+        "care": "Khi nói, đừng tự đoán ý người kia mà hãy hỏi lại.",
+        "sides": [
+          {
+            "label": "Nói trước",
+            "todo": "Quyết định một câu mở đầu rồi nói",
+            "tag": "Bắt đầu"
+          },
+          {
+            "label": "Lắng nghe thêm một chút",
+            "todo": "Chọn một điều để hỏi người kia",
+            "tag": "Kiểm tra"
+          }
+        ]
+      },
+      {
+        "id": "work",
+        "topic": "work",
+        "name": "Việc cần làm",
+        "me": "Tôi đang phân vân không biết khi nào nên làm việc này.",
+        "good": "Khi làm việc, hãy thử bắt đầu từ phần bạn đã chuẩn bị sẵn.",
+        "care": "Khi làm việc, hãy thử chọn ra những gì thật sự cần thiết trước.",
+        "sides": [
+          {
+            "label": "Bắt đầu ngay bây giờ",
+            "todo": "Làm thử 10 phút trước",
+            "tag": "Bắt đầu"
+          },
+          {
+            "label": "Sắp xếp lại thứ tự",
+            "todo": "Chỉ ghi một việc cần làm nhất lên đầu",
+            "tag": "Giảm bớt"
+          }
+        ]
+      }
+    ]
+  },
+  "crystal": {
+    "name": "Quả cầu pha lê",
+    "say": "Tôi sẽ tìm một câu nói bạn cần hôm nay trong quả cầu pha lê. Trước tiên hãy chọn màu bạn thích nhé.",
+    "me": "Tôi thích {name}.",
+    "askMood": "{name} là màu của {element}. Tâm trạng của bạn lúc này gần với bên nào hơn?",
+    "fog": "Quả cầu pha lê đang bị mờ sương. Hãy dùng ngón tay xoa để làm tan sương nhé.",
+    "act": "Làm tan sương",
+    "help": "Bạn có thể xoa hoặc nhấn nút cũng được.",
+    "seen": "Thấy từ 「{word}」.",
+    "keep": "Màu đã chọn là {name}",
+    "reasonTitle": "Màu đã chọn và hôm nay",
+    "same": "{name} là màu của {element}. Hôm nay là ngày của {day}, nên rất hợp với màu bạn đã chọn.",
+    "differ": "{named} là màu của hành {element}, còn hôm nay là ngày {day}. Tuy khác nhau nhưng không có nghĩa là xấu.",
+    "tag": "Tiếp tục",
+    "why": "Vì bạn chọn {color} nên tôi hiện từ này, và vì bạn cho biết tâm trạng nên tôi dùng giọng điệu này.",
+    "elements": {
+      "wood": "Mộc",
+      "fire": "Hỏa",
+      "earth": "Thổ",
+      "metal": "Kim",
+      "water": "Thủy"
+    },
+    "moods": [
+      {
+        "id": "light",
+        "name": "Nhẹ nhàng",
+        "me": "Tâm trạng lúc này của tôi khá nhẹ nhàng."
+      },
+      {
+        "id": "heavy",
+        "name": "Nặng nề",
+        "me": "Tâm trạng lúc này của tôi khá nặng nề."
+      }
+    ],
+    "colors": [
+      {
+        "el": "wood",
+        "name": "Xanh lá",
+        "thing": "Để một món đồ màu xanh lá vào túi",
+        "words": [
+          {
+            "word": "Bước đầu tiên",
+            "light": "Hãy nhẹ nhàng bắt đầu một việc bạn muốn làm!",
+            "heavy": "Việc bạn muốn làm chỉ cần làm một chút thôi cũng đủ rồi."
+          },
+          {
+            "word": "Cửa sổ",
+            "light": "Hãy mở cửa sổ và hít một hơi không khí bên ngoài!",
+            "heavy": "Nếu thấy ngột ngạt, mở cửa sổ rồi nghỉ một lát cũng không sao."
+          },
+          {
+            "word": "Học hỏi",
+            "light": "Hãy thử tìm hiểu một điều bạn đang tò mò!",
+            "heavy": "Có điều gì chưa biết thì từ từ hỏi cũng không sao."
+          }
+        ]
+      },
+      {
+        "el": "fire",
+        "name": "Hồng",
+        "thing": "Để một món đồ màu hồng ở nơi dễ thấy",
+        "words": [
+          {
+            "word": "Chào hỏi",
+            "light": "Hãy chủ động chào hỏi thật vui vẻ trước!",
+            "heavy": "Hôm nay chỉ một lời chào thôi là đủ rồi."
+          },
+          {
+            "word": "Lời khen",
+            "light": "Hãy dành một lời khen cho người bạn đang nghĩ đến!",
+            "heavy": "Hôm nay hãy tự khen bản thân mình làm tốt trước nhé."
+          },
+          {
+            "word": "Tiếng cười",
+            "light": "Hãy chia sẻ một câu chuyện thú vị!",
+            "heavy": "Không cần phải gượng cười cũng không sao."
+          }
+        ]
+      },
+      {
+        "el": "earth",
+        "name": "Vàng",
+        "thing": "Để một món đồ màu vàng trên bàn",
+        "words": [
+          {
+            "word": "Bữa ăn",
+            "light": "Hãy ăn thật ngon món bạn muốn ăn!",
+            "heavy": "Ăn một bữa cơm thật chậm rãi cũng không sao."
+          },
+          {
+            "word": "Về đúng chỗ",
+            "light": "Hãy đặt một món đồ về lại chỗ bạn vẫn hay để!",
+            "heavy": "Đừng dọn hết, chỉ sắp xếp một chỗ thôi cũng không sao."
+          },
+          {
+            "word": "Cuộc hẹn",
+            "light": "Hãy chọn một lời hứa mà bạn muốn giữ!",
+            "heavy": "Lời hứa khó giữ thì giảm bớt cũng không sao."
+          }
+        ]
+      },
+      {
+        "el": "metal",
+        "name": "Trắng",
+        "thing": "Để một món đồ màu trắng gần bên mình",
+        "words": [
+          {
+            "word": "Hoàn thành",
+            "light": "Hãy hoàn thành một việc sắp xong!",
+            "heavy": "Việc hôm nay chưa xong thì chỉ cần ghi lại thôi cũng không sao."
+          },
+          {
+            "word": "Từ chối",
+            "light": "Việc không muốn làm thì hãy nói rõ ràng!",
+            "heavy": "Nhờ vả khó thì lát nữa trả lời cũng không sao."
+          },
+          {
+            "word": "Khoảng trống",
+            "light": "Hãy cất bớt một món đồ không dùng đến!",
+            "heavy": "Để trống một lịch trình cũng không sao."
+          }
+        ]
+      },
+      {
+        "el": "water",
+        "name": "Xanh đậm",
+        "thing": "Mang theo một món đồ màu xanh đậm bên người",
+        "words": [
+          {
+            "word": "Nghỉ ngơi",
+            "light": "Hãy định giờ nghỉ trước rồi tận hưởng ngày hôm nay!",
+            "heavy": "Có khoảng thời gian không làm gì cả cũng không sao."
+          },
+          {
+            "word": "Lắng nghe",
+            "light": "Hãy nghe một bài hát bạn thích!",
+            "heavy": "Nếu thấy mệt khi phải nói, chỉ lắng nghe thôi cũng không sao."
+          },
+          {
+            "word": "Một ly nước",
+            "light": "Hãy uống một ly nước rồi bắt đầu!",
+            "heavy": "Tạm dừng một lát và uống một ly nước cũng không sao."
+          }
+        ]
+      }
+    ]
+  },
+  "coin": {
+    "name": "Ba lần tung đồng xu",
+    "say": "Nếu có quyết định nào đang trì hoãn, hãy thử tung đồng xu ba lần nhé.",
+    "ask": "Bạn đang trì hoãn quyết định nào?",
+    "picked": "Ra là vì {name}. Hãy cùng xem ba lần ra mặt sấp hay mặt ngửa nhé.",
+    "act": "Tung đồng xu",
+    "help": "Nhấn vào đồng xu, nó sẽ tung lên rồi rơi xuống.",
+    "nth": "Lần thứ {n}",
+    "notYet": "Chưa",
+    "more": "Hãy tung thêm {n} lần nữa.",
+    "next": "Tung lần thứ {n}",
+    "head": "Sấp",
+    "tail": "Ngửa",
+    "result": "Kết quả ra theo thứ tự {faces}.",
+    "reasonTitle": "Giải thích ba lần tung",
+    "tag": "Kiểm tra",
+    "why": "Vì bạn đã chọn {name}, nên câu chuyện đó được hiển thị trước.",
+    "same": "Mặt sấp hay ngửa của đồng xu được quyết định bởi ngày hôm nay và quyết định bạn chọn. Tung lại cũng giống nhau.",
+    "decisions": [
+      {
+        "id": "thing",
+        "topic": "money",
+        "name": "Món đồ muốn mua",
+        "me": "Tôi chưa chọn được món đồ muốn mua.",
+        "first": "Món đồ định mua sẽ dễ chọn hơn khi bạn biết giá và nơi dùng.",
+        "todo": "Chỉ tìm hiểu giá của món đồ định mua ở một nơi"
+      },
+      {
+        "id": "word",
+        "topic": "people",
+        "name": "Điều muốn nói",
+        "me": "Tôi đã trì hoãn điều muốn nói.",
+        "first": "Lời trì hoãn sẽ dễ nói hơn khi bạn định sẵn câu mở đầu.",
+        "todo": "Tìm hiểu xem người đó rảnh vào lúc nào"
+      },
+      {
+        "id": "begin",
+        "topic": "work",
+        "name": "Việc mới định làm",
+        "me": "Tôi đã trì hoãn việc mới định làm.",
+        "first": "Việc mới sẽ dễ quyết định hơn khi bạn biết cần bao nhiêu thời gian.",
+        "todo": "Chỉ tìm hiểu một thứ cần thiết để bắt đầu"
+      }
+    ],
+    "lines": [
+      "Hãy xem trước xem trong lòng bạn đã quyết định rồi chưa.",
+      "Bạn có muốn làm nên hãy kiểm tra lại một điều kiện cuối cùng.",
+      "Hãy ghi lại một lý do khiến bạn phân vân giữa chừng.",
+      "Hãy tìm điểm khác nhau giữa suy nghĩ ban đầu và hiện tại.",
+      "Hãy xem nỗi lo ban đầu giờ còn nguyên như vậy không.",
+      "Hãy ghi cạnh nhau một điểm tốt và một điểm còn vướng mắc.",
+      "Dù có điểm vướng mắc, hãy tìm một điểm tốt vẫn còn đó.",
+      "Hãy ghi lại trước xem điều bạn chưa biết là gì."
+    ]
+  },
+  "scratch": {
+    "name": "Cào để xem",
+    "say": "Tôi đã giấu một may mắn hôm nay. Bạn muốn cào xem điều gì?",
+    "hidden": "{name} hôm nay được giấu ở đây. Hãy dùng ngón tay cào nhé.",
+    "act": "Mở ra một lần",
+    "help": "Chỗ nào được cào sẽ hiện ra trước.",
+    "shown": "{title}{topic} 「{value}」{copula}.",
+    "answer": "{title}{topic} {value}{copula}.",
+    "reason": "Đây là {name} được định theo ngày sinh và ngày hôm nay. Ngày mai sẽ định lại.",
+    "tag": "Bắt đầu",
+    "why": "Vì bạn đã chọn {name}, nên chỉ hiển thị {name} cho bạn.",
+    "kinds": [
+      {
+        "id": "color",
+        "topic": "people",
+        "name": "Màu sắc",
+        "me": "Tôi muốn cào xem màu sắc.",
+        "title": "Màu may mắn",
+        "use": "Để gần bên mình một món đồ có màu {value}"
+      },
+      {
+        "id": "number",
+        "topic": "work",
+        "name": "Con số",
+        "me": "Tôi muốn cào xem con số.",
+        "title": "Con số may mắn",
+        "use": "Nếu có việc phải chọn số, hãy thử chọn số {value}"
+      },
+      {
+        "id": "menu",
+        "topic": "money",
+        "name": "Món ăn",
+        "me": "Tôi muốn cào xem món ăn.",
+        "title": "Món ăn may mắn",
+        "use": "Hôm nay thử ăn một bữa {value}"
+      }
+    ]
+  },
+  "wheel": {
+    "name": "Vòng quay may mắn",
+    "say": "Nếu khó chọn việc làm hôm nay, hãy để vòng quay quyết định giúp bạn. Hãy chọn ba gợi ý nhé.",
+    "count": "Bạn đã chọn {n} trong ba việc.",
+    "full": "Bạn đã chọn đủ ba việc. Muốn đổi thì hãy nhấn lại vào việc đã chọn.",
+    "confirm": "Tôi sẽ chọn ba việc này",
+    "me": "Tôi sẽ chọn {names}.",
+    "ready": "Tôi đã đưa ba việc bạn chọn lên vòng quay. Hãy vuốt hoặc nhấn để quay nhé.",
+    "act": "Quay vòng quay",
+    "help": "Vuốt hoặc nhấn vào vòng quay là nó sẽ quay.",
+    "stopped": "Đã dừng ở “{name}”.",
+    "keep": "Ba việc đã chọn: {names}",
+    "answer": "Việc nên thử hôm nay là “{name}”.",
+    "why": "Chỉ chọn trong ba việc bạn đã chọn.",
+    "same": "Kết quả quay được quyết định bởi ngày hôm nay và ba việc đã chọn. Quay lại cũng giống nhau.",
+    "reasons": {
+      "good": "Vận hôm nay khá tốt. Rất hợp để thử làm một việc bạn vẫn muốn làm.",
+      "mid": "Vận hôm nay ở mức bình thường. Bạn chỉ cần làm một việc như thường lệ là được.",
+      "care": "Vận hôm nay cần cẩn trọng. Nên chọn làm một việc ngắn gọn thôi.",
+      "none": "Với thông tin hiện tại chưa thể xác định rõ vận hôm nay. Vì vậy tôi chọn một việc theo ngày hôm nay trong ba việc bạn chọn."
+    },
+    "spins": [
+      {
+        "name": "Đi dạo",
+        "lines": [
+          "Đi",
+          "dạo"
+        ],
+        "todo": "Đi bộ 10 phút quanh nhà",
+        "tag": "Bắt đầu"
+      },
+      {
+        "name": "Dọn bàn",
+        "lines": [
+          "Dọn",
+          "bàn"
+        ],
+        "todo": "Chỉ dọn một chỗ trên bàn",
+        "tag": "Giảm bớt"
+      },
+      {
+        "name": "Hỏi thăm",
+        "lines": [
+          "Hỏi",
+          "thăm"
+        ],
+        "todo": "Gửi một dòng hỏi thăm cho một người",
+        "tag": "Bắt đầu"
+      },
+      {
+        "name": "Nghe nhạc",
+        "lines": [
+          "Nghe",
+          "Lắng nghe"
+        ],
+        "todo": "Nghe trọn một bài hát bạn thích",
+        "tag": "Tiếp tục"
+      },
+      {
+        "name": "Dọn ảnh",
+        "lines": [
+          "Dọn",
+          "bàn"
+        ],
+        "todo": "Xóa năm tấm ảnh không dùng đến",
+        "tag": "Giảm bớt"
+      },
+      {
+        "name": "Đọc sách",
+        "lines": [
+          "Đọc",
+          "sách"
+        ],
+        "todo": "Chỉ đọc hai trang sách",
+        "tag": "Tiếp tục"
+      },
+      {
+        "name": "Vươn vai",
+        "lines": [
+          "Vươn vai",
+          "vươn"
+        ],
+        "todo": "Đứng dậy và vươn vai ba lần",
+        "tag": "Bắt đầu"
+      },
+      {
+        "name": "Ngủ sớm",
+        "lines": [
+          "Ngủ",
+          "sớm"
+        ],
+        "todo": "Lên giường sớm hơn thường lệ 15 phút",
+        "tag": "Giảm bớt"
+      },
+      {
+        "name": "Ghi việc cần làm",
+        "lines": [
+          "Việc cần làm",
+          "việc"
+        ],
+        "todo": "Ghi lại một việc cần làm ngày mai",
+        "tag": "Kiểm tra"
+      },
+      {
+        "name": "Uống nước",
+        "lines": [
+          "Thủy",
+          "nước"
+        ],
+        "todo": "Uống chậm rãi một ly nước",
+        "tag": "Bắt đầu"
+      },
+      {
+        "name": "Dọn túi",
+        "lines": [
+          "Dọn",
+          "bàn"
+        ],
+        "todo": "Lấy ra một món không dùng đến trong túi",
+        "tag": "Giảm bớt"
+      },
+      {
+        "name": "Khen ngợi",
+        "lines": [
+          "Lời khen",
+          "dạo"
+        ],
+        "todo": "Nói một điều biết ơn với một người",
+        "tag": "Bắt đầu"
+      },
+      {
+        "name": "Viết nhật ký",
+        "lines": [
+          "Viết",
+          "nhật ký"
+        ],
+        "todo": "Viết một dòng về chuyện hôm nay",
+        "tag": "Tiếp tục"
+      },
+      {
+        "name": "Ngắm cây",
+        "lines": [
+          "Ngắm",
+          "cây"
+        ],
+        "todo": "Ngắm chậu cây hoặc cây xanh trong 1 phút",
+        "tag": "Tiếp tục"
+      },
+      {
+        "name": "Xem lịch",
+        "lines": [
+          "Xem",
+          "cây"
+        ],
+        "todo": "Kiểm tra một cuộc hẹn trong tuần này",
+        "tag": "Kiểm tra"
+      },
+      {
+        "name": "Mở cửa sổ",
+        "lines": [
+          "Cửa sổ",
+          "cửa sổ"
+        ],
+        "todo": "Mở cửa sổ và nghỉ 5 phút",
+        "tag": "Bắt đầu"
+      },
+      {
+        "name": "Nghỉ dùng điện thoại",
+        "lines": [
+          "Nghỉ",
+          "điện thoại"
+        ],
+        "todo": "Đặt điện thoại xuống trong 10 phút",
+        "tag": "Giảm bớt"
+      },
+      {
+        "name": "Xem hóa đơn",
+        "lines": [
+          "Xem",
+          "cây"
+        ],
+        "todo": "Kiểm tra lại số tiền đã chi hôm nay",
+        "tag": "Kiểm tra"
+      }
+    ]
+  },
+  "almanac": {
+    "name": "Mở lịch vạn niên",
+    "say": "Lịch xưa thường ghi việc nên làm và việc nên tránh theo từng ngày. Hôm nay bạn định làm gì?",
+    "me": "Tôi có kế hoạch {does}.",
+    "picked": "Là {act} à. Hãy cùng tìm ở trang hôm nay nhé.",
+    "act": "Mở lịch vạn niên",
+    "help": "Nhấn vào lịch để mở ra.",
+    "oneMore": "Nhấn thêm một lần nữa là hiện trang hôm nay.",
+    "turnAct": "Lật sang trang hôm nay",
+    "yesterday": "Trang hôm qua",
+    "dayOnly": "Ngày {day}",
+    "date": "Ngày {day} tháng {month}",
+    "opened": "Đã hiện trang hôm nay.",
+    "goodTitle": "Việc nên làm",
+    "avoidTitle": "Việc nên tránh",
+    "silent": "Không có ghi trong lịch xưa",
+    "keep": "Món đồ đã chọn là {name}",
+    "answerGood": "{act} là việc nên làm hôm nay.",
+    "answerAvoid": "{act} là việc nên tránh hôm nay.",
+    "pageTitle": "Trang hôm nay",
+    "timeTitle": "Giờ tốt và hướng tốt",
+    "time": "Hôm nay buổi {slot} là tốt nhất, hướng tốt là {dir}.",
+    "slots": {
+      "morning": "sáng",
+      "afternoon": "trưa",
+      "evening": "tối",
+      "night": "đêm"
+    },
+    "dirs": {
+      "east": "hướng đông",
+      "west": "hướng tây",
+      "south": "hướng nam",
+      "north": "hướng bắc",
+      "center": "nơi gần"
+    },
+    "tagGood": "Bắt đầu",
+    "tagAvoid": "Kiểm tra",
+    "todoGood": "Vào buổi {slot}, {start}",
+    "why": "Vì bạn đã chọn {name}, nên kế hoạch đó được hiển thị đầu tiên.",
+    "things": [
+      {
+        "id": "move",
+        "topic": "work",
+        "name": "Thùng chuyển nhà",
+        "act": "chuyển đồ đạc",
+        "does": "chuyển đồ",
+        "start": "chuyển từ một thùng trước",
+        "ready": "chỉ ghi tên những đồ cần chuyển"
+      },
+      {
+        "id": "letter",
+        "topic": "people",
+        "name": "Bức thư",
+        "act": "gửi tin tức",
+        "does": "báo tin",
+        "start": "gửi một dòng hỏi thăm",
+        "ready": "chỉ viết sẵn một dòng định gửi"
+      },
+      {
+        "id": "purse",
+        "topic": "money",
+        "name": "Ví tiền",
+        "act": "chi tiêu tiền",
+        "does": "tiêu tiền",
+        "start": "chỉ mua một món đã định",
+        "ready": "chỉ tìm hiểu giá món đã định"
+      },
+      {
+        "id": "shoes",
+        "topic": "body",
+        "name": "Giày thể thao",
+        "act": "ra ngoài",
+        "does": "đi ra ngoài",
+        "start": "đi bộ 10 phút rồi về",
+        "ready": "tìm trước đường sẽ đi bộ"
+      }
+    ],
+    "book": {
+      "move": "aaxaaaa-gagx",
+      "letter": "xgxaagaggaga",
+      "purse": "axgaxxaggxgx",
+      "shoes": "gggaaxaggaga"
+    }
+  }
+}

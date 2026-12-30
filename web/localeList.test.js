@@ -32,7 +32,7 @@ test('without a release list only ko and vi open; a list opens the rest', () => 
 });
 
 test('play and extras packs follow the language and fall back to Korean on 404', async () => {
-  for (const [lang, play, extras] of [['en', 'en', 'en'], ['vi', 'ko', 'ko'], ['ko', 'ko', 'ko']]) {
+  for (const [lang, play, extras] of [['en', 'en', 'en'], ['vi', 'ko', 'vi'], ['ko', 'ko', 'ko']]) {
     await initI18n(lang);
     assert.equal(getLanguage(), lang);
     asked.length = 0;

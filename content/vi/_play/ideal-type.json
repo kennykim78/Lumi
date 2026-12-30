@@ -1,0 +1,7417 @@
+{
+  "game": "ideal-type",
+  "buckets": {
+    "strength": {
+      "next": 261,
+      "items": [
+        {
+          "n": 1,
+          "text": "Biết lắng nghe câu chuyện của người khác",
+          "glyph": "ear"
+        },
+        {
+          "n": 2,
+          "text": "Tự cười trước với trò đùa của chính mình",
+          "glyph": "laugh"
+        },
+        {
+          "n": 3,
+          "text": "Tìm quán ăn ngon chuẩn đến kỳ lạ",
+          "glyph": "bowl"
+        },
+        {
+          "n": 4,
+          "text": "Nhớ đường chỉ sau một lần đi",
+          "glyph": "map"
+        },
+        {
+          "n": 5,
+          "text": "Chủ động liên lạc trước",
+          "glyph": "phone"
+        },
+        {
+          "n": 6,
+          "text": "Chụp cho bạn những tấm ảnh để đời",
+          "glyph": "camera"
+        },
+        {
+          "n": 7,
+          "text": "Giữ bí mật kín như bưng suốt đời",
+          "glyph": "lock"
+        },
+        {
+          "n": 8,
+          "text": "Nướng thịt rất ngon",
+          "glyph": "fire"
+        },
+        {
+          "n": 9,
+          "text": "Không bao giờ quên sinh nhật",
+          "glyph": "cake"
+        },
+        {
+          "n": 10,
+          "text": "Thứ gì mới cũng thử trước đã",
+          "glyph": "rocket"
+        },
+        {
+          "n": 11,
+          "text": "Đã hứa là nhất định giữ lời",
+          "glyph": "clock"
+        },
+        {
+          "n": 12,
+          "text": "Chủ động xách đồ giúp trước",
+          "glyph": "bag"
+        },
+        {
+          "n": 13,
+          "text": "Chăm chút tặng những món quà nhỏ",
+          "glyph": "gift"
+        },
+        {
+          "n": 14,
+          "text": "Khuấy động lại khi bầu không khí chùng xuống",
+          "glyph": "spark"
+        },
+        {
+          "n": 15,
+          "text": "Bắt côn trùng bằng tay không",
+          "glyph": "bug"
+        },
+        {
+          "n": 16,
+          "text": "Có giận cũng nguôi ngay",
+          "glyph": "cloud"
+        },
+        {
+          "n": 17,
+          "text": "Phòng bừa như bãi chiến trường cũng dọn gọn trong 10 phút",
+          "glyph": "broom"
+        },
+        {
+          "n": 18,
+          "text": "Chủ động xin lỗi trước",
+          "glyph": "hand"
+        },
+        {
+          "n": 19,
+          "text": "Vui lây khi người khác có chuyện tốt",
+          "glyph": "spark"
+        },
+        {
+          "n": 20,
+          "text": "Giữ lửa cho cả buổi đi karaoke",
+          "glyph": "mic"
+        },
+        {
+          "n": 21,
+          "text": "Nghe tên một lần là không bao giờ quên",
+          "glyph": "ear"
+        },
+        {
+          "n": 22,
+          "text": "Chỉ nhìn nét mặt đã đoán ra tâm trạng",
+          "glyph": "face"
+        },
+        {
+          "n": 23,
+          "text": "Canh nước nấu mì ngon hết ý",
+          "glyph": "bowl"
+        },
+        {
+          "n": 24,
+          "text": "Luôn chọn đúng quầy tính tiền đi nhanh nhất",
+          "glyph": "cart"
+        },
+        {
+          "n": 25,
+          "text": "Phá tan sự im lặng ngượng ngùng trong 3 giây",
+          "glyph": "spark"
+        },
+        {
+          "n": 26,
+          "text": "Giữ cánh cửa nặng giúp đến tận khi người khác qua hết",
+          "glyph": "hand"
+        },
+        {
+          "n": 27,
+          "text": "Khen ngợi rất cụ thể và chân thành",
+          "glyph": "heart"
+        },
+        {
+          "n": 28,
+          "text": "Món gì cũng ăn rất ngon miệng",
+          "glyph": "bowl"
+        },
+        {
+          "n": 29,
+          "text": "Nhanh chóng làm thân với cún gặp trên đường",
+          "glyph": "paw"
+        },
+        {
+          "n": 30,
+          "text": "Giải thích toán khó bằng ví dụ bánh gạo tokbokki",
+          "glyph": "note"
+        },
+        {
+          "n": 31,
+          "text": "Xếp đồ đi du lịch xong trong 10 phút",
+          "glyph": "bag"
+        },
+        {
+          "n": 32,
+          "text": "Đỗ xe phát một ăn ngay",
+          "glyph": "wheel"
+        },
+        {
+          "n": 33,
+          "text": "Bạn khóc là tìm khăn giấy giúp trước tiên",
+          "glyph": "heart"
+        },
+        {
+          "n": 34,
+          "text": "Ở đâu cũng ngủ ngon lành",
+          "glyph": "bed"
+        },
+        {
+          "n": 35,
+          "text": "Tiếng cười vang khiến cả xung quanh cũng cười theo",
+          "glyph": "laugh"
+        },
+        {
+          "n": 36,
+          "text": "Làm hòa cho hai người bạn đang giận nhau",
+          "glyph": "hand"
+        },
+        {
+          "n": 37,
+          "text": "Cái gì không biết là tự tin nói không biết",
+          "glyph": "note"
+        },
+        {
+          "n": 38,
+          "text": "Trong nhật ký ghi cả bữa trưa ngày này năm ngoái",
+          "glyph": "note"
+        },
+        {
+          "n": 39,
+          "text": "Khéo tay gọt trái cây rất đẹp",
+          "glyph": "fruit"
+        },
+        {
+          "n": 40,
+          "text": "Bắt chước rất giỏi",
+          "glyph": "mic"
+        },
+        {
+          "n": 41,
+          "text": "Biết ơn chuyện gì đều nói ra thành lời",
+          "glyph": "heart"
+        },
+        {
+          "n": 42,
+          "text": "Chốt thực đơn trong vòng 3 giây",
+          "glyph": "menu"
+        },
+        {
+          "n": 43,
+          "text": "Tìm hiểu trước địa điểm hẹn hò",
+          "glyph": "map"
+        },
+        {
+          "n": 44,
+          "text": "Đang cãi mà biết mình sai thì giơ hai tay đầu hàng ngay",
+          "glyph": "hand"
+        },
+        {
+          "n": 45,
+          "text": "Chào hỏi bố mẹ bạn rất lễ phép",
+          "glyph": "hand"
+        },
+        {
+          "n": 46,
+          "text": "Đồ hỏng sửa loáng cái là xong",
+          "glyph": "wrench"
+        },
+        {
+          "n": 47,
+          "text": "Chữ viết tay rất đẹp",
+          "glyph": "note"
+        },
+        {
+          "n": 48,
+          "text": "Xếp hàng dài cũng kiên nhẫn không than vãn",
+          "glyph": "clock"
+        },
+        {
+          "n": 49,
+          "text": "Không đi kể lại chuyện của người khác",
+          "glyph": "lock"
+        },
+        {
+          "n": 50,
+          "text": "Sẵn sàng chơi chung trò cảm giác mạnh đáng sợ",
+          "glyph": "rocket"
+        },
+        {
+          "n": 51,
+          "text": "Chụp ảnh khiến ai cũng bật cười",
+          "glyph": "camera"
+        },
+        {
+          "n": 52,
+          "text": "Lời nhờ khó cũng từ chối rất khéo để không mất lòng",
+          "glyph": "hand"
+        },
+        {
+          "n": 53,
+          "text": "Đã bắt đầu là làm đến cùng",
+          "glyph": "trophy"
+        },
+        {
+          "n": 54,
+          "text": "Trồng cây rất mát tay",
+          "glyph": "leaf"
+        },
+        {
+          "n": 55,
+          "text": "Chỉ đường rất tận tình cho người bị lạc",
+          "glyph": "map"
+        },
+        {
+          "n": 56,
+          "text": "Nhớ sở thích của bạn rồi âm thầm chuẩn bị",
+          "glyph": "gift"
+        },
+        {
+          "n": 57,
+          "text": "Món ăn dọn ra là gắp chia cho người khác trước",
+          "glyph": "bowl"
+        },
+        {
+          "n": 58,
+          "text": "Thua cũng vui vẻ mỉm cười đón nhận",
+          "glyph": "trophy"
+        },
+        {
+          "n": 59,
+          "text": "Đắp chăn cho bạn khi bạn ngủ quên",
+          "glyph": "bed"
+        },
+        {
+          "n": 60,
+          "text": "Nghe bạn lo lắng là cùng tìm cách giải quyết",
+          "glyph": "ear"
+        },
+        {
+          "n": 61,
+          "text": "Dậy sớm vào buổi sáng",
+          "glyph": "alarm"
+        },
+        {
+          "n": 62,
+          "text": "Kể lại nội dung phim rất hấp dẫn",
+          "glyph": "tv"
+        },
+        {
+          "n": 63,
+          "text": "Viết thư rất hay",
+          "glyph": "note"
+        },
+        {
+          "n": 64,
+          "text": "Chủ động chào hỏi cả người lạ mới gặp",
+          "glyph": "hand"
+        },
+        {
+          "n": 65,
+          "text": "Dỗ trẻ đang khóc nín ngay",
+          "glyph": "heart"
+        },
+        {
+          "n": 66,
+          "text": "Lên lịch đi du lịch lúc nào cũng thêm giờ ăn vặt",
+          "glyph": "calendar"
+        },
+        {
+          "n": 67,
+          "text": "Tận dụng đồ ăn thừa nấu thành món mới",
+          "glyph": "fire"
+        },
+        {
+          "n": 68,
+          "text": "Nếu phải để người khác đợi thì luôn báo trước",
+          "glyph": "phone"
+        },
+        {
+          "n": 69,
+          "text": "Buộc dây giày thể thao giúp người khác",
+          "glyph": "shoe"
+        },
+        {
+          "n": 70,
+          "text": "Không trêu chọc bạn khi bạn lỡ mắc lỗi",
+          "glyph": "heart"
+        },
+        {
+          "n": 71,
+          "text": "Nghĩ ra rất nhiều trò chơi vui",
+          "glyph": "spark"
+        },
+        {
+          "n": 72,
+          "text": "Có đồ ăn vặt là nhất định chia sẻ",
+          "glyph": "sweet"
+        },
+        {
+          "n": 73,
+          "text": "Được người lớn rất quý mến",
+          "glyph": "heart"
+        },
+        {
+          "n": 74,
+          "text": "Đến nơi xa lạ cũng không sợ sệt",
+          "glyph": "map"
+        },
+        {
+          "n": 75,
+          "text": "Đến sớm hơn giờ hẹn 10 phút",
+          "glyph": "clock"
+        },
+        {
+          "n": 76,
+          "text": "Cổ vũ hết mình đến khàn cả giọng",
+          "glyph": "mic"
+        },
+        {
+          "n": 77,
+          "text": "Nhắc đến thứ mình thích là mắt sáng rực",
+          "glyph": "spark"
+        },
+        {
+          "n": 78,
+          "text": "Sẵn sàng cho mượn cả cuốn truyện tranh yêu thích nhất",
+          "glyph": "book"
+        },
+        {
+          "n": 79,
+          "text": "Ai đùa là tung hứng lại gấp đôi",
+          "glyph": "laugh"
+        },
+        {
+          "n": 80,
+          "text": "Lúc chia tay vẫy tay đến tận khi khuất bóng",
+          "glyph": "hand"
+        },
+        {
+          "n": 81,
+          "text": "Gõ thử dưa hấu là chọn đúng quả chín ngọt",
+          "glyph": "fruit"
+        },
+        {
+          "n": 82,
+          "text": "Chơi oẳn tù tì cực kỳ hay thắng",
+          "glyph": "hand"
+        },
+        {
+          "n": 83,
+          "text": "Xem phim kinh dị không cần che mắt",
+          "glyph": "tv"
+        },
+        {
+          "n": 84,
+          "text": "Mèo hoang tự chủ động lại gần",
+          "glyph": "paw"
+        },
+        {
+          "n": 85,
+          "text": "Vặn nắp chai mở được ngay một lần",
+          "glyph": "cup"
+        },
+        {
+          "n": 86,
+          "text": "Chạy nhanh nên không bao giờ lỡ xe buýt",
+          "glyph": "shoe"
+        },
+        {
+          "n": 87,
+          "text": "Tìm lại đồ bị mất rất giỏi",
+          "glyph": "bag"
+        },
+        {
+          "n": 88,
+          "text": "Buộc tóc cho bạn rất đẹp",
+          "glyph": "mirror"
+        },
+        {
+          "n": 89,
+          "text": "Nghe đúng đoạn đầu đã đoán ra tên bài hát",
+          "glyph": "mic"
+        },
+        {
+          "n": 90,
+          "text": "Thuyết trình hồi hộp vẫn tươi cười nói tốt",
+          "glyph": "mic"
+        },
+        {
+          "n": 91,
+          "text": "Gói quà đẹp như ngoài tiệm",
+          "glyph": "gift"
+        },
+        {
+          "n": 92,
+          "text": "Được cho đồ ăn vặt là trả lại gấp đôi",
+          "glyph": "gift"
+        },
+        {
+          "n": 93,
+          "text": "Ăn cay rất giỏi",
+          "glyph": "fire"
+        },
+        {
+          "n": 94,
+          "text": "Đập muỗi một phát trúng ngay",
+          "glyph": "bug"
+        },
+        {
+          "n": 95,
+          "text": "Đập trứng bằng một tay",
+          "glyph": "fire"
+        },
+        {
+          "n": 96,
+          "text": "Nặn người tuyết đẹp hết ý",
+          "glyph": "cloud"
+        },
+        {
+          "n": 97,
+          "text": "Không giận bạn khi bạn lỡ quên hẹn",
+          "glyph": "calendar"
+        },
+        {
+          "n": 98,
+          "text": "Buồn ngủ đến mấy cũng nhắn trả lời rồi mới ngủ",
+          "glyph": "phone"
+        },
+        {
+          "n": 99,
+          "text": "Phát hiện món ngon là nhất định rủ đi ăn cùng",
+          "glyph": "bowl"
+        },
+        {
+          "n": 100,
+          "text": "Ở đâu cũng nhanh chóng tìm được chỗ ngồi",
+          "glyph": "map"
+        },
+        {
+          "n": 101,
+          "text": "Thổi bóng bay to nhất",
+          "glyph": "spark"
+        },
+        {
+          "n": 102,
+          "text": "Nhẹ nhàng nhắc khi bạn bị dính vết bẩn trên áo",
+          "glyph": "hanger"
+        },
+        {
+          "n": 103,
+          "text": "Trò chơi mới học qua là biết ngay",
+          "glyph": "trophy"
+        },
+        {
+          "n": 104,
+          "text": "Nhờ vả là chưa nói dứt câu đã đứng dậy giúp",
+          "glyph": "clock"
+        },
+        {
+          "n": 105,
+          "text": "Thấy ba lô của bạn đang mở thì kéo khóa giúp",
+          "glyph": "bag"
+        },
+        {
+          "n": 106,
+          "text": "Trong ảnh lúc nào cũng cười tươi nhất",
+          "glyph": "camera"
+        },
+        {
+          "n": 107,
+          "text": "Không thích điều gì thì nói thẳng nhưng nhẹ nhàng",
+          "glyph": "note"
+        },
+        {
+          "n": 108,
+          "text": "Luôn mang dư ô để che cho người khác",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 109,
+          "text": "Trò đùa nhạt cũng kiên nhẫn nghe đến hết",
+          "glyph": "ear"
+        },
+        {
+          "n": 110,
+          "text": "Xem phim buồn là khóc cùng luôn",
+          "glyph": "tv"
+        },
+        {
+          "n": 111,
+          "text": "Cuộn kimbap chắc tay không bị bung",
+          "glyph": "bowl"
+        },
+        {
+          "n": 112,
+          "text": "Đến khu phố lạ vẫn tìm được nhà vệ sinh rất nhanh",
+          "glyph": "map"
+        },
+        {
+          "n": 113,
+          "text": "Ở chỗ ồn ào vẫn nghe hiểu lời mình nói",
+          "glyph": "ear"
+        },
+        {
+          "n": 114,
+          "text": "Nhảy dây xoay đôi rất giỏi",
+          "glyph": "shoe"
+        },
+        {
+          "n": 115,
+          "text": "Nhận ra kiểu tóc mới của bạn đầu tiên",
+          "glyph": "mirror"
+        },
+        {
+          "n": 116,
+          "text": "Cắm sạc điện thoại giúp bạn khi bạn ngủ quên",
+          "glyph": "plug"
+        },
+        {
+          "n": 117,
+          "text": "Xếp hàng lấy cơm cũng không bao giờ chen ngang",
+          "glyph": "clock"
+        },
+        {
+          "n": 118,
+          "text": "Nhớ luôn cả tên thú cưng của bạn",
+          "glyph": "paw"
+        },
+        {
+          "n": 119,
+          "text": "Biết bài hát nào hay là nhất định gửi cho bạn nghe",
+          "glyph": "loop"
+        },
+        {
+          "n": 120,
+          "text": "Thắng trò chơi cũng không hề khoe khoang",
+          "glyph": "trophy"
+        },
+        {
+          "n": 121,
+          "text": "Lật bánh kếp Hàn Quốc không bị rách",
+          "glyph": "fire"
+        },
+        {
+          "n": 122,
+          "text": "Nặn cơm nắm hình dáng rất dễ thương",
+          "glyph": "bowl"
+        },
+        {
+          "n": 123,
+          "text": "Xào cơm với nước sốt tokbokki ngon tuyệt",
+          "glyph": "fire"
+        },
+        {
+          "n": 124,
+          "text": "Biết nhường đùi gà cho người khác",
+          "glyph": "fire"
+        },
+        {
+          "n": 125,
+          "text": "Hâm lại pizza nguội ngon như mới nướng",
+          "glyph": "bread"
+        },
+        {
+          "n": 126,
+          "text": "Nướng thịt thì miếng hơi cháy để phần mình ăn",
+          "glyph": "fire"
+        },
+        {
+          "n": 127,
+          "text": "Tung bỏng ngô lên rồi hứng bằng miệng",
+          "glyph": "sweet"
+        },
+        {
+          "n": 128,
+          "text": "Cắt pizza các miếng bằng nhau chằn chặn",
+          "glyph": "bread"
+        },
+        {
+          "n": 129,
+          "text": "Mở túi bánh không rơi vãi một mẩu nào",
+          "glyph": "sweet"
+        },
+        {
+          "n": 130,
+          "text": "Chỉ với đồ sẵn trong tủ lạnh cũng dọn được một mâm",
+          "glyph": "bowl"
+        },
+        {
+          "n": 131,
+          "text": "Canh đúng 3 phút mì ly mà không cần nhìn đồng hồ",
+          "glyph": "clock"
+        },
+        {
+          "n": 132,
+          "text": "Bóc quýt rồi gỡ sạch cả xơ trắng giúp",
+          "glyph": "fruit"
+        },
+        {
+          "n": 133,
+          "text": "Bóc vỏ tôm rồi để vào đĩa của bạn",
+          "glyph": "bowl"
+        },
+        {
+          "n": 134,
+          "text": "Làm phần cháy đáy cơm chiên giòn vừa đủ ngon",
+          "glyph": "fire"
+        },
+        {
+          "n": 135,
+          "text": "Ăn đá bào bingsu không bị đổ tràn",
+          "glyph": "sweet"
+        },
+        {
+          "n": 136,
+          "text": "Pha chế đồ ăn cửa hàng tiện lợi thành món đặc sản",
+          "glyph": "cart"
+        },
+        {
+          "n": 137,
+          "text": "Chỉ ngửi mùi thôi đã đoán trúng thực đơn hôm nay",
+          "glyph": "menu"
+        },
+        {
+          "n": 138,
+          "text": "Đi ăn buffet chẳng bao giờ chọn nhầm món dở",
+          "glyph": "menu"
+        },
+        {
+          "n": 139,
+          "text": "Bánh cá nguội rồi vẫn khen ngon",
+          "glyph": "bread"
+        },
+        {
+          "n": 140,
+          "text": "Ăn kem vừa kịp trước khi bị chảy",
+          "glyph": "sweet"
+        },
+        {
+          "n": 141,
+          "text": "Cuốn xà lách thật đẹp rồi đưa cho bạn trước",
+          "glyph": "leaf"
+        },
+        {
+          "n": 142,
+          "text": "Thổi nguội và bóc vỏ khoai lang nướng rồi chia cho nhau",
+          "glyph": "fire"
+        },
+        {
+          "n": 143,
+          "text": "Nhắm mắt nếm thử cũng đoán trúng tên loại bánh",
+          "glyph": "sweet"
+        },
+        {
+          "n": 144,
+          "text": "Thi nhịn cười là làm đối phương gục ngã trong 3 giây",
+          "glyph": "laugh"
+        },
+        {
+          "n": 145,
+          "text": "Nhại giọng thầy cô giống y hệt",
+          "glyph": "mic"
+        },
+        {
+          "n": 146,
+          "text": "Chuyện bình thường cũng kể gay cấn như giới thiệu phim",
+          "glyph": "tv"
+        },
+        {
+          "n": 147,
+          "text": "Đặt tên nhóm cực kỳ chất",
+          "glyph": "note"
+        },
+        {
+          "n": 148,
+          "text": "Đồ vật gì cũng đặt được một cái tên nghe rất kêu",
+          "glyph": "laugh"
+        },
+        {
+          "n": 149,
+          "text": "Kể xong câu chuyện còn thêm được đoạn kết vui nhộn",
+          "glyph": "book"
+        },
+        {
+          "n": 150,
+          "text": "Biệt danh mình đặt dùng suốt 10 năm",
+          "glyph": "laugh"
+        },
+        {
+          "n": 151,
+          "text": "Câu nói nhạt cũng cứu lại được nhờ biểu cảm",
+          "glyph": "face"
+        },
+        {
+          "n": 152,
+          "text": "Trò đùa không ai cười vẫn một mình vỗ tay ủng hộ",
+          "glyph": "hand"
+        },
+        {
+          "n": 153,
+          "text": "Lồng tiếng diễn tả suy nghĩ của cún cưng",
+          "glyph": "paw"
+        },
+        {
+          "n": 154,
+          "text": "Kể chuyện ma khiến ai nấy đều hét toáng",
+          "glyph": "moon"
+        },
+        {
+          "n": 155,
+          "text": "Chỉ cần một cái trống lục lạc cũng khuấy động cả phòng karaoke",
+          "glyph": "mic"
+        },
+        {
+          "n": 156,
+          "text": "Bài hát không biết vẫn bè theo được",
+          "glyph": "mic"
+        },
+        {
+          "n": 157,
+          "text": "Chỉ vỗ tay thôi cũng tạo được không khí lễ hội",
+          "glyph": "hand"
+        },
+        {
+          "n": 158,
+          "text": "Dùng tiếng động xung quanh tạo thành nhịp điệu vui tai",
+          "glyph": "ear"
+        },
+        {
+          "n": 159,
+          "text": "Điệu nhảy nào xem ba lần cũng nhảy theo được",
+          "glyph": "spark"
+        },
+        {
+          "n": 160,
+          "text": "Riêng khoản nhảy tự do thì không ai địch nổi",
+          "glyph": "spark"
+        },
+        {
+          "n": 161,
+          "text": "Nghĩ câu thơ chơi chữ ba dòng trong 3 giây",
+          "glyph": "note"
+        },
+        {
+          "n": 162,
+          "text": "Gần như chưa bao giờ thua trò nối chữ",
+          "glyph": "trophy"
+        },
+        {
+          "n": 163,
+          "text": "Hàng xếp dài chán ngắt mà đứng cạnh là thấy nhanh hẳn",
+          "glyph": "clock"
+        },
+        {
+          "n": 164,
+          "text": "Có ngã cũng bật dậy ngầu như vận động viên",
+          "glyph": "trophy"
+        },
+        {
+          "n": 165,
+          "text": "Chỉ một câu nói đã xua tan không khí ngượng trong thang máy",
+          "glyph": "door"
+        },
+        {
+          "n": 166,
+          "text": "Lỡ xì hơi thì tự nhận là do mình",
+          "glyph": "cloud"
+        },
+        {
+          "n": 167,
+          "text": "Huýt sáo trọn vẹn một bài hát",
+          "glyph": "mic"
+        },
+        {
+          "n": 168,
+          "text": "Thuộc lòng cả lời thoại phim rồi diễn lại",
+          "glyph": "tv"
+        },
+        {
+          "n": 169,
+          "text": "Chụp ảnh hô một hai ba kiểu buồn cười nhất",
+          "glyph": "camera"
+        },
+        {
+          "n": 170,
+          "text": "Bạn buồn bực là mình còn bực giúp to hơn",
+          "glyph": "fire"
+        },
+        {
+          "n": 171,
+          "text": "Lỡ thấy mật khẩu của bạn cũng quên luôn sau 3 giây",
+          "glyph": "lock"
+        },
+        {
+          "n": 172,
+          "text": "Bạn bị ngã là mình cũng ngồi bệt xuống cạnh luôn",
+          "glyph": "heart"
+        },
+        {
+          "n": 173,
+          "text": "Bạn thuyết trình là mình gật đầu ủng hộ nhiệt tình nhất",
+          "glyph": "face"
+        },
+        {
+          "n": 174,
+          "text": "Ra hiệu bằng mắt để nhắc bạn bị dính ớt bột ở răng",
+          "glyph": "mirror"
+        },
+        {
+          "n": 175,
+          "text": "Giữ phần đồ chiên đến cùng cho bạn tới muộn",
+          "glyph": "bowl"
+        },
+        {
+          "n": 176,
+          "text": "Đánh thức bạn đang ngủ gật đúng trạm xuống",
+          "glyph": "wheel"
+        },
+        {
+          "n": 177,
+          "text": "Bảo dừng trêu là dừng ngay lập tức",
+          "glyph": "laugh"
+        },
+        {
+          "n": 178,
+          "text": "Bảo đừng chụp là hạ máy ảnh xuống ngay",
+          "glyph": "camera"
+        },
+        {
+          "n": 179,
+          "text": "Bạn bảo muốn ở một mình thì chỉ lặng lẽ để đồ ăn vặt bên cạnh rồi đi",
+          "glyph": "sweet"
+        },
+        {
+          "n": 180,
+          "text": "Nghe bạn kể chuyện tình đơn phương đến lần thứ mười vẫn như lần đầu",
+          "glyph": "heart"
+        },
+        {
+          "n": 181,
+          "text": "Bạn hát xong là một mình hô hát nữa đi",
+          "glyph": "mic"
+        },
+        {
+          "n": 182,
+          "text": "Bạn thắng là mình còn reo hò to hơn cả bạn",
+          "glyph": "trophy"
+        },
+        {
+          "n": 183,
+          "text": "Khiến bạn đang khóc phải cười ra nước mắt",
+          "glyph": "laugh"
+        },
+        {
+          "n": 184,
+          "text": "Nhóm chat im ắng là gửi bài buồn cười đánh thức cả nhóm",
+          "glyph": "phone"
+        },
+        {
+          "n": 185,
+          "text": "Giơ tay đầu tiên ủng hộ kế hoạch ngớ ngẩn của bạn",
+          "glyph": "hand"
+        },
+        {
+          "n": 186,
+          "text": "Bạn bảo đang trước cửa nhà là xỏ dép chạy ra ngay",
+          "glyph": "shoe"
+        },
+        {
+          "n": 187,
+          "text": "Phim bạn chọn có dở cũng không trêu chọc",
+          "glyph": "tv"
+        },
+        {
+          "n": 188,
+          "text": "Qua nhà bạn chơi là được mẹ bạn cho thêm đồ ăn",
+          "glyph": "bowl"
+        },
+        {
+          "n": 189,
+          "text": "Mang hai túi sưởi tay để đưa cho bạn một cái",
+          "glyph": "hand"
+        },
+        {
+          "n": 190,
+          "text": "Vai mình bị ướt vẫn nghiêng ô sang phía bạn",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 191,
+          "text": "Tìm lại được một bên tai nghe bạn làm mất",
+          "glyph": "ear"
+        },
+        {
+          "n": 192,
+          "text": "Nhét thanh sô-cô-la vào tay bạn khi bạn làm bài kiểm tra không tốt",
+          "glyph": "sweet"
+        },
+        {
+          "n": 193,
+          "text": "Chủ động ngồi cạnh bạn mới chuyển đến",
+          "glyph": "hand"
+        },
+        {
+          "n": 194,
+          "text": "Đi đâu cũng mở lời khen bạn mình trước tiên",
+          "glyph": "heart"
+        },
+        {
+          "n": 195,
+          "text": "Lỡ nhìn thấy đáp án thì thật thà nói mình có thấy",
+          "glyph": "hand"
+        },
+        {
+          "n": 196,
+          "text": "Đội đang thua vẫn nghĩ ra chiến thuật vui vẻ",
+          "glyph": "spark"
+        },
+        {
+          "n": 197,
+          "text": "Thử thách mới không chỉ đứng xem mà cùng tham gia",
+          "glyph": "shoe"
+        },
+        {
+          "n": 198,
+          "text": "Về bét vẫn cười to nhất",
+          "glyph": "trophy"
+        },
+        {
+          "n": 199,
+          "text": "Gỡ rối dây tai nghe trong 3 giây",
+          "glyph": "loop"
+        },
+        {
+          "n": 200,
+          "text": "Chỉ cần một chiếc đèn pin cũng diễn được kịch bóng",
+          "glyph": "spark"
+        },
+        {
+          "n": 201,
+          "text": "Rất giỏi tìm điểm khác biệt giữa hai bức hình",
+          "glyph": "camera"
+        },
+        {
+          "n": 202,
+          "text": "Vẽ nét nguệch ngoạc nhưng thêm biểu cảm sinh động",
+          "glyph": "face"
+        },
+        {
+          "n": 203,
+          "text": "Gắp thú bông thành công trong vòng ba lần thử",
+          "glyph": "gift"
+        },
+        {
+          "n": 204,
+          "text": "Đặc biệt có duyên tìm thấy cỏ bốn lá",
+          "glyph": "leaf"
+        },
+        {
+          "n": 205,
+          "text": "Chỉ nhìn bóng lưng thôi đã nhận ra bạn mình",
+          "glyph": "face"
+        },
+        {
+          "n": 206,
+          "text": "Chỉ nghe tiếng bước chân đã biết ai đang tới",
+          "glyph": "ear"
+        },
+        {
+          "n": 207,
+          "text": "Giả tiếng từ gà con đến khủng long đều được",
+          "glyph": "paw"
+        },
+        {
+          "n": 208,
+          "text": "Ném đá liu riu trên mặt nước nảy được năm lần",
+          "glyph": "wave"
+        },
+        {
+          "n": 209,
+          "text": "Gấp máy bay giấy bay tới tận cuối lớp",
+          "glyph": "note"
+        },
+        {
+          "n": 210,
+          "text": "Từng là huyền thoại trong trò búng tẩy",
+          "glyph": "trophy"
+        },
+        {
+          "n": 211,
+          "text": "Dùng đũa gắp được cả một hạt đậu",
+          "glyph": "bowl"
+        },
+        {
+          "n": 212,
+          "text": "Đoán chuẩn khoảnh khắc đèn giao thông sắp đổi màu",
+          "glyph": "wheel"
+        },
+        {
+          "n": 213,
+          "text": "Ngửi mùi là biết trời sắp mưa",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 214,
+          "text": "Vỗ nhẹ vào chiếc điều khiển cứng đầu là chạy lại ngay",
+          "glyph": "wrench"
+        },
+        {
+          "n": 215,
+          "text": "Ném giấy vào sọt rác phát một trúng ngay",
+          "glyph": "trophy"
+        },
+        {
+          "n": 216,
+          "text": "Cảm giác đoán đúng lúc xe buýt sắp tới",
+          "glyph": "wheel"
+        },
+        {
+          "n": 217,
+          "text": "Chọn đúng cây bút viết trơn nhất ở tiệm văn phòng phẩm",
+          "glyph": "note"
+        },
+        {
+          "n": 218,
+          "text": "Quấn chăn trong 3 giây thành cuộn kimbap",
+          "glyph": "bed"
+        },
+        {
+          "n": 219,
+          "text": "Chơi ném tuyết chưa bao giờ bị trúng",
+          "glyph": "cloud"
+        },
+        {
+          "n": 220,
+          "text": "Xây lâu đài cát nhanh hơn cả sóng đánh vào",
+          "glyph": "wave"
+        },
+        {
+          "n": 221,
+          "text": "Vặn bóng bay thành hình chú cún",
+          "glyph": "paw"
+        },
+        {
+          "n": 222,
+          "text": "Chơi trốn tìm chẳng ai tìm thấy",
+          "glyph": "door"
+        },
+        {
+          "n": 223,
+          "text": "Luôn lội ngược dòng ở ván cuối cùng",
+          "glyph": "trophy"
+        },
+        {
+          "n": 224,
+          "text": "Giải thích luật chơi khó chỉ trong 1 phút",
+          "glyph": "book"
+        },
+        {
+          "n": 225,
+          "text": "Dán cường lực điện thoại không một bọt khí",
+          "glyph": "phone"
+        },
+        {
+          "n": 226,
+          "text": "Vẽ lại con quái vật gặp trong mơ",
+          "glyph": "moon"
+        },
+        {
+          "n": 227,
+          "text": "Người bên cạnh đang ngủ vẫn ăn bánh không gây tiếng động",
+          "glyph": "sweet"
+        },
+        {
+          "n": 228,
+          "text": "Tìm ra ngay chiếc điều khiển bị mất tích",
+          "glyph": "tv"
+        },
+        {
+          "n": 229,
+          "text": "Tung chai nước hạ cánh đứng thẳng tắp",
+          "glyph": "cup"
+        },
+        {
+          "n": 230,
+          "text": "Tiếng búng tay vang bất thường",
+          "glyph": "hand"
+        },
+        {
+          "n": 231,
+          "text": "Quay con quay xoay lâu hơn cả mọi người",
+          "glyph": "loop"
+        },
+        {
+          "n": 232,
+          "text": "Vận may bốc thăm đặc biệt tốt",
+          "glyph": "gift"
+        },
+        {
+          "n": 233,
+          "text": "Nhường mảnh ghép cuối cùng của bức tranh cho bạn",
+          "glyph": "spark"
+        },
+        {
+          "n": 234,
+          "text": "Sáng thứ hai vẫn chào hỏi đầy hào hứng",
+          "glyph": "calendar"
+        },
+        {
+          "n": 235,
+          "text": "Nấu hỏng món ăn vẫn có thể gọi thành món mới",
+          "glyph": "fire"
+        },
+        {
+          "n": 236,
+          "text": "Bị lạc đường thì bảo cuộc phiêu lưu bắt đầu rồi",
+          "glyph": "map"
+        },
+        {
+          "n": 237,
+          "text": "Đến khu phố nào cũng kết thân được với các bà",
+          "glyph": "heart"
+        },
+        {
+          "n": 238,
+          "text": "Lỡ làm sai là tự bật cười trước",
+          "glyph": "laugh"
+        },
+        {
+          "n": 239,
+          "text": "Điều muốn nói dù run vẫn nói ra",
+          "glyph": "mic"
+        },
+        {
+          "n": 240,
+          "text": "Mình cũng sợ nhưng đứng trước bạn vẫn đi trước dẫn đường",
+          "glyph": "door"
+        },
+        {
+          "n": 241,
+          "text": "Ở quán ăn giúp gọi thêm món phụ bị thiếu",
+          "glyph": "menu"
+        },
+        {
+          "n": 242,
+          "text": "Không ai xung phong phát biểu thì mình giơ tay",
+          "glyph": "hand"
+        },
+        {
+          "n": 243,
+          "text": "Vào nhà ma còn chào hỏi cảm ơn ma đã vất vả",
+          "glyph": "moon"
+        },
+        {
+          "n": 244,
+          "text": "Hôm qua mới cãi nhau hôm nay vẫn đi ăn tokbokki cùng",
+          "glyph": "bowl"
+        },
+        {
+          "n": 245,
+          "text": "Ảnh chụp xấu vẫn giữ gìn như báu vật",
+          "glyph": "camera"
+        },
+        {
+          "n": 246,
+          "text": "Ngày mưa là đi giẫm vũng nước trước tiên",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 247,
+          "text": "Kế hoạch bị đổ bể lại thấy phấn khích hơn",
+          "glyph": "calendar"
+        },
+        {
+          "n": 248,
+          "text": "Bị dính hình phạt vẫn chơi hết mình",
+          "glyph": "spark"
+        },
+        {
+          "n": 249,
+          "text": "Chạy chơi ở công viên giải trí tới tận giờ đóng cửa",
+          "glyph": "rocket"
+        },
+        {
+          "n": 250,
+          "text": "Khởi hành từ tờ mờ sáng vẫn vừa đi vừa ngân nga",
+          "glyph": "alarm"
+        },
+        {
+          "n": 251,
+          "text": "Chuyện nhỏ cũng mở tiệc ăn mừng",
+          "glyph": "cake"
+        },
+        {
+          "n": 252,
+          "text": "Thích gì không giấu mà cứ tự hào khoe ra",
+          "glyph": "heart"
+        },
+        {
+          "n": 253,
+          "text": "Biến ngày nhàm chán thành chuyến phiêu lưu",
+          "glyph": "rocket"
+        },
+        {
+          "n": 254,
+          "text": "Mọi người còn ngại ngùng thì mình mở màn ăn trước",
+          "glyph": "bowl"
+        },
+        {
+          "n": 255,
+          "text": "Được khen là sảng khoái nói lời cảm ơn ngay",
+          "glyph": "heart"
+        },
+        {
+          "n": 256,
+          "text": "Không theo trào lưu nhưng mình thích thì cứ làm",
+          "glyph": "hanger"
+        },
+        {
+          "n": 257,
+          "text": "Một ngày chẳng có gì đặc biệt cũng kể nghe rất thú vị",
+          "glyph": "book"
+        },
+        {
+          "n": 258,
+          "text": "Bấm hẹn giờ chụp ảnh tập thể rồi chạy như chớp vào khung hình",
+          "glyph": "camera"
+        },
+        {
+          "n": 259,
+          "text": "Trong lúc bạn đang chọn bài hát thì luyện giọng giúp trước",
+          "glyph": "mic"
+        },
+        {
+          "n": 260,
+          "text": "Miếng bánh gạo cuối cùng thì oẳn tù tì chia cho công bằng",
+          "glyph": "hand"
+        }
+      ]
+    },
+    "flaw": {
+      "next": 261,
+      "items": [
+        {
+          "n": 1,
+          "text": "Bảo còn 5 phút nữa tới nhưng vẫn đang ở nhà",
+          "glyph": "clock"
+        },
+        {
+          "n": 2,
+          "text": "Chỉ trả lời tin nhắn ở trong đầu",
+          "glyph": "phone"
+        },
+        {
+          "n": 3,
+          "text": "Mù đường nhưng lại thích dẫn đầu",
+          "glyph": "map"
+        },
+        {
+          "n": 4,
+          "text": "Bảo không ăn nhưng lại giành ăn",
+          "glyph": "bowl"
+        },
+        {
+          "n": 5,
+          "text": "Đặt mười cái báo thức rồi tắt sạch",
+          "glyph": "alarm"
+        },
+        {
+          "n": 6,
+          "text": "Dỗi là hiện rõ hết lên mặt",
+          "glyph": "face"
+        },
+        {
+          "n": 7,
+          "text": "Lỡ kể trước cái kết của bộ phim",
+          "glyph": "tv"
+        },
+        {
+          "n": 8,
+          "text": "Hỏi ăn gì thì bảo sao cũng được, nhưng gợi ý món nào cũng chê",
+          "glyph": "menu"
+        },
+        {
+          "n": 9,
+          "text": "Chuyện đã kể rồi lại kể lại như mới tinh",
+          "glyph": "loop"
+        },
+        {
+          "n": 10,
+          "text": "Đi tìm điện thoại trong khi đang cầm trên tay",
+          "glyph": "phone"
+        },
+        {
+          "n": 11,
+          "text": "Mua cái ô nào là mất cái đó",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 12,
+          "text": "Không chịu nổi cảm giác bị thua",
+          "glyph": "trophy"
+        },
+        {
+          "n": 13,
+          "text": "Ngân nga mãi đúng một câu hát cả ngày",
+          "glyph": "mic"
+        },
+        {
+          "n": 14,
+          "text": "Lên kế hoạch xong rồi không làm theo",
+          "glyph": "calendar"
+        },
+        {
+          "n": 15,
+          "text": "Tự dưng biến mất khỏi nhóm chat",
+          "glyph": "phone"
+        },
+        {
+          "n": 16,
+          "text": "Nghe người khác nói rồi bị phân tâm nghĩ chuyện khác",
+          "glyph": "cloud"
+        },
+        {
+          "n": 17,
+          "text": "Xin đúng một miếng mà ăn mất nửa phần",
+          "glyph": "sweet"
+        },
+        {
+          "n": 18,
+          "text": "Bật phim lên 10 phút là ngủ luôn",
+          "glyph": "tv"
+        },
+        {
+          "n": 19,
+          "text": "Hay đi qua mà quên đóng cửa",
+          "glyph": "door"
+        },
+        {
+          "n": 20,
+          "text": "Tháo tất ra cứ để nguyên mặt trái",
+          "glyph": "sock"
+        },
+        {
+          "n": 21,
+          "text": "Lúc nào cũng phải mượn sạc điện thoại",
+          "glyph": "plug"
+        },
+        {
+          "n": 22,
+          "text": "Hay gọi nhầm tên người khác",
+          "glyph": "note"
+        },
+        {
+          "n": 23,
+          "text": "Bài tập toàn đêm hôm trước mới bắt đầu làm",
+          "glyph": "calendar"
+        },
+        {
+          "n": 24,
+          "text": "Nghe chuyện ma xong là không dám ngủ một mình",
+          "glyph": "bed"
+        },
+        {
+          "n": 25,
+          "text": "Món ngon để dành đến cuối cùng lại bị người khác lấy mất",
+          "glyph": "bowl"
+        },
+        {
+          "n": 26,
+          "text": "Không chịu đọc hướng dẫn sử dụng",
+          "glyph": "wrench"
+        },
+        {
+          "n": 27,
+          "text": "Dọn phòng cứ khất sang ngày mai",
+          "glyph": "broom"
+        },
+        {
+          "n": 28,
+          "text": "Không nhịn được cười nên bị lộ hết trò đùa",
+          "glyph": "laugh"
+        },
+        {
+          "n": 29,
+          "text": "Chỉ trả lời cộc lốc đúng một chữ «Ừ»",
+          "glyph": "phone"
+        },
+        {
+          "n": 30,
+          "text": "Bảo chụp ảnh là đúng lúc nhắm mắt",
+          "glyph": "camera"
+        },
+        {
+          "n": 31,
+          "text": "Bảo qua ngay nhưng mất cả tiếng đồng hồ",
+          "glyph": "clock"
+        },
+        {
+          "n": 32,
+          "text": "Mượn đồ xong rồi quên trả",
+          "glyph": "bag"
+        },
+        {
+          "n": 33,
+          "text": "Đi ngoài đường cứ đọc hết mọi biển hiệu",
+          "glyph": "map"
+        },
+        {
+          "n": 34,
+          "text": "Hát chế lời bài hát lung tung",
+          "glyph": "mic"
+        },
+        {
+          "n": 35,
+          "text": "Giấu đồ ăn vặt rồi quên mất để đâu",
+          "glyph": "sweet"
+        },
+        {
+          "n": 36,
+          "text": "Nghe được bí mật là ngứa miệng muốn kể",
+          "glyph": "lock"
+        },
+        {
+          "n": 37,
+          "text": "Chỉnh độ sáng màn hình lên mức cao nhất",
+          "glyph": "phone"
+        },
+        {
+          "n": 38,
+          "text": "Buồn ngủ là nói năng linh tinh",
+          "glyph": "bed"
+        },
+        {
+          "n": 39,
+          "text": "Không quyết định được nên tung đồng xu",
+          "glyph": "coin"
+        },
+        {
+          "n": 40,
+          "text": "Nhát gan đến mức nghe tiếng bóng bay nổ cũng giật mình",
+          "glyph": "spark"
+        },
+        {
+          "n": 41,
+          "text": "Hào hứng lên là giọng to gấp đôi",
+          "glyph": "mic"
+        },
+        {
+          "n": 42,
+          "text": "Nói chuyện một mình như đang đối thoại",
+          "glyph": "cloud"
+        },
+        {
+          "n": 43,
+          "text": "Đang gõ tin nhắn rồi quên bấm gửi",
+          "glyph": "phone"
+        },
+        {
+          "n": 44,
+          "text": "Ngủ gật trên xe buýt rồi đi lố trạm",
+          "glyph": "wheel"
+        },
+        {
+          "n": 45,
+          "text": "Mở cửa tủ lạnh đứng nhìn hồi lâu",
+          "glyph": "bowl"
+        },
+        {
+          "n": 46,
+          "text": "Trả lời câu hỏi bằng một câu hỏi khác",
+          "glyph": "note"
+        },
+        {
+          "n": 47,
+          "text": "Hay nhớ nhầm ngày hẹn lệch một ngày",
+          "glyph": "calendar"
+        },
+        {
+          "n": 48,
+          "text": "Nhớ luật chơi theo hướng có lợi cho mình",
+          "glyph": "trophy"
+        },
+        {
+          "n": 49,
+          "text": "Ngủ một mình kéo sạch cả chăn",
+          "glyph": "bed"
+        },
+        {
+          "n": 50,
+          "text": "Đã thích món nào là ăn mãi đúng món đó",
+          "glyph": "bowl"
+        },
+        {
+          "n": 51,
+          "text": "Đồ tự tay dọn xong lại không tìm thấy",
+          "glyph": "broom"
+        },
+        {
+          "n": 52,
+          "text": "Tiếng hắt hơi to bất thường",
+          "glyph": "spark"
+        },
+        {
+          "n": 53,
+          "text": "Đang xem phim cứ hỏi liên tục",
+          "glyph": "tv"
+        },
+        {
+          "n": 54,
+          "text": "Rủ đi về tới năm lần rồi vẫn chưa đứng dậy",
+          "glyph": "door"
+        },
+        {
+          "n": 55,
+          "text": "Nghe cằn nhằn xong 3 phút sau là quên",
+          "glyph": "ear"
+        },
+        {
+          "n": 56,
+          "text": "Không hiểu mấy từ viết tắt",
+          "glyph": "note"
+        },
+        {
+          "n": 57,
+          "text": "Mua đồ ăn vặt về nhà nhưng ăn sạch dọc đường",
+          "glyph": "sweet"
+        },
+        {
+          "n": 58,
+          "text": "Pin điện thoại lúc nào cũng chỉ còn một vạch",
+          "glyph": "plug"
+        },
+        {
+          "n": 59,
+          "text": "Trong túi xách lúc nào cũng bừa bộn",
+          "glyph": "bag"
+        },
+        {
+          "n": 60,
+          "text": "Được khen là phát ra tiếng động kỳ lạ",
+          "glyph": "laugh"
+        },
+        {
+          "n": 61,
+          "text": "Ngại người lạ nên ban đầu chẳng nói gì",
+          "glyph": "face"
+        },
+        {
+          "n": 62,
+          "text": "Sáng nào cũng kể chuyện mơ thật dài",
+          "glyph": "cloud"
+        },
+        {
+          "n": 63,
+          "text": "Hẹn bị hủy là trong lòng mừng thầm",
+          "glyph": "bed"
+        },
+        {
+          "n": 64,
+          "text": "Giật mình là bám chặt lấy tay người bên cạnh",
+          "glyph": "hand"
+        },
+        {
+          "n": 65,
+          "text": "Bắt đầu chơi game là quên luôn giờ ăn cơm",
+          "glyph": "trophy"
+        },
+        {
+          "n": 66,
+          "text": "Luôn biết các trào lưu trễ mất một năm",
+          "glyph": "tv"
+        },
+        {
+          "n": 67,
+          "text": "Nhìn bản đồ mà vẫn đi ngược hướng",
+          "glyph": "map"
+        },
+        {
+          "n": 68,
+          "text": "Không chờ nổi đồ ăn nóng nên bị bỏng miệng",
+          "glyph": "fire"
+        },
+        {
+          "n": 69,
+          "text": "Chào hỏi xong rồi không nhớ ra tên",
+          "glyph": "face"
+        },
+        {
+          "n": 70,
+          "text": "Tự giải thích lại trò đùa của chính mình",
+          "glyph": "laugh"
+        },
+        {
+          "n": 71,
+          "text": "Ra oẳn tù tì chậm hơn nhịp",
+          "glyph": "hand"
+        },
+        {
+          "n": 72,
+          "text": "Mở nắp xong không chịu đóng lại",
+          "glyph": "cup"
+        },
+        {
+          "n": 73,
+          "text": "Cầm nhầm bút mượn về như đồ của mình",
+          "glyph": "note"
+        },
+        {
+          "n": 74,
+          "text": "Thấy bầu trời đẹp là ngừng nói để chụp ảnh ngay",
+          "glyph": "camera"
+        },
+        {
+          "n": 75,
+          "text": "Giả vờ biết hết rồi lén đi tra cứu",
+          "glyph": "phone"
+        },
+        {
+          "n": 76,
+          "text": "Cực kỳ sợ bị cù lét",
+          "glyph": "laugh"
+        },
+        {
+          "n": 77,
+          "text": "Video dài toàn tua nhanh gấp đôi",
+          "glyph": "tv"
+        },
+        {
+          "n": 78,
+          "text": "Tính toán số lúc nào cũng dùng điện thoại",
+          "glyph": "coin"
+        },
+        {
+          "n": 79,
+          "text": "Thấy côn trùng là hét lên ở quãng cao nhất",
+          "glyph": "bug"
+        },
+        {
+          "n": 80,
+          "text": "Mở gói snack ăn dở rồi quên đóng lại",
+          "glyph": "sweet"
+        },
+        {
+          "n": 81,
+          "text": "Chất quần áo thành tháp trên ghế",
+          "glyph": "hanger"
+        },
+        {
+          "n": 82,
+          "text": "Nhầm chỗ hẹn nên đi lạc sang nơi khác",
+          "glyph": "map"
+        },
+        {
+          "n": 83,
+          "text": "Đã bật cười là không dừng được suốt 5 phút",
+          "glyph": "laugh"
+        },
+        {
+          "n": 84,
+          "text": "Lần nào cũng quên mật khẩu",
+          "glyph": "lock"
+        },
+        {
+          "n": 85,
+          "text": "Đến lúc xuống xe mới tìm ví",
+          "glyph": "bag"
+        },
+        {
+          "n": 86,
+          "text": "Thua trò chơi là đòi chơi thêm một ván nữa",
+          "glyph": "trophy"
+        },
+        {
+          "n": 87,
+          "text": "Vào quán karaoke chỉ chọn bài chứ không hát",
+          "glyph": "mic"
+        },
+        {
+          "n": 88,
+          "text": "Bảo nằm nghỉ một lát rồi ngủ tới sáng",
+          "glyph": "bed"
+        },
+        {
+          "n": 89,
+          "text": "Đói là ít nói hẳn đi",
+          "glyph": "bowl"
+        },
+        {
+          "n": 90,
+          "text": "Mua sách về rồi chỉ đọc mỗi trang đầu",
+          "glyph": "book"
+        },
+        {
+          "n": 91,
+          "text": "Không xem được phim kinh dị nhưng cứ rủ xem",
+          "glyph": "tv"
+        },
+        {
+          "n": 92,
+          "text": "Quên tên đồ vật nên cứ gọi là “cái đó”",
+          "glyph": "cloud"
+        },
+        {
+          "n": 93,
+          "text": "Dây giày lúc nào cũng bị tuột",
+          "glyph": "shoe"
+        },
+        {
+          "n": 94,
+          "text": "Chụp cả trăm tấm ảnh nhưng không bao giờ sắp xếp lại",
+          "glyph": "camera"
+        },
+        {
+          "n": 95,
+          "text": "Cửa ghi đẩy nhưng lại kéo",
+          "glyph": "door"
+        },
+        {
+          "n": 96,
+          "text": "Trước đồ ăn là không nhường ai hết",
+          "glyph": "bowl"
+        },
+        {
+          "n": 97,
+          "text": "Hay làm mất một bên tai nghe",
+          "glyph": "plug"
+        },
+        {
+          "n": 98,
+          "text": "Tò mò là không nhịn được, phải hỏi ngay",
+          "glyph": "note"
+        },
+        {
+          "n": 99,
+          "text": "Mùa đông cũng chỉ uống đồ lạnh",
+          "glyph": "cup"
+        },
+        {
+          "n": 100,
+          "text": "Lật lịch chậm mất một tháng",
+          "glyph": "calendar"
+        },
+        {
+          "n": 101,
+          "text": "Đang nói dở thì quên mất mình định nói gì",
+          "glyph": "cloud"
+        },
+        {
+          "n": 102,
+          "text": "Hỏi đường xong lại không chịu nghe chỉ dẫn",
+          "glyph": "ear"
+        },
+        {
+          "n": 103,
+          "text": "Đã xé gói snack là phải ăn tới cùng",
+          "glyph": "sweet"
+        },
+        {
+          "n": 104,
+          "text": "Cứ ngồi xuống ghế là rung chân",
+          "glyph": "shoe"
+        },
+        {
+          "n": 105,
+          "text": "Chuẩn bị quà bất ngờ nhưng lại lỡ nói trước",
+          "glyph": "gift"
+        },
+        {
+          "n": 106,
+          "text": "Buổi sáng chỉ trả lời bằng tiếng “ừm”",
+          "glyph": "alarm"
+        },
+        {
+          "n": 107,
+          "text": "Lấy sữa ra uống rồi quên cất vào tủ lạnh",
+          "glyph": "cup"
+        },
+        {
+          "n": 108,
+          "text": "Trước ngày đi chơi là mất ngủ",
+          "glyph": "moon"
+        },
+        {
+          "n": 109,
+          "text": "Thấy món của người khác lúc nào cũng ngon hơn",
+          "glyph": "bowl"
+        },
+        {
+          "n": 110,
+          "text": "Xếp hàng là y như rằng chọn trúng hàng chậm nhất",
+          "glyph": "cart"
+        },
+        {
+          "n": 111,
+          "text": "Có nhãn dán đẹp là không nỡ dán, cứ cất giữ mãi",
+          "glyph": "gift"
+        },
+        {
+          "n": 112,
+          "text": "Gạch chân một hồi thành gạch gần hết cả trang",
+          "glyph": "book"
+        },
+        {
+          "n": 113,
+          "text": "Tạo thư mục mới xong lúc nào cũng để nguyên tên “Thư mục mới”",
+          "glyph": "phone"
+        },
+        {
+          "n": 114,
+          "text": "Chụp màn hình lưu lại rồi vẫn đi tìm kiếm lại",
+          "glyph": "camera"
+        },
+        {
+          "n": 115,
+          "text": "Chọn hình nền một hồi là hết tới tối",
+          "glyph": "phone"
+        },
+        {
+          "n": 116,
+          "text": "Sửa lỗi chính tả lại lỡ tạo thêm lỗi mới",
+          "glyph": "note"
+        },
+        {
+          "n": 117,
+          "text": "Trước khi đổ xúc xắc lúc nào cũng phải nói chuyện với nó",
+          "glyph": "trophy"
+        },
+        {
+          "n": 118,
+          "text": "Lên chiến thuật hoành tráng quá nên không làm được",
+          "glyph": "spark"
+        },
+        {
+          "n": 119,
+          "text": "Tập thử mà suôn sẻ là đã nghĩ tới bài phát biểu nhận giải",
+          "glyph": "trophy"
+        },
+        {
+          "n": 120,
+          "text": "Biết đáp án là giơ tay trước cả khi kịp nói",
+          "glyph": "hand"
+        },
+        {
+          "n": 121,
+          "text": "Mở nắp hộp cơm là tự làm hiệu ứng âm thanh một mình",
+          "glyph": "bowl"
+        },
+        {
+          "n": 122,
+          "text": "Còn sót lại một sợi mì cũng phải gắp cho bằng được",
+          "glyph": "bowl"
+        },
+        {
+          "n": 123,
+          "text": "Đọc mô tả món ăn mà tưởng tượng tới no luôn",
+          "glyph": "menu"
+        },
+        {
+          "n": 124,
+          "text": "Định vứt cái hộp nhưng thấy kích thước đẹp quá nên giữ lại",
+          "glyph": "bag"
+        },
+        {
+          "n": 125,
+          "text": "Tìm thấy dấu “Bạn đang ở đây” trên bản đồ là thấy tự hào",
+          "glyph": "map"
+        },
+        {
+          "n": 126,
+          "text": "Tự bịa ra câu chuyện từ tên các trạm xe buýt",
+          "glyph": "wheel"
+        },
+        {
+          "n": 127,
+          "text": "Nói chuyện với hình con vật trên biển báo công viên",
+          "glyph": "leaf"
+        },
+        {
+          "n": 128,
+          "text": "Đổi chỗ cho thú bông xong lại hỏi nó có thích chỗ mới không",
+          "glyph": "paw"
+        },
+        {
+          "n": 129,
+          "text": "Đặt tên cho cây cảnh dài dằng dặc",
+          "glyph": "leaf"
+        },
+        {
+          "n": 130,
+          "text": "Làm rơi đồ vật nhỏ là thấy có lỗi với nó",
+          "glyph": "heart"
+        },
+        {
+          "n": 131,
+          "text": "Cửa tự động mở ra là thấy như đang được chào đón",
+          "glyph": "door"
+        },
+        {
+          "n": 132,
+          "text": "Bảo chỉ nói một câu thôi mà lại thêm cả phần mở đầu",
+          "glyph": "mic"
+        },
+        {
+          "n": 133,
+          "text": "Kể lại một cảnh là tự miệng lồng luôn nhạc nền",
+          "glyph": "mic"
+        },
+        {
+          "n": 134,
+          "text": "Thêm thời gian rảnh vào lịch trình rồi lại lên kế hoạch cho khoảng đó",
+          "glyph": "clock"
+        },
+        {
+          "n": 135,
+          "text": "Làm xong việc rồi mới viết thêm vào danh sách để gạch bỏ",
+          "glyph": "trophy"
+        },
+        {
+          "n": 136,
+          "text": "Xem đoạn giới thiệu thôi mà tự nghĩ luôn cả nội dung phim",
+          "glyph": "tv"
+        },
+        {
+          "n": 137,
+          "text": "Viết chữ chúc mừng to quá nên mấy chữ cuối bị chen chúc",
+          "glyph": "note"
+        },
+        {
+          "n": 138,
+          "text": "Bảo chọn một trong hai thì lại ghép tên cả hai lại",
+          "glyph": "loop"
+        },
+        {
+          "n": 139,
+          "text": "Chỉ là bình chọn đơn giản thôi mà cũng muốn làm như truyền hình kiểm phiếu",
+          "glyph": "mic"
+        },
+        {
+          "n": 140,
+          "text": "Không ăn được cay nhưng vẫn gọi món cay",
+          "glyph": "fire"
+        },
+        {
+          "n": 141,
+          "text": "Dù đã no nhưng vẫn còn một bụng riêng cho đồ tráng miệng",
+          "glyph": "sweet"
+        },
+        {
+          "n": 142,
+          "text": "Đặt gà rán xong là ra trước cửa đứng đợi",
+          "glyph": "door"
+        },
+        {
+          "n": 143,
+          "text": "Cứ 1 phút lại kiểm tra xem người giao hàng đi tới đâu rồi",
+          "glyph": "map"
+        },
+        {
+          "n": 144,
+          "text": "Nước canh kimchi lúc nào cũng bắn trúng áo trắng",
+          "glyph": "hanger"
+        },
+        {
+          "n": 145,
+          "text": "Bảo xin một miếng thôi mà ăn hết mười miếng khoai tây chiên",
+          "glyph": "fire"
+        },
+        {
+          "n": 146,
+          "text": "Đứng trước tủ kem hết 10 phút vẫn chưa chọn xong",
+          "glyph": "sweet"
+        },
+        {
+          "n": 147,
+          "text": "Ngửi thấy mùi mì gói là bao nhiêu quyết tâm bay biến hết",
+          "glyph": "bowl"
+        },
+        {
+          "n": 148,
+          "text": "Thực đơn bữa ăn thì thuộc làu nhưng thời khóa biểu lại không nhớ",
+          "glyph": "menu"
+        },
+        {
+          "n": 149,
+          "text": "Ngửi thấy mùi bánh mì thơm là quên luôn đường mình đang đi",
+          "glyph": "bread"
+        },
+        {
+          "n": 150,
+          "text": "Tự đấu tranh tâm lý một mình vì cái bánh bao cuối cùng",
+          "glyph": "bowl"
+        },
+        {
+          "n": 151,
+          "text": "Cứ đi theo vụn bánh là sẽ tìm thấy mình",
+          "glyph": "sweet"
+        },
+        {
+          "n": 152,
+          "text": "Đi ăn buffet là mới đĩa đầu đã no",
+          "glyph": "menu"
+        },
+        {
+          "n": 153,
+          "text": "Mở chai nước có ga mà không biết nó đã bị lắc",
+          "glyph": "cup"
+        },
+        {
+          "n": 154,
+          "text": "Xé gói snack mạnh tay quá làm bánh bay tung tóe",
+          "glyph": "sweet"
+        },
+        {
+          "n": 155,
+          "text": "Bảo nếm thử cho biết gia vị mà ăn hết một nửa",
+          "glyph": "fire"
+        },
+        {
+          "n": 156,
+          "text": "Bánh mì nướng bị cháy khét mà vẫn khăng khăng là giòn",
+          "glyph": "bread"
+        },
+        {
+          "n": 157,
+          "text": "Ăn hết phần của mình rồi cứ nhìn chằm chằm vào đĩa bên cạnh",
+          "glyph": "face"
+        },
+        {
+          "n": 158,
+          "text": "Nói “ăn nốt cái này thôi” tới ba lần",
+          "glyph": "sweet"
+        },
+        {
+          "n": 159,
+          "text": "Bắt đầu bóc quýt là đầu ngón tay vàng ươm",
+          "glyph": "fruit"
+        },
+        {
+          "n": 160,
+          "text": "Cắm ống hút lúc nào cũng phải trượt một lần",
+          "glyph": "cup"
+        },
+        {
+          "n": 161,
+          "text": "Nuốt nhầm hạt dưa hấu là lo nó mọc mầm trong bụng",
+          "glyph": "fruit"
+        },
+        {
+          "n": 162,
+          "text": "Gửi nhầm tin nhắn vào phòng trò chuyện khác",
+          "glyph": "phone"
+        },
+        {
+          "n": 163,
+          "text": "Trong thư viện ảnh có tới cả nghìn tấm ảnh mèo",
+          "glyph": "paw"
+        },
+        {
+          "n": 164,
+          "text": "Có điện thoại gọi đến thì cứ nhìn chằm chằm cho tới khi tắt máy",
+          "glyph": "phone"
+        },
+        {
+          "n": 165,
+          "text": "Suy nghĩ rất nghiêm túc xem nên gõ bao nhiêu chữ “k” cười",
+          "glyph": "phone"
+        },
+        {
+          "n": 166,
+          "text": "Đọc lại tin nhắn mình đã gửi rồi tự cười một mình",
+          "glyph": "laugh"
+        },
+        {
+          "n": 167,
+          "text": "Bảo xem một video thôi mà xem tới lúc mặt trời mọc",
+          "glyph": "moon"
+        },
+        {
+          "n": 168,
+          "text": "Nghe lại giọng nói được ghi âm của mình là giật mình",
+          "glyph": "mic"
+        },
+        {
+          "n": 169,
+          "text": "Lỡ tay bấm thả tim xong là trốn vào trong chăn",
+          "glyph": "bed"
+        },
+        {
+          "n": 170,
+          "text": "Mở điện thoại lên rồi quên mất mình mở để làm gì",
+          "glyph": "lock"
+        },
+        {
+          "n": 171,
+          "text": "Gọi video lúc nào cũng chỉ thấy mỗi cái trán",
+          "glyph": "camera"
+        },
+        {
+          "n": 172,
+          "text": "Cắm sạc vào điện thoại nhưng chưa cắm vào ổ điện",
+          "glyph": "plug"
+        },
+        {
+          "n": 173,
+          "text": "Ngủ trưa dậy là không biết hôm nay là thứ mấy",
+          "glyph": "calendar"
+        },
+        {
+          "n": 174,
+          "text": "Hôm nào dậy sớm là khoe khắp cả xóm",
+          "glyph": "alarm"
+        },
+        {
+          "n": 175,
+          "text": "Mục tiêu năm mới kết thúc vào ngày 3 tháng 1",
+          "glyph": "calendar"
+        },
+        {
+          "n": 176,
+          "text": "Định bắt đầu đúng giờ tròn, lỡ quá 1 phút lại đợi tới giờ tròn tiếp theo",
+          "glyph": "clock"
+        },
+        {
+          "n": 177,
+          "text": "Chuẩn bị ra ngoài xong xuôi rồi lại nằm xuống giường",
+          "glyph": "bed"
+        },
+        {
+          "n": 178,
+          "text": "Lịch nghỉ hè chỉ hoàn hảo vào đúng ngày đầu tiên",
+          "glyph": "calendar"
+        },
+        {
+          "n": 179,
+          "text": "Tới mùa thi là thấy dọn bàn học vui nhất",
+          "glyph": "broom"
+        },
+        {
+          "n": 180,
+          "text": "Cần một quyết tâm rất lớn mới rời khỏi chăn được",
+          "glyph": "bed"
+        },
+        {
+          "n": 181,
+          "text": "Mơ thấy đã đi học về rồi mà mở mắt ra vẫn phải đi học",
+          "glyph": "moon"
+        },
+        {
+          "n": 182,
+          "text": "Bảo đang nhắm mắt lắng nghe nhưng lại ngáy khò khò",
+          "glyph": "ear"
+        },
+        {
+          "n": 183,
+          "text": "Nói mớ làm lộ cả bí mật",
+          "glyph": "lock"
+        },
+        {
+          "n": 184,
+          "text": "Đi trễ là đổ lỗi cho đèn giao thông",
+          "glyph": "wheel"
+        },
+        {
+          "n": 185,
+          "text": "Lỡ chuyến xe buýt là giả vờ như mình đang chạy thể dục",
+          "glyph": "shoe"
+        },
+        {
+          "n": 186,
+          "text": "Tưởng người ta vẫy tay với mình nên chào lại, hóa ra không phải",
+          "glyph": "hand"
+        },
+        {
+          "n": 187,
+          "text": "Bước ra khỏi quán lại chào “chúc ngon miệng”",
+          "glyph": "bowl"
+        },
+        {
+          "n": 188,
+          "text": "Chào tạm biệt nhau xong lại đi chung một hướng",
+          "glyph": "shoe"
+        },
+        {
+          "n": 189,
+          "text": "Đeo tai nghe vào là không biết giọng mình nói to hẳn lên",
+          "glyph": "ear"
+        },
+        {
+          "n": 190,
+          "text": "Nghĩ ra chuyện buồn cười là cười mãi không kể nổi",
+          "glyph": "laugh"
+        },
+        {
+          "n": 191,
+          "text": "Nói thầm mà tận phòng bên cạnh cũng nghe thấy",
+          "glyph": "mic"
+        },
+        {
+          "n": 192,
+          "text": "Giả vờ như không sao nhưng nét mặt lại nói hết rồi",
+          "glyph": "face"
+        },
+        {
+          "n": 193,
+          "text": "Lặp lại ba lần rằng mình không hề ghen",
+          "glyph": "heart"
+        },
+        {
+          "n": 194,
+          "text": "Người mình thích đi ngang qua thì lại quay mặt vào tường chào",
+          "glyph": "door"
+        },
+        {
+          "n": 195,
+          "text": "Đang dỗi nhưng chỉ cần cho đồ ăn vặt là hết ngay",
+          "glyph": "sweet"
+        },
+        {
+          "n": 196,
+          "text": "Quên mất lý do vì sao mình dỗi nhưng vẫn tiếp tục dỗi",
+          "glyph": "face"
+        },
+        {
+          "n": 197,
+          "text": "Nhận được quà là chưa kịp mở đã hỏi bên trong là gì",
+          "glyph": "gift"
+        },
+        {
+          "n": 198,
+          "text": "Đi mua đồ giùm nhưng chỉ mang về mỗi đồ ăn vặt của mình",
+          "glyph": "cart"
+        },
+        {
+          "n": 199,
+          "text": "Mải đếm lượt phát biểu tới lúc lên nói lại quên mất lời",
+          "glyph": "note"
+        },
+        {
+          "n": 200,
+          "text": "Nghe chuyện cười là nửa nhịp sau mới bật cười",
+          "glyph": "laugh"
+        },
+        {
+          "n": 201,
+          "text": "Nghe thấy bài hát quen thuộc là dừng ngang câu đang nói",
+          "glyph": "mic"
+        },
+        {
+          "n": 202,
+          "text": "Trốn đi để hù người khác nhưng lại là người giật mình trước",
+          "glyph": "door"
+        },
+        {
+          "n": 203,
+          "text": "Thắng trò chơi là kể suốt ba ngày liền",
+          "glyph": "trophy"
+        },
+        {
+          "n": 204,
+          "text": "Thua là đổ lỗi tại cái ghế",
+          "glyph": "trophy"
+        },
+        {
+          "n": 205,
+          "text": "Thua oẳn tù tì là đòi chơi ba ván thắng hai",
+          "glyph": "hand"
+        },
+        {
+          "n": 206,
+          "text": "Mọi người dừng vỗ tay hết rồi mà mình vẫn vỗ thêm một cái",
+          "glyph": "hand"
+        },
+        {
+          "n": 207,
+          "text": "Chụp ảnh tập thể lúc nào cũng bị cắt mất một nửa",
+          "glyph": "camera"
+        },
+        {
+          "n": 208,
+          "text": "Đặt biệt danh cho bạn xong tự mình lại quên mất",
+          "glyph": "note"
+        },
+        {
+          "n": 209,
+          "text": "Tưởng là người thật nên xin lỗi con ma-nơ-canh",
+          "glyph": "hanger"
+        },
+        {
+          "n": 210,
+          "text": "Chỉ đúng hôm mang giày mới là trời mưa",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 211,
+          "text": "Hiếm khi nào mang tất đúng đôi",
+          "glyph": "sock"
+        },
+        {
+          "n": 212,
+          "text": "Bước vào phòng xong quên mất mình vào để làm gì",
+          "glyph": "door"
+        },
+        {
+          "n": 213,
+          "text": "Tưởng con bọ nên hét toáng lên, hóa ra chỉ là cục bụi",
+          "glyph": "bug"
+        },
+        {
+          "n": 214,
+          "text": "Đánh nhau suốt cả đêm với một con muỗi",
+          "glyph": "bug"
+        },
+        {
+          "n": 215,
+          "text": "Đang dọn dẹp mà thấy cuốn truyện tranh là ngồi đọc tới hết",
+          "glyph": "book"
+        },
+        {
+          "n": 216,
+          "text": "Hôm nào mang theo ô là y như rằng trời nắng to",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 217,
+          "text": "Chỉ nhớ tới ngày tưới cây mỗi khi trời đang mưa",
+          "glyph": "leaf"
+        },
+        {
+          "n": 218,
+          "text": "Lắp ráp đồ đạc lúc nào cũng dư ra một con ốc",
+          "glyph": "wrench"
+        },
+        {
+          "n": 219,
+          "text": "Thay vì gấp chăn thì phủ ra cho đẹp",
+          "glyph": "bed"
+        },
+        {
+          "n": 220,
+          "text": "Mở cửa tủ là quần áo đổ ra chào đón trước",
+          "glyph": "hanger"
+        },
+        {
+          "n": 221,
+          "text": "Từng bỏ điều khiển từ xa vào trong tủ lạnh",
+          "glyph": "tv"
+        },
+        {
+          "n": 222,
+          "text": "Quên mất mình đã dựng xe đạp ở đâu",
+          "glyph": "wheel"
+        },
+        {
+          "n": 223,
+          "text": "Tưởng còn một bậc thang nữa nên bước hụt vào không khí",
+          "glyph": "stairs"
+        },
+        {
+          "n": 224,
+          "text": "Mọi người nhảy cùng nhau nhưng chỉ mình đi ngược hướng",
+          "glyph": "spark"
+        },
+        {
+          "n": 225,
+          "text": "Sợ bóng bay nổ nên chỉ thổi có một nửa",
+          "glyph": "spark"
+        },
+        {
+          "n": 226,
+          "text": "Gấp hạc giấy lúc nào cũng biến thành khủng long",
+          "glyph": "note"
+        },
+        {
+          "n": 227,
+          "text": "Vẽ con chó nhưng ai nhìn cũng bảo là con ngựa",
+          "glyph": "paw"
+        },
+        {
+          "n": 228,
+          "text": "Chỉ thuộc lời một bài hát, sang đoạn hai là ngân nga",
+          "glyph": "mic"
+        },
+        {
+          "n": 229,
+          "text": "Mở hẳn buổi hòa nhạc trong lúc đang tắm",
+          "glyph": "mic"
+        },
+        {
+          "n": 230,
+          "text": "Vừa nằm xuống ngủ là nhớ lại câu nói hớ từ 3 năm trước",
+          "glyph": "cloud"
+        },
+        {
+          "n": 231,
+          "text": "Câu trả lời sắc bén để thắng cuộc cãi vã lúc nào cũng tới vào ban đêm",
+          "glyph": "moon"
+        },
+        {
+          "n": 232,
+          "text": "Mê phim cổ trang là nói chuyện giống hệt trong phim",
+          "glyph": "tv"
+        },
+        {
+          "n": 233,
+          "text": "Xem phim kinh dị xong là rủ người đi vệ sinh chung",
+          "glyph": "tv"
+        },
+        {
+          "n": 234,
+          "text": "Xem quảng cáo mà cũng khóc",
+          "glyph": "tv"
+        },
+        {
+          "n": 235,
+          "text": "Ở một mình là nhìn ra cửa sổ như nhân vật chính trong phim",
+          "glyph": "cloud"
+        },
+        {
+          "n": 236,
+          "text": "Cứ đeo tai nghe vào là như đang quay MV ca nhạc",
+          "glyph": "ear"
+        },
+        {
+          "n": 237,
+          "text": "Nói chuyện lịch sự với cả robot hút bụi",
+          "glyph": "broom"
+        },
+        {
+          "n": 238,
+          "text": "Tâm sự chuyện buồn với chó cưng",
+          "glyph": "paw"
+        },
+        {
+          "n": 239,
+          "text": "Bị mèo làm ngơ là buồn cả ngày",
+          "glyph": "paw"
+        },
+        {
+          "n": 240,
+          "text": "Xem phim mà hét lên bảo nhân vật chính đừng mở cửa",
+          "glyph": "door"
+        },
+        {
+          "n": 241,
+          "text": "Có sẵn kế hoạch thoát hiểm nếu xác sống xuất hiện",
+          "glyph": "rocket"
+        },
+        {
+          "n": 242,
+          "text": "Hàng giao tới nơi nhưng không nhớ mình đã đặt gì",
+          "glyph": "gift"
+        },
+        {
+          "n": 243,
+          "text": "Phải bóp hết chỗ xốp nổ mới chịu đứng dậy",
+          "glyph": "gift"
+        },
+        {
+          "n": 244,
+          "text": "Hứng thú với sở thích mới đúng ba ngày",
+          "glyph": "fire"
+        },
+        {
+          "n": 245,
+          "text": "Tới đoạn nốt cao là chuyển ngay micro cho người khác",
+          "glyph": "mic"
+        },
+        {
+          "n": 246,
+          "text": "Xem chương trình đố vui là hét đáp án vào màn hình",
+          "glyph": "tv"
+        },
+        {
+          "n": 247,
+          "text": "Vào cửa hàng tiện lợi thấy món mới là không đi qua nổi",
+          "glyph": "cart"
+        },
+        {
+          "n": 248,
+          "text": "Cầm cái muỗng hát như ca sĩ",
+          "glyph": "mic"
+        },
+        {
+          "n": 249,
+          "text": "Khăng khăng đây là đường tắt rồi đi hẳn một vòng",
+          "glyph": "map"
+        },
+        {
+          "n": 250,
+          "text": "Mải chọn ảnh quá nên lỡ mất lúc đăng bài",
+          "glyph": "camera"
+        },
+        {
+          "n": 251,
+          "text": "Ăn kẹo dẻo theo thứ tự màu nên ăn rất chậm",
+          "glyph": "sweet"
+        },
+        {
+          "n": 252,
+          "text": "Mua hộp bút mới là thấy như mình đã học hành chăm chỉ rồi",
+          "glyph": "bag"
+        },
+        {
+          "n": 253,
+          "text": "Hôm sau ngày mưa vẫn cầm theo ô ra ngoài",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 254,
+          "text": "Nghe giờ hẹn xong lúc nào cũng phải hỏi lại",
+          "glyph": "clock"
+        },
+        {
+          "n": 255,
+          "text": "Nghe hướng dẫn trò chơi qua loa nên bị loại ngay ván đầu",
+          "glyph": "trophy"
+        },
+        {
+          "n": 256,
+          "text": "Định gọi bạn nhưng lại lỡ gọi giáo viên là “mẹ”",
+          "glyph": "face"
+        },
+        {
+          "n": 257,
+          "text": "Tặng khăn quàng cho người tuyết rồi run rẩy đi về",
+          "glyph": "cloud"
+        },
+        {
+          "n": 258,
+          "text": "Phân vân rất lâu xem nên ăn bánh cá từ đầu hay từ đuôi",
+          "glyph": "bread"
+        },
+        {
+          "n": 259,
+          "text": "Tập nhảy thì chỉ hoàn hảo mỗi lúc đứng trước gương",
+          "glyph": "mirror"
+        },
+        {
+          "n": 260,
+          "text": "Đang làm bài nhưng lại quá tâm huyết với trò lăn bút chì",
+          "glyph": "note"
+        }
+      ]
+    },
+    "habit": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Hay xoay bút bi khi suy nghĩ",
+          "glyph": "note"
+        },
+        {
+          "n": 2,
+          "text": "Vừa nghe điện thoại vừa đi qua đi lại trong phòng",
+          "glyph": "phone"
+        },
+        {
+          "n": 3,
+          "text": "Chụp ảnh đồ ăn trước khi ăn",
+          "glyph": "camera"
+        },
+        {
+          "n": 4,
+          "text": "Chọn sẵn quần áo mặc ngày mai từ tối hôm trước",
+          "glyph": "hanger"
+        },
+        {
+          "n": 5,
+          "text": "Nghe thấy nhạc là dậm chân theo nhịp",
+          "glyph": "mic"
+        },
+        {
+          "n": 6,
+          "text": "Đi bộ chỉ dẫm lên các vạch kẻ đường",
+          "glyph": "shoe"
+        },
+        {
+          "n": 7,
+          "text": "Khi cười hay đánh yêu người ngồi cạnh",
+          "glyph": "laugh"
+        },
+        {
+          "n": 8,
+          "text": "Phân loại snack ra từng loại rồi mới ăn",
+          "glyph": "sweet"
+        },
+        {
+          "n": 9,
+          "text": "Lật xem sách từ trang cuối ngược lên",
+          "glyph": "book"
+        },
+        {
+          "n": 10,
+          "text": "Về tới nhà là việc đầu tiên phải cởi tất",
+          "glyph": "sock"
+        },
+        {
+          "n": 11,
+          "text": "Lo lắng hay hồi hộp là vuốt tóc",
+          "glyph": "face"
+        },
+        {
+          "n": 12,
+          "text": "Ngáp là chảy nước mắt",
+          "glyph": "cloud"
+        },
+        {
+          "n": 13,
+          "text": "Nghe đi nghe lại bài hát mình thích cả trăm lần",
+          "glyph": "loop"
+        },
+        {
+          "n": 14,
+          "text": "Khoanh tròn kín mít trên lịch",
+          "glyph": "calendar"
+        },
+        {
+          "n": 15,
+          "text": "Kiểm tra lại hai lần xem đã khóa cửa chưa",
+          "glyph": "lock"
+        },
+        {
+          "n": 16,
+          "text": "Ăn thấy ngon là nhún vai nhảy",
+          "glyph": "bowl"
+        },
+        {
+          "n": 17,
+          "text": "Giật mình là buột miệng kêu “mẹ ơi”",
+          "glyph": "spark"
+        },
+        {
+          "n": 18,
+          "text": "Nhắn tin lúc nào cũng kèm theo nhãn dán hoặc biểu tượng",
+          "glyph": "phone"
+        },
+        {
+          "n": 19,
+          "text": "Trước khi đi ngủ nhất định uống một cốc nước",
+          "glyph": "cup"
+        },
+        {
+          "n": 20,
+          "text": "Bước lên cầu thang hai bậc một lần",
+          "glyph": "stairs"
+        },
+        {
+          "n": 21,
+          "text": "Xem phim xong nán lại xem hết cả danh sách tên cuối phim",
+          "glyph": "tv"
+        },
+        {
+          "n": 22,
+          "text": "Ăn bánh gạo cay lúc nào cũng phải chấm thêm gì đó vào nước sốt",
+          "glyph": "bowl"
+        },
+        {
+          "n": 23,
+          "text": "Ở một mình hay tự chế lời bài hát rồi hát",
+          "glyph": "mic"
+        },
+        {
+          "n": 24,
+          "text": "Đi xe buýt nhất định phải ngồi cạnh cửa sổ",
+          "glyph": "wheel"
+        },
+        {
+          "n": 25,
+          "text": "Vở mới chỉ viết đẹp mỗi trang đầu",
+          "glyph": "note"
+        },
+        {
+          "n": 26,
+          "text": "Uống hết sữa rồi vẫn cất cái hộp rỗng lại vào tủ lạnh",
+          "glyph": "cup"
+        },
+        {
+          "n": 27,
+          "text": "Hay nhai ống hút",
+          "glyph": "cup"
+        },
+        {
+          "n": 28,
+          "text": "Trước khi ngủ hay tập trước câu định nói ngày mai",
+          "glyph": "bed"
+        },
+        {
+          "n": 29,
+          "text": "Tập biểu cảm trước gương trong thang máy",
+          "glyph": "mirror"
+        },
+        {
+          "n": 30,
+          "text": "Lười quá là chỉ gật đầu để trả lời",
+          "glyph": "face"
+        },
+        {
+          "n": 31,
+          "text": "Ăn món ngon là nhắm tịt mắt lại",
+          "glyph": "bowl"
+        },
+        {
+          "n": 32,
+          "text": "Ăn trái cây lúc nào cũng ăn cả vỏ",
+          "glyph": "fruit"
+        },
+        {
+          "n": 33,
+          "text": "Ăn kem là cắn trực tiếp",
+          "glyph": "sweet"
+        },
+        {
+          "n": 34,
+          "text": "Đi bộ hay huýt sáo",
+          "glyph": "mic"
+        },
+        {
+          "n": 35,
+          "text": "Nói chuyện càng hăng là tay chân múa càng to",
+          "glyph": "hand"
+        },
+        {
+          "n": 36,
+          "text": "Đếm số là phải dùng ngón tay",
+          "glyph": "hand"
+        },
+        {
+          "n": 37,
+          "text": "Vui lên là gõ bàn như đánh trống",
+          "glyph": "hand"
+        },
+        {
+          "n": 38,
+          "text": "Mải suy nghĩ là chống cằm",
+          "glyph": "face"
+        },
+        {
+          "n": 39,
+          "text": "Đọc đề bài hay lẩm bẩm thành tiếng",
+          "glyph": "note"
+        },
+        {
+          "n": 40,
+          "text": "Mua đồ mới là giữ lại hết vỏ hộp",
+          "glyph": "gift"
+        },
+        {
+          "n": 41,
+          "text": "Buồn cười quá là ngả hẳn người ra sau",
+          "glyph": "laugh"
+        },
+        {
+          "n": 42,
+          "text": "Xỏ giày lúc nào cũng xỏ chân phải trước",
+          "glyph": "shoe"
+        },
+        {
+          "n": 43,
+          "text": "Treo đầy móc khóa lủng lẳng trên túi",
+          "glyph": "bag"
+        },
+        {
+          "n": 44,
+          "text": "Ăn cơm luôn để dành món mình thích nhất ăn sau cùng",
+          "glyph": "bowl"
+        },
+        {
+          "n": 45,
+          "text": "Đi bộ thấy lá rụng là cố tình dẫm lên",
+          "glyph": "leaf"
+        },
+        {
+          "n": 46,
+          "text": "Vừa nghe điện thoại vừa vẽ nguệch ngoạc lên giấy",
+          "glyph": "note"
+        },
+        {
+          "n": 47,
+          "text": "Rời khỏi chỗ ngồi lúc nào cũng đẩy ghế vào gọn gàng",
+          "glyph": "hand"
+        },
+        {
+          "n": 48,
+          "text": "Trước khi bắt tay vào làm gì đó hay xoa hai tay vào nhau",
+          "glyph": "hand"
+        },
+        {
+          "n": 49,
+          "text": "Đứng chờ đèn đỏ hay lắc lư người tại chỗ",
+          "glyph": "wheel"
+        },
+        {
+          "n": 50,
+          "text": "Cầm cốc lúc nào cũng cầm bằng hai tay",
+          "glyph": "cup"
+        },
+        {
+          "n": 51,
+          "text": "Gặp câu hỏi biết làm là ngân nga hát",
+          "glyph": "mic"
+        },
+        {
+          "n": 52,
+          "text": "Xem phim là ôm chặt lấy cái gối",
+          "glyph": "tv"
+        },
+        {
+          "n": 53,
+          "text": "Vui là nhảy cẫng lên",
+          "glyph": "spark"
+        },
+        {
+          "n": 54,
+          "text": "Gấp gọn gàng từng tờ hóa đơn trong ví",
+          "glyph": "coin"
+        },
+        {
+          "n": 55,
+          "text": "Khi ngủ phải thò một chân ra ngoài chăn",
+          "glyph": "bed"
+        },
+        {
+          "n": 56,
+          "text": "Mỗi sáng việc đầu tiên là mở cửa sổ",
+          "glyph": "cloud"
+        },
+        {
+          "n": 57,
+          "text": "Trước khi nói hay thêm câu “này nhé”",
+          "glyph": "face"
+        },
+        {
+          "n": 58,
+          "text": "Ăn bánh mì là xé nhỏ từng miếng bằng tay",
+          "glyph": "bread"
+        },
+        {
+          "n": 59,
+          "text": "Khi nghĩ câu trả lời hay nhìn lên trần nhà",
+          "glyph": "cloud"
+        },
+        {
+          "n": 60,
+          "text": "Cuối ngày sẽ đánh một dấu nhỏ lên lịch",
+          "glyph": "calendar"
+        }
+      ]
+    },
+    "contact": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Trả lời tin nhắn trong vòng 1 phút",
+          "glyph": "phone"
+        },
+        {
+          "n": 2,
+          "text": "Thích gọi điện hơn là nhắn tin",
+          "glyph": "phone"
+        },
+        {
+          "n": 3,
+          "text": "Trả lời mọi thứ chỉ bằng một bức ảnh",
+          "glyph": "camera"
+        },
+        {
+          "n": 4,
+          "text": "Gửi một tin nhắn dài ngoằng trong một lần",
+          "glyph": "note"
+        },
+        {
+          "n": 5,
+          "text": "Một câu thôi mà chia thành năm tin nhắn liên tiếp",
+          "glyph": "phone"
+        },
+        {
+          "n": 6,
+          "text": "Tới rạng sáng chợt nhớ ra nên trả lời tin nhắn",
+          "glyph": "alarm"
+        },
+        {
+          "n": 7,
+          "text": "Đọc tin nhắn xong đắn đo một lúc lâu mới trả lời",
+          "glyph": "clock"
+        },
+        {
+          "n": 8,
+          "text": "Gửi tin nhắn thoại thay vì gõ chữ",
+          "glyph": "mic"
+        },
+        {
+          "n": 9,
+          "text": "Luôn là người hỏi thăm trước",
+          "glyph": "heart"
+        },
+        {
+          "n": 10,
+          "text": "Thấy gì buồn cười là gửi ngay cho bạn",
+          "glyph": "laugh"
+        },
+        {
+          "n": 11,
+          "text": "Gặp trực tiếp nói chuyện là thích nhất",
+          "glyph": "face"
+        },
+        {
+          "n": 12,
+          "text": "Trả lời tin nhắn chậm nhưng lúc nào cũng có mặt đúng hẹn",
+          "glyph": "calendar"
+        },
+        {
+          "n": 13,
+          "text": "Gọi điện thì riêng đoạn chào tạm biệt đã mất 5 phút",
+          "glyph": "phone"
+        },
+        {
+          "n": 14,
+          "text": "Trong nhóm chat chỉ đọc chứ không nói",
+          "glyph": "ear"
+        },
+        {
+          "n": 15,
+          "text": "Chụp ảnh xong là gửi ngay trong ngày",
+          "glyph": "camera"
+        },
+        {
+          "n": 16,
+          "text": "Lúc nào cũng gõ liền ba dấu chấm hỏi",
+          "glyph": "note"
+        },
+        {
+          "n": 17,
+          "text": "Là người gửi lời chào buổi sáng đầu tiên",
+          "glyph": "alarm"
+        },
+        {
+          "n": 18,
+          "text": "Trước khi ngủ lúc nào cũng chúc ngủ ngon",
+          "glyph": "moon"
+        },
+        {
+          "n": 19,
+          "text": "Hỏi thăm nhau bằng ảnh chụp bầu trời",
+          "glyph": "cloud"
+        },
+        {
+          "n": 20,
+          "text": "Gửi ảnh bữa trưa trước tiên",
+          "glyph": "bowl"
+        },
+        {
+          "n": 21,
+          "text": "Dùng dấu chấm than không hề tiết kiệm",
+          "glyph": "note"
+        },
+        {
+          "n": 22,
+          "text": "Nhắn ngắn gọn, chỉ gửi đúng trọng tâm",
+          "glyph": "phone"
+        },
+        {
+          "n": 23,
+          "text": "Gửi biểu tượng cười kín cả màn hình",
+          "glyph": "laugh"
+        },
+        {
+          "n": 24,
+          "text": "Gửi đường dẫn bài hát để nói lên tâm trạng",
+          "glyph": "loop"
+        },
+        {
+          "n": 25,
+          "text": "Đột nhiên gọi video",
+          "glyph": "camera"
+        },
+        {
+          "n": 26,
+          "text": "Thích vừa đi bộ vừa gọi điện",
+          "glyph": "shoe"
+        },
+        {
+          "n": 27,
+          "text": "Thay vì nhắn tin trả lời thì gọi thẳng luôn",
+          "glyph": "phone"
+        },
+        {
+          "n": 28,
+          "text": "Nếu bận sẽ báo trước là đang bận",
+          "glyph": "clock"
+        },
+        {
+          "n": 29,
+          "text": "Trả lời đầy đủ từng câu hỏi không sót câu nào",
+          "glyph": "note"
+        },
+        {
+          "n": 30,
+          "text": "Nhớ chuyện lần trước và hỏi tiếp diễn biến",
+          "glyph": "ear"
+        },
+        {
+          "n": 31,
+          "text": "Bắt chuyện bằng ảnh động vật dễ thương",
+          "glyph": "paw"
+        },
+        {
+          "n": 32,
+          "text": "Sinh nhật là canh đúng nửa đêm gửi lời chúc",
+          "glyph": "cake"
+        },
+        {
+          "n": 33,
+          "text": "Nhớ ai là nói thẳng là nhớ",
+          "glyph": "heart"
+        },
+        {
+          "n": 34,
+          "text": "Chán là nhắn ngay “đang làm gì đấy”",
+          "glyph": "phone"
+        },
+        {
+          "n": 35,
+          "text": "Trước ngày hẹn một ngày sẽ xác nhận lại lần nữa",
+          "glyph": "calendar"
+        },
+        {
+          "n": 36,
+          "text": "Tới nơi là báo ngay đã tới",
+          "glyph": "map"
+        },
+        {
+          "n": 37,
+          "text": "Chụp ảnh mẩu giấy viết tay gửi qua",
+          "glyph": "note"
+        },
+        {
+          "n": 38,
+          "text": "Nói chuyện dài quá là rủ gặp nhau luôn",
+          "glyph": "face"
+        },
+        {
+          "n": 39,
+          "text": "Bắt đầu cuộc trò chuyện bằng trò nối từ",
+          "glyph": "note"
+        },
+        {
+          "n": 40,
+          "text": "Bất ngờ đố đoán chữ cái đầu",
+          "glyph": "spark"
+        },
+        {
+          "n": 41,
+          "text": "Kể lại theo đúng thứ tự mọi chuyện xảy ra hôm nay",
+          "glyph": "book"
+        },
+        {
+          "n": 42,
+          "text": "Thấy biển hiệu buồn cười là chụp lại gửi ngay",
+          "glyph": "camera"
+        },
+        {
+          "n": 43,
+          "text": "Rất hay đổi tên nhóm trò chuyện",
+          "glyph": "loop"
+        },
+        {
+          "n": 44,
+          "text": "Luôn là người thả biểu tượng cảm xúc đầu tiên",
+          "glyph": "spark"
+        },
+        {
+          "n": 45,
+          "text": "Cứ đến tối là nói nhiều hơn hẳn",
+          "glyph": "moon"
+        },
+        {
+          "n": 46,
+          "text": "Chủ động hỏi trước xem cuối tuần làm gì",
+          "glyph": "calendar"
+        },
+        {
+          "n": 47,
+          "text": "Mơ thấy giấc mơ đẹp là kể ngay",
+          "glyph": "bed"
+        },
+        {
+          "n": 48,
+          "text": "Tìm được quán ngon là gửi ngay vị trí",
+          "glyph": "map"
+        },
+        {
+          "n": 49,
+          "text": "Gọi điện chỉ vì muốn nghe giọng",
+          "glyph": "mic"
+        },
+        {
+          "n": 50,
+          "text": "Mở đầu bằng lời chào, kết thúc cũng bằng lời chào như viết thư",
+          "glyph": "note"
+        },
+        {
+          "n": 51,
+          "text": "Trả lời chậm là gửi hình dễ thương để giục",
+          "glyph": "paw"
+        },
+        {
+          "n": 52,
+          "text": "Trời mưa là nhắc nhớ mang theo ô",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 53,
+          "text": "Sáng ngày thi gửi lời cổ vũ",
+          "glyph": "heart"
+        },
+        {
+          "n": 54,
+          "text": "Nhắn nhầm là thu hồi siêu nhanh",
+          "glyph": "phone"
+        },
+        {
+          "n": 55,
+          "text": "Chụp màn hình gửi thay cho lời giải thích",
+          "glyph": "camera"
+        },
+        {
+          "n": 56,
+          "text": "Thay vì nhắn chữ thì gửi hình đang nhảy múa",
+          "glyph": "spark"
+        },
+        {
+          "n": 57,
+          "text": "Khơi chuyện xong lại bảo để lần sau gặp rồi kể tiếp",
+          "glyph": "lock"
+        },
+        {
+          "n": 58,
+          "text": "Gửi ảnh đồ ăn vặt rồi rủ qua ăn",
+          "glyph": "sweet"
+        },
+        {
+          "n": 59,
+          "text": "Gọi điện trước khi ngủ rồi ngủ quên trước",
+          "glyph": "bed"
+        },
+        {
+          "n": 60,
+          "text": "Vừa chia tay xong đã nhắn là hôm nay vui lắm",
+          "glyph": "heart"
+        }
+      ]
+    },
+    "friend": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Là người chủ động hẹn trước",
+          "glyph": "calendar"
+        },
+        {
+          "n": 2,
+          "text": "Là người ai rủ đâu cũng đi",
+          "glyph": "shoe"
+        },
+        {
+          "n": 3,
+          "text": "Là người lắng nghe",
+          "glyph": "ear"
+        },
+        {
+          "n": 4,
+          "text": "Là người pha trò gây cười",
+          "glyph": "laugh"
+        },
+        {
+          "n": 5,
+          "text": "Là người tìm đường",
+          "glyph": "map"
+        },
+        {
+          "n": 6,
+          "text": "Là người chụp ảnh cho mọi người",
+          "glyph": "camera"
+        },
+        {
+          "n": 7,
+          "text": "Là người lo đồ ăn",
+          "glyph": "bowl"
+        },
+        {
+          "n": 8,
+          "text": "Là người âm thầm quan tâm phía sau",
+          "glyph": "heart"
+        },
+        {
+          "n": 9,
+          "text": "Là người đứng ra can ngăn khi cãi nhau",
+          "glyph": "hand"
+        },
+        {
+          "n": 10,
+          "text": "Là người mang trò chơi mới tới",
+          "glyph": "spark"
+        },
+        {
+          "n": 11,
+          "text": "Là người tính tiền chia đều",
+          "glyph": "note"
+        },
+        {
+          "n": 12,
+          "text": "Là người ở lại sau cùng để dọn dẹp",
+          "glyph": "broom"
+        },
+        {
+          "n": 13,
+          "text": "Là người hỏi xem mọi người về nhà an toàn chưa",
+          "glyph": "phone"
+        },
+        {
+          "n": 14,
+          "text": "Là người góp ý thẳng thắn",
+          "glyph": "note"
+        },
+        {
+          "n": 15,
+          "text": "Là người lúc nào cũng đứng về phía bạn",
+          "glyph": "heart"
+        },
+        {
+          "n": 16,
+          "text": "Là người đi theo không khí chung",
+          "glyph": "cloud"
+        },
+        {
+          "n": 17,
+          "text": "Là người khơi mào trò đùa",
+          "glyph": "laugh"
+        },
+        {
+          "n": 18,
+          "text": "Là người dễ bị lừa nhất trong các trò đùa",
+          "glyph": "face"
+        },
+        {
+          "n": 19,
+          "text": "Là người chọn nhạc",
+          "glyph": "mic"
+        },
+        {
+          "n": 20,
+          "text": "Là người chờ bạn đi trễ",
+          "glyph": "clock"
+        },
+        {
+          "n": 21,
+          "text": "Là người bí mật chuẩn bị tiệc sinh nhật",
+          "glyph": "cake"
+        },
+        {
+          "n": 22,
+          "text": "Là người chọn quán ăn ngon",
+          "glyph": "menu"
+        },
+        {
+          "n": 23,
+          "text": "Là người đứng ra gọi món hộ",
+          "glyph": "bowl"
+        },
+        {
+          "n": 24,
+          "text": "Là người bắt chuyện đầu tiên",
+          "glyph": "mic"
+        },
+        {
+          "n": 25,
+          "text": "Là người nhiệt tình hưởng ứng tới cùng",
+          "glyph": "ear"
+        },
+        {
+          "n": 26,
+          "text": "Là người đưa ra cách giải quyết khi nghe tâm sự",
+          "glyph": "wrench"
+        },
+        {
+          "n": 27,
+          "text": "Là người buồn chung khi nghe tâm sự",
+          "glyph": "heart"
+        },
+        {
+          "n": 28,
+          "text": "Là người chốt ngày cho buổi hẹn tiếp theo",
+          "glyph": "calendar"
+        },
+        {
+          "n": 29,
+          "text": "Là người lên lịch trình du lịch",
+          "glyph": "map"
+        },
+        {
+          "n": 30,
+          "text": "Là người tùy hứng đi theo ngay",
+          "glyph": "rocket"
+        },
+        {
+          "n": 31,
+          "text": "Là người luôn mang theo đồ ăn vặt dự phòng",
+          "glyph": "sweet"
+        },
+        {
+          "n": 32,
+          "text": "Là người cho mượn sạc dự phòng",
+          "glyph": "plug"
+        },
+        {
+          "n": 33,
+          "text": "Là người mang theo ô dư",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 34,
+          "text": "Là người ăn nốt phần thức ăn thừa",
+          "glyph": "fire"
+        },
+        {
+          "n": 35,
+          "text": "Là người ghi điểm trò chơi",
+          "glyph": "note"
+        },
+        {
+          "n": 36,
+          "text": "Là người giải thích luật chơi",
+          "glyph": "book"
+        },
+        {
+          "n": 37,
+          "text": "Là người thua rồi vẫn hô chơi thêm ván nữa",
+          "glyph": "trophy"
+        },
+        {
+          "n": 38,
+          "text": "Là người ra nhảy đầu tiên",
+          "glyph": "spark"
+        },
+        {
+          "n": 39,
+          "text": "Là người đứng phía sau vỗ tay cười",
+          "glyph": "hand"
+        },
+        {
+          "n": 40,
+          "text": "Là người đặt biệt danh cho mọi người",
+          "glyph": "laugh"
+        },
+        {
+          "n": 41,
+          "text": "Là người nhớ hết mọi chuyện ngày xưa",
+          "glyph": "loop"
+        },
+        {
+          "n": 42,
+          "text": "Là người biết tin mới chậm nhất",
+          "glyph": "tv"
+        },
+        {
+          "n": 43,
+          "text": "Là người giữ bí mật giỏi nhất",
+          "glyph": "lock"
+        },
+        {
+          "n": 44,
+          "text": "Là người tinh mắt phát hiện điều hay trên đường",
+          "glyph": "spark"
+        },
+        {
+          "n": 45,
+          "text": "Là người xếp hàng giùm",
+          "glyph": "clock"
+        },
+        {
+          "n": 46,
+          "text": "Là người đi trước khi cả nhóm thấy sợ",
+          "glyph": "door"
+        },
+        {
+          "n": 47,
+          "text": "Là người trốn sau lưng khi sợ",
+          "glyph": "face"
+        },
+        {
+          "n": 48,
+          "text": "Là người xử lý côn trùng giùm",
+          "glyph": "bug"
+        },
+        {
+          "n": 49,
+          "text": "Là người sửa đồ giùm",
+          "glyph": "wrench"
+        },
+        {
+          "n": 50,
+          "text": "Là người chia sẻ xách đồ phụ",
+          "glyph": "bag"
+        },
+        {
+          "n": 51,
+          "text": "Là người chọn quần áo giúp",
+          "glyph": "hanger"
+        },
+        {
+          "n": 52,
+          "text": "Là người chọn phim",
+          "glyph": "tv"
+        },
+        {
+          "n": 53,
+          "text": "Là người gọi dậy buổi sáng",
+          "glyph": "alarm"
+        },
+        {
+          "n": 54,
+          "text": "Là người bịn rịn nhất lúc chia tay",
+          "glyph": "moon"
+        },
+        {
+          "n": 55,
+          "text": "Là người chủ động làm hòa trước",
+          "glyph": "hand"
+        },
+        {
+          "n": 56,
+          "text": "Là người hào phóng lời khen",
+          "glyph": "gift"
+        },
+        {
+          "n": 57,
+          "text": "Là người kết nối hai người còn ngại ngùng",
+          "glyph": "heart"
+        },
+        {
+          "n": 58,
+          "text": "Là người hay đặt cược",
+          "glyph": "coin"
+        },
+        {
+          "n": 59,
+          "text": "Là người làm album ảnh chia cho mọi người",
+          "glyph": "book"
+        },
+        {
+          "n": 60,
+          "text": "Là người kể lại cảm nhận dài dằng dặc sau buổi chơi",
+          "glyph": "mic"
+        }
+      ]
+    },
+    "food": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Bánh gạo cay (tteokbokki)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 2,
+          "text": "Canh kimchi",
+          "glyph": "bowl"
+        },
+        {
+          "n": 3,
+          "text": "Sushi",
+          "glyph": "bowl"
+        },
+        {
+          "n": 4,
+          "text": "Bánh mì mới nướng",
+          "glyph": "bread"
+        },
+        {
+          "n": 5,
+          "text": "Gà rán",
+          "glyph": "fire"
+        },
+        {
+          "n": 6,
+          "text": "Sô-cô-la bạc hà",
+          "glyph": "sweet"
+        },
+        {
+          "n": 7,
+          "text": "Mì",
+          "glyph": "bowl"
+        },
+        {
+          "n": 8,
+          "text": "Trái cây theo mùa",
+          "glyph": "fruit"
+        },
+        {
+          "n": 9,
+          "text": "Cơm cuộn (kimbap)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 10,
+          "text": "Thịt heo chiên xù (tonkatsu)",
+          "glyph": "fire"
+        },
+        {
+          "n": 11,
+          "text": "Lẩu cay malatang",
+          "glyph": "bowl"
+        },
+        {
+          "n": 12,
+          "text": "Thịt ba chỉ nướng",
+          "glyph": "fire"
+        },
+        {
+          "n": 13,
+          "text": "Cơm trộn (bibimbap)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 14,
+          "text": "Mì tương đen (jjajangmyeon)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 15,
+          "text": "Pizza",
+          "glyph": "bread"
+        },
+        {
+          "n": 16,
+          "text": "Hamburger",
+          "glyph": "bread"
+        },
+        {
+          "n": 17,
+          "text": "Trứng cuộn",
+          "glyph": "fire"
+        },
+        {
+          "n": 18,
+          "text": "Bánh cá (bungeoppang)",
+          "glyph": "sweet"
+        },
+        {
+          "n": 19,
+          "text": "Đá bào đậu đỏ (patbingsu)",
+          "glyph": "sweet"
+        },
+        {
+          "n": 20,
+          "text": "Khoai lang nướng",
+          "glyph": "fire"
+        },
+        {
+          "n": 21,
+          "text": "Phở",
+          "glyph": "bowl"
+        },
+        {
+          "n": 22,
+          "text": "Cà ri",
+          "glyph": "bowl"
+        },
+        {
+          "n": 23,
+          "text": "Canh đậu phụ non",
+          "glyph": "bowl"
+        },
+        {
+          "n": 24,
+          "text": "Mì lạnh",
+          "glyph": "bowl"
+        },
+        {
+          "n": 25,
+          "text": "Bánh bao (mandu)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 26,
+          "text": "Bánh mì kẹp (sandwich)",
+          "glyph": "bread"
+        },
+        {
+          "n": 27,
+          "text": "Khoai tây chiên",
+          "glyph": "fire"
+        },
+        {
+          "n": 28,
+          "text": "Bánh rán ngọt (hotteok)",
+          "glyph": "sweet"
+        },
+        {
+          "n": 29,
+          "text": "Sữa dâu",
+          "glyph": "cup"
+        },
+        {
+          "n": 30,
+          "text": "Sữa chuối",
+          "glyph": "cup"
+        },
+        {
+          "n": 31,
+          "text": "Ca cao nóng",
+          "glyph": "cup"
+        },
+        {
+          "n": 32,
+          "text": "Cơm chiên mẹ làm",
+          "glyph": "bowl"
+        },
+        {
+          "n": 33,
+          "text": "Mì ly",
+          "glyph": "bowl"
+        },
+        {
+          "n": 34,
+          "text": "Gà xào bắp cải cay",
+          "glyph": "fire"
+        },
+        {
+          "n": 35,
+          "text": "Dưa hấu",
+          "glyph": "fruit"
+        },
+        {
+          "n": 36,
+          "text": "Bắp",
+          "glyph": "fruit"
+        },
+        {
+          "n": 37,
+          "text": "Dồi Hàn Quốc (sundae)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 38,
+          "text": "Chả cá",
+          "glyph": "bowl"
+        },
+        {
+          "n": 39,
+          "text": "Mì nước nóng (janchi guksu)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 40,
+          "text": "Mì cắt tay (kalguksu)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 41,
+          "text": "Canh bột mì xé (sujebi)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 42,
+          "text": "Thịt heo xào cay",
+          "glyph": "fire"
+        },
+        {
+          "n": 43,
+          "text": "Thịt bò ướp nướng (bulgogi)",
+          "glyph": "fire"
+        },
+        {
+          "n": 44,
+          "text": "Sườn hầm (galbijjim)",
+          "glyph": "fire"
+        },
+        {
+          "n": 45,
+          "text": "Canh tương đậu",
+          "glyph": "bowl"
+        },
+        {
+          "n": 46,
+          "text": "Lẩu quân đội (budae jjigae)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 47,
+          "text": "Gà hầm sâm (samgyetang)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 48,
+          "text": "Miến trộn (japchae)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 49,
+          "text": "Bánh xèo kimchi",
+          "glyph": "fire"
+        },
+        {
+          "n": 50,
+          "text": "Bánh xèo hành lá",
+          "glyph": "fire"
+        },
+        {
+          "n": 51,
+          "text": "Cơm trứng cuộn (omurice)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 52,
+          "text": "Mì Ý sốt cà chua",
+          "glyph": "bowl"
+        },
+        {
+          "n": 53,
+          "text": "Taco",
+          "glyph": "bread"
+        },
+        {
+          "n": 54,
+          "text": "Bánh quế (waffle)",
+          "glyph": "bread"
+        },
+        {
+          "n": 55,
+          "text": "Bánh sừng bò (croissant)",
+          "glyph": "bread"
+        },
+        {
+          "n": 56,
+          "text": "Bánh gạo mật (kkultteok)",
+          "glyph": "sweet"
+        },
+        {
+          "n": 57,
+          "text": "Bánh macaron",
+          "glyph": "sweet"
+        },
+        {
+          "n": 58,
+          "text": "Đào",
+          "glyph": "fruit"
+        },
+        {
+          "n": 59,
+          "text": "Dâu tây",
+          "glyph": "fruit"
+        },
+        {
+          "n": 60,
+          "text": "Nước gạo ngọt (sikhye)",
+          "glyph": "cup"
+        }
+      ]
+    },
+    "animal": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Chó",
+          "glyph": "paw"
+        },
+        {
+          "n": 2,
+          "text": "Mèo",
+          "glyph": "paw"
+        },
+        {
+          "n": 3,
+          "text": "Thỏ",
+          "glyph": "paw"
+        },
+        {
+          "n": 4,
+          "text": "Chim cánh cụt",
+          "glyph": "paw"
+        },
+        {
+          "n": 5,
+          "text": "Cá voi",
+          "glyph": "wave"
+        },
+        {
+          "n": 6,
+          "text": "Lười",
+          "glyph": "leaf"
+        },
+        {
+          "n": 7,
+          "text": "Gấu",
+          "glyph": "paw"
+        },
+        {
+          "n": 8,
+          "text": "Sóc",
+          "glyph": "leaf"
+        },
+        {
+          "n": 9,
+          "text": "Rái cá",
+          "glyph": "wave"
+        },
+        {
+          "n": 10,
+          "text": "Chuột hamster",
+          "glyph": "paw"
+        },
+        {
+          "n": 11,
+          "text": "Cáo",
+          "glyph": "paw"
+        },
+        {
+          "n": 12,
+          "text": "Cú",
+          "glyph": "moon"
+        },
+        {
+          "n": 13,
+          "text": "Rùa",
+          "glyph": "wave"
+        },
+        {
+          "n": 14,
+          "text": "Hươu",
+          "glyph": "leaf"
+        },
+        {
+          "n": 15,
+          "text": "Gấu trúc",
+          "glyph": "leaf"
+        },
+        {
+          "n": 16,
+          "text": "Cá heo",
+          "glyph": "wave"
+        },
+        {
+          "n": 17,
+          "text": "Gà con",
+          "glyph": "paw"
+        },
+        {
+          "n": 18,
+          "text": "Gấu túi koala",
+          "glyph": "leaf"
+        },
+        {
+          "n": 19,
+          "text": "Nhím",
+          "glyph": "paw"
+        },
+        {
+          "n": 20,
+          "text": "Vịt",
+          "glyph": "wave"
+        },
+        {
+          "n": 21,
+          "text": "Hổ",
+          "glyph": "paw"
+        },
+        {
+          "n": 22,
+          "text": "Cừu",
+          "glyph": "cloud"
+        },
+        {
+          "n": 23,
+          "text": "Chồn đất meerkat",
+          "glyph": "paw"
+        },
+        {
+          "n": 24,
+          "text": "Chuột lang nước capybara",
+          "glyph": "wave"
+        },
+        {
+          "n": 25,
+          "text": "Sư tử",
+          "glyph": "paw"
+        },
+        {
+          "n": 26,
+          "text": "Chó sói",
+          "glyph": "moon"
+        },
+        {
+          "n": 27,
+          "text": "Hươu cao cổ",
+          "glyph": "leaf"
+        },
+        {
+          "n": 28,
+          "text": "Voi",
+          "glyph": "leaf"
+        },
+        {
+          "n": 29,
+          "text": "Chuột túi kangaroo",
+          "glyph": "paw"
+        },
+        {
+          "n": 30,
+          "text": "Lạc đà không bướu alpaca",
+          "glyph": "cloud"
+        },
+        {
+          "n": 31,
+          "text": "Gấu mèo",
+          "glyph": "paw"
+        },
+        {
+          "n": 32,
+          "text": "Chó raccoon",
+          "glyph": "paw"
+        },
+        {
+          "n": 33,
+          "text": "Chồn",
+          "glyph": "leaf"
+        },
+        {
+          "n": 34,
+          "text": "Chuột chũi",
+          "glyph": "leaf"
+        },
+        {
+          "n": 35,
+          "text": "Sóc xám",
+          "glyph": "leaf"
+        },
+        {
+          "n": 36,
+          "text": "Báo săn",
+          "glyph": "paw"
+        },
+        {
+          "n": 37,
+          "text": "Báo hoa mai",
+          "glyph": "moon"
+        },
+        {
+          "n": 38,
+          "text": "Ngựa vằn",
+          "glyph": "leaf"
+        },
+        {
+          "n": 39,
+          "text": "Lạc đà",
+          "glyph": "paw"
+        },
+        {
+          "n": 40,
+          "text": "Chó biển",
+          "glyph": "wave"
+        },
+        {
+          "n": 41,
+          "text": "Hải cẩu",
+          "glyph": "wave"
+        },
+        {
+          "n": 42,
+          "text": "Rái cá biển",
+          "glyph": "wave"
+        },
+        {
+          "n": 43,
+          "text": "Cá voi sát thủ",
+          "glyph": "wave"
+        },
+        {
+          "n": 44,
+          "text": "Cá ngựa",
+          "glyph": "wave"
+        },
+        {
+          "n": 45,
+          "text": "Cá đuối",
+          "glyph": "wave"
+        },
+        {
+          "n": 46,
+          "text": "Bạch tuộc",
+          "glyph": "wave"
+        },
+        {
+          "n": 47,
+          "text": "Sứa",
+          "glyph": "wave"
+        },
+        {
+          "n": 48,
+          "text": "Cá hề",
+          "glyph": "wave"
+        },
+        {
+          "n": 49,
+          "text": "Thiên nga",
+          "glyph": "wave"
+        },
+        {
+          "n": 50,
+          "text": "Hồng hạc",
+          "glyph": "wave"
+        },
+        {
+          "n": 51,
+          "text": "Vẹt",
+          "glyph": "leaf"
+        },
+        {
+          "n": 52,
+          "text": "Chim sẻ",
+          "glyph": "leaf"
+        },
+        {
+          "n": 53,
+          "text": "Chim én",
+          "glyph": "cloud"
+        },
+        {
+          "n": 54,
+          "text": "Đại bàng",
+          "glyph": "cloud"
+        },
+        {
+          "n": 55,
+          "text": "Cú mèo",
+          "glyph": "moon"
+        },
+        {
+          "n": 56,
+          "text": "Dơi",
+          "glyph": "moon"
+        },
+        {
+          "n": 57,
+          "text": "Đom đóm",
+          "glyph": "moon"
+        },
+        {
+          "n": 58,
+          "text": "Bướm",
+          "glyph": "leaf"
+        },
+        {
+          "n": 59,
+          "text": "Ong mật",
+          "glyph": "leaf"
+        },
+        {
+          "n": 60,
+          "text": "Ếch",
+          "glyph": "leaf"
+        }
+      ]
+    },
+    "hobby": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Đi dạo",
+          "glyph": "shoe"
+        },
+        {
+          "n": 2,
+          "text": "Xem phim",
+          "glyph": "tv"
+        },
+        {
+          "n": 3,
+          "text": "Ca hát",
+          "glyph": "mic"
+        },
+        {
+          "n": 4,
+          "text": "Nấu ăn",
+          "glyph": "fire"
+        },
+        {
+          "n": 5,
+          "text": "Chơi game",
+          "glyph": "trophy"
+        },
+        {
+          "n": 6,
+          "text": "Nằm dài nghỉ ngơi",
+          "glyph": "bed"
+        },
+        {
+          "n": 7,
+          "text": "Đọc sách",
+          "glyph": "book"
+        },
+        {
+          "n": 8,
+          "text": "Tập thể dục",
+          "glyph": "shoe"
+        },
+        {
+          "n": 9,
+          "text": "Chụp ảnh",
+          "glyph": "camera"
+        },
+        {
+          "n": 10,
+          "text": "Vẽ tranh",
+          "glyph": "note"
+        },
+        {
+          "n": 11,
+          "text": "Đạp xe",
+          "glyph": "wheel"
+        },
+        {
+          "n": 12,
+          "text": "Khám phá các tiệm bánh",
+          "glyph": "bread"
+        },
+        {
+          "n": 13,
+          "text": "Trồng cây",
+          "glyph": "leaf"
+        },
+        {
+          "n": 14,
+          "text": "Nhảy múa",
+          "glyph": "spark"
+        },
+        {
+          "n": 15,
+          "text": "Chơi nhạc cụ",
+          "glyph": "mic"
+        },
+        {
+          "n": 16,
+          "text": "Đan len",
+          "glyph": "hanger"
+        },
+        {
+          "n": 17,
+          "text": "Xếp hình",
+          "glyph": "spark"
+        },
+        {
+          "n": 18,
+          "text": "Ngắm sao",
+          "glyph": "moon"
+        },
+        {
+          "n": 19,
+          "text": "Câu cá",
+          "glyph": "wave"
+        },
+        {
+          "n": 20,
+          "text": "Leo núi",
+          "glyph": "mountain"
+        },
+        {
+          "n": 21,
+          "text": "Bơi lội",
+          "glyph": "wave"
+        },
+        {
+          "n": 22,
+          "text": "Cắm trại",
+          "glyph": "fire"
+        },
+        {
+          "n": 23,
+          "text": "Đọc truyện tranh",
+          "glyph": "book"
+        },
+        {
+          "n": 24,
+          "text": "Viết nhật ký",
+          "glyph": "note"
+        },
+        {
+          "n": 25,
+          "text": "Trang trí phòng",
+          "glyph": "broom"
+        },
+        {
+          "n": 26,
+          "text": "Đi xem quần áo",
+          "glyph": "hanger"
+        },
+        {
+          "n": 27,
+          "text": "Sưu tầm văn phòng phẩm",
+          "glyph": "note"
+        },
+        {
+          "n": 28,
+          "text": "Chơi board game",
+          "glyph": "trophy"
+        },
+        {
+          "n": 29,
+          "text": "Đi xem biểu diễn",
+          "glyph": "mic"
+        },
+        {
+          "n": 30,
+          "text": "Xem video chó cưng",
+          "glyph": "paw"
+        },
+        {
+          "n": 31,
+          "text": "Lập bản đồ quán ngon",
+          "glyph": "map"
+        },
+        {
+          "n": 32,
+          "text": "Tạo danh sách nhạc",
+          "glyph": "loop"
+        },
+        {
+          "n": 33,
+          "text": "Viết thư tay",
+          "glyph": "heart"
+        },
+        {
+          "n": 34,
+          "text": "Khám phá quanh xóm",
+          "glyph": "map"
+        },
+        {
+          "n": 35,
+          "text": "Làm bánh ngọt",
+          "glyph": "sweet"
+        },
+        {
+          "n": 36,
+          "text": "Ngắm ra ngoài cửa sổ thẫn thờ",
+          "glyph": "cloud"
+        },
+        {
+          "n": 37,
+          "text": "Cầu lông",
+          "glyph": "shoe"
+        },
+        {
+          "n": 38,
+          "text": "Bóng bàn",
+          "glyph": "trophy"
+        },
+        {
+          "n": 39,
+          "text": "Bowling",
+          "glyph": "trophy"
+        },
+        {
+          "n": 40,
+          "text": "Bóng đá",
+          "glyph": "shoe"
+        },
+        {
+          "n": 41,
+          "text": "Bóng rổ",
+          "glyph": "shoe"
+        },
+        {
+          "n": 42,
+          "text": "Đi xem bóng chày",
+          "glyph": "trophy"
+        },
+        {
+          "n": 43,
+          "text": "Trượt patin",
+          "glyph": "wheel"
+        },
+        {
+          "n": 44,
+          "text": "Trượt ván",
+          "glyph": "wheel"
+        },
+        {
+          "n": 45,
+          "text": "Nhảy dây",
+          "glyph": "loop"
+        },
+        {
+          "n": 46,
+          "text": "Gấp giấy",
+          "glyph": "note"
+        },
+        {
+          "n": 47,
+          "text": "Luyện viết chữ đẹp",
+          "glyph": "note"
+        },
+        {
+          "n": 48,
+          "text": "Dựng video",
+          "glyph": "camera"
+        },
+        {
+          "n": 49,
+          "text": "Viết lời bài hát",
+          "glyph": "mic"
+        },
+        {
+          "n": 50,
+          "text": "Sáng tác rap",
+          "glyph": "mic"
+        },
+        {
+          "n": 51,
+          "text": "Xâu hạt thủ công",
+          "glyph": "gift"
+        },
+        {
+          "n": 52,
+          "text": "Lắp ráp mô hình",
+          "glyph": "wrench"
+        },
+        {
+          "n": 53,
+          "text": "Gắp thú bông",
+          "glyph": "gift"
+        },
+        {
+          "n": 54,
+          "text": "Sưu tầm nhãn dán",
+          "glyph": "book"
+        },
+        {
+          "n": 55,
+          "text": "Sưu tầm xu kỷ niệm",
+          "glyph": "coin"
+        },
+        {
+          "n": 56,
+          "text": "Học ngoại ngữ",
+          "glyph": "book"
+        },
+        {
+          "n": 57,
+          "text": "Tập ảo thuật",
+          "glyph": "spark"
+        },
+        {
+          "n": 58,
+          "text": "Trang trí hộp cơm",
+          "glyph": "bowl"
+        },
+        {
+          "n": 59,
+          "text": "Đi công viên giải trí",
+          "glyph": "rocket"
+        },
+        {
+          "n": 60,
+          "text": "Làm thẻ tên cho cây",
+          "glyph": "leaf"
+        }
+      ]
+    },
+    "dayoff": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Ngủ tới lúc mặt trời lặn",
+          "glyph": "bed"
+        },
+        {
+          "n": 2,
+          "text": "Đi chơi gần nhà",
+          "glyph": "shoe"
+        },
+        {
+          "n": 3,
+          "text": "Cày phim bộ",
+          "glyph": "tv"
+        },
+        {
+          "n": 4,
+          "text": "Gọi bạn ra chơi",
+          "glyph": "phone"
+        },
+        {
+          "n": 5,
+          "text": "Đang dọn dẹp thì ngồi xem lại album ảnh",
+          "glyph": "broom"
+        },
+        {
+          "n": 6,
+          "text": "Chui trong chăn ăn quýt",
+          "glyph": "fruit"
+        },
+        {
+          "n": 7,
+          "text": "Đi rạp xem phim một mình",
+          "glyph": "tv"
+        },
+        {
+          "n": 8,
+          "text": "Lên xe buýt đi không cần điểm đến",
+          "glyph": "wheel"
+        },
+        {
+          "n": 9,
+          "text": "Dành cả buổi trong hiệu sách",
+          "glyph": "book"
+        },
+        {
+          "n": 10,
+          "text": "Giặt đống quần áo còn tồn đọng",
+          "glyph": "hanger"
+        },
+        {
+          "n": 11,
+          "text": "Đi dạo chợ và ăn vặt",
+          "glyph": "sweet"
+        },
+        {
+          "n": 12,
+          "text": "Trải thảm ngồi chơi trong công viên",
+          "glyph": "leaf"
+        },
+        {
+          "n": 13,
+          "text": "Mặc đồ ngủ suốt cả ngày",
+          "glyph": "bed"
+        },
+        {
+          "n": 14,
+          "text": "Thử nấu một món mới",
+          "glyph": "fire"
+        },
+        {
+          "n": 15,
+          "text": "Đạp xe dọc bờ sông",
+          "glyph": "wheel"
+        },
+        {
+          "n": 16,
+          "text": "Dọn ảnh rồi chìm đắm trong kỷ niệm",
+          "glyph": "camera"
+        },
+        {
+          "n": 17,
+          "text": "Ngủ trưa dậy rồi lại ngủ tiếp",
+          "glyph": "moon"
+        },
+        {
+          "n": 18,
+          "text": "Đi bộ lang thang cùng bạn bè",
+          "glyph": "shoe"
+        },
+        {
+          "n": 19,
+          "text": "Mở to bài hát mình thích",
+          "glyph": "mic"
+        },
+        {
+          "n": 20,
+          "text": "Lên kế hoạch một hồi là tới tối",
+          "glyph": "calendar"
+        },
+        {
+          "n": 21,
+          "text": "Nướng bánh mì ăn bữa sáng muộn",
+          "glyph": "bread"
+        },
+        {
+          "n": 22,
+          "text": "Đi săn quán bánh gạo cay ngon",
+          "glyph": "bowl"
+        },
+        {
+          "n": 23,
+          "text": "Vào thư viện chất đầy truyện tranh lên đọc",
+          "glyph": "book"
+        },
+        {
+          "n": 24,
+          "text": "Tới nhà bạn chơi board game",
+          "glyph": "trophy"
+        },
+        {
+          "n": 25,
+          "text": "Dạo qua ba tiệm bánh trong khu",
+          "glyph": "bread"
+        },
+        {
+          "n": 26,
+          "text": "Hát karaoke tới khàn cả giọng",
+          "glyph": "mic"
+        },
+        {
+          "n": 27,
+          "text": "Đổi vị trí đồ đạc trong phòng",
+          "glyph": "wrench"
+        },
+        {
+          "n": 28,
+          "text": "Đi dạo thật lâu cùng chó cưng",
+          "glyph": "paw"
+        },
+        {
+          "n": 29,
+          "text": "Bảo chơi một ván thôi mà chơi tới chiều tà",
+          "glyph": "trophy"
+        },
+        {
+          "n": 30,
+          "text": "Xem lại cả loạt phim từ đầu",
+          "glyph": "tv"
+        },
+        {
+          "n": 31,
+          "text": "Thử quần áo tự tổ chức show thời trang một mình",
+          "glyph": "hanger"
+        },
+        {
+          "n": 32,
+          "text": "Dạo cửa hàng văn phòng phẩm và đồ trang trí nhỏ",
+          "glyph": "bag"
+        },
+        {
+          "n": 33,
+          "text": "Đánh cầu lông ở công viên",
+          "glyph": "shoe"
+        },
+        {
+          "n": 34,
+          "text": "Lên sân thượng ngắm trời",
+          "glyph": "cloud"
+        },
+        {
+          "n": 35,
+          "text": "Tự làm đồ ăn vặt ở nhà",
+          "glyph": "sweet"
+        },
+        {
+          "n": 36,
+          "text": "Thử phối các món mới ở cửa hàng tiện lợi",
+          "glyph": "cart"
+        },
+        {
+          "n": 37,
+          "text": "Hoàn thành bộ xếp hình còn dang dở",
+          "glyph": "spark"
+        },
+        {
+          "n": 38,
+          "text": "Viết thư tay hoặc bưu thiếp",
+          "glyph": "note"
+        },
+        {
+          "n": 39,
+          "text": "Đổ hết ngăn kéo bàn ra dọn dẹp",
+          "glyph": "broom"
+        },
+        {
+          "n": 40,
+          "text": "Lang thang các con hẻm chụp ảnh",
+          "glyph": "camera"
+        },
+        {
+          "n": 41,
+          "text": "Đi xe buýt tới tận trạm cuối",
+          "glyph": "wheel"
+        },
+        {
+          "n": 42,
+          "text": "Đi bảo tàng hoặc triển lãm",
+          "glyph": "map"
+        },
+        {
+          "n": 43,
+          "text": "Đi chợ cùng gia đình",
+          "glyph": "cart"
+        },
+        {
+          "n": 44,
+          "text": "Vùi mặt vào gối nghe nhạc",
+          "glyph": "bed"
+        },
+        {
+          "n": 45,
+          "text": "Thong thả chăm sóc chậu cây",
+          "glyph": "leaf"
+        },
+        {
+          "n": 46,
+          "text": "Cày hết video của ca sĩ mình thích",
+          "glyph": "tv"
+        },
+        {
+          "n": 47,
+          "text": "Nói chuyện điện thoại thật lâu với bạn",
+          "glyph": "phone"
+        },
+        {
+          "n": 48,
+          "text": "Tập một điệu nhảy mới",
+          "glyph": "spark"
+        },
+        {
+          "n": 49,
+          "text": "Viết kế hoạch tháng tới vào nhật ký",
+          "glyph": "calendar"
+        },
+        {
+          "n": 50,
+          "text": "Tạo bọt trong bồn tắm rồi nghịch",
+          "glyph": "cup"
+        },
+        {
+          "n": 51,
+          "text": "Quấn chăn ăn mì gói",
+          "glyph": "bowl"
+        },
+        {
+          "n": 52,
+          "text": "Lấy đồ chơi cũ ra xem lại",
+          "glyph": "gift"
+        },
+        {
+          "n": 53,
+          "text": "Đạp xe đi ăn đá bào",
+          "glyph": "wheel"
+        },
+        {
+          "n": 54,
+          "text": "Giả vờ cắm trại ngoài sân hoặc ban công",
+          "glyph": "fire"
+        },
+        {
+          "n": 55,
+          "text": "Gom tiền lẻ đi khu trò chơi điện tử",
+          "glyph": "coin"
+        },
+        {
+          "n": 56,
+          "text": "Trả lời hết các tin nhắn bị dồn lại",
+          "glyph": "phone"
+        },
+        {
+          "n": 57,
+          "text": "Đi hỏi thăm mấy con mèo trong xóm",
+          "glyph": "paw"
+        },
+        {
+          "n": 58,
+          "text": "Bày đồ vẽ ra rồi vẽ đại gì đó",
+          "glyph": "note"
+        },
+        {
+          "n": 59,
+          "text": "Dậy sớm đi ngắm bình minh",
+          "glyph": "alarm"
+        },
+        {
+          "n": 60,
+          "text": "Tắt hết báo thức nằm lăn lộn",
+          "glyph": "bed"
+        }
+      ]
+    },
+    "place": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Biển",
+          "glyph": "wave"
+        },
+        {
+          "n": 2,
+          "text": "Núi",
+          "glyph": "mountain"
+        },
+        {
+          "n": 3,
+          "text": "Khu chợ lâu đời",
+          "glyph": "bowl"
+        },
+        {
+          "n": 4,
+          "text": "Đất nước xa xôi",
+          "glyph": "map"
+        },
+        {
+          "n": 5,
+          "text": "Trong chăn ấm",
+          "glyph": "bed"
+        },
+        {
+          "n": 6,
+          "text": "Miền quê đầy sao",
+          "glyph": "moon"
+        },
+        {
+          "n": 7,
+          "text": "Ngôi làng phủ tuyết",
+          "glyph": "cloud"
+        },
+        {
+          "n": 8,
+          "text": "Công viên giải trí",
+          "glyph": "rocket"
+        },
+        {
+          "n": 9,
+          "text": "Hòn đảo yên tĩnh",
+          "glyph": "wave"
+        },
+        {
+          "n": 10,
+          "text": "Chuyến tàu đêm",
+          "glyph": "wheel"
+        },
+        {
+          "n": 11,
+          "text": "Cánh đồng ngập tràn hoa",
+          "glyph": "leaf"
+        },
+        {
+          "n": 12,
+          "text": "Thư viện lớn",
+          "glyph": "book"
+        },
+        {
+          "n": 13,
+          "text": "Thủy cung",
+          "glyph": "wave"
+        },
+        {
+          "n": 14,
+          "text": "Suối nước nóng",
+          "glyph": "cup"
+        },
+        {
+          "n": 15,
+          "text": "Sân thượng",
+          "glyph": "cloud"
+        },
+        {
+          "n": 16,
+          "text": "Nhà ngoại",
+          "glyph": "heart"
+        },
+        {
+          "n": 17,
+          "text": "Sa mạc",
+          "glyph": "mountain"
+        },
+        {
+          "n": 18,
+          "text": "Nơi nhìn thấy cực quang",
+          "glyph": "moon"
+        },
+        {
+          "n": 19,
+          "text": "Khu phố có những con hẻm đẹp",
+          "glyph": "map"
+        },
+        {
+          "n": 20,
+          "text": "Ngôi trường hồi nhỏ từng học",
+          "glyph": "book"
+        },
+        {
+          "n": 21,
+          "text": "Làng ven biển nở hoa cải vàng",
+          "glyph": "leaf"
+        },
+        {
+          "n": 22,
+          "text": "Rừng trúc",
+          "glyph": "leaf"
+        },
+        {
+          "n": 23,
+          "text": "Thung lũng lá đỏ",
+          "glyph": "leaf"
+        },
+        {
+          "n": 24,
+          "text": "Đường hầm hoa anh đào",
+          "glyph": "leaf"
+        },
+        {
+          "n": 25,
+          "text": "Vườn bách thảo",
+          "glyph": "leaf"
+        },
+        {
+          "n": 26,
+          "text": "Nông trại dâu tây",
+          "glyph": "fruit"
+        },
+        {
+          "n": 27,
+          "text": "Vườn quýt",
+          "glyph": "fruit"
+        },
+        {
+          "n": 28,
+          "text": "Trang trại có đàn cừu",
+          "glyph": "cloud"
+        },
+        {
+          "n": 29,
+          "text": "Đài quan sát trên mây",
+          "glyph": "cloud"
+        },
+        {
+          "n": 30,
+          "text": "Trước thác nước",
+          "glyph": "wave"
+        },
+        {
+          "n": 31,
+          "text": "Ga tàu nhìn ra biển",
+          "glyph": "wheel"
+        },
+        {
+          "n": 32,
+          "text": "Bờ đê có ngọn hải đăng",
+          "glyph": "wave"
+        },
+        {
+          "n": 33,
+          "text": "Vùng biển nhìn thấy san hô",
+          "glyph": "wave"
+        },
+        {
+          "n": 34,
+          "text": "Trên con tàu ngắm cá voi",
+          "glyph": "wave"
+        },
+        {
+          "n": 35,
+          "text": "Vùng biển có băng trôi",
+          "glyph": "wave"
+        },
+        {
+          "n": 36,
+          "text": "Ngọn đồi nhìn thấy núi lửa",
+          "glyph": "mountain"
+        },
+        {
+          "n": 37,
+          "text": "Đỉnh núi đi lên bằng cáp treo",
+          "glyph": "mountain"
+        },
+        {
+          "n": 38,
+          "text": "Thảo nguyên bao la",
+          "glyph": "leaf"
+        },
+        {
+          "n": 39,
+          "text": "Sở thú",
+          "glyph": "paw"
+        },
+        {
+          "n": 40,
+          "text": "Nơi có thể ngắm gấu trúc",
+          "glyph": "paw"
+        },
+        {
+          "n": 41,
+          "text": "Đài thiên văn ngắm sao",
+          "glyph": "moon"
+        },
+        {
+          "n": 42,
+          "text": "Bờ sông nơi có bắn pháo hoa",
+          "glyph": "spark"
+        },
+        {
+          "n": 43,
+          "text": "Chợ đêm",
+          "glyph": "moon"
+        },
+        {
+          "n": 44,
+          "text": "Phố tráng miệng",
+          "glyph": "sweet"
+        },
+        {
+          "n": 45,
+          "text": "Con hẻm thơm mùi bánh mì nướng",
+          "glyph": "bread"
+        },
+        {
+          "n": 46,
+          "text": "Cửa hàng có đủ loại mì trên thế giới",
+          "glyph": "bowl"
+        },
+        {
+          "n": 47,
+          "text": "Nhà máy sô-cô-la",
+          "glyph": "sweet"
+        },
+        {
+          "n": 48,
+          "text": "Bảo tàng truyện tranh",
+          "glyph": "book"
+        },
+        {
+          "n": 49,
+          "text": "Phim trường",
+          "glyph": "tv"
+        },
+        {
+          "n": 50,
+          "text": "Đài truyền hình",
+          "glyph": "mic"
+        },
+        {
+          "n": 51,
+          "text": "Hàng ghế đầu của nhà hát lớn",
+          "glyph": "mic"
+        },
+        {
+          "n": 52,
+          "text": "Cửa hàng đồ chơi",
+          "glyph": "gift"
+        },
+        {
+          "n": 53,
+          "text": "Cửa hàng văn phòng phẩm khổng lồ",
+          "glyph": "note"
+        },
+        {
+          "n": 54,
+          "text": "Con phố nhiều quán game",
+          "glyph": "coin"
+        },
+        {
+          "n": 55,
+          "text": "Khu trượt tuyết bằng xe trượt",
+          "glyph": "cloud"
+        },
+        {
+          "n": 56,
+          "text": "Cung điện băng",
+          "glyph": "moon"
+        },
+        {
+          "n": 57,
+          "text": "Căn nhà gỗ trên cây",
+          "glyph": "leaf"
+        },
+        {
+          "n": 58,
+          "text": "Thành phố cổ có lâu đài",
+          "glyph": "door"
+        },
+        {
+          "n": 59,
+          "text": "Trạm vũ trụ",
+          "glyph": "rocket"
+        },
+        {
+          "n": 60,
+          "text": "Bờ biển còn dấu chân khủng long",
+          "glyph": "map"
+        }
+      ]
+    },
+    "joy": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Mùi cơm mới nấu",
+          "glyph": "bowl"
+        },
+        {
+          "n": 2,
+          "text": "Bên cửa sổ ngày mưa",
+          "glyph": "cloud"
+        },
+        {
+          "n": 3,
+          "text": "Khoảnh khắc xỏ đôi tất mới",
+          "glyph": "sock"
+        },
+        {
+          "n": 4,
+          "text": "Buổi sáng thức dậy không cần báo thức",
+          "glyph": "alarm"
+        },
+        {
+          "n": 5,
+          "text": "Ngày xe buýt tới ngay khi vừa ra",
+          "glyph": "wheel"
+        },
+        {
+          "n": 6,
+          "text": "Tờ tiền bỏ quên tìm thấy trong túi áo",
+          "glyph": "coin"
+        },
+        {
+          "n": 7,
+          "text": "Chăn phơi khô dưới nắng",
+          "glyph": "bed"
+        },
+        {
+          "n": 8,
+          "text": "Mì gói nấu chín vừa vặn",
+          "glyph": "bowl"
+        },
+        {
+          "n": 9,
+          "text": "Tin nhắn hỏi thăm bất ngờ của bạn bè",
+          "glyph": "phone"
+        },
+        {
+          "n": 10,
+          "text": "Khi bài hát yêu thích vang lên trong cửa hàng",
+          "glyph": "mic"
+        },
+        {
+          "n": 11,
+          "text": "Tiếng báo hàng giao tới nơi",
+          "glyph": "gift"
+        },
+        {
+          "n": 12,
+          "text": "Tối thứ Sáu",
+          "glyph": "calendar"
+        },
+        {
+          "n": 13,
+          "text": "Tuyết đầu mùa",
+          "glyph": "cloud"
+        },
+        {
+          "n": 14,
+          "text": "Một tấm ảnh chụp thật đẹp",
+          "glyph": "camera"
+        },
+        {
+          "n": 15,
+          "text": "Bánh mì mới ra lò",
+          "glyph": "bread"
+        },
+        {
+          "n": 16,
+          "text": "Khi cún con vẫy đuôi mừng đón",
+          "glyph": "paw"
+        },
+        {
+          "n": 17,
+          "text": "Đêm làm xong hết bài tập",
+          "glyph": "note"
+        },
+        {
+          "n": 18,
+          "text": "Đi dạo đêm hè",
+          "glyph": "moon"
+        },
+        {
+          "n": 19,
+          "text": "Tắm nước ấm rồi nằm xuống nghỉ",
+          "glyph": "cup"
+        },
+        {
+          "n": 20,
+          "text": "Khi ngăn kéo đồ ăn vặt đầy ắp",
+          "glyph": "sweet"
+        },
+        {
+          "n": 21,
+          "text": "Lời khen không ngờ tới",
+          "glyph": "heart"
+        },
+        {
+          "n": 22,
+          "text": "Khi được nhường miếng cuối cùng",
+          "glyph": "sweet"
+        },
+        {
+          "n": 23,
+          "text": "Khi đèn xanh bật liên tiếp",
+          "glyph": "wheel"
+        },
+        {
+          "n": 24,
+          "text": "Khi lật trang đầu tiên của cuốn sách",
+          "glyph": "book"
+        },
+        {
+          "n": 25,
+          "text": "Khi cây bút mới viết thật trơn tru",
+          "glyph": "note"
+        },
+        {
+          "n": 26,
+          "text": "Tiếng chuông báo hết giờ thi",
+          "glyph": "alarm"
+        },
+        {
+          "n": 27,
+          "text": "Khi trời nắng đẹp vào giờ thể dục",
+          "glyph": "shoe"
+        },
+        {
+          "n": 28,
+          "text": "Ngày cơm trưa ở trường có món thích nhất",
+          "glyph": "menu"
+        },
+        {
+          "n": 29,
+          "text": "Khi tiết học cuối kết thúc sớm",
+          "glyph": "clock"
+        },
+        {
+          "n": 30,
+          "text": "Buổi sáng lễ nghỉ hè",
+          "glyph": "calendar"
+        },
+        {
+          "n": 31,
+          "text": "Thứ Bảy được ngủ nướng",
+          "glyph": "bed"
+        },
+        {
+          "n": 32,
+          "text": "Mùi thơm êm dịu từ quần áo mới giặt",
+          "glyph": "hanger"
+        },
+        {
+          "n": 33,
+          "text": "Ngày đầu tiên đi giày mới",
+          "glyph": "shoe"
+        },
+        {
+          "n": 34,
+          "text": "Khi thang máy đang mở sẵn chờ mình",
+          "glyph": "door"
+        },
+        {
+          "n": 35,
+          "text": "Khi ghế cạnh cửa sổ trên xe buýt còn trống",
+          "glyph": "wheel"
+        },
+        {
+          "n": 36,
+          "text": "Khi bóc vỏ quýt liền một mạch",
+          "glyph": "fruit"
+        },
+        {
+          "n": 37,
+          "text": "Khi quả trứng có hai lòng đỏ",
+          "glyph": "fire"
+        },
+        {
+          "n": 38,
+          "text": "Khi gói bánh có thêm một cái",
+          "glyph": "sweet"
+        },
+        {
+          "n": 39,
+          "text": "Mùa đông lại gặp xe bán bánh cá bungeoppang",
+          "glyph": "bread"
+        },
+        {
+          "n": 40,
+          "text": "Thìa nước dùng nóng hổi đầu tiên",
+          "glyph": "bowl"
+        },
+        {
+          "n": 41,
+          "text": "Ngụm nước mát đầu tiên",
+          "glyph": "cup"
+        },
+        {
+          "n": 42,
+          "text": "Khi rút thăm trúng món mình muốn",
+          "glyph": "gift"
+        },
+        {
+          "n": 43,
+          "text": "Khi tìm lại được món đồ bị mất",
+          "glyph": "bag"
+        },
+        {
+          "n": 44,
+          "text": "Buổi sáng điện thoại đầy pin",
+          "glyph": "plug"
+        },
+        {
+          "n": 45,
+          "text": "Khi lắp ráp xong xuôi ngay lần đầu",
+          "glyph": "wrench"
+        },
+        {
+          "n": 46,
+          "text": "Căn phòng sạch bóng sau khi dọn dẹp",
+          "glyph": "broom"
+        },
+        {
+          "n": 47,
+          "text": "Khi đám mây trông giống hình con vật",
+          "glyph": "cloud"
+        },
+        {
+          "n": 48,
+          "text": "Khi chú mèo hoang chớp mắt chào mình",
+          "glyph": "paw"
+        },
+        {
+          "n": 49,
+          "text": "Khi thoảng mùi hoa trên đường đi dạo",
+          "glyph": "leaf"
+        },
+        {
+          "n": 50,
+          "text": "Khi nhặt được vỏ sò đẹp trên bãi cát",
+          "glyph": "wave"
+        },
+        {
+          "n": 51,
+          "text": "Đêm bắt gặp trăng tròn",
+          "glyph": "moon"
+        },
+        {
+          "n": 52,
+          "text": "Khi thấy khuôn mặt hài hước trong ảnh cũ",
+          "glyph": "face"
+        },
+        {
+          "n": 53,
+          "text": "Khi bạn bè cười nghiêng ngả",
+          "glyph": "laugh"
+        },
+        {
+          "n": 54,
+          "text": "Khi lội ngược dòng trong trò chơi",
+          "glyph": "trophy"
+        },
+        {
+          "n": 55,
+          "text": "Tin có phần mới của bộ phim muốn xem",
+          "glyph": "tv"
+        },
+        {
+          "n": 56,
+          "text": "Buổi tối vừa đeo tai nghe vừa đi dạo",
+          "glyph": "ear"
+        },
+        {
+          "n": 57,
+          "text": "Cốc cacao nóng ấm cả quai cầm",
+          "glyph": "hand"
+        },
+        {
+          "n": 58,
+          "text": "Khi cô bán hàng tặng thêm chút quà",
+          "glyph": "cart"
+        },
+        {
+          "n": 59,
+          "text": "Khi tìm thấy viên kẹo trong túi áo",
+          "glyph": "sweet"
+        },
+        {
+          "n": 60,
+          "text": "Khi thấy tấm bưu thiếp ghi tên mình trong hộp thư",
+          "glyph": "note"
+        }
+      ]
+    },
+    "season": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Mùa xuân",
+          "glyph": "leaf"
+        },
+        {
+          "n": 2,
+          "text": "Mùa hè",
+          "glyph": "wave"
+        },
+        {
+          "n": 3,
+          "text": "Mùa thu",
+          "glyph": "leaf"
+        },
+        {
+          "n": 4,
+          "text": "Mùa đông",
+          "glyph": "cloud"
+        },
+        {
+          "n": 5,
+          "text": "Buổi chiều mưa rào",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 6,
+          "text": "Ngày có gió thổi",
+          "glyph": "cloud"
+        },
+        {
+          "n": 7,
+          "text": "Đêm tuyết rơi",
+          "glyph": "moon"
+        },
+        {
+          "n": 8,
+          "text": "Ngày nắng gắt",
+          "glyph": "fire"
+        },
+        {
+          "n": 9,
+          "text": "Rạng sáng có sương mù",
+          "glyph": "cloud"
+        },
+        {
+          "n": 10,
+          "text": "Buổi tối hoàng hôn buông xuống",
+          "glyph": "mountain"
+        },
+        {
+          "n": 11,
+          "text": "Tiếng mưa mùa mưa dầm",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 12,
+          "text": "Khoảnh khắc giao giữa xuân và hạ",
+          "glyph": "leaf"
+        },
+        {
+          "n": 13,
+          "text": "Buổi chiều hoa anh đào bay phấp phới",
+          "glyph": "leaf"
+        },
+        {
+          "n": 14,
+          "text": "Khi hoa liên kiều bắt đầu nở",
+          "glyph": "leaf"
+        },
+        {
+          "n": 15,
+          "text": "Buổi sáng chồi non nảy lộc",
+          "glyph": "leaf"
+        },
+        {
+          "n": 16,
+          "text": "Ngày mưa xuân lất phất",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 17,
+          "text": "Ngày trời trở lạnh đột ngột giữa mùa xuân",
+          "glyph": "hanger"
+        },
+        {
+          "n": 18,
+          "text": "Ngày trời trong veo không một gợn mây",
+          "glyph": "spark"
+        },
+        {
+          "n": 19,
+          "text": "Buổi trưa mây trắng cuộn tròn",
+          "glyph": "cloud"
+        },
+        {
+          "n": 20,
+          "text": "Giữa trưa ve kêu râm ran",
+          "glyph": "bug"
+        },
+        {
+          "n": 21,
+          "text": "Ngày nóng có bóng râm mát lành",
+          "glyph": "leaf"
+        },
+        {
+          "n": 22,
+          "text": "Cái nóng oi ả khiến nhớ tới dưa hấu",
+          "glyph": "fruit"
+        },
+        {
+          "n": 23,
+          "text": "Buổi tối gió biển thổi mát",
+          "glyph": "wave"
+        },
+        {
+          "n": 24,
+          "text": "Đêm hè nhìn rõ sao trời",
+          "glyph": "moon"
+        },
+        {
+          "n": 25,
+          "text": "Đêm sấm rền vang",
+          "glyph": "spark"
+        },
+        {
+          "n": 26,
+          "text": "Ngày cầu vồng hiện lên sau cơn mưa",
+          "glyph": "spark"
+        },
+        {
+          "n": 27,
+          "text": "Sau cơn mưa, mùi đất ẩm bốc lên",
+          "glyph": "leaf"
+        },
+        {
+          "n": 28,
+          "text": "Ngày bầu trời soi bóng trên vũng nước",
+          "glyph": "cloud"
+        },
+        {
+          "n": 29,
+          "text": "Ngày đầu tiên đón làn gió mát",
+          "glyph": "cloud"
+        },
+        {
+          "n": 30,
+          "text": "Ngày thu trời cao trong xanh",
+          "glyph": "cloud"
+        },
+        {
+          "n": 31,
+          "text": "Con đường lá rụng kêu sột soạt",
+          "glyph": "leaf"
+        },
+        {
+          "n": 32,
+          "text": "Con đường trải đầy lá ngân hạnh vàng",
+          "glyph": "leaf"
+        },
+        {
+          "n": 33,
+          "text": "Ngọn núi nhuộm đỏ lá phong",
+          "glyph": "mountain"
+        },
+        {
+          "n": 34,
+          "text": "Ngày sáng tối chênh lệch nhiệt độ, phải mang áo khoác",
+          "glyph": "hanger"
+        },
+        {
+          "n": 35,
+          "text": "Buổi sáng mưa thu ẩm ướt",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 36,
+          "text": "Buổi sáng có sương giá",
+          "glyph": "cloud"
+        },
+        {
+          "n": 37,
+          "text": "Ngày thở ra hơi trắng",
+          "glyph": "face"
+        },
+        {
+          "n": 38,
+          "text": "Ngày đóng lớp băng đầu tiên",
+          "glyph": "wave"
+        },
+        {
+          "n": 39,
+          "text": "Buổi trưa tuyết rơi dày trắng xóa",
+          "glyph": "cloud"
+        },
+        {
+          "n": 40,
+          "text": "Buổi sáng tuyết phủ đầy mặt đất",
+          "glyph": "alarm"
+        },
+        {
+          "n": 41,
+          "text": "Ngày nhũ băng treo dưới mái hiên",
+          "glyph": "wave"
+        },
+        {
+          "n": 42,
+          "text": "Đêm lạnh buốt đến tê đầu mũi",
+          "glyph": "moon"
+        },
+        {
+          "n": 43,
+          "text": "Rạng sáng bước ra khỏi chăn là lạnh",
+          "glyph": "bed"
+        },
+        {
+          "n": 44,
+          "text": "Giữa mùa đông ăn quýt thật ngon",
+          "glyph": "fruit"
+        },
+        {
+          "n": 45,
+          "text": "Buổi tối se lạnh thèm bánh cá bungeoppang",
+          "glyph": "bread"
+        },
+        {
+          "n": 46,
+          "text": "Buổi trưa mùa đông có nắng ấm",
+          "glyph": "spark"
+        },
+        {
+          "n": 47,
+          "text": "Lúc bình minh mây ánh hồng",
+          "glyph": "cloud"
+        },
+        {
+          "n": 48,
+          "text": "Buổi tối đầu hè ngày dài hơn",
+          "glyph": "clock"
+        },
+        {
+          "n": 49,
+          "text": "Đêm trăng có quầng sáng",
+          "glyph": "moon"
+        },
+        {
+          "n": 50,
+          "text": "Ngày nắng xuyên qua kẽ lá",
+          "glyph": "leaf"
+        },
+        {
+          "n": 51,
+          "text": "Cơn gió mạnh muốn bay cả mũ",
+          "glyph": "cloud"
+        },
+        {
+          "n": 52,
+          "text": "Ngày nhiều mây nhưng không mưa",
+          "glyph": "cloud"
+        },
+        {
+          "n": 53,
+          "text": "Ngày hạt mưa rơi lộp bộp trên ô",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 54,
+          "text": "Buổi sáng sương đóng hoa trên cửa kính",
+          "glyph": "mirror"
+        },
+        {
+          "n": 55,
+          "text": "Bãi cỏ đọng sương",
+          "glyph": "leaf"
+        },
+        {
+          "n": 56,
+          "text": "Ngày mưa phùn dễ chịu không cần che ô",
+          "glyph": "wave"
+        },
+        {
+          "n": 57,
+          "text": "Lúc hoàng hôn bóng đổ dài",
+          "glyph": "shoe"
+        },
+        {
+          "n": 58,
+          "text": "Con đường đêm trăng sáng tỏ",
+          "glyph": "moon"
+        },
+        {
+          "n": 59,
+          "text": "Chủ nhật đẹp trời để đi chơi xuân",
+          "glyph": "calendar"
+        },
+        {
+          "n": 60,
+          "text": "Buổi chiều ngồi trước làn gió quạt máy",
+          "glyph": "plug"
+        }
+      ]
+    },
+    "music": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Bài hát sôi động",
+          "glyph": "spark"
+        },
+        {
+          "n": 2,
+          "text": "Bài hát nghe mà rưng rưng nước mắt",
+          "glyph": "cloud"
+        },
+        {
+          "n": 3,
+          "text": "Bài hát xưa",
+          "glyph": "loop"
+        },
+        {
+          "n": 4,
+          "text": "Nhạc phim",
+          "glyph": "tv"
+        },
+        {
+          "n": 5,
+          "text": "Tiếng đàn piano êm dịu",
+          "glyph": "mic"
+        },
+        {
+          "n": 6,
+          "text": "Nhạc phim hoạt hình",
+          "glyph": "book"
+        },
+        {
+          "n": 7,
+          "text": "Nhạc không lời",
+          "glyph": "moon"
+        },
+        {
+          "n": 8,
+          "text": "Bài hát mọi người cùng hát theo",
+          "glyph": "mic"
+        },
+        {
+          "n": 9,
+          "text": "Âm thanh thiên nhiên như tiếng mưa",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 10,
+          "text": "Bài hát nghe là muốn nhảy",
+          "glyph": "shoe"
+        },
+        {
+          "n": 11,
+          "text": "Bài hát bố mẹ hay nghe",
+          "glyph": "heart"
+        },
+        {
+          "n": 12,
+          "text": "Bài hát đang thịnh hành gần đây",
+          "glyph": "rocket"
+        },
+        {
+          "n": 13,
+          "text": "Tiếng đàn guitar mộc",
+          "glyph": "mic"
+        },
+        {
+          "n": 14,
+          "text": "Giai điệu violin",
+          "glyph": "mic"
+        },
+        {
+          "n": 15,
+          "text": "Tiếng sáo flute",
+          "glyph": "cloud"
+        },
+        {
+          "n": 16,
+          "text": "Nhạc giao hưởng",
+          "glyph": "ear"
+        },
+        {
+          "n": 17,
+          "text": "Nhạc có tiếng trống đập dồn dập",
+          "glyph": "spark"
+        },
+        {
+          "n": 18,
+          "text": "Nhạc jazz",
+          "glyph": "moon"
+        },
+        {
+          "n": 19,
+          "text": "Nhạc rock band",
+          "glyph": "fire"
+        },
+        {
+          "n": 20,
+          "text": "Bài hát có đoạn rap nhanh",
+          "glyph": "mic"
+        },
+        {
+          "n": 21,
+          "text": "Nhạc ballad",
+          "glyph": "heart"
+        },
+        {
+          "n": 22,
+          "text": "Nhạc dance",
+          "glyph": "shoe"
+        },
+        {
+          "n": 23,
+          "text": "Nhạc indie band",
+          "glyph": "leaf"
+        },
+        {
+          "n": 24,
+          "text": "Nhịp điệu nhạc truyền thống Hàn Quốc",
+          "glyph": "hand"
+        },
+        {
+          "n": 25,
+          "text": "Nhạc kịch",
+          "glyph": "tv"
+        },
+        {
+          "n": 26,
+          "text": "Bài hát hợp xướng",
+          "glyph": "mic"
+        },
+        {
+          "n": 27,
+          "text": "Bài hát thiếu nhi",
+          "glyph": "sweet"
+        },
+        {
+          "n": 28,
+          "text": "Nhạc nền trò chơi điện tử",
+          "glyph": "trophy"
+        },
+        {
+          "n": 29,
+          "text": "Nhạc phim truyền hình",
+          "glyph": "tv"
+        },
+        {
+          "n": 30,
+          "text": "Bài hát tiếng nước ngoài",
+          "glyph": "map"
+        },
+        {
+          "n": 31,
+          "text": "Bài hát có tiếng huýt sáo",
+          "glyph": "cloud"
+        },
+        {
+          "n": 32,
+          "text": "Bài hát nghe là muốn vỗ tay",
+          "glyph": "hand"
+        },
+        {
+          "n": 33,
+          "text": "Bài hát có điệp khúc cứ vang trong đầu",
+          "glyph": "loop"
+        },
+        {
+          "n": 34,
+          "text": "Bài hát mới câu đầu đã muốn hát lớn",
+          "glyph": "rocket"
+        },
+        {
+          "n": 35,
+          "text": "Bài hát song ca",
+          "glyph": "mic"
+        },
+        {
+          "n": 36,
+          "text": "Bài hát có phần hòa âm đẹp",
+          "glyph": "heart"
+        },
+        {
+          "n": 37,
+          "text": "Bài hát có lời hay như thơ",
+          "glyph": "book"
+        },
+        {
+          "n": 38,
+          "text": "Bài hát nhẹ nhàng nghe lúc rạng sáng",
+          "glyph": "moon"
+        },
+        {
+          "n": 39,
+          "text": "Bài hát vui tươi đánh thức buổi sáng",
+          "glyph": "alarm"
+        },
+        {
+          "n": 40,
+          "text": "Bài hát bật lúc dọn nhà",
+          "glyph": "broom"
+        },
+        {
+          "n": 41,
+          "text": "Bài hát nghe bên cửa sổ xe buýt",
+          "glyph": "wheel"
+        },
+        {
+          "n": 42,
+          "text": "Bài hát nghe khi đi dạo",
+          "glyph": "shoe"
+        },
+        {
+          "n": 43,
+          "text": "Bài hát về biển mùa hè",
+          "glyph": "wave"
+        },
+        {
+          "n": 44,
+          "text": "Bài hát nghe khi tuyết đầu mùa rơi",
+          "glyph": "cloud"
+        },
+        {
+          "n": 45,
+          "text": "Bài hát hay vang lên mùa hoa anh đào",
+          "glyph": "leaf"
+        },
+        {
+          "n": 46,
+          "text": "Bài hát nghe ngày mưa",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 47,
+          "text": "Bài hát chúc mừng sinh nhật",
+          "glyph": "cake"
+        },
+        {
+          "n": 48,
+          "text": "Nhạc cổ vũ hội thao",
+          "glyph": "trophy"
+        },
+        {
+          "n": 49,
+          "text": "Bài hát cả lớp cùng hát lúc đi dã ngoại",
+          "glyph": "bag"
+        },
+        {
+          "n": 50,
+          "text": "Bài hát thuộc từ hồi nhỏ",
+          "glyph": "loop"
+        },
+        {
+          "n": 51,
+          "text": "Nhạc diễu hành ở công viên giải trí",
+          "glyph": "rocket"
+        },
+        {
+          "n": 52,
+          "text": "Bài hát ru",
+          "glyph": "bed"
+        },
+        {
+          "n": 53,
+          "text": "Tiếng hộp nhạc",
+          "glyph": "gift"
+        },
+        {
+          "n": 54,
+          "text": "Tiếng chuông gió",
+          "glyph": "ear"
+        },
+        {
+          "n": 55,
+          "text": "Tiếng sóng biển",
+          "glyph": "wave"
+        },
+        {
+          "n": 56,
+          "text": "Tiếng củi cháy lách tách",
+          "glyph": "fire"
+        },
+        {
+          "n": 57,
+          "text": "Tiếng chim hót",
+          "glyph": "leaf"
+        },
+        {
+          "n": 58,
+          "text": "Bài hát trong phim hoạt hình chiếu rạp",
+          "glyph": "tv"
+        },
+        {
+          "n": 59,
+          "text": "Bài hát biểu diễn đường phố",
+          "glyph": "coin"
+        },
+        {
+          "n": 60,
+          "text": "Bài hát khiến bạn muốn nhắm mắt lắng nghe",
+          "glyph": "ear"
+        }
+      ]
+    },
+    "flutter": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Khi người đó gọi tên mình thật dịu dàng",
+          "glyph": "heart"
+        },
+        {
+          "n": 2,
+          "text": "Khi người đó nhớ những gì mình từng nói",
+          "glyph": "ear"
+        },
+        {
+          "n": 3,
+          "text": "Khi người đó nghiêng ô về phía mình",
+          "glyph": "umbrella"
+        },
+        {
+          "n": 4,
+          "text": "Khi người đó chủ động hỏi thăm trước",
+          "glyph": "phone"
+        },
+        {
+          "n": 5,
+          "text": "Khi người đó cười lớn vì câu đùa của mình",
+          "glyph": "laugh"
+        },
+        {
+          "n": 6,
+          "text": "Khi người đó đưa món ngon cho mình trước",
+          "glyph": "sweet"
+        },
+        {
+          "n": 7,
+          "text": "Khi người đó hỏi mình đã về nhà an toàn chưa",
+          "glyph": "door"
+        },
+        {
+          "n": 8,
+          "text": "Khi hai ánh mắt chạm nhau rồi cùng cười",
+          "glyph": "face"
+        },
+        {
+          "n": 9,
+          "text": "Khi người đó đi chậm lại cho vừa bước chân mình",
+          "glyph": "shoe"
+        },
+        {
+          "n": 10,
+          "text": "Khi cả hai thích cùng một bài hát",
+          "glyph": "mic"
+        },
+        {
+          "n": 11,
+          "text": "Khi nhận được thư viết tay",
+          "glyph": "note"
+        },
+        {
+          "n": 12,
+          "text": "Khi người đó đứng về phía mình",
+          "glyph": "hand"
+        },
+        {
+          "n": 13,
+          "text": "Khi người đó nhận ra thay đổi rất nhỏ của mình",
+          "glyph": "spark"
+        },
+        {
+          "n": 14,
+          "text": "Khi người đó lặng lẽ khoác áo ngoài cho mình",
+          "glyph": "hanger"
+        },
+        {
+          "n": 15,
+          "text": "Khi cả hai cùng nói một điều cùng lúc",
+          "glyph": "loop"
+        },
+        {
+          "n": 16,
+          "text": "Khi còn lưu luyến nên đi dạo thêm một vòng",
+          "glyph": "moon"
+        },
+        {
+          "n": 17,
+          "text": "Khi người đó lặng lẽ giữ chỗ ngồi bên cạnh cho mình",
+          "glyph": "bag"
+        },
+        {
+          "n": 18,
+          "text": "Khi người đó mang theo món ăn vặt mình thích",
+          "glyph": "sweet"
+        },
+        {
+          "n": 19,
+          "text": "Khi mắt người đó sáng lên lúc nghe mình kể chuyện",
+          "glyph": "spark"
+        },
+        {
+          "n": 20,
+          "text": "Khi người đó mở cửa trước rồi đứng chờ mình",
+          "glyph": "door"
+        },
+        {
+          "n": 21,
+          "text": "Khi người đó đặt ly nước ấm vào tay mình",
+          "glyph": "cup"
+        },
+        {
+          "n": 22,
+          "text": "Khi mình hồi hộp và người đó nói không sao đâu",
+          "glyph": "heart"
+        },
+        {
+          "n": 23,
+          "text": "Khi người đó nhìn thấy mình từ xa và vẫy tay",
+          "glyph": "hand"
+        },
+        {
+          "n": 24,
+          "text": "Khi người đó ngoảnh lại ngay lúc nghe thấy tên mình",
+          "glyph": "ear"
+        },
+        {
+          "n": 25,
+          "text": "Khi trả sách đã mượn kèm một mẩu giấy nhắn",
+          "glyph": "book"
+        },
+        {
+          "n": 26,
+          "text": "Khi người đó chụp ảnh giúp mình thật đẹp",
+          "glyph": "camera"
+        },
+        {
+          "n": 27,
+          "text": "Khi gửi cho mình một bài hát và bảo chợt nhớ đến mình",
+          "glyph": "loop"
+        },
+        {
+          "n": 28,
+          "text": "Khi người đó chia cho mình một bên tai nghe",
+          "glyph": "ear"
+        },
+        {
+          "n": 29,
+          "text": "Khi người đó nhớ món mình từng bảo muốn ăn",
+          "glyph": "bowl"
+        },
+        {
+          "n": 30,
+          "text": "Khi người đó đưa mẩu giấy cổ vũ vào ngày thi",
+          "glyph": "note"
+        },
+        {
+          "n": 31,
+          "text": "Khi người đó là người đầu tiên chúc mừng sinh nhật mình",
+          "glyph": "cake"
+        },
+        {
+          "n": 32,
+          "text": "Khi mình lúng túng tìm lời và người đó kiên nhẫn chờ",
+          "glyph": "clock"
+        },
+        {
+          "n": 33,
+          "text": "Khi người đó nhắc mình buộc dây giày rồi đứng đợi",
+          "glyph": "shoe"
+        },
+        {
+          "n": 34,
+          "text": "Khi người đó cùng xách chiếc túi nặng giúp mình",
+          "glyph": "bag"
+        },
+        {
+          "n": 35,
+          "text": "Khi người đó trân trọng món đồ mình tự làm",
+          "glyph": "gift"
+        },
+        {
+          "n": 36,
+          "text": "Khi người đó rủ cùng thử sở thích của mình",
+          "glyph": "rocket"
+        },
+        {
+          "n": 37,
+          "text": "Khi người đó xem bộ phim mình giới thiệu rồi kể lại cảm nhận",
+          "glyph": "tv"
+        },
+        {
+          "n": 38,
+          "text": "Khi người đó chủ động hẹn ngày gặp lại lần sau",
+          "glyph": "calendar"
+        },
+        {
+          "n": 39,
+          "text": "Khi cả hai cố nhịn cười rồi cùng bật cười",
+          "glyph": "laugh"
+        },
+        {
+          "n": 40,
+          "text": "Khi nhìn vẻ mặt mình và hỏi có chuyện gì thế",
+          "glyph": "face"
+        },
+        {
+          "n": 41,
+          "text": "Khi người đó khẽ kể riêng với mình một bí mật",
+          "glyph": "lock"
+        },
+        {
+          "n": 42,
+          "text": "Khi người đó thật lòng khen bức tranh mình vẽ",
+          "glyph": "note"
+        },
+        {
+          "n": 43,
+          "text": "Khi bảo đi trễ chút cũng không sao rồi chờ mình chuẩn bị",
+          "glyph": "clock"
+        },
+        {
+          "n": 44,
+          "text": "Khi báo ngay cho mình biết trời đang có tuyết đầu mùa",
+          "glyph": "cloud"
+        },
+        {
+          "n": 45,
+          "text": "Khi nhắn tin bảo mình nhìn mặt trăng đẹp kìa",
+          "glyph": "moon"
+        },
+        {
+          "n": 46,
+          "text": "Khi người đó đưa mình chiếc lá đẹp nhặt được trên đường",
+          "glyph": "leaf"
+        },
+        {
+          "n": 47,
+          "text": "Khi mình vắng mặt mà người đó vẫn chừa phần ăn cho mình",
+          "glyph": "bowl"
+        },
+        {
+          "n": 48,
+          "text": "Khi người đó khen mình với người khác",
+          "glyph": "mic"
+        },
+        {
+          "n": 49,
+          "text": "Khi người đó kiên nhẫn giảng lại chỗ mình còn rối",
+          "glyph": "book"
+        },
+        {
+          "n": 50,
+          "text": "Khi người đó cùng mình kiểm tra món đồ bị hỏng",
+          "glyph": "wrench"
+        },
+        {
+          "n": 51,
+          "text": "Khi người đó bóc sẵn quýt rồi đưa cho mình",
+          "glyph": "fruit"
+        },
+        {
+          "n": 52,
+          "text": "Khi người đó đỡ tay mình đúng lúc sắp vấp ngã",
+          "glyph": "hand"
+        },
+        {
+          "n": 53,
+          "text": "Khi người đó bắt đầu nói theo câu cửa miệng của mình",
+          "glyph": "loop"
+        },
+        {
+          "n": 54,
+          "text": "Khi có một biệt danh riêng dành cho mình",
+          "glyph": "heart"
+        },
+        {
+          "n": 55,
+          "text": "Khi người đó không nỡ cúp máy",
+          "glyph": "phone"
+        },
+        {
+          "n": 56,
+          "text": "Khi người đó chưa ăn mà ngồi đợi mình tới",
+          "glyph": "menu"
+        },
+        {
+          "n": 57,
+          "text": "Khi người đó mỉm cười trước tín hiệu chỉ hai người hiểu",
+          "glyph": "laugh"
+        },
+        {
+          "n": 58,
+          "text": "Khi người đó diện đúng món mình chọn cho",
+          "glyph": "mirror"
+        },
+        {
+          "n": 59,
+          "text": "Khi người đó không quên và giữ trọn lời hứa nhỏ",
+          "glyph": "calendar"
+        },
+        {
+          "n": 60,
+          "text": "Khi thấy đồ vật có màu mình thích và nghĩ đến mình",
+          "glyph": "gift"
+        }
+      ]
+    },
+    "either": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Mì gói",
+          "glyph": "bowl"
+        },
+        {
+          "n": 2,
+          "text": "Bánh gạo cay (tteokbokki)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 3,
+          "text": "Cơm",
+          "glyph": "bowl"
+        },
+        {
+          "n": 4,
+          "text": "Bánh mì",
+          "glyph": "bread"
+        },
+        {
+          "n": 5,
+          "text": "Gà rán",
+          "glyph": "fire"
+        },
+        {
+          "n": 6,
+          "text": "Sushi",
+          "glyph": "bowl"
+        },
+        {
+          "n": 7,
+          "text": "Canh kimchi",
+          "glyph": "bowl"
+        },
+        {
+          "n": 8,
+          "text": "Mì",
+          "glyph": "bowl"
+        },
+        {
+          "n": 9,
+          "text": "Bánh kem",
+          "glyph": "cake"
+        },
+        {
+          "n": 10,
+          "text": "Kem",
+          "glyph": "sweet"
+        },
+        {
+          "n": 11,
+          "text": "Khoai tây chiên",
+          "glyph": "fire"
+        },
+        {
+          "n": 12,
+          "text": "Hamburger",
+          "glyph": "bread"
+        },
+        {
+          "n": 13,
+          "text": "Cơm cuộn (kimbap)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 14,
+          "text": "Mì lạnh",
+          "glyph": "bowl"
+        },
+        {
+          "n": 15,
+          "text": "Bánh mì kẹp (sandwich)",
+          "glyph": "bread"
+        },
+        {
+          "n": 16,
+          "text": "Cơm trộn (bibimbap)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 17,
+          "text": "Mì tương đen (jjajangmyeon)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 18,
+          "text": "Thịt heo chiên xù (tonkatsu)",
+          "glyph": "fire"
+        },
+        {
+          "n": 19,
+          "text": "Canh tương đậu",
+          "glyph": "bowl"
+        },
+        {
+          "n": 20,
+          "text": "Thịt ba chỉ nướng",
+          "glyph": "fire"
+        },
+        {
+          "n": 21,
+          "text": "Đá bào đậu đỏ (patbingsu)",
+          "glyph": "sweet"
+        },
+        {
+          "n": 22,
+          "text": "Bánh rán ngọt (hotteok)",
+          "glyph": "bread"
+        },
+        {
+          "n": 23,
+          "text": "Mì cắt tay (kalguksu)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 24,
+          "text": "Bánh bao (mandu)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 25,
+          "text": "Cà ri",
+          "glyph": "bowl"
+        },
+        {
+          "n": 26,
+          "text": "Mì Ý",
+          "glyph": "bowl"
+        },
+        {
+          "n": 27,
+          "text": "Lẩu cay malatang",
+          "glyph": "bowl"
+        },
+        {
+          "n": 28,
+          "text": "Phở",
+          "glyph": "bowl"
+        },
+        {
+          "n": 29,
+          "text": "Lẩu quân đội (budae jjigae)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 30,
+          "text": "Gà xào bắp cải cay",
+          "glyph": "fire"
+        },
+        {
+          "n": 31,
+          "text": "Canh đậu phụ non",
+          "glyph": "bowl"
+        },
+        {
+          "n": 32,
+          "text": "Cơm chiên",
+          "glyph": "bowl"
+        },
+        {
+          "n": 33,
+          "text": "Bánh quế (waffle)",
+          "glyph": "bread"
+        },
+        {
+          "n": 34,
+          "text": "Bánh macaron",
+          "glyph": "cake"
+        },
+        {
+          "n": 35,
+          "text": "Taco",
+          "glyph": "bread"
+        },
+        {
+          "n": 36,
+          "text": "Chả cá",
+          "glyph": "bowl"
+        },
+        {
+          "n": 37,
+          "text": "Thịt bò ướp nướng (bulgogi)",
+          "glyph": "fire"
+        },
+        {
+          "n": 38,
+          "text": "Miến trộn (japchae)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 39,
+          "text": "Bánh cá (bungeoppang)",
+          "glyph": "bread"
+        },
+        {
+          "n": 40,
+          "text": "Khoai tây chiên giòn",
+          "glyph": "fire"
+        },
+        {
+          "n": 41,
+          "text": "Mì udon",
+          "glyph": "bowl"
+        },
+        {
+          "n": 42,
+          "text": "Rabokki (mì trộn bánh gạo cay)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 43,
+          "text": "Chân giò heo jokbal",
+          "glyph": "fire"
+        },
+        {
+          "n": 44,
+          "text": "Thịt luộc cuốn bossam",
+          "glyph": "bowl"
+        },
+        {
+          "n": 45,
+          "text": "Canh sườn bò galbitang",
+          "glyph": "bowl"
+        },
+        {
+          "n": 46,
+          "text": "Canh xương bò seolleongtang",
+          "glyph": "bowl"
+        },
+        {
+          "n": 47,
+          "text": "Xúc xích kẹp bánh hotdog",
+          "glyph": "bread"
+        },
+        {
+          "n": 48,
+          "text": "Bánh mì nướng toast",
+          "glyph": "bread"
+        },
+        {
+          "n": 49,
+          "text": "Lòng non nướng gopchang",
+          "glyph": "fire"
+        },
+        {
+          "n": 50,
+          "text": "Ruột già nướng makchang",
+          "glyph": "fire"
+        },
+        {
+          "n": 51,
+          "text": "Bánh pudding",
+          "glyph": "sweet"
+        },
+        {
+          "n": 52,
+          "text": "Kẹo dẻo",
+          "glyph": "sweet"
+        },
+        {
+          "n": 53,
+          "text": "Bánh donut",
+          "glyph": "bread"
+        },
+        {
+          "n": 54,
+          "text": "Bánh sừng bò (croissant)",
+          "glyph": "bread"
+        },
+        {
+          "n": 55,
+          "text": "Mì nước nóng (janchi guksu)",
+          "glyph": "bowl"
+        },
+        {
+          "n": 56,
+          "text": "Mì trộn cay bibimguksu",
+          "glyph": "bowl"
+        },
+        {
+          "n": 57,
+          "text": "Bánh bạch tuộc takoyaki",
+          "glyph": "bread"
+        },
+        {
+          "n": 58,
+          "text": "Bánh trứng nướng gyeranppang",
+          "glyph": "bread"
+        },
+        {
+          "n": 59,
+          "text": "Bánh phô mai cheesecake",
+          "glyph": "cake"
+        },
+        {
+          "n": 60,
+          "text": "Bánh kem sô-cô-la",
+          "glyph": "cake"
+        }
+      ]
+    },
+    "rank-first": {
+      "next": 58,
+      "items": [
+        {
+          "n": 1,
+          "text": "Người trong mơ khiến cả khu phố say mê!"
+        },
+        {
+          "n": 2,
+          "text": "Từ hôm nay bắt đầu tuyển câu lạc bộ người hâm mộ nhé."
+        },
+        {
+          "n": 3,
+          "text": "Mức này thì nên tập ký tên dần đi thôi."
+        },
+        {
+          "n": 4,
+          "text": "Người này lấy hết trái tim của cả phòng rồi."
+        },
+        {
+          "n": 5,
+          "text": "Nhà vô địch của buổi chọn hình mẫu lý tưởng! Xin vài lời cảm nghĩ ngắn gọn nhé."
+        },
+        {
+          "n": 6,
+          "text": "Ai cũng chọn cùng một người. Mọi người xếp hàng nhé."
+        },
+        {
+          "n": 7,
+          "text": "Nhân vật chính hôm nay đây rồi. Bật đèn sân khấu lên nào."
+        },
+        {
+          "n": 8,
+          "text": "Được yêu thích quá mức, phải bốc số thứ tự thôi."
+        },
+        {
+          "n": 9,
+          "text": "Người nhận được nhiều lựa chọn nhất hôm nay."
+        },
+        {
+          "n": 10,
+          "text": "Chúc mừng nhé. Bạn đứng hạng 1 ván này đấy."
+        },
+        {
+          "n": 11,
+          "text": "Hôm nay cứ thoải mái tự hào một chút nhé."
+        },
+        {
+          "n": 12,
+          "text": "Liệu ván sau bạn có giữ vững hạng 1 không?"
+        },
+        {
+          "n": 13,
+          "text": "Mỗi người hãy nói một điểm tốt của người này nhé."
+        },
+        {
+          "n": 14,
+          "text": "Cả nhà cùng vỗ tay thật to nào."
+        },
+        {
+          "n": 15,
+          "text": "Ánh mắt của mọi người đều đổ dồn về đây rồi."
+        },
+        {
+          "n": 16,
+          "text": "Đây là người được yêu thích nhất phòng hôm nay."
+        },
+        {
+          "n": 17,
+          "text": "Hễ hỏi hình mẫu lý tưởng là ai cũng nhìn sang phía này thôi."
+        },
+        {
+          "n": 18,
+          "text": "Cho mọi người nghe vài lời cảm nghĩ hạng 1 nhé."
+        },
+        {
+          "n": 19,
+          "text": "Giải được yêu thích nhất hôm nay xin trao cho người này."
+        },
+        {
+          "n": 20,
+          "text": "Đây là tấm thẻ tuyệt nhất mà bạn bè đã chọn."
+        },
+        {
+          "n": 21,
+          "text": "Ai nhìn vào tấm thẻ này cũng thấy rung động."
+        },
+        {
+          "n": 22,
+          "text": "Chúc mừng nhé. Hôm nay bạn được yêu thích nhất."
+        },
+        {
+          "n": 23,
+          "text": "Khi xướng tên thì mọi người vỗ tay nhé."
+        },
+        {
+          "n": 24,
+          "text": "Hôm nay cứ tự tin ngẩng cao đầu đi nhé."
+        },
+        {
+          "n": 25,
+          "text": "Một ngày sức hút phát huy hết công suất."
+        },
+        {
+          "n": 26,
+          "text": "Ai cũng nhận ra điểm tốt của người này rồi."
+        },
+        {
+          "n": 27,
+          "text": "Ai chọn cũng chẳng hề do dự chút nào."
+        },
+        {
+          "n": 28,
+          "text": "Người nổi bật đầu tiên trong phòng này."
+        },
+        {
+          "n": 29,
+          "text": "Người rất xứng đáng với vị trí hạng 1."
+        },
+        {
+          "n": 30,
+          "text": "Hôm nay bạn có quyền chọn đồ ăn vặt trước tiên."
+        },
+        {
+          "n": 31,
+          "text": "Với phong độ này thì ván sau đáng mong chờ lắm đấy."
+        },
+        {
+          "n": 32,
+          "text": "Chỉ một lần mà đã chiếm trọn cảm tình của bạn bè."
+        },
+        {
+          "n": 33,
+          "text": "Hình mẫu lý tưởng hôm nay chính là người này."
+        },
+        {
+          "n": 34,
+          "text": "Hãy hỏi bạn bè xem họ thích điểm nào nhất nhé."
+        },
+        {
+          "n": 35,
+          "text": "Tấm thẻ hạng 1 đầy tự hào đã lộ diện."
+        },
+        {
+          "n": 36,
+          "text": "Thẻ được làm khéo quá trời."
+        },
+        {
+          "n": 37,
+          "text": "Trước mặt người này ai cũng trở nên thật lòng."
+        },
+        {
+          "n": 38,
+          "text": "Hôm nay bạn sẽ là người cười nhiều nhất đấy."
+        },
+        {
+          "n": 39,
+          "text": "Hãy chia sẻ cảm giác khi đứng hạng 1 nhé."
+        },
+        {
+          "n": 40,
+          "text": "Đây là người được bạn bè đồng lòng lựa chọn."
+        },
+        {
+          "n": 41,
+          "text": "Sức hút muốn giấu cũng không giấu nổi."
+        },
+        {
+          "n": 42,
+          "text": "Bạn đã vươn lên vị trí cao nhất của ván này."
+        },
+        {
+          "n": 43,
+          "text": "Hạng 1 mà lần sau ai cũng muốn gặp lại."
+        },
+        {
+          "n": 44,
+          "text": "Cả nhà cùng vỗ tay kỷ niệm nào."
+        },
+        {
+          "n": 45,
+          "text": "Bạn đã đường đường chính chính giành vị trí hình mẫu lý tưởng."
+        },
+        {
+          "n": 46,
+          "text": "Hôm nay là ngày của người này."
+        },
+        {
+          "n": 47,
+          "text": "Hãy thoải mái lắng nghe lời khen từ bạn bè nhé."
+        },
+        {
+          "n": 48,
+          "text": "Chỉ một tấm thẻ mà thuyết phục được tất cả mọi người."
+        },
+        {
+          "n": 49,
+          "text": "Đến giờ đặt câu hỏi cho hạng 1 rồi."
+        },
+        {
+          "n": 50,
+          "text": "Lựa chọn hôm nay rất rõ ràng."
+        },
+        {
+          "n": 51,
+          "text": "Sức hút của người này không cần phải nói nhiều."
+        },
+        {
+          "n": 52,
+          "text": "Hạng 1 mà ai cũng gật gù công nhận."
+        },
+        {
+          "n": 53,
+          "text": "Cho mọi người xem nụ cười rạng rỡ của hạng 1 nào."
+        },
+        {
+          "n": 54,
+          "text": "Hôm nay nhận được sự yêu mến rất vững vàng."
+        },
+        {
+          "n": 55,
+          "text": "Vì có quá nhiều điểm tuyệt vời nên mới đứng hạng 1."
+        },
+        {
+          "n": 56,
+          "text": "Hãy nhớ thật lâu khoảnh khắc này nhé."
+        },
+        {
+          "n": 57,
+          "text": "Gửi một tràng pháo tay lớn cho hạng 1 hôm nay."
+        }
+      ]
+    },
+    "rank-middle": {
+      "next": 45,
+      "items": [
+        {
+          "n": 1,
+          "text": "Người chinh phục gọn gàng đúng một trái tim."
+        },
+        {
+          "n": 2,
+          "text": "Vũ khí bí mật càng nhìn càng cuốn."
+        },
+        {
+          "n": 3,
+          "text": "Người thực tế lặng lẽ giành trọn một phiếu."
+        },
+        {
+          "n": 4,
+          "text": "Người đáng gờm đang nhắm tới vị trí hạng 1."
+        },
+        {
+          "n": 5,
+          "text": "Như quán ngon ẩn mình, chỉ người sành mới biết."
+        },
+        {
+          "n": 6,
+          "text": "Ứng cử viên sáng giá cho chức vô địch ván sau."
+        },
+        {
+          "n": 7,
+          "text": "Người sở hữu sức hút thấm dần theo thời gian."
+        },
+        {
+          "n": 8,
+          "text": "Đã ghi điểm chuẩn xác trong lòng ai đó."
+        },
+        {
+          "n": 9,
+          "text": "Người hiểu giá trị của một lá phiếu."
+        },
+        {
+          "n": 10,
+          "text": "Dừng chân đầy tiếc nuối ngay trước ngưỡng chung kết."
+        },
+        {
+          "n": 11,
+          "text": "Tò mò quá, không biết vì sao người ấy được chọn nhỉ."
+        },
+        {
+          "n": 12,
+          "text": "Đọc lại tấm thẻ sẽ thấy thêm nhiều điểm mạnh."
+        },
+        {
+          "n": 13,
+          "text": "Người mà đi chơi cùng chắc chắn sẽ rất vui."
+        },
+        {
+          "n": 14,
+          "text": "Đã có người nhận ra điểm tốt của người này rồi."
+        },
+        {
+          "n": 15,
+          "text": "Người dễ nói chuyện cùng một cách thoải mái."
+        },
+        {
+          "n": 16,
+          "text": "Đã chọn đúng điểm mạnh nên được chấm ngay."
+        },
+        {
+          "n": 17,
+          "text": "Những từ ngữ trên thẻ rất dễ gây ấn tượng."
+        },
+        {
+          "n": 18,
+          "text": "Hãy hỏi người này một câu bạn tò mò nhé."
+        },
+        {
+          "n": 19,
+          "text": "Người mà bạn sẽ muốn giới thiệu cho bạn bè mình."
+        },
+        {
+          "n": 20,
+          "text": "Người lần sau vẫn muốn chơi cùng."
+        },
+        {
+          "n": 21,
+          "text": "Người muốn giữ tình bạn thật lâu dài."
+        },
+        {
+          "n": 22,
+          "text": "Người khiến ta tò mò muốn thấy nụ cười."
+        },
+        {
+          "n": 23,
+          "text": "Nhìn kỹ sẽ thấy rất nhiều điểm đáng quý."
+        },
+        {
+          "n": 24,
+          "text": "Người ta muốn trò chuyện thêm nhiều nữa."
+        },
+        {
+          "n": 25,
+          "text": "Ở cạnh người này cảm thấy rất dễ chịu."
+        },
+        {
+          "n": 26,
+          "text": "Người âm thầm thu hút ánh nhìn."
+        },
+        {
+          "n": 27,
+          "text": "Người luôn để lại ấn tượng tốt một cách đều đặn."
+        },
+        {
+          "n": 28,
+          "text": "Ván sau chắc chắn thứ hạng sẽ còn tăng nữa."
+        },
+        {
+          "n": 29,
+          "text": "Càng thân thiết càng thấy nhiều điểm tốt."
+        },
+        {
+          "n": 30,
+          "text": "Tấm thẻ này chứa đầy sự ấm áp."
+        },
+        {
+          "n": 31,
+          "text": "Đã có ai đó ngắm tấm thẻ này rất lâu."
+        },
+        {
+          "n": 32,
+          "text": "Người mà ai cũng muốn cùng đi ăn."
+        },
+        {
+          "n": 33,
+          "text": "Chắc hẳn sẽ là một người bạn rất đáng tin cậy."
+        },
+        {
+          "n": 34,
+          "text": "Trầm lặng nhưng có sức hút rất rõ ràng."
+        },
+        {
+          "n": 35,
+          "text": "Người có một câu nói đọng lại trong lòng."
+        },
+        {
+          "n": 36,
+          "text": "Dường như vẫn còn nhiều sức hút chưa bật mí."
+        },
+        {
+          "n": 37,
+          "text": "Người rất hợp để cùng đi dạo."
+        },
+        {
+          "n": 38,
+          "text": "Người khiến bạn bè phải ngoảnh lại nhìn thêm lần nữa."
+        },
+        {
+          "n": 39,
+          "text": "Người giúp bầu không khí hôm nay thêm nhẹ nhàng."
+        },
+        {
+          "n": 40,
+          "text": "Người khiến ta muốn khám phá thêm nhiều khía cạnh mới."
+        },
+        {
+          "n": 41,
+          "text": "Tấm thẻ chân thành đã tạo ấn tượng rất tốt."
+        },
+        {
+          "n": 42,
+          "text": "Càng tìm hiểu chắc sẽ càng thú vị."
+        },
+        {
+          "n": 43,
+          "text": "Người khiến ta muốn chủ động bắt chuyện trước."
+        },
+        {
+          "n": 44,
+          "text": "Hôm nay bạn đã là một lựa chọn rất tuyệt."
+        }
+      ]
+    },
+    "rank-last": {
+      "next": 51,
+      "items": [
+        {
+          "n": 1,
+          "text": "Sức hút đi trước thời đại! Hình mẫu lý tưởng của năm 2050."
+        },
+        {
+          "n": 2,
+          "text": "Sức hút lớn quá nên tấm thẻ không chứa hết nổi."
+        },
+        {
+          "n": 3,
+          "text": "Mọi người chỉ ngại quá nên giả vờ không chọn thôi."
+        },
+        {
+          "n": 4,
+          "text": "Kho báu ẩn mình đây rồi. Giấu kỹ quá nha."
+        },
+        {
+          "n": 5,
+          "text": "Phòng này vẫn chưa sẵn sàng để đón nhận đâu."
+        },
+        {
+          "n": 6,
+          "text": "Sức hút dự định sẽ bùng nổ một thể ở ván sau."
+        },
+        {
+          "n": 7,
+          "text": "Mọi người sợ chọn vào là mê mẩn luôn nên đành né đấy."
+        },
+        {
+          "n": 8,
+          "text": "Không có phiếu nhưng lại mang về nhiều tiếng cười nhất."
+        },
+        {
+          "n": 9,
+          "text": "Phiên bản giới hạn nên đâu phải ai cũng chọn được."
+        },
+        {
+          "n": 10,
+          "text": "Hôm nay là ngày nghỉ ngơi. Huyền thoại bao giờ cũng xuất hiện muộn."
+        },
+        {
+          "n": 11,
+          "text": "Bạn vẫn chưa tung hết sức hút ra đâu."
+        },
+        {
+          "n": 12,
+          "text": "Ván sau hãy thử chọn những điểm mạnh khác xem sao."
+        },
+        {
+          "n": 13,
+          "text": "Khi thân rồi thì đây là người vui tính nhất đấy."
+        },
+        {
+          "n": 14,
+          "text": "Hôm nay bạn nhường cho người khác thôi."
+        },
+        {
+          "n": 15,
+          "text": "Mỗi người hãy nói một lời khen dành cho người này nhé."
+        },
+        {
+          "n": 16,
+          "text": "Bất kể thứ hạng thế nào, ở bên bạn vẫn rất vui."
+        },
+        {
+          "n": 17,
+          "text": "Ngoài đời còn tuyệt hơn trên thẻ nhiều."
+        },
+        {
+          "n": 18,
+          "text": "Hôm nay chỉ hơi thiếu may mắn một chút thôi."
+        },
+        {
+          "n": 19,
+          "text": "Đừng buồn nhé. Chơi thêm ván nữa là được."
+        },
+        {
+          "n": 20,
+          "text": "Cảm ơn bạn hôm nay đã chơi cùng mọi người."
+        },
+        {
+          "n": 21,
+          "text": "Vẫn còn nhiều sức hút chưa được biết đến lắm."
+        },
+        {
+          "n": 22,
+          "text": "Hôm nay bạn bè hơi dè dặt quá thôi."
+        },
+        {
+          "n": 23,
+          "text": "Bạn đã sẵn sàng trở thành nhân vật chính của ván sau rồi."
+        },
+        {
+          "n": 24,
+          "text": "Sức hút này phải nhìn thật gần mới thấy rõ."
+        },
+        {
+          "n": 25,
+          "text": "Thứ hạng hôm nay chỉ là ghi nhận nhất thời thôi."
+        },
+        {
+          "n": 26,
+          "text": "Nhờ có tấm thẻ của bạn mà không khí vui hẳn lên."
+        },
+        {
+          "n": 27,
+          "text": "Mọi người hãy đọc lại điểm mạnh của người này thêm lần nữa nhé."
+        },
+        {
+          "n": 28,
+          "text": "Sức hút bất ngờ để dành lần sau thể hiện cũng hay."
+        },
+        {
+          "n": 29,
+          "text": "Bạn bè sẽ sớm nhận ra giá trị thật thôi."
+        },
+        {
+          "n": 30,
+          "text": "Hôm nay cả nhà cùng cổ vũ cho bạn nhé."
+        },
+        {
+          "n": 31,
+          "text": "Càng tìm hiểu chậm rãi càng thấy người này tuyệt vời."
+        },
+        {
+          "n": 32,
+          "text": "Lần này cạnh tranh gay gắt quá."
+        },
+        {
+          "n": 33,
+          "text": "Lần sau thử sức với tấm thẻ khác nhé."
+        },
+        {
+          "n": 34,
+          "text": "Nhờ bạn luôn mỉm cười tham gia mà không khí thật rộn ràng."
+        },
+        {
+          "n": 35,
+          "text": "Mỗi người hãy nói một điểm tốt của người này nhé."
+        },
+        {
+          "n": 36,
+          "text": "Sức hút thật sự còn ở lại lâu hơn cả trò chơi."
+        },
+        {
+          "n": 37,
+          "text": "Hôm nay là ngày âm thầm tích lũy sức mạnh."
+        },
+        {
+          "n": 38,
+          "text": "Ai cũng có một ngày tỏa sáng được yêu thích nhất riêng."
+        },
+        {
+          "n": 39,
+          "text": "Bạn mới chỉ lật mở trang đầu tiên thôi."
+        },
+        {
+          "n": 40,
+          "text": "Hãy tự mình khoe điểm mạnh với bạn bè xem nào."
+        },
+        {
+          "n": 41,
+          "text": "Chơi thêm lần nữa là kết quả có thể khác ngay."
+        },
+        {
+          "n": 42,
+          "text": "Vẻ thoải mái bình tĩnh của bạn ngược lại rất ngầu."
+        },
+        {
+          "n": 43,
+          "text": "Một tấm thẻ độc đáo đến mức khó chọn."
+        },
+        {
+          "n": 44,
+          "text": "Trò chuyện cùng người này xong chắc chắn mọi người sẽ đổi ý."
+        },
+        {
+          "n": 45,
+          "text": "Người khiến ta mong chờ ván chơi tiếp theo."
+        },
+        {
+          "n": 46,
+          "text": "Hãy vỗ tay cho sự dũng cảm hôm nay nào."
+        },
+        {
+          "n": 47,
+          "text": "Khoảng thời gian bên nhau quý giá hơn thứ hạng nhiều."
+        },
+        {
+          "n": 48,
+          "text": "Bạn bè hãy gửi một lời xin lỗi vui vẻ đi nào."
+        },
+        {
+          "n": 49,
+          "text": "Sức hút này sẽ từ từ được mọi người nhận ra."
+        },
+        {
+          "n": 50,
+          "text": "Cảm ơn bạn rất nhiều vì đã đồng hành đến cuối."
+        }
+      ]
+    },
+    "duel": {
+      "next": 13,
+      "items": [
+        {
+          "n": 1,
+          "text": "Hãy chọn bên khiến bạn thấy cuốn hút hơn."
+        },
+        {
+          "n": 2,
+          "text": "Nếu cùng đi ăn tteokbokki thì bạn sẽ chọn ai?"
+        },
+        {
+          "n": 3,
+          "text": "Nếu cùng đi đảo hoang thì bạn chọn bên nào?"
+        },
+        {
+          "n": 4,
+          "text": "Nếu dành trọn một ngày bên nhau thì bạn chọn bên nào?"
+        },
+        {
+          "n": 5,
+          "text": "Nếu bắt cặp cùng nhau thì bên nào hợp hơn?"
+        },
+        {
+          "n": 6,
+          "text": "Chỗ ngồi cạnh mình trong chuyến đi xa, bạn sẽ nhường cho ai?"
+        },
+        {
+          "n": 7,
+          "text": "Ngày mưa dùng chung một chiếc ô, bạn chọn ai?"
+        },
+        {
+          "n": 8,
+          "text": "Bên nào đến cả điểm yếu cũng đáng yêu?"
+        },
+        {
+          "n": 9,
+          "text": "Hãy chạm vào bên khiến trái tim bạn rung động trước."
+        },
+        {
+          "n": 10,
+          "text": "Lựa chọn khó thật đấy. Nhưng vẫn phải chọn đúng một người thôi."
+        },
+        {
+          "n": 11,
+          "text": "Chung kết rồi. Hít thở thật sâu rồi chọn nhé."
+        },
+        {
+          "n": 12,
+          "text": "Nếu cùng đi công viên giải trí thì bạn chọn ai?"
+        }
+      ]
+    }
+  },
+  "ui": {
+    "label": {
+      "title": "Hình mẫu lý tưởng chung",
+      "people": "{n} người",
+      "art.cover": "Hai tấm thẻ giấu tên và một trái tim",
+      "close.switch": "Chế độ bạn thân",
+      "how.button": "Xem cách chơi",
+      "how": "Cách chơi",
+      "kind.strength": "Điểm mạnh",
+      "kind.flaw": "Điểm yếu",
+      "kind.close": "Thẻ bạn thân",
+      "kind.food": "Món ăn yêu thích",
+      "kind.animal": "Con vật yêu thích",
+      "kind.dayoff": "Ngày nghỉ",
+      "kind.contact": "Thói quen trong nhóm chat",
+      "kind.either": "Chọn một trong hai",
+      "kind.trip": "Thói quen khi đi du lịch",
+      "kind.karaoke": "Ở quán karaoke",
+      "kind.present": "Món quà muốn nhận",
+      "kind.sulk": "Khi giận dỗi",
+      "kind.season": "Mùa yêu thích",
+      "kind.habit": "Thói quen hằng ngày",
+      "kind.friend": "Khi gặp bạn bè",
+      "kind.hobby": "Sở thích",
+      "kind.place": "Nơi muốn đến",
+      "kind.joy": "Khoảnh khắc thấy vui",
+      "kind.music": "Nhạc yêu thích",
+      "kind.flutter": "Khoảnh khắc rung động",
+      "card.title": "Thẻ của {name}",
+      "progress": "Thẻ thứ {n} trong {total} thẻ",
+      "next": "Tiếp theo",
+      "picture.sea": "Biển",
+      "picture.mountain": "Núi",
+      "picture.tea": "Trà",
+      "picture.night": "Đêm trăng",
+      "picture.flower": "Hoa",
+      "picture.book": "Sách",
+      "count.1": "một",
+      "count.2": "hai",
+      "count.3": "ba",
+      "count.4": "bốn",
+      "count.5": "năm",
+      "count.6": "sáu",
+      "count.7": "bảy",
+      "count.8": "tám",
+      "nth.1": "Thứ nhất",
+      "nth.2": "Thứ hai",
+      "nth.3": "Thứ ba",
+      "nth.4": "Thứ tư",
+      "nth.5": "Thứ năm",
+      "nth.last": "Cuối cùng",
+      "battle.tag": "{name}, lượt {step} / {of}",
+      "battle.vs": "VS",
+      "order.title": "Thứ tự mình đã chọn",
+      "rank.title": "Bảng xếp hạng hình mẫu lý tưởng",
+      "rank.one": "Hạng {rank}",
+      "rank.tie": "Đồng hạng {rank}",
+      "rank.votes": "{n} phiếu",
+      "art.podium": "Bục trao giải có ba người đứng từ trên xuống",
+      "pair.title": "Độ hợp của {name}",
+      "pair.dots": "Thẻ thứ 1 trong {total} thẻ",
+      "pair.next": "Xem thẻ tiếp theo",
+      "brag.button": "Tạo thẻ khoe",
+      "brag.title": "Thẻ khoe",
+      "brag.what": "Bạn muốn đưa những gì vào thẻ?",
+      "brag.name": "Tên của tôi",
+      "brag.charms": "Điểm mạnh của hình mẫu lý tưởng",
+      "brag.flaws": "Điểm yếu của tôi",
+      "brag.ask": "Tôi cũng muốn ghi tên {name}",
+      "brag.see": "Xem thẻ",
+      "brag.other": "Màn hình của {name}",
+      "brag.may": "Có thể ghi tên vào thẻ khoe không?",
+      "brag.picked": "Bạn đã được chọn làm hình mẫu lý tưởng của {name}.",
+      "brag.yes": "Được chứ!",
+      "brag.too": "Ghi luôn điểm yếu cũng được",
+      "brag.no": "Giữ bí mật giúp nhé",
+      "brag.secret": "Hình mẫu lý tưởng của {name} là bí mật!",
+      "brag.secret.noname": "Hình mẫu lý tưởng là bí mật!",
+      "brag.is": "Hình mẫu lý tưởng của {name} là {other}!",
+      "brag.is.noname": "Hình mẫu lý tưởng là {other}!",
+      "brag.who": "Hình mẫu lý tưởng của bạn là ai?",
+      "brag.brand": "Yeona",
+      "brag.send": "Gửi thẻ ngay!",
+      "brag.save": "Lưu thành ảnh",
+      "sum.title": "Kết quả tổng quan",
+      "sum.who": "Kết quả của {name}",
+      "sum.charm": "Sức hút của hình mẫu lý tưởng",
+      "sum.rank": "Bảng xếp hạng hình mẫu lý tưởng của nhóm",
+      "sum.next": "Xem toàn bộ kết quả!"
+    },
+    "sentence": {
+      "photo.head": "Dùng tấm ảnh này nhé?",
+      "photo.sub": "Ảnh sẽ bị xóa ngay khi trò chơi kết thúc.",
+      "photo.use": "Dùng ảnh này!",
+      "photo.other": "Chọn ảnh khác",
+      "start.head": "Hình mẫu lý tưởng của bạn ở ngay đây",
+      "start.sub": "Cuối cùng sẽ công bố bảng xếp hạng nữa đấy.",
+      "make": "Tạo thẻ của tôi!",
+      "how.1": "Chạm vào hình để tạo thẻ của bạn",
+      "how.2": "Chọn một trong hai tấm thẻ",
+      "how.3": "Tấm thẻ trụ lại cuối cùng chính là hình mẫu lý tưởng",
+      "how.calc": "Với {all} người, bạn sẽ so sánh *{others} người* còn lại qua *{picks} lượt*.",
+      "how.done": "Đã hiểu",
+      "kinds.head": "Hôm nay chúng ta hỏi những chủ đề này",
+      "kinds.other": "Đã rút các chủ đề khác lần trước.",
+      "kinds.again": "Rút lại chủ đề khác",
+      "head.strength": "Chọn ba điểm mạnh của bạn",
+      "head.flaw": "Chọn hai điểm yếu của bạn",
+      "head.close": "Thật lòng nhé, đây cũng là bạn à?",
+      "head.food": "Bạn thích món gì nhất?",
+      "head.animal": "Bạn thích con vật nào?",
+      "head.dayoff": "Ngày nghỉ bạn thường làm gì?",
+      "head.contact": "Trong nhóm chat bạn là người thế nào?",
+      "head.either": "Nếu cả đời chỉ được ăn một món?",
+      "head.trip": "Khi đi du lịch bạn là kiểu người thế nào?",
+      "head.karaoke": "Khi đi karaoke bạn là kiểu người thế nào?",
+      "head.present": "Bạn muốn nhận món quà gì?",
+      "head.sulk": "Khi giận dỗi bạn là người thế nào?",
+      "head.season": "Bạn thích mùa nào?",
+      "head.habit": "Bạn có thói quen nào?",
+      "head.friend": "Khi gặp bạn bè bạn là kiểu người thế nào?",
+      "head.hobby": "Bạn có sở thích gì?",
+      "head.place": "Bạn muốn đến nơi nào?",
+      "head.joy": "Khi nào bạn thấy vui?",
+      "head.music": "Bạn thích dòng nhạc nào?",
+      "head.flutter": "Khi nào tim bạn rung động?",
+      "strength.other": "Xem các điểm mạnh khác",
+      "flaw.none": "Tôi chẳng có điểm yếu nào cả",
+      "skip": "Bỏ qua",
+      "picture.head": "Chọn hình ảnh đặt lên thẻ",
+      "picture.done": "Chọn hình này",
+      "picture.own": "Dùng ảnh của tôi",
+      "battle.head": "Chạm vào tấm thẻ cuốn hút bạn hơn",
+      "battle.last": "Lượt cuối cùng rồi!",
+      "battle.before": "Xem lại nội dung đã xem trước đó",
+      "open.press": "Nhấn giữ để mở tên",
+      "open.head": "Chính là {name}!",
+      "open.sub": "Là hình mẫu lý tưởng của {name}.",
+      "open.tell": "Công khai cho mọi người biết!",
+      "open.keep": "Chỉ mình tôi biết thôi",
+      "open.order": "Xem thứ tự tôi đã chọn",
+      "order.back": "Quay lại",
+      "mutual.head": "Hai bạn đã chọn nhau!",
+      "mutual.names": "{a} và {b}",
+      "mutual.next": "Xem hai người tiếp theo",
+      "mutual.rank": "Công bố bảng xếp hạng đi!",
+      "rank.who": "Ai là người ở {rank} nhỉ?",
+      "rank.open": "Mở xem nào!",
+      "rank.all": "Xem cùng lúc hết luôn",
+      "rank.is": "{rank} chính là {name}!",
+      "rank.next": "Xem hạng tiếp theo",
+      "rank.pair": "Xem Độ hợp với hình mẫu lý tưởng!",
+      "pair.head": "Hình mẫu lý tưởng của {a} là {b}",
+      "pair.best": "Đây là người có hình mẫu lý tưởng hợp nhất với bạn!",
+      "pair.other": "Người hợp nhất với bạn là một người khác.",
+      "sum.head": "Hình mẫu lý tưởng của {a} là",
+      "sum.ideal": "{b}!",
+      "sum.mutual": "Hai người đã chọn nhau.",
+      "sum.private": "Bí mật nhé",
+      "sum.private.sub": "Đã quyết định giữ riêng cho mình biết thôi.",
+      "best.note": "Đây là người hợp nhất với hình mẫu lý tưởng của tôi!",
+      "sum.again": "Đổi thẻ chơi thêm ván nữa!",
+      "sum.other": "Chọn trò chơi khác"
+    }
+  }
+}

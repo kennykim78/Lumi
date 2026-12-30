@@ -1,0 +1,2197 @@
+{
+  "game": "how-alike",
+  "buckets": {
+    "life": {
+      "next": 55,
+      "items": [
+        {
+          "n": 1,
+          "text": "Khi nào thì trả lời tin nhắn?",
+          "options": [
+            "Trả lời ngay.",
+            "Lúc lâu sau mới trả lời."
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Khi nào thì đến chỗ hẹn?",
+          "options": [
+            "Đến sớm.",
+            "Đến muộn 5 phút."
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Báo thức kêu thì làm gì?",
+          "options": [
+            "Dậy ngay lần đầu.",
+            "Tắt sạch báo thức."
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Vào ngày nghỉ thì?",
+          "options": [
+            "Ở nhà.",
+            "Ra ngoài chơi."
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Nếu đi du lịch thì?",
+          "options": [
+            "Lên kế hoạch kỹ càng rồi mới đi.",
+            "Đến nơi rồi tính."
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Nếu bị lạc đường thì làm gì?",
+          "options": [
+            "Hỏi đường ngay.",
+            "Tự tìm đến cùng."
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Khi nào thì làm bài tập?",
+          "options": [
+            "Làm ngay hôm nhận bài.",
+            "Sát giờ nộp mới làm."
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Dọn phòng thì?",
+          "options": [
+            "Ngày nào cũng dọn một chút.",
+            "Dồn lại dọn một thể."
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Khi nào thì tắm rửa?",
+          "options": [
+            "Tắm buổi sáng.",
+            "Tắm trước khi ngủ."
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Giấc ngủ thì sao?",
+          "options": [
+            "Ngủ sớm, dậy sớm.",
+            "Ngủ muộn, dậy muộn."
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Khi xếp đồ?",
+          "options": [
+            "Mang hết phòng khi cần.",
+            "Chỉ mang những thứ thật cần thiết."
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Khi mua đồ mới?",
+          "options": [
+            "Đọc hướng dẫn sử dụng.",
+            "Cứ bấm thử trước đã."
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Trên xe buýt thì sao?",
+          "options": [
+            "Nhìn ra ngoài cửa sổ.",
+            "Xem điện thoại."
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Khi nhắn tin?",
+          "options": [
+            "Viết dài rồi gửi một lần.",
+            "Gửi ngắn làm nhiều lần."
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Khi có điện thoại đến?",
+          "options": [
+            "Nghe máy ngay.",
+            "Xem ai gọi rồi đắn đo mãi."
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Nếu hàng xếp dài?",
+          "options": [
+            "Vẫn cứ chờ.",
+            "Đi chỗ khác."
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Chụp ảnh thì sao?",
+          "options": [
+            "Thích được chụp hơn.",
+            "Thích làm người chụp hơn."
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Nếu trời mưa lất phất?",
+          "options": [
+            "Che ô.",
+            "Cứ đi luôn dưới mưa."
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Tốc độ đi bộ thì sao?",
+          "options": [
+            "Đi nhanh.",
+            "Đi chậm rãi, vừa đi vừa ngắm."
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Chỗ ngồi ở rạp phim?",
+          "options": [
+            "Thích ngồi chính giữa.",
+            "Thích ngồi hàng cuối cùng."
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Khi đọc sách?",
+          "options": [
+            "Đọc hết một cuốn rồi mới qua cuốn khác.",
+            "Đọc nhiều cuốn, mỗi cuốn một ít."
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Viết nhật ký thì sao?",
+          "options": [
+            "Viết đều đặn.",
+            "Chỉ viết vào tháng Giêng thôi."
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Khi nghe nhạc?",
+          "options": [
+            "Nghe đi nghe lại một bài.",
+            "Liên tục tìm bài mới."
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Luật chơi thì sao?",
+          "options": [
+            "Nghe hết hướng dẫn rồi mới bắt đầu.",
+            "Vừa chơi vừa học."
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Nếu cuộc hẹn bị hủy?",
+          "options": [
+            "Thấy tiếc.",
+            "Thật ra hơi vui một chút."
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Ở quán ăn lần đầu ghé?",
+          "options": [
+            "Gọi món bán chạy nhất.",
+            "Gọi món chưa từng thấy bao giờ."
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Nếu phải bắt đầu nhiều việc cùng lúc?",
+          "options": [
+            "Làm việc dễ nhất trước.",
+            "Làm việc quan trọng nhất trước."
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Buổi sáng bạn ra khỏi chăn bằng cách nào?",
+          "options": [
+            "Bật dậy một phát ra luôn.",
+            "Bò ra từ từ như con sâu."
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Khi hàng giao tới?",
+          "options": [
+            "Mở ngay tại chỗ.",
+            "Để đó ngắm mấy ngày liền."
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Đêm trước ngày thi?",
+          "options": [
+            "Ngồi vào bàn học bài.",
+            "Đang dọn dẹp lại bàn học."
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Nếu ngủ quên?",
+          "options": [
+            "Chạy hết tốc lực.",
+            "Đằng nào cũng muộn rồi, đi từ từ thôi."
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Có người quen bước vào thang máy.",
+          "options": [
+            "Chào trước.",
+            "Chăm chú nhìn điện thoại."
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Có muỗi bay vào phòng.",
+          "options": [
+            "Bắt được mới ngủ.",
+            "Trùm chăn kín đầu rồi ngủ."
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Bài đầu tiên ở quán karaoke?",
+          "options": [
+            "Bài sôi động bùng nổ ngay từ đầu",
+            "Bài nhẹ nhàng để mở giọng"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Khi pin điện thoại còn 10 phần trăm?",
+          "options": [
+            "Tìm sạc ngay lập tức.",
+            "Nghĩ vẫn còn dùng chán."
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Nếu mất một chiếc tất?",
+          "options": [
+            "Tìm cho bằng được.",
+            "Đi cọc cạch luôn."
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Khi đi tắm?",
+          "options": [
+            "Mở live concert riêng.",
+            "Ngẫm lại cuộc đời."
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Nếu không ngủ được?",
+          "options": [
+            "Đếm cừu.",
+            "Xem thêm một video nữa thôi."
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Khi buồn ngủ trên xe buýt?",
+          "options": [
+            "Tựa cửa sổ ngủ ngon lành.",
+            "Cố thức vì sợ lỡ trạm."
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Lịch kế hoạch kỳ nghỉ thì sao?",
+          "options": [
+            "Làm hoàn hảo đến cả tô màu.",
+            "Chỉ nằm trong đầu thôi."
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Nếu thấy con bọ xuất hiện?",
+          "options": [
+            "Mình tự bắt.",
+            "Trèo lên ghế."
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Khi sang nhà bạn chơi?",
+          "options": [
+            "Ngắm kệ sách.",
+            "Tò mò không biết trong tủ lạnh có gì."
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Nhóm chat chất đống cả trăm tin nhắn.",
+          "options": [
+            "Đọc hết từ đầu.",
+            "Xem mỗi đoạn cuối rồi cười theo."
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Phát hiện đồ ăn vặt giấu kỹ.",
+          "options": [
+            "Lặng lẽ ăn một mình.",
+            "Gọi mọi người ra ăn chung."
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Chỗ ngồi xe buýt khi đi dã ngoại?",
+          "options": [
+            "Hàng cuối ồn ào náo nhiệt",
+            "Hàng đầu yên tĩnh"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Một tấm ảnh muốn giữ làm kỷ niệm?",
+          "options": [
+            "Ảnh chụp đẹp",
+            "Ảnh chụp buồn cười"
+          ]
+        },
+        {
+          "n": 47,
+          "text": "Khi thấy chán?",
+          "options": [
+            "Rủ bạn ra ngoài chơi.",
+            "Tự nghĩ trò chơi một mình."
+          ]
+        },
+        {
+          "n": 48,
+          "text": "Tiếng báo thức?",
+          "options": [
+            "To đến mức cả nhà tỉnh giấc",
+            "Êm dịu đến mức chỉ muốn ngủ tiếp"
+          ]
+        },
+        {
+          "n": 49,
+          "text": "Khi tuyết đầu mùa rơi?",
+          "options": [
+            "Chạy ngay ra ngoài.",
+            "Chui trong chăn nhìn ra ngoài cửa sổ."
+          ]
+        },
+        {
+          "n": 50,
+          "text": "Vào ngày cuối chuyến du lịch?",
+          "options": [
+            "Đi chơi đến phút chót.",
+            "Nằm dài ở chỗ ở."
+          ]
+        },
+        {
+          "n": 51,
+          "text": "Ai đó gọi nhầm tên bạn.",
+          "options": [
+            "Sửa lại ngay.",
+            "Cứ sống luôn với cái tên đó."
+          ]
+        },
+        {
+          "n": 52,
+          "text": "Bị ngã mà có nhiều người nhìn thấy.",
+          "options": [
+            "Bật dậy rồi cười cho qua.",
+            "Giả vờ như vốn định ngồi xuống."
+          ]
+        },
+        {
+          "n": 53,
+          "text": "Xe buýt đang chạy vào bến.",
+          "options": [
+            "Cứ chạy trước đã.",
+            "Đợi chuyến sau."
+          ]
+        },
+        {
+          "n": 54,
+          "text": "Khi tìm thấy một video hay?",
+          "options": [
+            "Gửi ngay cho bạn.",
+            "Đợi gặp nhau rồi ngồi xem chung."
+          ]
+        }
+      ]
+    },
+    "food": {
+      "next": 49,
+      "items": [
+        {
+          "n": 1,
+          "text": "Chỉ còn lại miếng cuối cùng.",
+          "options": [
+            "Mình ăn.",
+            "Nhường cho người khác."
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Nếu cả đời chỉ được ăn một món?",
+          "options": [
+            "Chỉ mì gói",
+            "Chỉ bánh gạo cay tteokbokki"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Sốt thịt chiên chua ngọt (tangsuyuk)?",
+          "options": [
+            "Chan thẳng lên.",
+            "Chấm riêng."
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Ở quán Hoa thì sao?",
+          "options": [
+            "Mì tương đen (jajangmyeon)",
+            "Mì hải sản cay (jjamppong)"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Gà rán thì sao?",
+          "options": [
+            "Gà chiên nguyên bản",
+            "Gà tẩm sốt"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Bánh cá bungeoppang bạn ăn từ đâu trước?",
+          "options": [
+            "Từ đầu",
+            "Từ đuôi"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Vị bạc hà sô-cô-la thì sao?",
+          "options": [
+            "Mình thích.",
+            "Như mùi kem đánh răng."
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Món ăn kèm ngon nhất?",
+          "options": [
+            "Ăn trước.",
+            "Để dành ăn cuối cùng."
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Mì gói thì sao?",
+          "options": [
+            "Nấu vừa dai",
+            "Nấu thật mềm"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Trứng ốp la thì sao?",
+          "options": [
+            "Làm vỡ lòng đỏ.",
+            "Giữ nguyên lòng đỏ đến cuối."
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Bữa sáng thì sao?",
+          "options": [
+            "Cơm",
+            "Bánh mì"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Đồ ăn vặt thì sao?",
+          "options": [
+            "Đồ ngọt",
+            "Đồ mặn"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Mùa hè thì sao?",
+          "options": [
+            "Mì lạnh",
+            "Canh nóng"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Bánh gạo cay tteokbokki thì sao?",
+          "options": [
+            "Bánh gạo",
+            "Bánh bột mì"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Hai đầu cuộn gimbap?",
+          "options": [
+            "Gắp đầu tiên.",
+            "Nhường cho người khác."
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Dứa trên pizza thì sao?",
+          "options": [
+            "Được đấy.",
+            "Không bao giờ."
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Khoai tây chiên thì sao?",
+          "options": [
+            "Chấm riêng.",
+            "Cứ ăn không vậy thôi."
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Trái cây thì sao?",
+          "options": [
+            "Gọt vỏ rồi ăn.",
+            "Ăn cả vỏ."
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Kem thì sao?",
+          "options": [
+            "Liếm từ từ.",
+            "Cắn luôn."
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Khi thấy món ăn mới?",
+          "options": [
+            "Cứ ăn thử đã.",
+            "Xem người khác ăn rồi mới quyết."
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Khi đồ ăn được mang ra?",
+          "options": [
+            "Chụp ảnh trước.",
+            "Ăn ngay."
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Ngũ cốc ăn sáng thì sao?",
+          "options": [
+            "Ăn khi còn giòn.",
+            "Ăn sau khi đã ngấm mềm."
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Khi chia nhau ăn?",
+          "options": [
+            "Chia đều nhau.",
+            "Ai ăn khỏe hơn thì ăn nhiều hơn."
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Khi chọn món trên thực đơn?",
+          "options": [
+            "Chọn xong trong 3 giây.",
+            "Phân vân tới tận lúc nhân viên lại gọi món."
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Nếu đặt thêm một thứ cạnh há cảo hấp?",
+          "options": [
+            "Nước tương pha gia vị",
+            "Củ cải vàng muối giòn"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Với burger thủ công, điều nào khiến bạn thích hơn?",
+          "options": [
+            "Rau giòn tươi",
+            "Phô mai tan chảy"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Cách hoàn thiện đĩa cơm chiên?",
+          "options": [
+            "Hạt cơm tơi khô",
+            "Đáy hơi cháy xém một chút"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Bạn thích bánh waffle kiểu nào?",
+          "options": [
+            "Dày và xốp mềm",
+            "Mỏng và giòn"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Nếu thêm một thứ vào bên trong sô-cô-la?",
+          "options": [
+            "Bánh quy giòn",
+            "Caramel dẻo"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Khi chọn bánh pudding?",
+          "options": [
+            "Loại đứng dáng chắc chắn",
+            "Loại mềm tan trên thìa"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Nước dùng còn lại sau khi ăn hết mì gói?",
+          "options": [
+            "Cho cơm vào ăn cùng.",
+            "Chỉ ăn hết mì là xong."
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Thứ đầu tiên bạn gắp trong đĩa tteokbokki?",
+          "options": [
+            "Bánh gạo",
+            "Chả cá"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Phần gà rán bạn không chịu nhường?",
+          "options": [
+            "Đùi gà",
+            "Cánh gà"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Nhân bánh bao hấp hoppang?",
+          "options": [
+            "Đậu đỏ ngọt",
+            "Nhân rau nóng hổi"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Trứng luộc thì sao?",
+          "options": [
+            "Chín kỹ, chắc",
+            "Lòng đào mềm ẩm"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Cơm trộn bibimbap?",
+          "options": [
+            "Trộn mạnh tay bằng thìa.",
+            "Trộn nhẹ nhàng bằng đũa."
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Món đi cặp với khoai lang nướng?",
+          "options": [
+            "Kim chi",
+            "Sữa"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Món muốn ăn sau khi thi xong?",
+          "options": [
+            "Tteokbokki cay",
+            "Bánh kem ngọt"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Nếu chỉ được chọn đúng một món ở cửa hàng tiện lợi?",
+          "options": [
+            "Cơm nắm tam giác",
+            "Mì ly"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Bỏng ngô thì thích vị gì?",
+          "options": [
+            "Vị bùi và mặn",
+            "Vị ngọt"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Khi xem phim, bỏng ngô trụ được đến lúc nào?",
+          "options": [
+            "Hết sạch trước khi hết quảng cáo.",
+            "Xem hết phim vẫn còn."
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Đá bào bingsu thì sao?",
+          "options": [
+            "Trộn tung lên rồi ăn.",
+            "Xúc ăn sao cho khỏi đổ."
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Mì lạnh naengmyeon?",
+          "options": [
+            "Mì lạnh có nước dùng",
+            "Mì lạnh trộn cay"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Viền bánh pizza?",
+          "options": [
+            "Ăn hết đến cùng.",
+            "Lén để lại."
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Vụn bánh còn sót lại trong túi snack?",
+          "options": [
+            "Dốc hết vào miệng.",
+            "Coi như không thấy."
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Khi ăn cay đến chảy nước mắt?",
+          "options": [
+            "Vừa khóc vừa ăn tiếp.",
+            "Tìm sữa uống ngay."
+          ]
+        },
+        {
+          "n": 47,
+          "text": "Bữa trưa ở trường có món bạn thích.",
+          "options": [
+            "Chạy đi xếp hàng đầu tiên.",
+            "Đi sau cùng để được múc nhiều."
+          ]
+        },
+        {
+          "n": 48,
+          "text": "Có loại snack vị kỳ lạ mới ra?",
+          "options": [
+            "Mua ăn thử ngay.",
+            "Cho bạn ăn thử trước."
+          ]
+        }
+      ]
+    },
+    "heart": {
+      "next": 47,
+      "items": [
+        {
+          "n": 1,
+          "text": "Khi tức giận bạn làm gì?",
+          "options": [
+            "Nói thẳng ra ngay.",
+            "Thể hiện hết trên mặt."
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Khi bạn kể chuyện cười nhạt?",
+          "options": [
+            "Vẫn cười ủng hộ.",
+            "Nói thẳng là không buồn cười."
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Khi bạn khóc?",
+          "options": [
+            "Khóc cùng luôn.",
+            "Làm trò cho bạn cười."
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Khi biết một bí mật?",
+          "options": [
+            "Giữ kín tới chết.",
+            "Chỉ kể cho đúng một người."
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Sau khi cãi nhau?",
+          "options": [
+            "Xin lỗi trước.",
+            "Chờ người kia xin lỗi."
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Khi có chuyện bận lòng?",
+          "options": [
+            "Tâm sự với ai đó.",
+            "Tự suy nghĩ một mình."
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Khi được khen?",
+          "options": [
+            "Nói cảm ơn.",
+            "Phủ nhận ngay."
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Trong buổi họp mặt, mình là?",
+          "options": [
+            "Người nói nhiều.",
+            "Người lắng nghe."
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Với người mới gặp lần đầu?",
+          "options": [
+            "Chủ động bắt chuyện trước.",
+            "Chờ người ta bắt chuyện trước."
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Sinh nhật thì sao?",
+          "options": [
+            "Muốn được chúc mừng thật linh đình.",
+            "Muốn trôi qua nhẹ nhàng yên tĩnh."
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Khi chọn quà?",
+          "options": [
+            "Chọn thứ thiết thực.",
+            "Chọn thứ xinh xắn."
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Khi có người nhờ vả?",
+          "options": [
+            "Cứ nhận lời trước đã.",
+            "Nếu khó thì nói thẳng ngay."
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Điều quan trọng hơn giữa bạn bè?",
+          "options": [
+            "Gặp nhau thường xuyên",
+            "Bền lâu theo thời gian"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Khi có chuyện phật lòng?",
+          "options": [
+            "Giải quyết luôn trong ngày.",
+            "Để thời gian trôi qua rồi quên."
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Khi thua trò chơi?",
+          "options": [
+            "Cười cho qua.",
+            "Chơi đến khi thắng mới thôi."
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Nếu bạn gọi nhờ vả lúc rạng sáng?",
+          "options": [
+            "Vẫn nghe máy.",
+            "Sáng ra gọi lại."
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Khi muốn cảm ơn?",
+          "options": [
+            "Nói bằng lời.",
+            "Tặng đồ ăn."
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Bạn cắt tóc nhìn hơi kỳ.",
+          "options": [
+            "Nói thật lòng.",
+            "Bảo trông hợp lắm."
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Tiệc bất ngờ thì sao?",
+          "options": [
+            "Thích là người nhận bất ngờ.",
+            "Thích là người chuẩn bị."
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Chuyện giật mình thì sao?",
+          "options": [
+            "Rất dễ giật mình.",
+            "Khó lắm mới giật mình."
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Câu đùa chỉ hai người hiểu?",
+          "options": [
+            "Lôi ra nói mãi vẫn vui.",
+            "Phải bất ngờ xuất hiện mới vui."
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Nếu lập ra một truyền thống riêng cho nhóm?",
+          "options": [
+            "Một kiểu chào giống nhau mỗi lần",
+            "Một trò chơi nhỏ đổi mới mỗi lần"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Trên răng bạn dính vụn ớt bột.",
+          "options": [
+            "Nói thẳng cho bạn biết ngay.",
+            "Ra hiệu bằng ánh mắt."
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Bạn kể lại chuyện đã kể rồi.",
+          "options": [
+            "Giả vờ như mới nghe lần đầu.",
+            "Nói luôn đoạn kết trước."
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Bạn hát bị lệch tông.",
+          "options": [
+            "Hát lệch theo cho vui.",
+            "Lắc lục lạc át tiếng giúp."
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Khi bạn bị giật mình?",
+          "options": [
+            "Cười trước đã.",
+            "Dỗ dành trước."
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Bạn đang giận dỗi.",
+          "options": [
+            "Đưa đồ ăn vặt ra dỗ.",
+            "Làm mặt hề cho bạn cười."
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Gặp nhau mới biết mặc đồ giống hệt bạn.",
+          "options": [
+            "Hét lên là sinh đôi rồi.",
+            "Lặng lẽ khoác áo ngoài vào."
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Bạn định kể một bí mật.",
+          "options": [
+            "Kéo ghế ngồi sát lại nghe.",
+            "Chưa nghe đã thấy áp lực."
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Nhắn trong nhóm chat mà không ai trả lời.",
+          "options": [
+            "Gửi một ảnh vui.",
+            "Lặng lẽ xóa tin nhắn."
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Câu muốn nghe vào ngày buồn?",
+          "options": [
+            "Ai làm cậu buồn thế?",
+            "Đi ăn tteokbokki nào."
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Bạn khoe vừa gặp người nổi tiếng.",
+          "options": [
+            "Hét lên chung vì phấn khích.",
+            "Hỏi ảnh bằng chứng trước."
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Khi làm hòa với bạn sau khi cãi nhau?",
+          "options": [
+            "Gặp trực tiếp để nói chuyện.",
+            "Gửi một video hài."
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Bạn đến hẹn muộn 30 phút.",
+          "options": [
+            "Tha thứ bằng một món ăn vặt.",
+            "Trêu suốt cả tháng."
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Vào ngày sinh nhật bạn?",
+          "options": [
+            "Chúc mừng đúng 12 giờ đêm.",
+            "Gặp mặt chúc mừng thật rộn ràng."
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Biết được người bạn đang thầm thích.",
+          "options": [
+            "Mở cuộc họp lên kế hoạch tác chiến.",
+            "Giả vờ không biết và âm thầm ủng hộ."
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Bạn rủ chơi trò cảm giác mạnh.",
+          "options": [
+            "Nắm tay cùng chơi.",
+            "Đứng dưới vẫy tay cổ vũ."
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Vừa cãi nhau xong nhưng lại đói bụng.",
+          "options": [
+            "Cứ đi ăn chung trước đã.",
+            "Làm hòa xong mới ăn."
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Bạn bắt chước điệu bộ của mình.",
+          "options": [
+            "Bắt chước lại bạn để trả đũa.",
+            "Vỗ tay vì giống quá."
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Bị để lại một mình với người hơi ngượng.",
+          "options": [
+            "Nói chuyện gì cũng được.",
+            "Cứ uống nước liên tục."
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Nếu được nghe một lời khen?",
+          "options": [
+            "Cậu hài thật đấy.",
+            "Cậu đáng tin cậy thật đấy."
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Khi đi du lịch cùng bạn?",
+          "options": [
+            "Đi dính lấy nhau cả ngày.",
+            "Có một ngày tách ra chơi riêng."
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Bạn gửi video hài lúc rạng sáng.",
+          "options": [
+            "Xem ngay rồi cười cùng.",
+            "Sáng dậy mới xem rồi cười."
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Bạn bị bắt quả tang nói dối đáng yêu.",
+          "options": [
+            "Giả vờ không biết cho qua.",
+            "Trêu suốt cả đời."
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Lời chào lúc tạm biệt?",
+          "options": [
+            "Vẫy tay cho tới khi khuất bóng.",
+            "Chào ngắn gọn rồi quay đi thật ngầu."
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Bạn lén ăn đồ ăn vặt của mình.",
+          "options": [
+            "Bắt đền gấp đôi.",
+            "Mình cũng từng lén ăn của bạn rồi."
+          ]
+        }
+      ]
+    },
+    "taste": {
+      "next": 47,
+      "items": [
+        {
+          "n": 1,
+          "text": "Nếu xem phim?",
+          "options": [
+            "Phim kinh dị",
+            "Phim hài"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Mùa trong năm thì sao?",
+          "options": [
+            "Thích mùa hè.",
+            "Thích mùa đông."
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Nếu đi chơi?",
+          "options": [
+            "Biển",
+            "Núi"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Nếu nuôi thú cưng?",
+          "options": [
+            "Chó",
+            "Mèo"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Nếu được sống thử một ngày?",
+          "options": [
+            "Chim",
+            "Cá voi"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Cái kết của câu chuyện?",
+          "options": [
+            "Thích kết thúc ai cũng hạnh phúc.",
+            "Thích kết thúc khiến người ta suy ngẫm."
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Ở công viên giải trí?",
+          "options": [
+            "Chơi mấy trò rùng rợn.",
+            "Đi dạo ngắm cảnh và ăn vặt."
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Khi cầm micro ở quán karaoke?",
+          "options": [
+            "Hát liền một mạch không buông.",
+            "Đưa ngay cho người khác."
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Khoảng thời gian yêu thích trong ngày?",
+          "options": [
+            "Buổi sáng bình minh",
+            "Buổi đêm yên tĩnh"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Thời tiết thì sao?",
+          "options": [
+            "Ngày nắng đẹp",
+            "Ngày mưa"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Giữa thành phố và vùng quê, bạn muốn sống ở đâu?",
+          "options": [
+            "Thành phố",
+            "Vùng quê"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Quần áo thì sao?",
+          "options": [
+            "Thoải mái là ưu tiên hàng đầu.",
+            "Đẹp và phong cách là ưu tiên hàng đầu."
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Xem phim ngày nghỉ?",
+          "options": [
+            "Xem ở rạp phim.",
+            "Nằm ở nhà xem."
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Tập thể dục thì sao?",
+          "options": [
+            "Tập cùng nhiều người",
+            "Tập một mình"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Trò chơi thì sao?",
+          "options": [
+            "Trò dùng đầu óc",
+            "Trò dùng sức vận động"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Nếu vẽ tranh?",
+          "options": [
+            "Vẽ tỉ mỉ bằng bút chì",
+            "Vẽ phóng khoáng bằng màu nước"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Ngày đầu năm mới?",
+          "options": [
+            "Đi đón bình minh.",
+            "Ngủ một giấc thật đã."
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Giữa sách và phim?",
+          "options": [
+            "Sách trước tiên.",
+            "Phim trước tiên."
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Âm nhạc thì sao?",
+          "options": [
+            "Nghe lời bài hát.",
+            "Nghe giai điệu."
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Nếu trang trí nhà?",
+          "options": [
+            "Phòng gọn gàng ít đồ",
+            "Phòng đầy ắp thứ mình thích"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Nếu chọn thú bông?",
+          "options": [
+            "Con có biểu cảm phong phú",
+            "Con có vẻ mặt lạnh lùng vô cảm"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Nếu chọn một ngôi nhà trong truyện?",
+          "options": [
+            "Nhà có mỗi phòng một cánh cửa khác nhau",
+            "Nhà có một không gian rộng nối liền nhau"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Đi lễ hội, bạn ở lâu hơn ở chỗ nào?",
+          "options": [
+            "Trước sân khấu sôi động",
+            "Trước quầy đồ ăn"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Chuyện ma thì sao?",
+          "options": [
+            "Tắt đèn để nghe.",
+            "Bịt tai lại nghe."
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Bờm cài tóc ở công viên giải trí?",
+          "options": [
+            "Đội cái to nhất.",
+            "Chỉ đội cho bạn thôi."
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Nếu trở thành khủng long?",
+          "options": [
+            "Khủng long bạo chúa mạnh mẽ",
+            "Khủng long cổ dài thong thả"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Vai trò trong game?",
+          "options": [
+            "Người xông lên đánh ở tuyến đầu",
+            "Người hỗ trợ ở phía sau"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Bên nào cuốn hút bạn hơn?",
+          "options": [
+            "Nhân vật phản diện nhiều tâm sự",
+            "Nhân vật chính quả cảm"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Bài cuối cùng ở quán karaoke?",
+          "options": [
+            "Bài cả nhóm cùng gào thét",
+            "Bài cảm động rơi nước mắt"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Hình nền điện thoại?",
+          "options": [
+            "Ảnh chụp cùng bạn bè",
+            "Ảnh động vật dễ thương"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Trên sân khấu lễ hội trường?",
+          "options": [
+            "Nhảy ngay hàng đầu tiên.",
+            "Phụ trách ánh sáng sau cánh gà."
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Khi phim kết thúc?",
+          "options": [
+            "Bước ra là bàn tán ngay.",
+            "Lặng người đắm chìm trong dư âm."
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Điều thích hơn vào mùa đông?",
+          "options": [
+            "Ném tuyết lạnh cóng tay",
+            "Nằm trong chăn ăn quýt"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Điều thích hơn vào mùa hè?",
+          "options": [
+            "Đùa nghịch dưới nước tung tóe",
+            "Ngủ trưa trong phòng mát rượi"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Quà lưu niệm du lịch?",
+          "options": [
+            "Món vô dụng nhưng dễ thương",
+            "Món ăn vặt chén hết ngay"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Nếu chọn một biệt danh?",
+          "options": [
+            "Biệt danh buồn cười",
+            "Biệt danh thật ngầu"
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Nếu trở thành nhân vật truyện tranh?",
+          "options": [
+            "Chuyện học đường rộn ràng",
+            "Chuyện chiến đấu bằng phép thuật"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Loài vật kỳ lạ muốn nuôi thử?",
+          "options": [
+            "Capybara thư thái",
+            "Chim cánh cụt lạch bạch"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Trước máy gắp thú bông?",
+          "options": [
+            "Tự tay gắp.",
+            "Đứng bên cạnh chỉ đạo."
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Nếu đặt thêm đúng một thứ trong phòng?",
+          "options": [
+            "Chú gấu bông khổng lồ",
+            "Kho đồ ăn vặt bí mật"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Khoảnh khắc hào hứng hơn khi chơi board game?",
+          "options": [
+            "Lật kèo vào phút chót",
+            "Dẫn trước ngay từ đầu"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Câu hô khi chụp ảnh?",
+          "options": [
+            "Kim chi",
+            "Cheese!"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Đồ ngủ thì sao?",
+          "options": [
+            "Đồ ngủ hình thú dễ thương",
+            "Áo phông cũ giãn cổ"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Nếu đi du lịch và chọn chỗ ngủ?",
+          "options": [
+            "Lều ngắm được bầu trời sao",
+            "Giường khách sạn êm ái"
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Nếu làm căn cứ bí mật?",
+          "options": [
+            "Trên cây",
+            "Dưới lòng đất"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Khi chơi trò thoát khỏi căn phòng (escape room)?",
+          "options": [
+            "Mở ổ khóa trước.",
+            "Lắc thử khung tranh khả nghi trước."
+          ]
+        }
+      ]
+    },
+    "if": {
+      "next": 45,
+      "items": [
+        {
+          "n": 1,
+          "text": "Nếu được chọn một siêu năng lực?",
+          "options": [
+            "Bay trên trời",
+            "Dịch chuyển tức thời"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Nếu được du hành thời gian?",
+          "options": [
+            "Quay về quá khứ.",
+            "Đi tới tương lai."
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Giữa tàng hình và đọc suy nghĩ?",
+          "options": [
+            "Tàng hình",
+            "Đọc suy nghĩ"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Nếu cả đời chỉ có một mùa?",
+          "options": [
+            "Mùa hè",
+            "Mùa đông"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Nếu có một con vật biết nói?",
+          "options": [
+            "Chú chó nói nhiều",
+            "Cô mèo hay càu nhàu"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Nếu ra đảo hoang?",
+          "options": [
+            "Một mình yên tĩnh",
+            "Đi cùng đứa bạn ồn ào"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Nếu gặp người ngoài hành tinh?",
+          "options": [
+            "Chào hỏi.",
+            "Trốn đi."
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Nếu trở nên nổi tiếng?",
+          "options": [
+            "Ai cũng nhận ra mặt",
+            "Chỉ nổi tiếng cái tên thôi"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Nếu một ngày dài hơn?",
+          "options": [
+            "Mong ban ngày dài hơn.",
+            "Mong ban đêm dài hơn."
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Nếu phải từ bỏ một món cả đời?",
+          "options": [
+            "Mì gói",
+            "Gà rán"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Giữa rồng và khủng long, bạn muốn nuôi con nào?",
+          "options": [
+            "Rồng",
+            "Khủng long"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Giữa người lớn và trẻ con, nếu sống một ngày thì chọn?",
+          "options": [
+            "Làm người lớn trưởng thành",
+            "Làm đứa trẻ năm tuổi"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Nếu tìm thấy rương kho báu?",
+          "options": [
+            "Mở ra ngay.",
+            "Tìm chủ nhân của nó."
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Trong nhà ma?",
+          "options": [
+            "Đi đầu tiên.",
+            "Bám chặt ở hàng cuối."
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Nếu bỗng rất giỏi một thứ?",
+          "options": [
+            "Hát",
+            "Nhảy"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Giữa điện thoại cả đời và đồ ăn vặt cả đời, nếu chỉ giữ một?",
+          "options": [
+            "Điện thoại",
+            "Đồ ăn vặt"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Giữa trên mây và dưới đáy biển, bạn muốn xây nhà ở đâu?",
+          "options": [
+            "Trên mây",
+            "Dưới đáy biển"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Trong thế giới xác sống, bạn sẽ?",
+          "options": [
+            "Làm thủ lĩnh.",
+            "Trốn giỏi nhất."
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Nếu mở một con đường trên không trung?",
+          "options": [
+            "Đường dạo giữa những đám mây",
+            "Bậc đá nối giữa những vì sao"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Nếu một món đồ có thể thu nhỏ lại?",
+          "options": [
+            "Chiếc giường bỏ gọn trong túi xách",
+            "Chiếc xe đạp bỏ gọn trong túi quần"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Nếu đổi được cơn mưa trong chốc lát?",
+          "options": [
+            "Mưa có màu sắc",
+            "Mưa rơi xuống phát ra âm thanh"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Nếu cả đời chỉ được làm một kiểu?",
+          "options": [
+            "Chỉ nói chuyện bằng cách hát",
+            "Chỉ đi lại bằng cách nhảy"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Nếu nói chuyện hiểu được với muỗi?",
+          "options": [
+            "Thương lượng với nó.",
+            "Vẫn đập như thường."
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Nếu biến thành mèo một ngày?",
+          "options": [
+            "Ngủ suốt cả ngày.",
+            "Đi tuần tra khắp xóm."
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Nếu đổi được tiếng xì hơi?",
+          "options": [
+            "Tiếng chuông trong trẻo",
+            "Tiếng vỗ tay vang dội"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Nếu có một thứ trút xuống từ bầu trời?",
+          "options": [
+            "Bánh gạo cay tteokbokki",
+            "Kẹo bông gòn"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Nếu gọi robot làm việc thay mình?",
+          "options": [
+            "Sáng thứ Hai",
+            "Lúc rửa bát"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Một con rồng đến nhà mình.",
+          "options": [
+            "Cưỡi thử lên lưng nó.",
+            "Nhờ nó nướng thịt giúp."
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Nếu có thêm một người giống hệt mình?",
+          "options": [
+            "Sai đi làm việc vặt.",
+            "Rủ đi chơi chung."
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Nếu trên đầu mọc ra một thứ?",
+          "options": [
+            "Hoa",
+            "Nấm"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Nếu bỗng mọc thêm cái đuôi?",
+          "options": [
+            "Đuôi cáo xù mềm",
+            "Đuôi khủng long chắc khỏe"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Nếu tua ngược được 10 giây?",
+          "options": [
+            "Xóa câu nói lỡ miệng.",
+            "Cứu que kem vừa đánh rơi."
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Nếu sống chung với ma?",
+          "options": [
+            "Con ma nói nhiều",
+            "Con ma giúp dọn dẹp"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Nếu chỉ dạy đúng một thứ cho người ngoài hành tinh?",
+          "options": [
+            "Cách dùng đũa",
+            "Oẳn tù tì"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Nếu làm hiệu trưởng một ngày?",
+          "options": [
+            "Cả ngày là giờ ra chơi",
+            "Cả ngày là giờ ăn trưa"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Nếu giọng nói bị đổi trong một ngày?",
+          "options": [
+            "Giọng vịt",
+            "Giọng lồng tiếng trailer phim"
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Việc đầu tiên sẽ làm trên đảo hoang?",
+          "options": [
+            "Xây chỗ trú ẩn",
+            "Tìm đồ ăn"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Nếu được mượn xe trượt tuyết của ông già Noel một ngày thì sao?",
+          "options": [
+            "Giúp đi phát quà.",
+            "Đi vòng quanh thế giới."
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Nếu biến thành ma trong một ngày thì sao?",
+          "options": [
+            "Cù lét bạn bè.",
+            "Sống luôn trong rạp chiếu phim."
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Nếu biến thành người khổng lồ thì sao?",
+          "options": [
+            "Xé mây ra ăn.",
+            "Vùng vẫy nghịch nước ngoài biển."
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Nếu thu nhỏ lại bằng ngón tay cái thì sao?",
+          "options": [
+            "Chui vào túi bánh kẹo.",
+            "Cưỡi lên lưng mèo."
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Nếu có một chiếc tủ lạnh biết nói thì sao?",
+          "options": [
+            "Tủ lạnh đêm nào cũng cản không cho ăn",
+            "Tủ lạnh đêm nào cũng xúi ăn"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Vũ khí để đánh nhau với thây ma là gì?",
+          "options": [
+            "Chảo rán",
+            "Chổi"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Nếu mỗi bước đi đều phát ra tiếng động thì sao?",
+          "options": [
+            "Tiếng gà con chíp chíp",
+            "Tiếng trống thùng thùng"
+          ]
+        }
+      ]
+    },
+    "romance": {
+      "next": 23,
+      "items": [
+        {
+          "n": 1,
+          "text": "Tỏ tình thì sao?",
+          "options": [
+            "Mình là người tỏ tình.",
+            "Mình là người được tỏ tình."
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Khi thích ai đó thì sao?",
+          "options": [
+            "Lộ rõ ra ngoài.",
+            "Giấu kỹ trong lòng."
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Ở lần gặp đầu tiên, bạn chú ý điều gì hơn?",
+          "options": [
+            "Nụ cười",
+            "Giọng điệu, cách nói chuyện"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Nếu đi hẹn hò thì sao?",
+          "options": [
+            "Nơi sôi động như công viên giải trí",
+            "Con đường yên tĩnh để dạo bộ"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Liên lạc thì sao?",
+          "options": [
+            "Thường xuyên nhưng ngắn gọn",
+            "Thỉnh thoảng nhưng dài dòng"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Khi muốn bày tỏ tình cảm thì sao?",
+          "options": [
+            "Nói trực tiếp.",
+            "Viết thư."
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Chuyện yêu từ cái nhìn đầu tiên thì sao?",
+          "options": [
+            "Mình tin.",
+            "Phải tìm hiểu từ từ."
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Ngày kỷ niệm thì sao?",
+          "options": [
+            "Nhớ và tổ chức từng ngày một.",
+            "Chỉ tổ chức những ngày lớn thôi."
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Chuyện từ bạn bè thành người yêu thì sao?",
+          "options": [
+            "Được đấy.",
+            "Bạn vẫn là bạn thôi."
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Khi có người mình thích thì sao?",
+          "options": [
+            "Kể ngay cho bạn bè.",
+            "Chỉ giữ cho riêng mình biết."
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Người mình thích vừa nhắn tin đến.",
+          "options": [
+            "Trả lời ngay trong 1 giây.",
+            "Đếm đủ 3 phút rồi mới trả lời."
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Tình cờ bắt gặp người mình thích.",
+          "options": [
+            "Chạy đến trước.",
+            "Trốn sau cột."
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Khi người mình thích gọi tên mình thì sao?",
+          "options": [
+            "Tự nhiên bật cười không nhịn được.",
+            "Quên mất cách trả lời luôn."
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Khi đưa về nhà thì sao?",
+          "options": [
+            "Đi đường tắt",
+            "Cố tình đi đường vòng cho xa"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Trò đùa của người mình thích chẳng buồn cười chút nào.",
+          "options": [
+            "Dù vậy vẫn cười phá lên.",
+            "Trêu lại để thân nhau hơn."
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Trong cuộc gọi đầu tiên đầy hồi hộp thì sao?",
+          "options": [
+            "Nói nhanh gấp đôi bình thường.",
+            "Viết sẵn kịch bản ra giấy."
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Điều gì khiến bạn rung động hơn?",
+          "options": [
+            "Khoảnh khắc ánh mắt chạm nhau",
+            "Khoảnh khắc vội vàng né ánh mắt"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Nếu đi xem phim với người mình thích thì sao?",
+          "options": [
+            "Phim kinh dị",
+            "Phim tình cảm ngọt ngào"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Đêm trước ngày tỏ tình thì sao?",
+          "options": [
+            "Đứng trước gương tập nói.",
+            "Đá chăn vì ngại ngùng."
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Biệt danh riêng của hai người thì sao?",
+          "options": [
+            "Càng ngớ ngẩn, trẻ con càng tốt",
+            "Bí mật chỉ hai người biết"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Tình cờ chọn cùng món ăn vặt với người mình thích.",
+          "options": [
+            "Cứ khăng khăng là định mệnh.",
+            "Lấy luôn một miếng để ăn."
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Nếu cùng nhau chọn nhạc thì sao?",
+          "options": [
+            "Thay phiên nhau chọn từng bài.",
+            "Cùng tìm theo chung một chủ đề."
+          ]
+        }
+      ]
+    },
+    "result": {
+      "next": 13,
+      "items": [
+        {
+          "n": 1,
+          "text": "Giống hệt nhau tất cả. Có phải hai bạn đã bàn trước không?"
+        },
+        {
+          "n": 2,
+          "text": "Gần như giống hết. Chẳng cần nói cũng hiểu ý nhau."
+        },
+        {
+          "n": 3,
+          "text": "Một nửa giống, một nửa khác. Vừa đủ để thú vị."
+        },
+        {
+          "n": 4,
+          "text": "Gần như khác hẳn. Nhờ vậy ở cạnh nhau chẳng bao giờ chán."
+        },
+        {
+          "n": 5,
+          "text": "Khác nhau hoàn toàn. Thế này chắc hai bạn thấy đối phương thú vị lắm."
+        },
+        {
+          "n": 6,
+          "text": "Riêng chuyện ăn uống thì tâm đầu ý hợp."
+        },
+        {
+          "n": 7,
+          "text": "Bất đồng đúng chuyện ăn uống. Lúc đi ăn nhớ cẩn thận nhé."
+        },
+        {
+          "n": 8,
+          "text": "Hướng tưởng tượng giống hệt nhau. Có thể cùng đi phiêu lưu được đấy."
+        },
+        {
+          "n": 9,
+          "text": "Nếp sống trái ngược hoàn toàn. Đi du lịch chắc một người ngủ, một người chạy khắp nơi."
+        },
+        {
+          "n": 10,
+          "text": "Cách quan tâm và để tâm giống nhau."
+        },
+        {
+          "n": 11,
+          "text": "Có câu cả hai chọn cùng một đáp án nhanh nhất. Không ai do dự luôn."
+        },
+        {
+          "n": 12,
+          "text": "Có một câu cả hai cùng suy nghĩ mãi. Đến cả cách phân vân cũng giống nhau."
+        }
+      ]
+    },
+    "title": {
+      "next": 7,
+      "items": [
+        {
+          "n": 1,
+          "text": "Hai người như soi gương lẫn nhau"
+        },
+        {
+          "n": 2,
+          "text": "Hai người khác biệt nên càng vui"
+        },
+        {
+          "n": 3,
+          "text": "Hai người sinh đôi riêng khoản khẩu vị"
+        },
+        {
+          "n": 4,
+          "text": "Hai người chia đều một nửa giống, một nửa khác"
+        },
+        {
+          "n": 5,
+          "text": "Hai người trái ngược để bù trừ cho nhau"
+        },
+        {
+          "n": 6,
+          "text": "Hai người ngón tay hiểu ý nhau nhanh hơn cả lời nói"
+        }
+      ]
+    }
+  }
+}

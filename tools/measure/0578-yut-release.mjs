@@ -14,11 +14,13 @@ import { beforeLocaleList } from './0589-locale-list.mjs';
 import { beforeEmptyCells } from './0590-empty-cells.mjs';
 import { beforeDeviceCountry } from './0591-device-country.mjs';
 import { beforeInviteLine } from './0592-invite-line.mjs';
+import { beforeViGaps } from './0593-vi-gaps.mjs';
 
 export const yutReleaseLayer = JSON.parse(readFileSync(new URL('./fixtures/0578-yut-release.json', import.meta.url), 'utf8'));
 
 export function beforeYutRelease(file, source) {
-  source = beforeInviteLine(file, source); // 0592 (newest layer) comes first.
+  source = beforeViGaps(file, source); // 0593 (newest layer) comes first.
+  source = beforeInviteLine(file, source); // 0592 comes next.
   source = beforeDeviceCountry(file, source); // 0591 comes next.
   source = beforeEmptyCells(file, source); // 0590 comes next.
   source = beforeLocaleList(file, source); // 0589 comes next.

@@ -1,0 +1,785 @@
+{
+  "game": "ideal-type",
+  "buckets": {
+    "close-look": {
+      "next": 52,
+      "items": [
+        {
+          "n": 1,
+          "text": "Hay soi gương",
+          "glyph": "mirror"
+        },
+        {
+          "n": 2,
+          "text": "Cười là mắt tít lại",
+          "glyph": "laugh"
+        },
+        {
+          "n": 3,
+          "text": "Buổi sáng không tài nào dậy nổi",
+          "glyph": "bed"
+        },
+        {
+          "n": 4,
+          "text": "Tấm ảnh nào cũng nhắm mắt",
+          "glyph": "camera"
+        },
+        {
+          "n": 5,
+          "text": "Chụp ba mươi tấm ảnh tự sướng chỉ giữ lại một tấm",
+          "glyph": "camera"
+        },
+        {
+          "n": 6,
+          "text": "Tóc đẹp là cả ngày vui vẻ",
+          "glyph": "mirror"
+        },
+        {
+          "n": 7,
+          "text": "Để nguyên đầu tóc ngủ dậy mà ra ngoài luôn",
+          "glyph": "bed"
+        },
+        {
+          "n": 8,
+          "text": "Nhảy là tay chân mỗi thứ đi một nẻo",
+          "glyph": "spark"
+        },
+        {
+          "n": 9,
+          "text": "Một chiếc mũ đội suốt cả tuần",
+          "glyph": "hanger"
+        },
+        {
+          "n": 10,
+          "text": "Tủ đồ đầy ắp nhưng không có gì để mặc",
+          "glyph": "hanger"
+        },
+        {
+          "n": 11,
+          "text": "Có cùng một kiểu áo nhưng đủ màu",
+          "glyph": "hanger"
+        },
+        {
+          "n": 12,
+          "text": "Chạy được 100 mét là chuyển sang đi bộ",
+          "glyph": "shoe"
+        },
+        {
+          "n": 13,
+          "text": "Tay lạnh đến mức ai cũng giật mình",
+          "glyph": "hand"
+        },
+        {
+          "n": 14,
+          "text": "Giọng to đến nỗi không thì thầm nổi",
+          "glyph": "mic"
+        },
+        {
+          "n": 15,
+          "text": "Xỏ giày xong mới nhớ ra đồ để quên",
+          "glyph": "shoe"
+        },
+        {
+          "n": 16,
+          "text": "Mặc trái áo hồi lâu mới phát hiện ra",
+          "glyph": "hanger"
+        },
+        {
+          "n": 17,
+          "text": "Mua quần áo mới về nhà lại mặc thử thêm lần nữa",
+          "glyph": "mirror"
+        },
+        {
+          "n": 18,
+          "text": "Chụp ảnh lúc nào cũng chỉ một dáng",
+          "glyph": "camera"
+        },
+        {
+          "n": 19,
+          "text": "Cười là vỗ tay thật to",
+          "glyph": "laugh"
+        },
+        {
+          "n": 20,
+          "text": "Mặc áo chưa cắt mác giá ra đường",
+          "glyph": "hanger"
+        },
+        {
+          "n": 21,
+          "text": "Gội đầu xong chưa sấy đã đi ra ngoài",
+          "glyph": "mirror"
+        },
+        {
+          "n": 22,
+          "text": "Chỉ đi mãi một đôi giày êm chân",
+          "glyph": "shoe"
+        },
+        {
+          "n": 23,
+          "text": "Trong túi lúc nào cũng phải có gương",
+          "glyph": "mirror"
+        },
+        {
+          "n": 24,
+          "text": "Mặc đồ ngủ ra cửa hàng tiện lợi",
+          "glyph": "hanger"
+        },
+        {
+          "n": 25,
+          "text": "Một ngày vuốt tóc mái cả trăm lần",
+          "glyph": "mirror"
+        },
+        {
+          "n": 26,
+          "text": "Chụp ảnh tập thể lại một mình nhìn đi chỗ khác",
+          "glyph": "camera"
+        },
+        {
+          "n": 27,
+          "text": "Cười lớn là không phát ra tiếng",
+          "glyph": "laugh"
+        },
+        {
+          "n": 28,
+          "text": "Hay làm rơi thức ăn lên áo",
+          "glyph": "hanger"
+        },
+        {
+          "n": 29,
+          "text": "Trời nóng vẫn nhất quyết mặc chiếc áo khoác yêu thích",
+          "glyph": "hanger"
+        },
+        {
+          "n": 30,
+          "text": "Chụp ảnh hay bị dính ngón tay vào khung hình",
+          "glyph": "camera"
+        },
+        {
+          "n": 31,
+          "text": "Đi ngang cửa kính cửa hàng là phải ngó mình một cái",
+          "glyph": "mirror"
+        },
+        {
+          "n": 32,
+          "text": "Đi nhanh nên lúc nào cũng đi trước một mình",
+          "glyph": "shoe"
+        },
+        {
+          "n": 33,
+          "text": "Đổi mùa rồi vẫn mặc quần short",
+          "glyph": "hanger"
+        },
+        {
+          "n": 34,
+          "text": "Mừng gặp lại là nắm hai tay lắc qua lắc lại",
+          "glyph": "hand"
+        },
+        {
+          "n": 35,
+          "text": "Lúc chụp ảnh chẳng biết để tay vào đâu",
+          "glyph": "hand"
+        },
+        {
+          "n": 36,
+          "text": "Hát là nét mặt rất nghiêm túc",
+          "glyph": "mic"
+        },
+        {
+          "n": 37,
+          "text": "Sáng nào cũng vội vàng mặc đồ rồi chạy đi",
+          "glyph": "hanger"
+        },
+        {
+          "n": 38,
+          "text": "Muốn mặc đồ đôi giống hệt bạn bè",
+          "glyph": "hanger"
+        },
+        {
+          "n": 39,
+          "text": "Che ô nhưng vẫn luôn bị ướt một bên vai",
+          "glyph": "hanger"
+        },
+        {
+          "n": 40,
+          "text": "Chọn đồ mãi nên trễ hẹn",
+          "glyph": "hanger"
+        },
+        {
+          "n": 41,
+          "text": "Áo màu sáng thì tiếc nên chẳng dám mặc",
+          "glyph": "hanger"
+        },
+        {
+          "n": 42,
+          "text": "Đi giày mới là bước đi hết sức cẩn thận",
+          "glyph": "shoe"
+        },
+        {
+          "n": 43,
+          "text": "Trước khi chụp ảnh nhất định phải soi gương trước",
+          "glyph": "camera"
+        },
+        {
+          "n": 44,
+          "text": "Chưa ai gọi đã tự bước lên sân khấu trước",
+          "glyph": "spark"
+        },
+        {
+          "n": 45,
+          "text": "Trước mặt người mình thích là nói nhanh hẳn lên",
+          "glyph": "heart"
+        },
+        {
+          "n": 46,
+          "text": "Ngại ngùng là lấy tay che mặt",
+          "glyph": "hand"
+        },
+        {
+          "n": 47,
+          "text": "Thấy đồ bạn đẹp là nhất định hỏi mua ở đâu",
+          "glyph": "hanger"
+        },
+        {
+          "n": 48,
+          "text": "Đánh răng hay làm dính kem lên áo",
+          "glyph": "mirror"
+        },
+        {
+          "n": 49,
+          "text": "Đội mũ vào trông như người khác",
+          "glyph": "hanger"
+        },
+        {
+          "n": 50,
+          "text": "Đổi kiểu tóc là cứ chờ người ta nhận ra",
+          "glyph": "mirror"
+        },
+        {
+          "n": 51,
+          "text": "Nhiều lần cài lệch mất một cúc áo",
+          "glyph": "hanger"
+        }
+      ]
+    },
+    "close-money": {
+      "next": 52,
+      "items": [
+        {
+          "n": 1,
+          "text": "Trước ngày nhận tiền tiêu vặt là trở nên im ắng",
+          "glyph": "coin"
+        },
+        {
+          "n": 2,
+          "text": "Yếu lòng trước hai chữ giảm giá",
+          "glyph": "cart"
+        },
+        {
+          "n": 3,
+          "text": "Chia đều đến từng won một",
+          "glyph": "coin"
+        },
+        {
+          "n": 4,
+          "text": "Vui lên là bao tất cả mọi người",
+          "glyph": "gift"
+        },
+        {
+          "n": 5,
+          "text": "Giỏ hàng thì đầy ắp nhưng chẳng mua",
+          "glyph": "cart"
+        },
+        {
+          "n": 6,
+          "text": "Tiếc phí giao hàng nên gọi thêm một món nữa",
+          "glyph": "cart"
+        },
+        {
+          "n": 7,
+          "text": "Thấy đồng xu nhỏ cũng nhất định nhặt lên",
+          "glyph": "coin"
+        },
+        {
+          "n": 8,
+          "text": "Nhét đầy ống heo rồi tự mình đập ra",
+          "glyph": "coin"
+        },
+        {
+          "n": 9,
+          "text": "Nghe mua một tặng một là mua luôn hai cái",
+          "glyph": "cart"
+        },
+        {
+          "n": 10,
+          "text": "Nhìn mác giá xong lặng lẽ đặt xuống",
+          "glyph": "cart"
+        },
+        {
+          "n": 11,
+          "text": "Tích tem điểm thưởng đến tận cùng",
+          "glyph": "coin"
+        },
+        {
+          "n": 12,
+          "text": "Mua quà cho bạn thì không tiếc tiền",
+          "glyph": "gift"
+        },
+        {
+          "n": 13,
+          "text": "Món muốn mua phân vân cả tuần đến lúc hết hàng",
+          "glyph": "cart"
+        },
+        {
+          "n": 14,
+          "text": "Kiểm tra hóa đơn rất kỹ",
+          "glyph": "note"
+        },
+        {
+          "n": 15,
+          "text": "Xếp hàng chờ tính tiền vẫn lấy thêm một món",
+          "glyph": "cart"
+        },
+        {
+          "n": 16,
+          "text": "Lúc nào cũng quên dùng phiếu giảm giá",
+          "glyph": "coin"
+        },
+        {
+          "n": 17,
+          "text": "Vào cửa hàng tiện lợi chỉ định mua nước mà xách về một đống",
+          "glyph": "cart"
+        },
+        {
+          "n": 18,
+          "text": "Không thể đi qua máy gắp thú mà không dừng lại",
+          "glyph": "coin"
+        },
+        {
+          "n": 19,
+          "text": "Trước khi mua gì đều dạo qua ba cửa hàng",
+          "glyph": "cart"
+        },
+        {
+          "n": 20,
+          "text": "Tiền ăn chung là chuyển trả ngay trong ngày",
+          "glyph": "coin"
+        },
+        {
+          "n": 21,
+          "text": "Ngại không dám nhắc người khác trả tiền",
+          "glyph": "coin"
+        },
+        {
+          "n": 22,
+          "text": "Phân vân mãi không biết có nên mua cà phê không",
+          "glyph": "cup"
+        },
+        {
+          "n": 23,
+          "text": "Đồ ăn vặt ngọt lúc nào cũng mua sẵn hai phần",
+          "glyph": "sweet"
+        },
+        {
+          "n": 24,
+          "text": "Vào tiệm văn phòng phẩm không thể ra về tay không",
+          "glyph": "cart"
+        },
+        {
+          "n": 25,
+          "text": "Nghe hai chữ bản giới hạn là mua ngay",
+          "glyph": "cart"
+        },
+        {
+          "n": 26,
+          "text": "Viết sổ chi tiêu được ba ngày rồi bỏ",
+          "glyph": "note"
+        },
+        {
+          "n": 27,
+          "text": "Ghi sổ chi tiêu khớp đến từng won một",
+          "glyph": "note"
+        },
+        {
+          "n": 28,
+          "text": "Mua áo mới xong là khoe giá trước tiên",
+          "glyph": "coin"
+        },
+        {
+          "n": 29,
+          "text": "Dành cả ngày để chọn một món quà",
+          "glyph": "gift"
+        },
+        {
+          "n": 30,
+          "text": "Chọn quà đẹp đến tận giấy gói",
+          "glyph": "gift"
+        },
+        {
+          "n": 31,
+          "text": "Quà sinh nhật chuẩn bị trước cả tháng",
+          "glyph": "gift"
+        },
+        {
+          "n": 32,
+          "text": "Tặng quà xong cứ hỏi mãi có thích không",
+          "glyph": "gift"
+        },
+        {
+          "n": 33,
+          "text": "Thường xuyên mua đồ ăn vặt cho bạn bè",
+          "glyph": "sweet"
+        },
+        {
+          "n": 34,
+          "text": "Luôn rủ oẳn tù tì xem ai trả tiền trước",
+          "glyph": "coin"
+        },
+        {
+          "n": 35,
+          "text": "Thua cá cược thì lặng lẽ trả tiền",
+          "glyph": "coin"
+        },
+        {
+          "n": 36,
+          "text": "Có tiền lẻ là bỏ ngay vào ống heo",
+          "glyph": "coin"
+        },
+        {
+          "n": 37,
+          "text": "Nhận tiền thừa cứ nhét đại vào bất kỳ túi nào",
+          "glyph": "coin"
+        },
+        {
+          "n": 38,
+          "text": "Đọc thật to số điện thoại tích điểm",
+          "glyph": "coin"
+        },
+        {
+          "n": 39,
+          "text": "Đi mua hàng rất khéo xin thêm chút đồ tặng",
+          "glyph": "gift"
+        },
+        {
+          "n": 40,
+          "text": "Rất giỏi săn đồ tốt khi mua đồ cũ",
+          "glyph": "cart"
+        },
+        {
+          "n": 41,
+          "text": "Bán được đồ không dùng tới là thấy tự hào",
+          "glyph": "cart"
+        },
+        {
+          "n": 42,
+          "text": "Đi du lịch là mua một đống quà lưu niệm",
+          "glyph": "gift"
+        },
+        {
+          "n": 43,
+          "text": "Mua một món mà đọc tới cả trăm đánh giá",
+          "glyph": "note"
+        },
+        {
+          "n": 44,
+          "text": "Mua sắm bốc đồng rồi hôm sau lại lo",
+          "glyph": "cart"
+        },
+        {
+          "n": 45,
+          "text": "Đi chợ chỉ mua đúng những gì đã ghi ra giấy",
+          "glyph": "note"
+        },
+        {
+          "n": 46,
+          "text": "Có món muốn ăn là chẳng thèm nhìn giá",
+          "glyph": "sweet"
+        },
+        {
+          "n": 47,
+          "text": "Lúc nào cũng được giao giữ quỹ nhóm",
+          "glyph": "note"
+        },
+        {
+          "n": 48,
+          "text": "Trước cửa nhà thường xuyên chất đầy hàng giao tới",
+          "glyph": "cart"
+        },
+        {
+          "n": 49,
+          "text": "Lúc nào cũng xung phong trả tiền trước",
+          "glyph": "coin"
+        },
+        {
+          "n": 50,
+          "text": "Không thể bước qua quầy ăn thử ở siêu thị",
+          "glyph": "cart"
+        },
+        {
+          "n": 51,
+          "text": "Hôm nào tuyên bố tiết kiệm là hôm đó lại tiêu tiền",
+          "glyph": "coin"
+        }
+      ]
+    },
+    "close-health": {
+      "next": 52,
+      "items": [
+        {
+          "n": 1,
+          "text": "Đứng trước cầu thang là tìm ngay thang máy",
+          "glyph": "stairs"
+        },
+        {
+          "n": 2,
+          "text": "Tập thể dục chỉ dừng ở bước đăng ký",
+          "glyph": "shoe"
+        },
+        {
+          "n": 3,
+          "text": "Vừa nằm xuống 3 giây là ngủ luôn",
+          "glyph": "bed"
+        },
+        {
+          "n": 4,
+          "text": "Mua thuốc bổ về rồi để đó không uống",
+          "glyph": "cup"
+        },
+        {
+          "n": 5,
+          "text": "Uống đồ ngọt thay nước lọc",
+          "glyph": "cup"
+        },
+        {
+          "n": 6,
+          "text": "Mỗi lần ngồi xuống đều phát ra tiếng động",
+          "glyph": "bed"
+        },
+        {
+          "n": 7,
+          "text": "Đi được mười nghìn bước là khoe khắp xóm",
+          "glyph": "shoe"
+        },
+        {
+          "n": 8,
+          "text": "Qua mười hai giờ đêm là mắt tỉnh như sáo",
+          "glyph": "moon"
+        },
+        {
+          "n": 9,
+          "text": "Bỏ bữa sáng nhưng lại nhớ ăn vặt",
+          "glyph": "sweet"
+        },
+        {
+          "n": 10,
+          "text": "Nhặt rau ra khỏi bát rồi bị phát hiện",
+          "glyph": "leaf"
+        },
+        {
+          "n": 11,
+          "text": "Đang giãn cơ rồi nằm luôn xuống sàn",
+          "glyph": "bed"
+        },
+        {
+          "n": 12,
+          "text": "Ăn cay là mồ hôi chảy như mưa",
+          "glyph": "fire"
+        },
+        {
+          "n": 13,
+          "text": "Rất sợ lạnh nên mùa hè cũng mang theo áo khoác",
+          "glyph": "hanger"
+        },
+        {
+          "n": 14,
+          "text": "Cuối tuần chỉ đi đúng một trăm bước",
+          "glyph": "shoe"
+        },
+        {
+          "n": 15,
+          "text": "Đi giày thể thao ra ngoài chỉ để mua đồ ăn vặt",
+          "glyph": "shoe"
+        },
+        {
+          "n": 16,
+          "text": "Đi tập thể dục chỉ chụp ảnh rồi về",
+          "glyph": "camera"
+        },
+        {
+          "n": 17,
+          "text": "Ngủ trưa một giấc là ngủ thẳng tới tối",
+          "glyph": "bed"
+        },
+        {
+          "n": 18,
+          "text": "Ngày nghỉ phải tới trưa mới dậy",
+          "glyph": "bed"
+        },
+        {
+          "n": 19,
+          "text": "Đêm nằm trong chăn xem điện thoại hồi lâu",
+          "glyph": "moon"
+        },
+        {
+          "n": 20,
+          "text": "Trước khi ngủ nghĩ xem ngày mai ăn gì",
+          "glyph": "moon"
+        },
+        {
+          "n": 21,
+          "text": "Đã bắt đầu ngáp là không dừng lại được",
+          "glyph": "bed"
+        },
+        {
+          "n": 22,
+          "text": "Thường xuyên quên uống nước",
+          "glyph": "cup"
+        },
+        {
+          "n": 23,
+          "text": "Sáng nào cũng nhất định uống một tách trà",
+          "glyph": "cup"
+        },
+        {
+          "n": 24,
+          "text": "Uống cà phê xong vẫn ngủ ngon lành",
+          "glyph": "cup"
+        },
+        {
+          "n": 25,
+          "text": "Uống nước xong nhai luôn cả đá",
+          "glyph": "cup"
+        },
+        {
+          "n": 26,
+          "text": "Tối thấy đồ ăn vặt là không kìm được",
+          "glyph": "moon"
+        },
+        {
+          "n": 27,
+          "text": "Ăn đồ ngọt là tâm trạng tốt lên ngay",
+          "glyph": "sweet"
+        },
+        {
+          "n": 28,
+          "text": "Ăn trưa xong nhất định buồn ngủ",
+          "glyph": "bed"
+        },
+        {
+          "n": 29,
+          "text": "Leo cầu thang là im bặt không nói lời nào",
+          "glyph": "stairs"
+        },
+        {
+          "n": 30,
+          "text": "Nằm xem video tập thể dục",
+          "glyph": "bed"
+        },
+        {
+          "n": 31,
+          "text": "Rủ đi bộ rồi lại tìm chỗ ngồi trước tiên",
+          "glyph": "stairs"
+        },
+        {
+          "n": 32,
+          "text": "Đi leo núi là nghĩ ngay đến chuyện đi xuống",
+          "glyph": "leaf"
+        },
+        {
+          "n": 33,
+          "text": "Một trạm xe buýt thôi thì nhất định đi bộ",
+          "glyph": "shoe"
+        },
+        {
+          "n": 34,
+          "text": "Mua giày chạy mới rồi chỉ chạy đúng hôm đó",
+          "glyph": "shoe"
+        },
+        {
+          "n": 35,
+          "text": "Trời nóng là tìm đá lạnh trước tiên",
+          "glyph": "cup"
+        },
+        {
+          "n": 36,
+          "text": "Mùa đông nằm lì trên sàn ấm không chịu dậy",
+          "glyph": "bed"
+        },
+        {
+          "n": 37,
+          "text": "Mùa hè vẫn thích ăn canh nóng",
+          "glyph": "fire"
+        },
+        {
+          "n": 38,
+          "text": "Đợi thức ăn nguội hẳn rồi mới ăn",
+          "glyph": "fire"
+        },
+        {
+          "n": 39,
+          "text": "Vừa kêu cay vừa ăn tiếp",
+          "glyph": "fire"
+        },
+        {
+          "n": 40,
+          "text": "Ăn cơm rất chậm rãi",
+          "glyph": "sweet"
+        },
+        {
+          "n": 41,
+          "text": "Ăn cơm nhanh hơn bất kỳ ai",
+          "glyph": "sweet"
+        },
+        {
+          "n": 42,
+          "text": "Bạn rủ thì mới đi tập cùng",
+          "glyph": "shoe"
+        },
+        {
+          "n": 43,
+          "text": "Vươn vai thật rộng",
+          "glyph": "laugh"
+        },
+        {
+          "n": 44,
+          "text": "Chủ động rủ đi dạo buổi tối",
+          "glyph": "moon"
+        },
+        {
+          "n": 45,
+          "text": "Ngày nghỉ vẫn tỉnh giấc sớm từ sáng",
+          "glyph": "bed"
+        },
+        {
+          "n": 46,
+          "text": "Hôm nào tập thể dục là ăn còn nhiều hơn",
+          "glyph": "sweet"
+        },
+        {
+          "n": 47,
+          "text": "Thấy bãi cỏ là muốn nằm xuống ngay",
+          "glyph": "leaf"
+        },
+        {
+          "n": 48,
+          "text": "Nhắc đến giờ thể dục là im re",
+          "glyph": "shoe"
+        },
+        {
+          "n": 49,
+          "text": "Đổi chỗ ngủ là tìm ngay chiếc gối quen thuộc",
+          "glyph": "bed"
+        },
+        {
+          "n": 50,
+          "text": "Ăn vặt xong vẫn ăn hết cả bữa cơm",
+          "glyph": "sweet"
+        },
+        {
+          "n": 51,
+          "text": "Hoa nở là đi dạo lâu hơn bình thường",
+          "glyph": "leaf"
+        }
+      ]
+    }
+  }
+}

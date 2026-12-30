@@ -1,0 +1,2208 @@
+{
+  "game": "gauge",
+  "buckets": {
+    "life": {
+      "next": 55,
+      "items": [
+        {
+          "n": 1,
+          "text": "Hãy nghĩ xem lúc trả lời tin nhắn bạn thế nào.",
+          "options": [
+            "Trả lời ngay",
+            "Để sau mới trả lời"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Hãy nghĩ xem lúc đến chỗ hẹn bạn thế nào.",
+          "options": [
+            "Đến sớm",
+            "Đến trễ một chút"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Hãy nghĩ xem lúc chuông báo thức kêu buổi sáng bạn thế nào.",
+          "options": [
+            "Dậy ngay",
+            "Ngủ thêm chút nữa"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Hãy nghĩ về ngày nghỉ của bạn.",
+          "options": [
+            "Ở nhà",
+            "Ra ngoài chơi"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Hãy nghĩ xem khi đi du lịch bạn thế nào.",
+          "options": [
+            "Theo kế hoạch",
+            "Tới đâu hay tới đó"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Hãy nghĩ xem khi bị lạc đường bạn thế nào.",
+          "options": [
+            "Hỏi đường ngay",
+            "Tự tìm đường"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Hãy nghĩ về hồi làm bài tập về nhà.",
+          "options": [
+            "Làm ngay ngày được giao",
+            "Sát hạn mới làm"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Hãy nghĩ xem khi dọn phòng bạn thế nào.",
+          "options": [
+            "Dọn chút ít mỗi ngày",
+            "Dồn lại dọn một lần"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Hãy nghĩ xem bình thường bạn tắm lúc nào.",
+          "options": [
+            "Buổi sáng",
+            "Trước khi ngủ"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Hãy nghĩ về giờ đi ngủ thường ngày của bạn.",
+          "options": [
+            "Ngủ sớm",
+            "Ngủ muộn"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Hãy nghĩ xem lúc xếp đồ đi du lịch bạn thế nào.",
+          "options": [
+            "Mang hết mọi thứ",
+            "Chỉ mang đồ thật cần"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Hãy nghĩ xem khi mua đồ mới về bạn thế nào.",
+          "options": [
+            "Đọc hướng dẫn trước",
+            "Cứ bấm thử đã"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Hãy nghĩ xem khi đi xe buýt bạn làm gì.",
+          "options": [
+            "Nhìn ra ngoài cửa sổ",
+            "Xem điện thoại"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Hãy nghĩ xem lúc nhắn tin bạn thế nào.",
+          "options": [
+            "Nhắn một tin dài",
+            "Nhắn nhiều tin ngắn"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Hãy nghĩ xem khi có điện thoại gọi đến bạn thế nào.",
+          "options": [
+            "Nghe máy ngay",
+            "Nhìn rồi phân vân"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Hãy nghĩ xem khi gặp hàng xếp dài bạn thế nào.",
+          "options": [
+            "Chờ đợi",
+            "Đi chỗ khác"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Hãy nghĩ về ngày chụp ảnh.",
+          "options": [
+            "Người được chụp",
+            "Người chụp giúp"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Hãy nghĩ xem khi trời mưa lất phất bạn thế nào.",
+          "options": [
+            "Dùng ô",
+            "Cứ dầm mưa đi"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Hãy nghĩ về tốc độ đi bộ của bạn.",
+          "options": [
+            "Đi nhanh",
+            "Đi chậm"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Hãy nghĩ xem lúc chọn chỗ ngồi ở rạp phim bạn thế nào.",
+          "options": [
+            "Hàng giữa",
+            "Hàng cuối"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Hãy nghĩ xem khi đọc sách bạn thế nào.",
+          "options": [
+            "Đọc từng cuốn một",
+            "Đọc nhiều cuốn cùng lúc"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Hãy nghĩ xem khi viết nhật ký bạn thế nào.",
+          "options": [
+            "Đều đặn",
+            "Chỉ lúc mới bắt đầu"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Hãy nghĩ xem khi nghe nhạc bạn thế nào.",
+          "options": [
+            "Nghe đi nghe lại một bài",
+            "Nghe bài mới liên tục"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Hãy nghĩ xem khi bắt đầu trò chơi mới bạn thế nào.",
+          "options": [
+            "Nghe giải thích trước",
+            "Vừa chơi vừa học"
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Hãy nghĩ xem khi cuộc hẹn bị hủy bạn thế nào.",
+          "options": [
+            "Tiếc quá",
+            "Hơi mừng một chút"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Hãy nghĩ về quán ăn lần đầu bạn ghé.",
+          "options": [
+            "Món bán chạy nhất",
+            "Món lạ chưa từng thử"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Hãy nghĩ xem khi có nhiều việc cần làm bạn thế nào.",
+          "options": [
+            "Làm việc dễ trước",
+            "Làm việc quan trọng trước"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Hãy nghĩ xem buổi sáng bạn bước ra khỏi chăn thế nào.",
+          "options": [
+            "Bật dậy ngay",
+            "Lề mề mãi"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Hãy nghĩ xem khi hàng giao tới bạn thế nào.",
+          "options": [
+            "Bóc ngay lập tức",
+            "Để lúc khác mới bóc"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Hãy nghĩ về đêm trước ngày thi.",
+          "options": [
+            "Học ngay",
+            "Dọn bàn học"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Hãy nghĩ xem khi ngủ quên bạn thế nào.",
+          "options": [
+            "Chạy hết tốc lực",
+            "Cứ thong thả"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Hãy nghĩ xem khi gặp người quen trong thang máy bạn thế nào.",
+          "options": [
+            "Chào trước",
+            "Xem điện thoại"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Hãy nghĩ về đêm có muỗi bay vào phòng.",
+          "options": [
+            "Đập bằng được",
+            "Chui vào trong chăn"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Hãy nghĩ xem khi chọn bài hát đầu tiên ở quán karaoke bạn thế nào.",
+          "options": [
+            "Bài sôi động",
+            "Bài nhẹ nhàng"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Hãy nghĩ xem khi điện thoại còn ít pin bạn thế nào.",
+          "options": [
+            "Sạc ngay",
+            "Vẫn ổn chán"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Hãy nghĩ xem khi mất một chiếc tất bạn thế nào.",
+          "options": [
+            "Tìm bằng được",
+            "Đi cọc cạch luôn"
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Hãy nghĩ xem lúc tắm bạn thường làm gì.",
+          "options": [
+            "Hát",
+            "Suy nghĩ vẩn vơ"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Hãy nghĩ về đêm khó ngủ.",
+          "options": [
+            "Nhắm mắt cố ngủ",
+            "Xem video"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Hãy nghĩ xem khi buồn ngủ trên xe buýt bạn thế nào.",
+          "options": [
+            "Ngủ ngon lành",
+            "Cố nhịn ngủ"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Hãy nghĩ xem lúc lập kế hoạch kỳ nghỉ bạn thế nào.",
+          "options": [
+            "Chi tiết, kỹ lưỡng",
+            "Nghĩ trong đầu thôi"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Hãy nghĩ xem khi thấy sâu bọ bạn thế nào.",
+          "options": [
+            "Tự tay bắt",
+            "Chạy thật xa"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Hãy nghĩ xem khi sang nhà bạn chơi bạn thích xem gì.",
+          "options": [
+            "Xem giá sách",
+            "Xem tủ lạnh"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Hãy nghĩ xem khi nhóm chat có rất nhiều tin nhắn dồn lại bạn thế nào.",
+          "options": [
+            "Đọc hết từ đầu",
+            "Chỉ xem tin cuối"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Hãy nghĩ xem khi tìm thấy món ăn vặt giấu kỹ bạn thế nào.",
+          "options": [
+            "Ăn một mình",
+            "Ăn cùng nhau"
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Hãy nghĩ về chỗ ngồi trên xe đi dã ngoại hồi đi học.",
+          "options": [
+            "Hàng cuối ồn ào",
+            "Hàng đầu yên tĩnh"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Hãy nghĩ xem khi chọn ảnh để lưu lại bạn thế nào.",
+          "options": [
+            "Ảnh chụp đẹp",
+            "Ảnh hài hước"
+          ]
+        },
+        {
+          "n": 47,
+          "text": "Hãy nghĩ về một ngày nhàm chán.",
+          "options": [
+            "Rủ bạn bè",
+            "Tự chơi một mình"
+          ]
+        },
+        {
+          "n": 48,
+          "text": "Hãy nghĩ xem khi chọn chuông báo thức bạn thế nào.",
+          "options": [
+            "Ồn ào, inh ỏi",
+            "Nhẹ nhàng, êm ái"
+          ]
+        },
+        {
+          "n": 49,
+          "text": "Hãy nghĩ về ngày tuyết rơi đầu mùa.",
+          "options": [
+            "Chạy ra ngoài",
+            "Nhìn ra ngoài cửa sổ"
+          ]
+        },
+        {
+          "n": 50,
+          "text": "Hãy nghĩ về ngày cuối cùng của chuyến du lịch.",
+          "options": [
+            "Đi chơi khắp nơi",
+            "Nghỉ ngơi ở chỗ ở"
+          ]
+        },
+        {
+          "n": 51,
+          "text": "Hãy nghĩ xem khi ai đó gọi nhầm tên bạn.",
+          "options": [
+            "Sửa lại ngay",
+            "Cứ cho qua"
+          ]
+        },
+        {
+          "n": 52,
+          "text": "Hãy nghĩ xem khi bị vấp ngã trước mặt mọi người.",
+          "options": [
+            "Cười rồi đứng dậy",
+            "Giả vờ như không có gì"
+          ]
+        },
+        {
+          "n": 53,
+          "text": "Hãy nghĩ xem khi xe buýt vừa chạy tới bạn thế nào.",
+          "options": [
+            "Chạy theo ngay",
+            "Đợi chuyến sau"
+          ]
+        },
+        {
+          "n": 54,
+          "text": "Hãy nghĩ xem khi tìm thấy một video hài hước bạn thế nào.",
+          "options": [
+            "Gửi ngay",
+            "Gặp rồi xem chung"
+          ]
+        }
+      ]
+    },
+    "food": {
+      "next": 49,
+      "items": [
+        {
+          "n": 1,
+          "text": "Hãy nghĩ xem khi chỉ còn một miếng cuối cùng bạn thế nào.",
+          "options": [
+            "Mình ăn",
+            "Nhường người khác"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Hãy tưởng tượng cả đời chỉ được ăn một món.",
+          "options": [
+            "Mì gói",
+            "Bánh gạo cay"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Hãy nghĩ xem khi ăn thịt lợn chiên xù sốt chua ngọt (tangsuyuk) bạn thế nào.",
+          "options": [
+            "Rưới sốt lên",
+            "Chấm sốt ăn"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Hãy nghĩ xem khi gọi món ở quán Hoa Hàn Quốc bạn chọn gì.",
+          "options": [
+            "Mì tương đen",
+            "Mì hải sản cay"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Hãy nghĩ xem khi đặt gà rán bạn chọn vị nào.",
+          "options": [
+            "Gà rán truyền thống",
+            "Gà rán tẩm sốt"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Hãy nghĩ xem khi ăn bánh cá nhân đậu đỏ bạn ăn từ đâu.",
+          "options": [
+            "Ăn từ đầu",
+            "Ăn từ đuôi"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Hãy nghĩ về vị bạc hà sô-cô-la.",
+          "options": [
+            "Thích",
+            "Ghét"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Hãy nghĩ xem khi có món ăn kèm ngon bạn thế nào.",
+          "options": [
+            "Ăn trước cho đã",
+            "Để dành ăn sau"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Hãy nghĩ xem khi nấu mì gói bạn thích sợi mì thế nào.",
+          "options": [
+            "Sợi dai sần sật",
+            "Nấu chín mềm"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Hãy nghĩ xem khi ăn trứng ốp la bạn thế nào.",
+          "options": [
+            "Chọc vỡ lòng đỏ",
+            "Giữ nguyên lòng đỏ"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Hãy nghĩ xem khi chọn bữa sáng bạn thích gì.",
+          "options": [
+            "Cơm",
+            "Bánh mì"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Hãy nghĩ xem khi chọn đồ ăn vặt bạn thích vị nào.",
+          "options": [
+            "Đồ ngọt",
+            "Đồ mặn"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Hãy nghĩ đến bữa trưa mùa hè nóng nực.",
+          "options": [
+            "Mì lạnh",
+            "Canh nóng"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Hãy nghĩ đến lúc chọn bánh cho món tokbokki.",
+          "options": [
+            "Bánh gạo",
+            "Bánh bột mì"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Hãy nghĩ đến lúc còn lại đầu cuộn kimbap.",
+          "options": [
+            "Mình ăn trước",
+            "Nhường cho người khác"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Hãy nghĩ đến lúc pizza có dứa bên trên.",
+          "options": [
+            "Thích",
+            "Không thích"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Hãy nghĩ đến lúc ăn khoai tây chiên.",
+          "options": [
+            "Chấm sốt ăn",
+            "Ăn không"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Hãy nghĩ đến lúc ăn trái cây.",
+          "options": [
+            "Gọt vỏ rồi ăn",
+            "Ăn cả vỏ"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Hãy nghĩ đến lúc ăn kem đá.",
+          "options": [
+            "Liếm từ từ",
+            "Cắn luôn"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Hãy nghĩ đến lúc có món ăn lạ lần đầu thấy.",
+          "options": [
+            "Ăn thử ngay",
+            "Quan sát trước"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Hãy nghĩ đến lúc món ăn vừa được dọn ra.",
+          "options": [
+            "Chụp ảnh trước",
+            "Ăn ngay"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Hãy nghĩ đến lúc ăn ngũ cốc pha sữa.",
+          "options": [
+            "Lúc còn giòn",
+            "Lúc đã mềm"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Hãy nghĩ đến lúc chia nhau đồ ăn.",
+          "options": [
+            "Chia đều nhau",
+            "Ai thích bao nhiêu ăn bấy nhiêu"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Hãy nghĩ đến lúc chọn món ở quán ăn.",
+          "options": [
+            "Chọn nhanh",
+            "Suy nghĩ lâu"
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Hãy nghĩ đến thứ bạn để cạnh mandu hấp.",
+          "options": [
+            "Nước tương",
+            "Củ cải vàng muối"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Hãy nghĩ đến lúc ăn hamburger.",
+          "options": [
+            "Rau giòn",
+            "Phô mai tan chảy"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Hãy nghĩ đến lúc làm cơm chiên.",
+          "options": [
+            "Tơi hạt",
+            "Hơi cháy cạnh"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Hãy nghĩ đến lúc chọn bánh waffle.",
+          "options": [
+            "Mềm xốp",
+            "Giòn rụm"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Hãy nghĩ đến lúc chọn nhân sô-cô-la.",
+          "options": [
+            "Bánh quy giòn",
+            "Caramel dẻo"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Hãy nghĩ đến lúc chọn bánh pudding.",
+          "options": [
+            "Pudding đặc",
+            "Pudding mềm"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Hãy nghĩ đến lúc ăn xong tô mì gói.",
+          "options": [
+            "Chan cơm vào nước",
+            "Thôi không ăn nữa"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Hãy nghĩ đến thứ bạn gắp đầu tiên trong món tokbokki.",
+          "options": [
+            "Bánh gạo",
+            "Chả cá"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Hãy nghĩ đến lúc chọn phần thịt gà rán.",
+          "options": [
+            "Đùi gà",
+            "Cánh gà"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Hãy nghĩ đến lúc chọn bánh bao nóng vào mùa đông.",
+          "options": [
+            "Nhân đậu đỏ",
+            "Nhân rau củ"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Hãy nghĩ đến lúc chọn trứng luộc.",
+          "options": [
+            "Chín kỹ",
+            "Lòng đào"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Hãy nghĩ đến lúc trộn cơm trộn.",
+          "options": [
+            "Trộn thật mạnh",
+            "Trộn nhẹ tay"
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Hãy nghĩ đến lúc ăn khoai lang nướng.",
+          "options": [
+            "Ăn cùng kim chi",
+            "Uống cùng sữa"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Hãy nghĩ đến món bạn muốn ăn ngày thi xong.",
+          "options": [
+            "Tokbokki cay",
+            "Bánh kem ngọt"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Hãy nghĩ đến lúc chỉ được chọn một món ở cửa hàng tiện lợi.",
+          "options": [
+            "Cơm nắm tam giác",
+            "Mì ly"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Hãy nghĩ đến lúc chọn vị bắp rang bơ.",
+          "options": [
+            "Vị mặn",
+            "Vị ngọt"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Hãy nghĩ đến lúc ăn bắp rang bơ ở rạp phim.",
+          "options": [
+            "Ăn hết trước khi phim chiếu",
+            "Chừa lại đến cuối phim"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Hãy nghĩ đến lúc ăn đá bào.",
+          "options": [
+            "Trộn đều lên ăn",
+            "Múc từng muỗng ăn"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Hãy nghĩ đến lúc gọi mì lạnh.",
+          "options": [
+            "Mì lạnh nước",
+            "Mì lạnh trộn"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Hãy nghĩ đến lúc còn lại viền bánh pizza.",
+          "options": [
+            "Ăn hết sạch",
+            "Chừa lại"
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Hãy nghĩ đến lúc còn lại vụn bánh quy dưới đáy túi.",
+          "options": [
+            "Đổ hết vào miệng",
+            "Vứt luôn"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Hãy nghĩ đến lúc ăn cay đến chảy nước mắt.",
+          "options": [
+            "Ăn tiếp",
+            "Tìm sữa uống"
+          ]
+        },
+        {
+          "n": 47,
+          "text": "Hãy nghĩ đến ngày cơm trường có món bạn thích.",
+          "options": [
+            "Xếp hàng sớm",
+            "Đi sau"
+          ]
+        },
+        {
+          "n": 48,
+          "text": "Hãy nghĩ đến lúc có món snack vị lạ mới ra.",
+          "options": [
+            "Mình ăn trước",
+            "Để bạn thử trước"
+          ]
+        }
+      ]
+    },
+    "heart": {
+      "next": 47,
+      "items": [
+        {
+          "n": 1,
+          "text": "Hãy nghĩ đến lúc bạn tức giận.",
+          "options": [
+            "Nói ra bằng lời",
+            "Thể hiện qua nét mặt"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Hãy nghĩ đến lúc bạn bè kể chuyện cười nhạt.",
+          "options": [
+            "Cười hưởng ứng",
+            "Nói thẳng là không vui"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Hãy nghĩ đến lúc bạn bè khóc.",
+          "options": [
+            "Khóc cùng",
+            "Làm trò cho cười"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Hãy nghĩ đến lúc bạn biết được một bí mật.",
+          "options": [
+            "Giữ kín đến cùng",
+            "Chỉ kể cho một người"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Hãy nghĩ đến sau khi cãi nhau với bạn.",
+          "options": [
+            "Xin lỗi trước",
+            "Chờ đợi"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Hãy nghĩ đến lúc bạn có chuyện phiền lòng.",
+          "options": [
+            "Tâm sự ra",
+            "Tự suy nghĩ một mình"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Hãy nghĩ đến lúc được khen.",
+          "options": [
+            "Nói lời cảm ơn",
+            "Từ chối bảo không có gì"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Hãy nghĩ đến lúc đi họp mặt.",
+          "options": [
+            "Người nói",
+            "Người nghe"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Hãy nghĩ đến lúc đứng trước người mới gặp lần đầu.",
+          "options": [
+            "Bắt chuyện trước",
+            "Chờ đợi"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Hãy nghĩ đến ngày sinh nhật của mình.",
+          "options": [
+            "Ăn mừng thật to",
+            "Cho qua nhẹ nhàng"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Hãy nghĩ đến lúc chọn quà.",
+          "options": [
+            "Món đồ thiết thực",
+            "Món đồ đẹp mắt"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Hãy nghĩ đến lúc có người nhờ vả.",
+          "options": [
+            "Nhận lời trước",
+            "Từ chối ngay"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Hãy nghĩ xem thế nào là một người bạn tốt.",
+          "options": [
+            "Bạn thường gặp",
+            "Bạn quen lâu năm"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Hãy nghĩ đến lúc có chuyện khiến bạn buồn lòng.",
+          "options": [
+            "Giải quyết ngay",
+            "Để thời gian trôi qua"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Hãy nghĩ đến lúc thua trong một trò chơi.",
+          "options": [
+            "Cười cho qua",
+            "Chơi đến khi thắng mới thôi"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Hãy nghĩ đến lúc bạn bè gọi điện lúc rạng sáng.",
+          "options": [
+            "Nghe máy ngay",
+            "Sáng mai gọi lại"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Hãy nghĩ đến lúc muốn bày tỏ lòng biết ơn.",
+          "options": [
+            "Bằng lời nói",
+            "Bằng đồ ăn"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Hãy nghĩ đến lúc kiểu tóc của bạn trông hơi lạ.",
+          "options": [
+            "Nói thẳng là không vui",
+            "Khen là đẹp"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Hãy nghĩ đến một bữa tiệc bất ngờ.",
+          "options": [
+            "Người được tổ chức",
+            "Người chuẩn bị"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Hãy nghĩ đến lúc ai đó bất ngờ dọa bạn.",
+          "options": [
+            "Rất dễ giật mình",
+            "Không hề giật mình"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Hãy nghĩ đến câu đùa chỉ hai đứa bạn hiểu.",
+          "options": [
+            "Hay nhắc lại",
+            "Thi thoảng mới nhắc"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Giả sử hai bạn đặt ra một quy ước riêng.",
+          "options": [
+            "Luôn chào cùng một kiểu",
+            "Mỗi lần nghĩ trò mới"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Hãy nghĩ đến lúc bạn bị dính ớt bột ở răng.",
+          "options": [
+            "Nói thẳng ngay",
+            "Ra hiệu bằng mắt"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Hãy nghĩ đến lúc bạn kể lại một chuyện cũ.",
+          "options": [
+            "Giả vờ nghe lần đầu",
+            "Bảo là nghe rồi"
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Hãy nghĩ đến lúc bạn hát dở.",
+          "options": [
+            "Hát lệch theo luôn",
+            "Hát to lấn át"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Hãy nghĩ đến lúc bạn bị giật mình hoảng hốt.",
+          "options": [
+            "Cười trước đã",
+            "Dỗ dành trước"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Hãy nghĩ đến lúc bạn giận dỗi.",
+          "options": [
+            "Cho đồ ăn vặt",
+            "Làm mặt hài"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Hãy nghĩ đến ngày mặc đồ giống hệt bạn.",
+          "options": [
+            "Hào hứng khoe",
+            "Khoác thêm áo ngoài"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Hãy nghĩ đến lúc bạn sắp kể một bí mật.",
+          "options": [
+            "Thấy tò mò",
+            "Thấy áp lực"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Hãy nghĩ đến lúc nhắn tin vào nhóm mà không ai trả lời.",
+          "options": [
+            "Nhắn lại lần nữa",
+            "Lặng lẽ xóa đi"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Hãy nghĩ đến câu bạn muốn bạn mình nói vào ngày buồn.",
+          "options": [
+            "Ai làm cậu buồn thế",
+            "Đi ăn món ngon đi"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Hãy nghĩ đến lúc bạn bảo vừa gặp người nổi tiếng.",
+          "options": [
+            "Hét lên cùng",
+            "Đòi xem ảnh"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Hãy nghĩ đến lúc làm lành với bạn sau khi cãi nhau.",
+          "options": [
+            "Gặp mặt nói chuyện",
+            "Gửi video hài"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Hãy nghĩ đến lúc bạn đến trễ hẹn.",
+          "options": [
+            "Tha thứ ngay",
+            "Nhắc lại trêu mãi"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Hãy nghĩ đến sinh nhật của bạn.",
+          "options": [
+            "Chúc đúng nửa đêm",
+            "Gặp mặt chúc mừng"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Hãy nghĩ đến lúc biết bạn đang thích thầm ai đó.",
+          "options": [
+            "Cùng lên kế hoạch",
+            "Giả vờ không biết nhưng âm thầm ủng hộ"
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Hãy nghĩ đến lúc bạn rủ chơi trò cảm giác mạnh.",
+          "options": [
+            "Lên chơi cùng",
+            "Đứng dưới cổ vũ"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Hãy nghĩ đến lúc đang cãi nhau với bạn mà bụng lại đói.",
+          "options": [
+            "Ăn xong rồi làm lành",
+            "Làm lành xong rồi ăn"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Hãy nghĩ đến lúc bạn nhại lại mình.",
+          "options": [
+            "Nhại lại luôn",
+            "Vỗ tay khen"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Hãy nghĩ đến lúc chỉ còn lại hai người với một người không thân.",
+          "options": [
+            "Nói chuyện linh tinh",
+            "Ngồi yên lặng"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Hãy nghĩ đến lời khen bạn muốn nghe.",
+          "options": [
+            "Cậu hài hước thật đấy",
+            "Ở cạnh cậu thấy yên tâm thật"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Hãy nghĩ đến lúc đi du lịch cùng bạn.",
+          "options": [
+            "Đi chung suốt chuyến",
+            "Thỉnh thoảng tách riêng"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Hãy nghĩ đến lúc bạn gửi video vào lúc rạng sáng.",
+          "options": [
+            "Xem ngay",
+            "Sáng mai mới xem"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Hãy nghĩ đến lúc nhận ra lời nói dối dễ thương của bạn.",
+          "options": [
+            "Giả vờ không biết",
+            "Trêu mãi không thôi"
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Hãy nghĩ đến lúc tạm biệt bạn.",
+          "options": [
+            "Vẫy tay thật lâu",
+            "Quay đi ngay"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Hãy nghĩ đến lúc bạn lén ăn đồ ăn vặt của mình.",
+          "options": [
+            "Đòi đền gấp đôi",
+            "Cứ cho qua"
+          ]
+        }
+      ]
+    },
+    "taste": {
+      "next": 47,
+      "items": [
+        {
+          "n": 1,
+          "text": "Hãy nghĩ đến lúc chọn phim để xem.",
+          "options": [
+            "Phim kinh dị",
+            "Phim hài"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Hãy nghĩ đến mùa bạn thích.",
+          "options": [
+            "Mùa hè",
+            "Mùa đông"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Hãy nghĩ đến nơi bạn muốn đi chơi.",
+          "options": [
+            "Biển",
+            "Núi"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Hãy nghĩ đến loài vật bạn muốn nuôi.",
+          "options": [
+            "Chó",
+            "Mèo"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Giả sử bạn biến thành động vật trong một ngày.",
+          "options": [
+            "Chim trên trời",
+            "Cá voi dưới biển"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Hãy nghĩ đến kiểu kết thúc câu chuyện bạn thích.",
+          "options": [
+            "Kết thúc có hậu",
+            "Kết thúc còn nhiều dư âm"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Hãy nghĩ đến ngày đi công viên giải trí.",
+          "options": [
+            "Chơi các trò chơi",
+            "Dạo quanh ăn uống"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Hãy nghĩ đến lúc cầm micro trong phòng karaoke.",
+          "options": [
+            "Hát tiếp",
+            "Chuyển mic ngay"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Hãy nghĩ đến khoảng thời gian trong ngày bạn thích.",
+          "options": [
+            "Buổi sáng",
+            "Ban đêm"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Hãy nghĩ đến kiểu thời tiết bạn thích.",
+          "options": [
+            "Ngày nắng đẹp",
+            "Ngày mưa"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Hãy nghĩ đến khu vực bạn muốn sống.",
+          "options": [
+            "Thành phố",
+            "Vùng quê"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Hãy nghĩ đến lúc chọn quần áo.",
+          "options": [
+            "Đồ thoải mái",
+            "Đồ sành điệu"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Hãy nghĩ đến lúc xem phim ngày nghỉ.",
+          "options": [
+            "Ở rạp phim",
+            "Ở nhà"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Hãy nghĩ đến môn thể thao bạn muốn tập.",
+          "options": [
+            "Tập đông người",
+            "Tập một mình"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Hãy nghĩ đến trò chơi bạn thích.",
+          "options": [
+            "Dùng trí óc",
+            "Dùng sức lực"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Hãy nghĩ đến lúc vẽ tranh.",
+          "options": [
+            "Chi tiết, kỹ lưỡng",
+            "Vẽ phóng khoáng"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Hãy nghĩ đến buổi sáng đầu tiên của năm mới.",
+          "options": [
+            "Đi ngắm bình minh",
+            "Ngủ ngon lành"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Hãy nghĩ đến cách bạn thưởng thức câu chuyện.",
+          "options": [
+            "Đọc sách",
+            "Xem phim"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Hãy nghĩ đến phần bạn để ý nhất trong một bài hát.",
+          "options": [
+            "Lời bài hát",
+            "Giai điệu"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Hãy nghĩ đến lúc trang trí phòng của mình.",
+          "options": [
+            "Gọn gàng tối giản",
+            "Đầy ắp đồ đạc"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Hãy nghĩ đến lúc chọn thú bông.",
+          "options": [
+            "Con có nhiều biểu cảm",
+            "Con mặt lạnh lùng"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Giả sử bạn được chọn một ngôi nhà trong truyện cổ tích.",
+          "options": [
+            "Nhà nhiều phòng",
+            "Nhà thoáng đãng"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Hãy nghĩ đến ngày đi lễ hội.",
+          "options": [
+            "Xem biểu diễn",
+            "Ăn đồ ăn vặt"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Hãy nghĩ đến lúc nghe chuyện ma.",
+          "options": [
+            "Tắt đèn nghe",
+            "Bịt tai nghe"
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Hãy nghĩ đến lúc thấy bờm tai dễ thương ở công viên giải trí.",
+          "options": [
+            "Mình đeo",
+            "Đeo cho bạn"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Giả sử bạn biến thành khủng long.",
+          "options": [
+            "Khủng long mạnh mẽ",
+            "Khủng long chậm rãi"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Hãy nghĩ đến vai trò bạn nhận khi chơi game cùng nhau.",
+          "options": [
+            "Xông lên phía trước",
+            "Hỗ trợ phía sau"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Hãy nghĩ đến nhân vật thu hút bạn trong truyện.",
+          "options": [
+            "Phản diện có nhiều tâm sự",
+            "Nhân vật chính quả cảm"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Hãy nghĩ đến bài hát cuối cùng ở phòng karaoke.",
+          "options": [
+            "Bài sôi động",
+            "Bài hát cảm động"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Hãy nghĩ đến lúc chọn hình nền điện thoại.",
+          "options": [
+            "Ảnh bạn bè",
+            "Ảnh động vật"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Hãy nghĩ đến sân khấu lễ hội trường học.",
+          "options": [
+            "Nhảy trên sân khấu",
+            "Hỗ trợ phía sau"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Hãy nghĩ đến lúc bộ phim vừa kết thúc.",
+          "options": [
+            "Tám chuyện ngay",
+            "Im lặng giữ cảm xúc"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Hãy nghĩ đến niềm vui mùa đông.",
+          "options": [
+            "Ném tuyết",
+            "Trùm chăn ăn quýt"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Hãy nghĩ đến niềm vui mùa hè.",
+          "options": [
+            "Chơi đùa dưới nước",
+            "Ngủ trưa mát mẻ"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Hãy nghĩ đến lúc chọn quà lưu niệm khi đi du lịch.",
+          "options": [
+            "Đồ trang trí dễ thương",
+            "Đồ ăn vặt ngon"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Hãy nghĩ đến biệt danh bạn muốn có.",
+          "options": [
+            "Biệt danh buồn cười",
+            "Biệt danh thật ngầu"
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Giả sử bạn trở thành nhân vật chính trong truyện tranh.",
+          "options": [
+            "Chuyện học đường",
+            "Chuyện phép thuật"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Hãy nghĩ đến một loài vật kỳ lạ bạn muốn nuôi.",
+          "options": [
+            "Chuột lang nước",
+            "Chim cánh cụt"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Hãy nghĩ đến lúc đứng trước máy gắp thú.",
+          "options": [
+            "Tự tay gắp",
+            "Đứng bên cạnh chỉ đạo"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Giả sử bạn được đặt thêm một thứ trong phòng.",
+          "options": [
+            "Gấu bông khổng lồ",
+            "Tủ chứa đồ ăn vặt"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Hãy nghĩ đến khoảnh khắc phấn khích nhất khi chơi board game.",
+          "options": [
+            "Lật ngược tình thế phút chót",
+            "Dẫn đầu từ đầu đến cuối"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Hãy nghĩ đến từ bạn hay nói khi chụp ảnh.",
+          "options": [
+            "Kim chi",
+            "Cười lên nào"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Hãy nghĩ đến lúc chọn đồ ngủ.",
+          "options": [
+            "Đồ ngủ dễ thương",
+            "Áo thun cũ"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Hãy nghĩ đến chỗ ngủ khi đi du lịch.",
+          "options": [
+            "Lều ngắm sao",
+            "Giường êm ái"
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Giả sử bạn dựng một căn cứ bí mật.",
+          "options": [
+            "Trên cây",
+            "Dưới lòng đất"
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Hãy nghĩ đến lúc chơi trò thoát khỏi phòng kín.",
+          "options": [
+            "Giải khóa mật mã",
+            "Lục lọi từng ngóc ngách"
+          ]
+        }
+      ]
+    },
+    "if": {
+      "next": 45,
+      "items": [
+        {
+          "n": 1,
+          "text": "Giả sử bạn có một siêu năng lực.",
+          "options": [
+            "Bay trên trời",
+            "Dịch chuyển tức thời"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Giả sử bạn được du hành thời gian.",
+          "options": [
+            "Về quá khứ",
+            "Tới tương lai"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Giả sử bạn được chọn một năng lực kỳ diệu.",
+          "options": [
+            "Tàng hình",
+            "Đọc suy nghĩ"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Giả sử chỉ còn lại một mùa quanh năm.",
+          "options": [
+            "Mùa hè mãi mãi",
+            "Mùa đông mãi mãi"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Giả sử bạn có một con vật biết nói.",
+          "options": [
+            "Chó lắm lời",
+            "Mèo hay càm ràm"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Giả sử bạn ra một hòn đảo hoang.",
+          "options": [
+            "Ở một mình yên tĩnh",
+            "Ở cùng bạn ồn ào vui vẻ"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Giả sử bạn gặp người ngoài hành tinh.",
+          "options": [
+            "Chào hỏi",
+            "Trốn đi"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Giả sử bạn trở nên nổi tiếng.",
+          "options": [
+            "Nổi tiếng gương mặt",
+            "Chỉ nổi tiếng cái tên"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Giả sử một ngày dài thêm.",
+          "options": [
+            "Ban ngày dài hơn",
+            "Ban đêm dài hơn"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Giả sử bạn phải bỏ một món ăn cả đời.",
+          "options": [
+            "Bỏ mì gói",
+            "Bỏ gà rán"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Giả sử bạn nuôi một loài vật trong truyền thuyết.",
+          "options": [
+            "Rồng",
+            "Khủng long"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Giả sử bạn đổi tuổi để sống thử một ngày.",
+          "options": [
+            "Người lớn trưởng thành",
+            "Đứa trẻ năm tuổi"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Giả sử bạn nhặt được một rương kho báu.",
+          "options": [
+            "Mở ra ngay",
+            "Tìm chủ nhân"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Giả sử bạn bước vào ngôi nhà ma.",
+          "options": [
+            "Đi đầu tiên",
+            "Bám sát phía sau cùng"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Giả sử bạn có thêm một tài năng.",
+          "options": [
+            "Giọng hát hay",
+            "Tài nhảy đẹp"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Giả sử cả đời chỉ giữ lại một thứ.",
+          "options": [
+            "Điện thoại",
+            "Đồ ăn vặt"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Giả sử bạn xây nhà ở một nơi kỳ diệu.",
+          "options": [
+            "Trên mây",
+            "Dưới đáy biển"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Giả sử thế giới bị thây ma xâm chiếm.",
+          "options": [
+            "Làm thủ lĩnh đi đầu",
+            "Trốn thật kỹ"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Giả sử có một con đường xuất hiện trên không trung.",
+          "options": [
+            "Đường dạo trên mây",
+            "Cầu đá qua các vì sao"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Giả sử một món đồ bị thu nhỏ lại.",
+          "options": [
+            "Chiếc giường thu nhỏ",
+            "Chiếc xe đạp thu nhỏ"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Giả sử bạn có thể thay đổi cơn mưa theo ý thích.",
+          "options": [
+            "Mưa nhiều màu sắc",
+            "Mưa biết hát"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Giả sử bạn đột nhiên có một thói quen kỳ lạ.",
+          "options": [
+            "Nói chuyện bằng cách hát",
+            "Vừa đi vừa nhảy"
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Giả sử bạn nói chuyện hiểu được với muỗi.",
+          "options": [
+            "Thương lượng bằng lời",
+            "Vẫn đập như thường"
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Giả sử bạn biến thành mèo trong một ngày.",
+          "options": [
+            "Ngủ trưa cả ngày",
+            "Đi khám phá khu phố"
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Giả sử tiếng xì hơi của bạn đổi thành âm thanh khác.",
+          "options": [
+            "Tiếng chuông trong trẻo",
+            "Tiếng vỗ tay thật to"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Giả sử đồ ăn từ trên trời rơi xuống.",
+          "options": [
+            "Bánh gạo cay",
+            "Kẹo bông gòn"
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Giả sử có một con robot đến làm việc thay bạn.",
+          "options": [
+            "Gọi dậy buổi sáng",
+            "Rửa chén bát"
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Giả sử một con rồng ghé nhà bạn.",
+          "options": [
+            "Cưỡi lên lưng nó",
+            "Nhờ nó nướng thịt"
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Giả sử có thêm một người giống hệt bạn.",
+          "options": [
+            "Sai đi làm việc vặt",
+            "Chơi cùng nhau"
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Giả sử có thứ gì đó mọc lên trên đầu bạn.",
+          "options": [
+            "Hoa",
+            "Nấm"
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Giả sử bạn mọc thêm một cái đuôi.",
+          "options": [
+            "Đuôi cáo",
+            "Đuôi khủng long"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Giả sử bạn tua ngược thời gian lại một chút.",
+          "options": [
+            "Xóa câu lỡ lời",
+            "Cứu món ăn vặt vừa rơi"
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Giả sử bạn sống chung với một hồn ma.",
+          "options": [
+            "Ma lắm lời",
+            "Ma thích dọn dẹp"
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Giả sử bạn dạy người ngoài hành tinh một thứ.",
+          "options": [
+            "Cách cầm đũa",
+            "Trò oẳn tù tì"
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Giả sử bạn làm hiệu trưởng trong một ngày.",
+          "options": [
+            "Ra chơi cả ngày",
+            "Ăn cơm trường cả ngày"
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Giả sử giọng bạn thay đổi trong một ngày.",
+          "options": [
+            "Giọng vịt",
+            "Giọng diễn viên lồng tiếng"
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Giả sử bạn trải qua ngày đầu tiên trên đảo hoang.",
+          "options": [
+            "Dựng nhà ở",
+            "Tìm đồ ăn"
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Giả sử bạn mượn xe trượt tuyết của ông già Noel.",
+          "options": [
+            "Đi phát quà",
+            "Đi du lịch vòng quanh thế giới"
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Giả sử bạn biến thành hồn ma trong một ngày.",
+          "options": [
+            "Trêu bạn bè",
+            "Xem phim miễn phí"
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Giả sử bạn biến thành người khổng lồ.",
+          "options": [
+            "Ăn mây",
+            "Lội biển bì bõm"
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Giả sử bạn thu nhỏ lại bằng ngón tay cái.",
+          "options": [
+            "Khám phá bên trong túi bánh",
+            "Cưỡi mèo"
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Giả sử bạn có một chiếc tủ lạnh biết nói.",
+          "options": [
+            "Tủ lạnh hay can ngăn",
+            "Tủ lạnh hay rủ ăn"
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Giả sử bạn chọn một món đồ để chống lại thây ma.",
+          "options": [
+            "Chảo rán",
+            "Chổi quét nhà"
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Giả sử mỗi bước chân của bạn đều phát ra âm thanh.",
+          "options": [
+            "Tiếng gà con kêu",
+            "Tiếng trống đánh"
+          ]
+        }
+      ]
+    },
+    "romance": {
+      "next": 23,
+      "items": [
+        {
+          "n": 1,
+          "text": "Hãy nghĩ đến lúc tỏ tình.",
+          "options": [
+            "Người tỏ tình",
+            "Người được tổ chức"
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Hãy nghĩ đến lúc bạn thích ai đó.",
+          "options": [
+            "Thể hiện rõ ra",
+            "Giấu thật kỹ"
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Hãy nghĩ đến điểm bạn chú ý đầu tiên khi gặp nhau.",
+          "options": [
+            "Khuôn mặt tươi cười",
+            "Cách nói chuyện"
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Hãy nghĩ đến lúc chọn địa điểm hẹn hò.",
+          "options": [
+            "Nơi sôi động",
+            "Con đường yên tĩnh"
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Hãy nghĩ đến cách liên lạc với người mình thích.",
+          "options": [
+            "Nhắn thường xuyên nhưng ngắn",
+            "Thi thoảng mới nhắn nhưng dài"
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Hãy nghĩ đến lúc bày tỏ tình cảm.",
+          "options": [
+            "Bằng lời nói",
+            "Bằng thư tay"
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Hãy nghĩ đến lúc bạn bắt đầu có tình cảm.",
+          "options": [
+            "Thích từ cái nhìn đầu tiên",
+            "Thích dần dần"
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Hãy nghĩ đến lúc nhớ các ngày kỷ niệm.",
+          "options": [
+            "Nhớ từng ngày một",
+            "Chỉ những ngày lớn"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Hãy nghĩ đến chuyện bạn bè trở thành người yêu.",
+          "options": [
+            "Thích",
+            "Làm bạn thôi vẫn thích hơn"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Hãy nghĩ đến lúc bạn vừa có người mình thích.",
+          "options": [
+            "Kể cho bạn bè biết",
+            "Giữ kín một mình"
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Hãy nghĩ đến lúc người mình thích nhắn tin tới.",
+          "options": [
+            "Trả lời ngay",
+            "Chờ một lát rồi trả lời"
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Hãy nghĩ đến lúc tình cờ gặp người mình thích.",
+          "options": [
+            "Chủ động tiến lại gần",
+            "Khẽ nấp đi"
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Hãy nghĩ đến lúc người mình thích gọi tên bạn.",
+          "options": [
+            "Bật cười vì vui",
+            "Cứng họng không nói nên lời"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Hãy nghĩ đến lúc tiễn người mình thích về.",
+          "options": [
+            "Đường ngắn nhất",
+            "Đi đường vòng cho lâu hơn"
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Hãy nghĩ đến lúc người mình thích kể chuyện cười nhạt.",
+          "options": [
+            "Cười thật lớn",
+            "Trêu lại cho vui"
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Hãy nghĩ đến cuộc gọi đầu tiên đầy hồi hộp.",
+          "options": [
+            "Nói nhanh hơn bình thường",
+            "Ghi sẵn điều định nói"
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Hãy nghĩ đến khoảnh khắc chạm mắt rung động nhất.",
+          "options": [
+            "Nhìn thẳng vào nhau",
+            "Vội né ánh mắt"
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Hãy nghĩ đến bộ phim xem cùng người mình thích.",
+          "options": [
+            "Phim kinh dị",
+            "Phim tình cảm ngọt ngào"
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Hãy nghĩ đến đêm trước ngày tỏ tình.",
+          "options": [
+            "Tập nói trước",
+            "Lăn lộn đạp chăn vì ngại"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Hãy nghĩ đến biệt danh hai người gọi nhau.",
+          "options": [
+            "Biệt danh ngớ ngẩn dễ thương",
+            "Biệt danh bí mật"
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Hãy nghĩ đến lúc chọn trùng món ăn vặt với người mình thích.",
+          "options": [
+            "Bảo đó là định mệnh",
+            "Tranh ăn mất một miếng"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Hãy nghĩ đến lúc hai người chọn nhạc cùng nghe.",
+          "options": [
+            "Thay phiên nhau chọn",
+            "Cùng nhau chọn"
+          ]
+        }
+      ]
+    }
+  },
+  "ui": {
+    "label": {
+      "title": "Thang đo tâm ý",
+      "count": "{n} người",
+      "start.button": "Chọn nhân vật chính đầu tiên!",
+      "how.button": "Xem cách chơi",
+      "how": "Cách chơi",
+      "how.done": "Đã hiểu",
+      "turn.label": "Lượt của {name}, người thứ {n}/{total}",
+      "turn.rounds": "Lượt của {name}, ván thứ {n}/{total}",
+      "scale": "Thang đo",
+      "pin.left": "Dịch ghim sang trái",
+      "pin.right": "Dịch ghim sang phải",
+      "pin.tap": "Chạm để di chuyển",
+      "hide.button": "Giấu ở đây!",
+      "guess.button": "Ghim ở đây!",
+      "average": "Điểm giữa của cả nhóm",
+      "hint.left": "Ở bên trái hơn",
+      "hint.right": "Ở bên phải hơn",
+      "hint.middle": "Đúng chính giữa",
+      "move.button": "Đổi chỗ",
+      "stay.button": "Giữ nguyên",
+      "moved.button": "Dời sang đây!",
+      "open.button": "Mở kết quả!",
+      "next.button": "Nhân vật chính tiếp theo là {name}!",
+      "lost.button": "Lần sau sẽ đoán trúng!",
+      "last.button": "Chơi ván cuối nào!",
+      "final.button": "Giờ xem Độ hợp thôi!",
+      "pair.title": "Độ hợp của {name}",
+      "pair.button": "Xem thẻ tiếp theo",
+      "dots.label": "Thẻ thứ {n}/{total}",
+      "sum.title": "Kết quả tổng quan",
+      "sum.who": "Kết quả của {name}",
+      "sum.mine": "Vị trí của {name}",
+      "sum.score": "Điểm",
+      "sum.both": "Thang đo và Độ hợp cạnh nhau",
+      "sum.scale.small": "Người thang đo chỉ ra",
+      "sum.pair.small": "Người Độ hợp chỉ ra",
+      "sum.person": "{name}",
+      "sum.again": "Chơi lại với thang đo mới!",
+      "sum.best.note": "Cũng đoán trúng lòng nhau nhất!",
+      "sum.other": "Chọn trò chơi khác",
+      "sum.decide": "Quyết định việc làm tiếp theo",
+      "points": "{n} điểm"
+    },
+    "sentence": {
+      "start.head": "Lòng mình đang ở khoảng nào nhỉ?",
+      "start.sub": "Hãy thử đoán vị trí trong lòng bạn mình nhé.",
+      "how.hide": "Nhân vật chính lén cắm ghim vào vị trí của mình.",
+      "how.guess": "Những người còn lại đoán rồi cắm ghim theo.",
+      "how.hint": "Nhân vật chính chỉ gợi ý là ở bên trái hay bên phải thôi.",
+      "how.double": "Nếu giữ nguyên mà đoán đúng thì điểm được nhân đôi.",
+      "hide.head": "{name} nghiêng về bên nào nhỉ?",
+      "hide.sub": "Cắm càng thật lòng càng có lợi nhé.",
+      "guess.head": "{name} đang ở khoảng nào nhỉ?",
+      "split.head": "Ý kiến chia rẽ hẳn rồi!",
+      "close.head": "Mọi người đều đã cắm ghim xong!",
+      "hint.sub": "{name} ở bên nào vậy?",
+      "clue.left": "{name} bảo ở bên trái hơn đấy!",
+      "clue.right": "{name} bảo ở bên phải hơn đấy!",
+      "clue.middle": "{name} bảo đúng chính giữa đấy!",
+      "stay.head": "Giữ nguyên mà đúng là điểm nhân đôi!",
+      "drum.head": "Vị trí thật sự của {name} là?",
+      "reveal.head": "Chính là đây!",
+      "opened.main": "Trong {total} ô, {name} ở ô thứ {n}.",
+      "opened.guess": "{name} đã cắm ghim ở ô thứ {n}.",
+      "reveal.held": "{name} giữ nguyên nên được nhân đôi điểm!",
+      "reveal.near": "{name} đoán gần đúng nhất!",
+      "reveal.far": "Lần này chẳng ai đoán gần cả.",
+      "lost.head": "{name} đúng là la bàn lạc đường!",
+      "lost.sub": "Mọi người đã hiểu {name} ngược hoàn toàn.",
+      "last.head": "Ván cuối tất cả đều nhân đôi!",
+      "last.sub": "Hãy thử đoán vị trí của {name} nhé.",
+      "final.exact": "{name} đã đoán trúng phóc!",
+      "final.turned": "{name} đã vươn lên hạng 1!",
+      "final.kept": "{name} đã giữ vững hạng 1!",
+      "final.tie": "{n} người đồng hạng 1!",
+      "final.comeback": "Từ đồng hạng chót vọt lên hạng 1.",
+      "final.low": "Từ hạng chót vọt lên hạng 1.",
+      "pair.agree": "Cả thang đo lẫn Độ hợp đều là {name}!",
+      "pair.differ": "Độ hợp lại nói khác đấy",
+      "pair.scale": "Theo thang đo là {name}.",
+      "pair.sub": "{name} hiểu lòng {main} nhất.",
+      "pair.sub.named": "Hiểu lòng {main} nhất.",
+      "sum.knows": "Lòng {main}\n{name} hiểu rõ nhất",
+      "sum.knew": "Lòng {main}\n{name} đã đoán đúng",
+      "sum.exact": "Đã đoán trúng ngay chính giữa.",
+      "sum.close": "Đã cắm ghim gần đúng nhất.",
+      "sum.said": "Độ hợp đã chỉ ra {name}.",
+      "sum.agree": "Thang đo đã ăn ý\nvà Độ hợp cũng nói vậy!",
+      "sum.differ": "Câu trả lời của thang đo và Độ hợp\nkhông giống nhau."
+    }
+  }
+}

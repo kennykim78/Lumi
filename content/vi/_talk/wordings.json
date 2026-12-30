@@ -1,0 +1,2348 @@
+{
+  "_comment": "Wordings of one sentence, in the order of days. Each row: e = how many wordings the app already had (they come first, unchanged), s = those followed by the new ones of Kenny 12/25 item 3 (page 2026-12-25_repeat7-wordings). Consecutive days walk the list in order. web/dayWordings.js reads it; a pack without a listed sentence keeps its base. todayLeaf: whole leaves; the three leaves of a key (key, .w2, .w3) come first, the new leaves follow, and the day picks one leaf for all three.",
+  "decide": [
+    {
+      "e": 1,
+      "s": [
+        "Hạn là hôm nay nhỉ.",
+        "Bạn còn thời gian đến hết hôm nay nhỉ.",
+        "Phải quyết định trong hôm nay nhỉ.",
+        "Ngày cần chốt là hôm nay nhỉ.",
+        "Không thể để qua hôm nay được nhỉ.",
+        "Bạn nói là đến hôm nay nhỉ.",
+        "Hạn chót là hôm nay nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ chỉ xem những gì kiểm tra được ngay lúc này.",
+        "Mình sẽ chỉ xem những điều có thể tìm hiểu ngay.",
+        "Mình sẽ chọn những gì xác nhận được ngay bây giờ.",
+        "Mình sẽ chỉ điểm qua những ý biết được ngay thôi.",
+        "Mình sẽ cho bạn xem những điều kiểm tra nhanh được.",
+        "Mình sẽ chỉ xem những gì biết được mà không mất nhiều thời gian."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy bạn cho mình biết lý do bạn do dự nữa nhé.",
+        "Bạn chọn luôn điều đang khiến bạn phân vân nhé.",
+        "Vậy bạn nói mình nghe sao bạn lại do dự nhé.",
+        "Giờ bạn cho mình biết điều làm bạn băn khoăn nhé.",
+        "Vậy bạn cho mình biết bạn đang đắn đo vì chuyện gì nhé.",
+        "Tiếp theo, bạn chọn lý do khiến việc quyết định trở nên khó nhé.",
+        "Vậy điều gì khiến bạn bận tâm, bạn cho mình biết luôn nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Hạn là hết tuần này nhỉ.",
+        "Phải quyết định trong tuần này nhỉ.",
+        "Bạn có thời gian quyết định đến hết tuần này nhỉ.",
+        "Là trước khi tuần này kết thúc nhỉ.",
+        "Bạn nói là đến tuần này nhỉ.",
+        "Hạn chót là tuần này nhỉ.",
+        "Không thể để qua tuần này được nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Hôm nay mình sẽ xem trước cần dựa vào gì để quyết định.",
+        "Hôm nay mình sẽ xem những điểm cần để ý khi quyết định.",
+        "Hôm nay mình sẽ xem trước bạn nên dựa vào điểm nào để chọn.",
+        "Hôm nay mình sẽ xem tiêu chí chọn trước nhé.",
+        "Hôm nay mình sẽ tìm hiểu trước xem nên cân nhắc những gì.",
+        "Hôm nay mình sẽ báo trước cho bạn những điểm cần xem trước khi quyết định.",
+        "Hôm nay mình sẽ xem trước cần so sánh những gì."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn vẫn còn khá thong thả nhỉ.",
+        "Không cần vội vàng đâu nhỉ.",
+        "Vẫn còn thêm thời gian để quyết định nhỉ.",
+        "Có thể từ từ quyết định cũng được nhỉ.",
+        "Chuyện này không cần chốt gấp nhỉ.",
+        "Bạn nói là vẫn còn thời gian nhỉ.",
+        "Chưa cần quyết định ngay đâu nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Hôm nay mình sẽ chỉ xem một điều cần kiểm tra thôi.",
+        "Hôm nay mình sẽ chọn một điều để kiểm tra thôi.",
+        "Hôm nay mình sẽ chỉ gợi ý cho bạn một điều cần xem.",
+        "Hôm nay mình sẽ để ý đúng một điều thôi.",
+        "Hôm nay mình sẽ chọn đúng một điểm cần xác nhận.",
+        "Hôm nay mình sẽ chỉ tìm hiểu đúng một việc thôi.",
+        "Hôm nay bạn chỉ cần kiểm tra đúng một việc thôi."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn đang do dự vì chuyện tiền bạc nhỉ.",
+        "Chuyện tiền bạc đang làm bạn bận tâm nhỉ.",
+        "Bạn khó quyết định vì vấn đề tiền bạc nhỉ.",
+        "Nghĩ đến tiền nên bạn thấy phân vân nhỉ.",
+        "Bạn đang đắn đo vì chuyện tiền bạc nhỉ.",
+        "Tiền bạc đang khiến bạn bận lòng nhỉ.",
+        "Bạn nói lý do là tiền bạc nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ bỏ vào phong bì những điểm nên xem về chuyện tiền bạc.",
+        "Mình sẽ đặt vào phong bì những điều cần để ý về tiền.",
+        "Mình sẽ bỏ điều cần kiểm tra về tiền bạc vào phong bì.",
+        "Mình sẽ gói vào phong bì những điểm cần xem khi chi tiền.",
+        "Mình sẽ bỏ vào phong bì những điều cần cân nhắc về tiền.",
+        "Mình sẽ ghi điều cần lưu ý về tiền bạc rồi bỏ vào phong bì."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy mình cùng mở phong bì nhé.",
+        "Vậy mình cùng mở một phong bì xem sao nhé?",
+        "Giờ bạn mở một phong bì đi nhé.",
+        "Vậy chúng ta cùng mở phong bì nhé.",
+        "Tiếp theo, mình mở phong bì xem nhé.",
+        "Vậy mình cùng xem bên trong phong bì có gì nhé.",
+        "Giờ bạn chọn một phong bì mình thích đi."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn đang do dự vì chuyện thời gian nhỉ.",
+        "Chuyện thời gian đang làm bạn bận tâm nhỉ.",
+        "Bạn khó quyết định vì vấn đề thời gian nhỉ.",
+        "Nghĩ đến thời gian nên bạn thấy phân vân nhỉ.",
+        "Bạn đang đắn đo vì chuyện thời gian nhỉ.",
+        "Thời gian đang khiến bạn bận lòng nhỉ.",
+        "Bạn nói lý do là thời gian nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ bỏ vào phong bì những điểm nên xem về chuyện thời gian.",
+        "Mình sẽ đặt vào phong bì những điều cần để ý về thời gian.",
+        "Mình sẽ bỏ điều cần kiểm tra về thời gian vào phong bì.",
+        "Mình sẽ gói vào phong bì những điểm cần xem khi thu xếp thời gian.",
+        "Mình sẽ bỏ vào phong bì những điều cần cân nhắc về thời gian.",
+        "Mình sẽ ghi điều cần lưu ý về thời gian rồi bỏ vào phong bì."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn đang do dự vì chuyện con người nhỉ.",
+        "Chuyện người khác đang làm bạn bận tâm nhỉ.",
+        "Bạn khó quyết định vì liên quan đến người khác nhỉ.",
+        "Nghĩ đến một ai đó nên bạn thấy phân vân nhỉ.",
+        "Bạn đang đắn đo vì chuyện con người nhỉ.",
+        "Người đó đang khiến bạn bận lòng nhỉ.",
+        "Bạn nói lý do là người khác nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ bỏ vào phong bì những điểm nên xem về chuyện con người.",
+        "Mình sẽ đặt vào phong bì những điều cần để ý về người khác.",
+        "Mình sẽ bỏ điều cần kiểm tra về chuyện con người vào phong bì.",
+        "Mình sẽ gói vào phong bì những điểm cần xác nhận liên quan đến người khác.",
+        "Mình sẽ bỏ vào phong bì những điều cần cân nhắc về con người.",
+        "Mình sẽ ghi điều cần lưu ý về chuyện con người rồi bỏ vào phong bì."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn thử ghi ra số tiền sẽ tốn sau này, tính theo từng tháng nhé.",
+        "Bạn thử ghi lại mỗi tháng sẽ tốn bao nhiêu tiền nhé.",
+        "Bạn thử viết ra sắp tới mỗi tháng phải chi bao nhiêu nhé.",
+        "Bạn thử tính xem một tháng tốn bao nhiêu tiền rồi ghi lại nhé.",
+        "Bạn thử ghi ra giấy khoản tiền phải chi hằng tháng cho việc này nhé.",
+        "Bạn thử ghi lại chi phí dự kiến theo đơn vị từng tháng nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Chỉ cần 5 phút là xong.",
+        "5 phút là xong thôi.",
+        "Khoảng 5 phút là đủ rồi.",
+        "Mất khoảng 5 phút thôi.",
+        "Làm trong 5 phút là được.",
+        "Chỉ tốn 5 phút thôi.",
+        "Làm nhanh trong 5 phút nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn thử viết một dòng xem nếu không chi khoản này thì bất tiện ở điểm nào.",
+        "Bạn thử ghi một dòng về điều bất tiện khi không chi tiền này.",
+        "Bạn thử viết một dòng xem nếu tiết kiệm khoản này thì có gì khó khăn không.",
+        "Bạn thử ghi ngắn gọn sự bất tiện nếu không chi tiền.",
+        "Bạn thử viết xem nếu không chi khoản này thì điều gì sẽ đáng tiếc.",
+        "Bạn thử viết một dòng xem nếu không trả tiền thì có gì khó xoay xở."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn thử tìm trong phần hướng dẫn xem hủy thì có được hoàn tiền không.",
+        "Bạn thử kiểm tra trong thông báo xem có được hoàn tiền không.",
+        "Bạn thử đọc hướng dẫn xem khi hủy có nhận lại tiền không.",
+        "Bạn thử tìm đọc mục hủy và hoàn tiền trong phần hướng dẫn.",
+        "Bạn thử xem trong hướng dẫn nếu dừng giữa chừng thì có được trả lại tiền không.",
+        "Bạn thử tìm xem điều kiện hoàn tiền được ghi thế nào.",
+        "Bạn thử kiểm tra lại quy định hủy trong phần hướng dẫn một lần."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn thử đánh dấu lên lịch khoảng thời gian có thể dành cho việc này.",
+        "Bạn thử ghi lên lịch những ngày bạn có thể làm việc này.",
+        "Bạn thử đánh dấu sẵn trên lịch giờ rảnh dành cho việc này.",
+        "Bạn thử đánh dấu khung giờ có thể dùng cho việc này trong lịch trống.",
+        "Bạn thử xếp trước thời gian cho việc này lên lịch nhé.",
+        "Bạn thử mở lịch ra và đánh dấu vào giờ có thể dùng."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn thử ghi lần lượt những việc cần làm từ giờ đến ngày kết thúc.",
+        "Bạn thử viết theo thứ tự những việc phải làm trước hạn chót.",
+        "Bạn thử ghi lần lượt xem nên làm gì trước cho đến ngày hoàn thành.",
+        "Bạn thử ghi lại các việc còn lại theo đúng thứ tự làm đến ngày kết thúc.",
+        "Bạn thử viết từng việc cần làm cho đến ngày cuối cùng.",
+        "Bạn thử ghi các việc cần thiết đến lúc kết thúc, bắt đầu từ việc làm trước.",
+        "Bạn thử đánh số và ghi ra các việc cần làm trước hạn chót."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn thử xem trên lịch có việc nào sẽ không làm được nếu bạn nhận việc này không.",
+        "Bạn thử xem lịch có cuộc hẹn nào bị trùng với việc này không.",
+        "Bạn thử nhìn lịch để tìm xem việc nào sẽ phải hoãn vì việc này.",
+        "Bạn thử kiểm tra trên lịch xem có việc gì phải bỏ lại nếu làm việc này không.",
+        "Bạn thử xem trên lịch có việc nào khác xếp cùng lúc không.",
+        "Bạn thử chọn ra trên lịch việc bạn sẽ không thể làm trong lúc làm việc này."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn thử viết một dòng xem vì sao việc này cần thiết với mình.",
+        "Bạn thử viết một dòng về lý do bạn muốn làm việc này.",
+        "Bạn thử ghi ngắn gọn vì sao bạn cần việc này.",
+        "Bạn thử viết một dòng xem làm việc này thì có ích gì cho bạn.",
+        "Bạn thử viết một câu xem vì sao bạn muốn làm việc này.",
+        "Bạn thử ghi ra một lý do khiến việc này thật sự cần thiết."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn thử ghi ra xem có ai cần biết trước về việc này không.",
+        "Nếu có ai cần báo trước thì bạn thử ghi tên người đó ra nhé.",
+        "Bạn thử ghi ra sẽ báo trước việc này cho ai.",
+        "Bạn thử nghĩ xem ai liên quan cần được báo trước rồi viết ra.",
+        "Bạn thử ghi lại ai là người cần nghe về việc này trước tiên.",
+        "Bạn thử viết ra xem có ai cần báo trước khi bạn quyết định việc này không."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn thử viết đúng một câu xem nếu từ chối thì sẽ nói thế nào.",
+        "Bạn thử viết một câu để nói rằng bạn sẽ không làm.",
+        "Bạn thử viết một câu xem nếu bảo không làm được thì sẽ nói sao.",
+        "Bạn thử viết sẵn một câu để dùng khi từ chối.",
+        "Bạn thử viết một câu bạn sẽ nói khi quyết định không tham gia.",
+        "Bạn thử viết ngắn gọn một câu dùng khi cần từ chối."
+      ]
+    }
+  ],
+  "focus": [
+    {
+      "e": 1,
+      "s": [
+        "Là 10 phút nhỉ.",
+        "Bạn có 10 phút nhỉ.",
+        "Bạn dành được 10 phút nhỉ.",
+        "Thời gian bạn dùng được là 10 phút nhỉ.",
+        "Bạn nói là 10 phút nhỉ.",
+        "Bạn chọn 10 phút nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ chỉ xem những việc xong được trong 10 phút.",
+        "Mình sẽ chọn những việc 10 phút là kết thúc.",
+        "Mình sẽ chỉ xem những gì làm được trong 10 phút.",
+        "Mình sẽ chỉ cho bạn xem việc hoàn thành trong 10 phút.",
+        "Mình sẽ chỉ xem những việc gọn trong 10 phút.",
+        "Mình sẽ chọn những việc không quá 10 phút."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy bạn cho mình biết điều gì làm bạn phân tâm nữa nhé.",
+        "Bạn chọn luôn thứ đang cản trở sự tập trung của bạn nhé.",
+        "Vậy bạn nói mình nghe điều gì đang làm bạn vướng bận nhé.",
+        "Giờ bạn cho mình biết điều gì đang làm bạn phân tâm nhé.",
+        "Tiếp theo, bạn chọn điều đang khiến bạn bận tâm nhé.",
+        "Vậy bạn cho mình biết lý do bạn khó tập trung nhé.",
+        "Vậy bạn cho mình biết thứ gì đang làm gián đoạn sự tập trung nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Là 25 phút nhỉ.",
+        "Bạn có 25 phút nhỉ.",
+        "Bạn dành được 25 phút nhỉ.",
+        "Thời gian bạn dùng được là 25 phút nhỉ.",
+        "Bạn nói là 25 phút nhỉ.",
+        "Bạn chọn 25 phút nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Đây là khoảng thời gian hợp để làm một việc.",
+        "Khoảng thời gian này vừa vặn để giải quyết một việc.",
+        "Thời gian này khá ổn để tập trung vào một thứ.",
+        "Lúc này bạn chỉ nên làm đúng một việc thôi.",
+        "Đây là lúc tốt để gác việc khác lại và làm một việc thôi."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Là một tiếng nhỉ.",
+        "Bạn có một tiếng nhỉ.",
+        "Bạn dành được một tiếng nhỉ.",
+        "Thời gian bạn dùng được là một tiếng nhỉ.",
+        "Bạn nói là một tiếng nhỉ.",
+        "Bạn chọn một tiếng nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ tính cả giờ nghỉ vào nữa nhé.",
+        "Mình sẽ chèn thêm lúc nghỉ ở giữa luôn nhé.",
+        "Mình sẽ xem xét kèm cả thời gian nghỉ.",
+        "Mình sẽ không quên tính cả giờ nghỉ đâu.",
+        "Mình sẽ lên kế hoạch bao gồm cả lúc nghỉ ngắn.",
+        "Mình sẽ cùng xem khi nào nên nghỉ luôn."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Điện thoại đang làm bạn phân tâm nhỉ.",
+        "Điện thoại là thứ làm bạn mất tập trung nhất nhỉ.",
+        "Điện thoại đang khiến bạn bận tâm nhỉ.",
+        "Vì điện thoại nên bạn khó tập trung nhỉ.",
+        "Thứ làm bạn phân tâm là điện thoại nhỉ.",
+        "Bạn nói là điện thoại nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Để chỗ không nhìn thấy có thể sẽ giúp ích đấy.",
+        "Cất ra khỏi tầm mắt có thể sẽ đỡ hơn.",
+        "Tạm để ở chỗ khuất mắt cũng là một cách hay đấy.",
+        "Nếu không nhìn thấy, có thể bạn sẽ bớt để tâm hơn.",
+        "Cất vào trong túi có thể sẽ giúp ích.",
+        "Chỉ cần dọn khỏi tầm mắt thôi cũng có thể thấy dễ chịu hơn.",
+        "Để xa một chút biết đâu sẽ giúp ích."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy mình cùng lật đồng hồ cát nhé.",
+        "Vậy mình cùng lật đồng hồ cát nhé?",
+        "Bây giờ bạn hãy lật đồng hồ cát đi.",
+        "Vậy mình sẽ cùng bạn lật đồng hồ cát.",
+        "Tiếp theo, mình cùng lật đồng hồ cát nhé.",
+        "Vậy mình cùng bấm giờ bằng đồng hồ cát nhé.",
+        "Bây giờ bạn hãy chọn cỡ đồng hồ cát nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Ra là đống giấy chất chồng đang làm bạn phân tâm.",
+        "Ra là đống giấy chất chồng khiến bạn để tâm.",
+        "Ra là đống giấy chất chồng làm bạn phân tâm nhất.",
+        "Ra là bạn khó tập trung vì đống giấy chất chồng.",
+        "Thứ làm bạn phân tâm là đống giấy chất chồng nhỉ.",
+        "Bạn nói là đống giấy chất chồng nhỉ.",
+        "Ra là giấy chất chồng khiến bạn thấy vướng víu."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Chỉ giữ lại một tờ có thể sẽ giúp ích.",
+        "Chỉ để một tờ giấy có thể sẽ đỡ hơn.",
+        "Chỉ lấy ra một tờ cần xem cũng có thể là một cách.",
+        "Dọn phần còn lại và chỉ để một tờ có thể thấy dễ chịu hơn.",
+        "Trên bàn chỉ có một tờ giấy có thể sẽ bớt khiến bạn để tâm.",
+        "Chỉ chọn ra một tờ cần xem lúc này có thể sẽ giúp ích.",
+        "Lấy ra xem từng tờ một biết đâu sẽ giúp ích."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Ra là màn hình máy tính đang làm bạn phân tâm.",
+        "Ra là màn hình máy tính khiến bạn để tâm.",
+        "Ra là màn hình máy tính làm bạn phân tâm nhất.",
+        "Ra là bạn khó tập trung vì màn hình máy tính.",
+        "Thứ làm bạn phân tâm là màn hình máy tính nhỉ.",
+        "Bạn nói là màn hình máy tính nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Chỉ giữ lại một cửa sổ có thể sẽ giúp ích.",
+        "Chỉ mở một cửa sổ trên màn hình có thể sẽ đỡ hơn.",
+        "Chỉ giữ lại cửa sổ đang dùng cũng có thể là một cách.",
+        "Đóng các cửa sổ khác có thể sẽ bớt khiến bạn để tâm.",
+        "Chỉ để một cửa sổ cần thiết có thể thấy dễ chịu hơn.",
+        "Giảm bớt các cửa sổ đang mở có thể sẽ giúp ích.",
+        "Chỉ nhìn một cửa sổ thôi biết đâu sẽ giúp ích."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Hãy úp điện thoại lại và để ở nơi ngoài tầm với.",
+        "Hãy úp màn hình điện thoại xuống và đặt ra xa.",
+        "Hãy úp điện thoại và để chỗ tay không với tới.",
+        "Hãy úp điện thoại xuống, đặt ở nơi phải đứng dậy mới với tới.",
+        "Hãy thử úp màn hình điện thoại lại rồi để ra xa.",
+        "Hãy úp điện thoại và đặt sang phòng khác hoặc lên kệ xa."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Chỉ giữ lại một tờ giấy cần xem lúc này, phần còn lại gom sang một bên.",
+        "Chỉ để trước mặt một tờ giấy cần thiết, những tờ khác xếp sang bên cạnh.",
+        "Trừ một tờ cần xem, hãy dọn tất cả sang một bên.",
+        "Chỉ đặt một tờ ở trước mặt, phần giấy còn lại gom vào góc.",
+        "Chọn một tờ cần dùng lúc này và gom phần còn lại vào một chỗ.",
+        "Chỉ mở một tờ ra trước mặt, những tờ khác đẩy sang bên cạnh.",
+        "Trừ một tờ cần xem ngay, hãy xếp chồng phần còn lại vào một chỗ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Chỉ giữ lại một cửa sổ đang dùng, thu nhỏ các cửa sổ còn lại xuống.",
+        "Chỉ mở một cửa sổ cần thiết, hạ các cửa sổ khác xuống dưới.",
+        "Trừ cửa sổ đang dùng, hãy thu nhỏ tất cả các cửa sổ còn lại.",
+        "Chỉ để một cửa sổ trên màn hình, ẩn các cửa sổ khác đi.",
+        "Chỉ mở to cửa sổ cần xem lúc này, thu nhỏ các cửa sổ còn lại.",
+        "Chọn một cửa sổ để làm việc, tạm hạ các cửa sổ còn lại xuống."
+      ]
+    }
+  ],
+  "collab": [
+    {
+      "e": 1,
+      "s": [
+        "Hai bạn chơi thân với nhau nhỉ.",
+        "Mối quan hệ khá gần gũi nhỉ.",
+        "Dạo này hai bạn khá thân thiết nhỉ.",
+        "Bạn nói là thân thiết nhỉ.",
+        "Bạn cảm thấy hai người khá gần gũi nhỉ.",
+        "Hai bạn thuộc kiểu thân với nhau nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem cách để bạn nói chuyện thoải mái.",
+        "Mình sẽ tìm hướng trò chuyện thật thoải mái.",
+        "Mình sẽ tìm lời nói dễ mở miệng một cách thoải mái.",
+        "Mình sẽ xem cách nói tự nhiên, không gây áp lực.",
+        "Mình sẽ chọn hướng mở lời thật thoải mái.",
+        "Mình sẽ xem cách truyền đạt bằng lời nói dễ chịu."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy hãy cho mình biết điều gì đang làm bạn bận lòng nhé.",
+        "Hãy chọn cả điều khiến bạn để tâm nữa nhé.",
+        "Vậy hãy nói cả điều bạn còn lăn tăn nhé.",
+        "Bây giờ hãy cho mình biết điều gì khiến bạn thấy bất tiện.",
+        "Tiếp theo hãy chọn cả điều bạn đang lo lắng nhé.",
+        "Vậy hãy cho mình biết chuyện gì đang làm bạn vướng bận nhé.",
+        "Vậy hãy cho mình biết bạn đang băn khoăn điều gì nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn cảm thấy ở mức bình thường nhỉ.",
+        "Bạn xem đây là mối quan hệ bình thường nhỉ.",
+        "Bạn cảm thấy không quá gần cũng không quá xa nhỉ.",
+        "Bạn nói là mức bình thường nhỉ.",
+        "Mối quan hệ ở mức giữa nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem cách để bạn nói mà không gây áp lực.",
+        "Mình sẽ tìm hướng mở lời thật nhẹ nhàng.",
+        "Mình sẽ tìm lời nói thoải mái cho cả hai.",
+        "Mình sẽ xem cách nói để không thấy khó mở lời.",
+        "Mình sẽ chọn hướng nói chuyện không gượng gạo."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn cảm thấy hơi xa cách nhỉ.",
+        "Bạn xem đây là mối quan hệ hơi xa một chút nhỉ.",
+        "Bạn cảm thấy vẫn còn khoảng cách nhỉ.",
+        "Bạn nói là hơi xa nhỉ.",
+        "Bạn thấy mối quan hệ có chút xa cách nhỉ.",
+        "Mối quan hệ chưa được gần gũi lắm nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem cách nói ngắn gọn và lịch sự.",
+        "Mình sẽ tìm hướng nói ngắn gọn nhưng vẫn giữ lễ độ.",
+        "Mình sẽ tìm lời nói đơn giản và lịch thiệp.",
+        "Mình sẽ xem cách nói không dài dòng và thật lịch sự.",
+        "Mình sẽ chọn cách truyền đạt ngắn gọn, có chừng mực.",
+        "Mình sẽ xem cách chỉ nói điều cần nói một cách lịch sự."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Ra là bạn bận lòng về cách nói chuyện.",
+        "Ra là bạn để tâm đến giọng điệu nói chuyện.",
+        "Ra là cách nói chuyện của người đó khiến bạn bận lòng.",
+        "Ra là bạn lo lắng vì cách nói chuyện.",
+        "Điều làm bạn bận lòng là cách nói chuyện nhỉ.",
+        "Ra là bạn thấy không thoải mái vì giọng điệu.",
+        "Bạn nói là cách nói chuyện nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Chỉ cần đổi thứ tự nói thôi cũng có thể giúp ích.",
+        "Đổi lượt đưa ra ý kiến có thể sẽ đỡ hơn.",
+        "Thử đổi xem nên nói điều gì trước cũng có thể là một cách.",
+        "Đổi điều nói trước và điều nói sau có thể thấy dễ chịu hơn.",
+        "Nói theo thứ tự khác có thể sẽ giúp ích.",
+        "Sắp xếp lại xem nên bắt đầu từ câu nào biết đâu sẽ giúp ích."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy mình cùng gieo xúc xắc nhé.",
+        "Vậy mình cùng tung xúc xắc nhé?",
+        "Bây giờ bạn hãy gieo xúc xắc đi.",
+        "Vậy mình sẽ cùng bạn gieo xúc xắc.",
+        "Tiếp theo, mình cùng gieo xúc xắc nhé.",
+        "Vậy mình cùng dùng xúc xắc chọn cách nhé.",
+        "Bây giờ hãy thử gieo hai viên xúc xắc nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Ra là bạn lo lắng vì tốc độ làm việc khác nhau.",
+        "Ra là bạn để tâm vì tốc độ làm việc không giống nhau.",
+        "Ra là bạn băn khoăn vì hai bên không hợp tốc độ.",
+        "Ra là bạn bận lòng vì sự chênh lệch tốc độ.",
+        "Điều làm bạn vướng bận là tốc độ khác nhau nhỉ.",
+        "Bạn nói là tốc độ khác nhau nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Cùng thống nhất giờ kết thúc có thể sẽ giúp ích.",
+        "Cùng định trước lúc nào xong có thể sẽ đỡ hơn.",
+        "Hai người cùng khớp hạn chót cũng có thể là một cách.",
+        "Hẹn trước thời điểm hoàn thành có thể thấy dễ chịu hơn.",
+        "Nói trước cho nhau giờ kết thúc có thể sẽ giúp ích.",
+        "Cùng chốt thời gian làm đến khi nào có thể sẽ khá hơn.",
+        "Cùng ghi lại khi nào làm xong biết đâu sẽ giúp ích."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Ra là bạn thấy khó chia việc.",
+        "Ra là bạn băn khoăn chuyện phân chia công việc.",
+        "Ra là bạn khó quyết định ai làm việc gì.",
+        "Ra là bạn lo không biết chia việc thế nào.",
+        "Điều làm bạn vướng bận là việc chia công việc nhỉ.",
+        "Bạn nói là khó chia việc nhỉ.",
+        "Ra là bạn bận lòng về việc phân công đầu việc."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Thử viết các việc cần làm ra có thể sẽ giúp ích.",
+        "Ghi lại những gì cần làm có thể sẽ đỡ hơn.",
+        "Lập danh sách việc cần làm cũng có thể là một cách.",
+        "Viết rõ việc cần làm cho dễ nhìn có thể thấy dễ chịu hơn.",
+        "Viết từng việc một ra có thể sẽ dễ chia hơn.",
+        "Viết việc cần làm ra rồi cùng xem biết đâu sẽ giúp ích."
+      ]
+    }
+  ],
+  "coworker": [
+    {
+      "e": 1,
+      "s": [
+        "Là cấp trên nhỉ.",
+        "Người làm cùng là cấp trên nhỉ.",
+        "Là người ở trên mình trong công ty nhỉ.",
+        "Là câu chuyện về cấp trên nhỉ.",
+        "Bạn nói là cấp trên nhỉ.",
+        "Bạn đã chọn cấp trên nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem cách dễ nói với cấp trên.",
+        "Mình sẽ tìm hướng trình bày phù hợp với cấp trên.",
+        "Mình sẽ tìm lời nói hợp để trao đổi với cấp trên.",
+        "Mình sẽ xem cách dùng khi trò chuyện với cấp trên.",
+        "Mình sẽ tìm cách truyền đạt đúng mực với cấp trên.",
+        "Mình sẽ xem cách hữu ích khi trao đổi với cấp trên."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy hãy cho mình biết cách làm việc nữa nhé.",
+        "Hãy chọn xem cách làm việc của hai bạn thế nào nhé.",
+        "Vậy hãy nói xem cách xử lý công việc khác nhau đến mức nào nhé.",
+        "Bây giờ hãy cho mình biết cách làm việc của hai bạn có giống nhau không.",
+        "Tiếp theo hãy chọn phong cách làm việc nữa nhé.",
+        "Vậy hãy cho mình biết hai bạn thường làm việc ra sao nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Là đồng nghiệp nhỉ.",
+        "Người làm cùng là đồng nghiệp nhỉ.",
+        "Là câu chuyện về đồng nghiệp nhỉ.",
+        "Bạn nói là đồng nghiệp nhỉ.",
+        "Bạn đã chọn đồng nghiệp nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem cách để hai bạn làm việc thoải mái với nhau.",
+        "Mình sẽ tìm hướng để cả hai đều làm việc dễ chịu.",
+        "Mình sẽ tìm cách làm việc không gây bất tiện cho nhau.",
+        "Mình sẽ xem cách cùng làm việc thật thoải mái.",
+        "Mình sẽ chọn cách giúp cả hai cùng thấy dễ chịu.",
+        "Mình sẽ xem cách nào thoải mái cho cả hai bên."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Là hậu bối nhỉ.",
+        "Người làm cùng là hậu bối nhỉ.",
+        "Là câu chuyện về hậu bối nhỉ.",
+        "Bạn nói là hậu bối nhỉ.",
+        "Bạn đã chọn hậu bối nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem cách hướng dẫn hậu bối hiệu quả.",
+        "Mình sẽ tìm hướng phù hợp khi chỉ việc cho hậu bối.",
+        "Mình sẽ tìm lời nói dễ hiểu để chỉ dẫn hậu bối.",
+        "Mình sẽ xem cách dùng khi giải thích cho hậu bối.",
+        "Mình sẽ chọn cách hay để hướng dẫn hậu bối.",
+        "Mình sẽ xem cách nói sao cho hậu bối dễ nắm bắt."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Cách làm việc khá giống nhau nhỉ.",
+        "Cách làm việc của hai bạn khá tương đồng nhỉ.",
+        "Phong cách làm việc của hai bạn giống nhau nhỉ.",
+        "Bạn cảm thấy cách làm khá giống nhau nhỉ.",
+        "Cách xử lý công việc của hai bạn tương tự nhau nhỉ.",
+        "Bạn nói là làm việc khá giống nhau nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình cũng sẽ xem cả những điều dễ bị bỏ sót vì quá giống nhau.",
+        "Mình sẽ cùng xem cả những điểm dễ quên vì tương đồng.",
+        "Mình sẽ cho bạn biết cả điều dễ bị bỏ qua do giống nhau.",
+        "Mình sẽ xem những điểm hai người giống nhau dễ bỏ lỡ.",
+        "Mình sẽ cùng kiểm tra xem có bỏ sót gì vì giống nhau không.",
+        "Mình cũng sẽ xem những điều càng giống nhau càng dễ quên."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy mình cùng nối sợi chỉ nhé.",
+        "Vậy mình cùng nối sợi chỉ nhé?",
+        "Bây giờ bạn hãy nối sợi chỉ đi.",
+        "Vậy mình sẽ cùng bạn nối sợi chỉ.",
+        "Tiếp theo, mình cùng nối sợi chỉ nhé.",
+        "Vậy mình cùng nối hai sợi chỉ với nhau nhé.",
+        "Bây giờ hãy chọn từng nút thắt để nối sợi chỉ nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn cảm thấy khác nhau khoảng một nửa nhỉ.",
+        "Bạn thấy một nửa là khác nhau nhỉ.",
+        "Bạn cảm thấy có điểm giống mà cũng có điểm khác nhỉ.",
+        "Một nửa giống và một nửa khác nhỉ.",
+        "Bạn nói là khác nhau khoảng một nửa nhỉ.",
+        "Vừa có nét giống, vừa có nét khác nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem cả điểm giống và điểm khác nhau.",
+        "Mình sẽ cùng xem điều tương đồng và điều khác biệt.",
+        "Mình sẽ xem tất cả những điểm hợp và điểm khác.",
+        "Mình sẽ lưu ý cả điểm giống lẫn điểm khác của hai bạn.",
+        "Mình sẽ xem hai bạn giống nhau ở đâu và khác nhau ở đâu.",
+        "Mình sẽ lần lượt xem từng điểm tương đồng và khác biệt."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn cảm thấy cách làm việc khác nhau nhỉ.",
+        "Bạn thấy cách làm việc của hai bạn không giống nhau nhỉ.",
+        "Bạn cảm thấy phong cách làm việc khác nhau nhỉ.",
+        "Bạn cảm thấy có sự khác biệt trong cách làm nhỉ.",
+        "Cách xử lý công việc của hai bạn thuộc kiểu khác nhau nhỉ.",
+        "Bạn nói là cách làm việc khác nhau nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem những điều nên thống nhất trước khi bắt đầu.",
+        "Mình sẽ xem những gì cần khớp lại trước khi làm việc.",
+        "Mình sẽ tìm những điểm nên thống nhất trước cho thoải mái.",
+        "Mình sẽ xem những điều cần chốt trước khi làm chung.",
+        "Mình sẽ chọn những câu nên hỏi nhau trước khi bắt đầu.",
+        "Mình sẽ xem những điểm nên thống nhất ngay từ đầu."
+      ]
+    }
+  ],
+  "class": [
+    {
+      "e": 1,
+      "s": [
+        "Sắp đến lượt bạn thuyết trình nhỉ.",
+        "Bạn đang chuẩn bị thuyết trình nhỉ.",
+        "Hôm nay bạn có lượt thuyết trình nhỉ.",
+        "Bạn phải thuyết trình nhỉ.",
+        "Bạn nói là đến lượt thuyết trình nhỉ.",
+        "Bạn sẽ lên trước lớp thuyết trình nhỉ.",
+        "Bạn phụ trách phần thuyết trình nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Chọn sẵn câu đầu tiên có thể sẽ giúp ích.",
+        "Nghĩ trước lời mở đầu có thể sẽ đỡ hơn.",
+        "Viết sẵn câu nói đầu tiên cũng có thể là một cách.",
+        "Chuẩn bị sẵn câu mở lời có thể thấy dễ chịu hơn.",
+        "Định sẵn câu mở đầu bài thuyết trình có thể sẽ giúp ích.",
+        "Chỉ cần thuộc câu đầu tiên thôi có thể sẽ khá hơn.",
+        "Chuẩn bị đúng một câu đầu tiên thôi biết đâu sẽ giúp ích."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy hãy cho mình biết thêm một điều nữa nhé.",
+        "Vậy hãy chọn thêm một điều nữa nhé.",
+        "Bây giờ hãy nói thêm một điều nữa nhé.",
+        "Tiếp theo, mình hỏi thêm một điều nữa nhé.",
+        "Vậy cuối cùng hãy cho mình biết thêm một điều nữa nhé.",
+        "Chỉ cần chọn thêm một điều nữa thôi.",
+        "Vậy bạn có thể cho mình biết thêm một điều nữa không?"
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Ra là bạn lo mình sẽ buồn ngủ.",
+        "Ra là bạn để tâm sợ cơn buồn ngủ kéo đến.",
+        "Ra là bạn bận lòng sợ ngủ gật trong giờ học.",
+        "Ra là bạn đang lo chuyện buồn ngủ.",
+        "Điều bạn lo là cơn buồn ngủ nhỉ.",
+        "Bạn nói là lo bị buồn ngủ nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Định sẵn một việc nhỏ để làm có thể sẽ giúp ích.",
+        "Chọn một việc đơn giản có thể sẽ đỡ hơn.",
+        "Định sẵn một việc cho tay hoạt động cũng có thể là một cách.",
+        "Có một việc nhỏ để làm thử có thể thấy dễ chịu hơn.",
+        "Tự nhủ làm một việc dễ trước có thể sẽ khá hơn.",
+        "Một việc nhỏ thôi biết đâu sẽ giúp ích."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Ra là bạn thấy nội dung khó.",
+        "Ra là bạn cảm thấy bài học hơi khó.",
+        "Ra là bạn thấy khó theo kịp nội dung đang học.",
+        "Ra là bạn lo lắng vì nội dung bài học.",
+        "Điều làm bạn vướng bận là nội dung khó nhỉ.",
+        "Ra là có phần bạn thấy khó.",
+        "Bạn nói là nội dung khó nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Không hiểu hết ngay một lần cũng không sao đâu.",
+        "Lúc này có điều chưa biết cũng không sao đâu.",
+        "Không cần nghe một lần là hiểu hết đâu.",
+        "Không cần phải biết tất cả cùng một lúc đâu.",
+        "Hiểu dần từng chút một cũng không sao đâu.",
+        "Lần này chưa nghe kịp hết cũng không sao đâu."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn thấy nghe thoải mái hơn nhỉ.",
+        "Bạn thấy thiên về nghe sẽ dễ chịu hơn nhỉ.",
+        "Bạn hợp với việc nghe bằng tai nhỉ.",
+        "Bạn thấy vừa nghe vừa học thoải mái hơn nhỉ.",
+        "Bạn đã chọn nghe nhỉ.",
+        "Bạn thấy nghe dễ chịu hơn ghi chép nhỉ.",
+        "Bạn nói là nghe tốt hơn nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem cách bạn có thể làm trong lúc nghe.",
+        "Mình sẽ xem những việc nên thử khi đang nghe.",
+        "Mình sẽ tìm việc phù hợp để làm lúc nghe.",
+        "Mình sẽ xem cách hợp với kiểu học qua nghe.",
+        "Mình sẽ xem điều nên làm trong khi nghe giải thích.",
+        "Mình sẽ xem cách phù hợp với người thích nghe."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy mình cùng mở sách ra nhé.",
+        "Vậy mình cùng mở sách ra nhé?",
+        "Bây giờ bạn hãy mở sách ra đi.",
+        "Vậy mình sẽ cùng bạn mở sách ra.",
+        "Tiếp theo, mình cùng mở sách nhé.",
+        "Vậy mình cùng lật trang sách nhé.",
+        "Bây giờ hãy chọn xem sẽ đọc trang nào nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn thấy ghi chép thoải mái hơn nhỉ.",
+        "Bạn thấy thiên về ghi chép sẽ dễ chịu hơn nhỉ.",
+        "Bạn hợp với việc tự tay viết ra nhỉ.",
+        "Bạn thấy vừa viết vừa học thoải mái hơn nhỉ.",
+        "Bạn đã chọn ghi chép nhỉ.",
+        "Bạn thấy ghi chép dễ chịu hơn nghe nhỉ.",
+        "Bạn nói là ghi chép tốt hơn nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem cách bạn có thể làm trong lúc ghi chép.",
+        "Mình sẽ xem những việc nên thử khi đang viết tay.",
+        "Mình sẽ tìm việc phù hợp để làm lúc ghi chép.",
+        "Mình sẽ xem cách hợp với kiểu học qua ghi chép.",
+        "Mình sẽ xem điều nên làm trong khi viết vào vở.",
+        "Mình sẽ xem cách phù hợp với người thích ghi chép."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Không sao đâu.",
+        "Bạn không chọn cũng được.",
+        "Như vậy cũng hay.",
+        "Bạn làm vậy cũng được.",
+        "Được thôi.",
+        "Mình hiểu rồi.",
+        "Không có vấn đề gì đâu."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Trước khi đến lượt mình, hãy viết câu đầu tiên vào vở.",
+        "Trước khi thuyết trình, hãy ghi sẵn câu mở đầu vào vở.",
+        "Trước lượt của bạn, hãy viết ra một dòng mở lời.",
+        "Trong lúc chờ đến lượt, hãy thử viết câu đầu tiên.",
+        "Trước khi bước lên, hãy viết câu nói đầu tiên vào vở."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Khi giờ học bắt đầu, hãy ghi ngày hôm nay và tiêu đề trước.",
+        "Khi bắt đầu tiết học, hãy viết ngày tháng và tên bài học trước.",
+        "Trước tiên, hãy ghi ngày hôm nay và tiêu đề vào vở.",
+        "Khi chuông vào lớp reo, hãy viết ngày và tiêu đề trước.",
+        "Khi giáo viên bắt đầu giảng, hãy ghi sẵn ngày và tiêu đề.",
+        "Mở vở ra và ghi ngày cùng tiêu đề hôm nay trước nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Hãy đánh dấu một từ bạn chưa biết.",
+        "Hãy gạch chân một từ bạn chưa rõ nghĩa.",
+        "Chọn một từ mới gặp lần đầu và đánh dấu lại.",
+        "Hãy khoanh tròn một từ khó.",
+        "Nếu gặp từ chưa biết, hãy đánh dấu một từ thôi.",
+        "Hãy gạch dưới một từ lạ."
+      ]
+    }
+  ],
+  "project": [
+    {
+      "e": 1,
+      "s": [
+        "Chưa bắt đầu nhỉ.",
+        "Vẫn chưa bắt đầu nhỉ.",
+        "Đang chuẩn bị bắt tay vào làm bài nhỉ.",
+        "Đang ở bước trước khi bắt đầu nhỉ.",
+        "Bạn nói là chưa bắt đầu nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem việc có thể làm trước tiên.",
+        "Mình sẽ xem những gì bạn có thể làm trước.",
+        "Mình sẽ tìm việc làm được ngay từ đầu.",
+        "Mình sẽ chọn từ việc bạn có thể làm ngay lúc này.",
+        "Mình sẽ xem việc nào nên làm đầu tiên.",
+        "Mình sẽ xem điều bạn có thể tự làm trước một mình."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy hãy cho mình biết chỗ khó nữa nhé.",
+        "Hãy chọn xem bạn đang kẹt ở đâu nhé.",
+        "Vậy hãy nói cả phần thấy khó khăn nhé.",
+        "Bây giờ hãy cho mình biết điều gì đang khó.",
+        "Tiếp theo hãy chọn cả điểm khiến bạn vướng bận nhé.",
+        "Vậy hãy cho mình biết bạn đang băn khoăn điều gì nhé.",
+        "Vậy hãy cho mình biết bạn bị vướng ở đoạn nào nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Đang chia việc nhỉ.",
+        "Hiện tại bạn đang phân chia công việc nhỉ.",
+        "Đang quyết định ai làm việc gì nhỉ.",
+        "Đang ở bước chia vai trò nhỉ.",
+        "Bạn nói là đang chia việc nhỉ.",
+        "Mọi người đang chọn phần việc của mình nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem việc hợp để bạn nhận.",
+        "Mình sẽ xem vai trò nào phù hợp với bạn.",
+        "Mình sẽ chọn việc hợp làm phần của bạn.",
+        "Mình sẽ xem những việc bạn có thể thử sức.",
+        "Mình sẽ xem việc nào bạn dễ xung phong nhận trước."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Sát hạn chót rồi nhỉ.",
+        "Sắp đến hạn nộp rồi nhỉ.",
+        "Ngày hoàn thành đã gần kề nhỉ.",
+        "Đã gần đến lúc phải nộp rồi nhỉ.",
+        "Đang ở lúc hoàn thiện rồi nhỉ.",
+        "Bạn nói là sát hạn chót rồi nhỉ.",
+        "Hạn chót chẳng còn bao lâu nữa nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ chỉ xem những việc có thể làm xong nhanh thôi.",
+        "Mình sẽ chỉ tìm những thứ hoàn thành nhanh chóng.",
+        "Mình sẽ chỉ chọn việc không tốn nhiều thời gian.",
+        "Mình sẽ chỉ tìm việc kết thúc sớm.",
+        "Mình sẽ chỉ gợi ý những việc làm xong trong thời gian ngắn.",
+        "Mình sẽ chỉ xem những việc có thể hoàn tất ngay."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Ra là bạn thấy khó nói ra ý kiến.",
+        "Ra là bạn thấy khó trình bày suy nghĩ của mình.",
+        "Ra là bạn thấy áp lực khi phải nêu ý kiến.",
+        "Ra là không dễ để bạn mở lời.",
+        "Điều làm bạn vướng bận là việc nêu ý kiến nhỉ.",
+        "Bạn đã chọn khó nêu ý kiến nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Chỉ cần nói ngắn gọn một câu thôi cũng không sao đâu.",
+        "Không cần phải nói dài dòng đâu.",
+        "Một câu thôi là đủ rồi.",
+        "Chỉ cần nói đơn giản một dòng cũng hay mà.",
+        "Không cần giải thích dài, một câu thôi cũng ổn.",
+        "Chỉ một lời ngắn gọn thôi cũng không sao.",
+        "Chỉ cần nói ngắn gọn một suy nghĩ thôi là được."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy mình cùng chơi kéo thang nhé.",
+        "Vậy mình cùng chơi kéo thang nhé?",
+        "Bây giờ bạn hãy thử chơi kéo thang đi.",
+        "Vậy mình sẽ cùng bạn chơi kéo thang.",
+        "Tiếp theo, mình cùng chơi kéo thang nhé.",
+        "Vậy mình cùng dùng trò kéo thang chọn việc nhé.",
+        "Bây giờ hãy chọn một con số trên thang nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Ra là bạn thấy khó chia việc cần làm.",
+        "Ra là bạn thấy khó định xem ai làm gì.",
+        "Ra là bạn bận lòng chuyện chia vai trò.",
+        "Ra là không dễ để chia đều công việc.",
+        "Bạn nói là khó chia việc cần làm nhỉ.",
+        "Bạn đã chọn khó chia việc nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Chốt trước một việc mình sẽ làm có thể sẽ giúp ích.",
+        "Chọn trước phần việc của mình có thể sẽ đỡ hơn.",
+        "Nói trước việc mình định nhận cũng có thể là một cách.",
+        "Nhận trước một việc cho mình có thể sẽ dễ chia hơn.",
+        "Tự nhận trước một việc có thể sẽ giúp ích.",
+        "Ghi trước phần việc của mình có thể sẽ khá hơn.",
+        "Bắt đầu từ việc mình chọn trước biết đâu sẽ giúp ích."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Ra là bạn thấy khó sắp xếp thời gian.",
+        "Ra là bạn thấy khó hẹn lúc gặp nhau.",
+        "Ra là bạn vướng bận vì lịch không khớp nhau.",
+        "Ra là không dễ để chốt giờ hẹn.",
+        "Điều làm bạn vướng bận là việc khớp lịch nhỉ.",
+        "Bạn đã chọn khó khớp lịch nhỉ.",
+        "Ra là bạn bận lòng chuyện sắp lịch cho tất cả mọi người."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Làm trước những việc làm riêng được có thể sẽ giúp ích.",
+        "Mỗi người làm phần của mình trước có thể sẽ đỡ hơn.",
+        "Ưu tiên việc không cần họp mặt cũng có thể là một cách.",
+        "Làm trước những việc tự làm một mình có thể thấy dễ chịu hơn.",
+        "Bắt đầu trước những việc chia riêng được có thể sẽ giúp ích.",
+        "Tìm trước các việc làm độc lập biết đâu sẽ giúp ích."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "“Mình sẽ tìm hai ba chủ đề rồi cho mọi người xem.”",
+        "“Để mình tìm hai ba chủ đề mang tới nhé.”",
+        "“Mình sẽ chọn thử vài chủ đề có thể làm được.”",
+        "“Để mình đưa ra hai ba chủ đề gợi ý nhé.”",
+        "“Mình sẽ rút trước hai ba chủ đề xem sao.”",
+        "“Mình sẽ ghi ra hai ba chủ đề rồi cho mọi người xem.”"
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "“Mình sẽ tìm tài liệu trước rồi gửi cho mọi người.”",
+        "“Tài liệu để mình tìm trước rồi gửi nhé.”",
+        "“Mình sẽ gom ít tài liệu. Tìm thấy sẽ gửi ngay.”",
+        "“Để mình tìm trước vài tài liệu cho.”",
+        "“Mình sẽ tìm tài liệu trước rồi gửi lại nhé.”",
+        "“Mình sẽ chọn trước tài liệu rồi gửi qua.”"
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "“Mình sẽ ghi lại việc cần làm và ngày tháng.”",
+        "“Việc cần làm và ngày tháng để mình ghi nhé.”",
+        "“Mình sẽ viết ra khi nào cần làm việc gì.”",
+        "“Danh sách việc và ngày tháng để mình tổng hợp cho.”",
+        "“Mình sẽ ghi lại việc cần làm theo từng ngày.”",
+        "“Mình sẽ viết ra những gì cần làm và hạn hoàn thành.”",
+        "“Bảng lịch trình để mình thử làm cho.”"
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "“Mình sẽ hỏi xem mọi người tụ họp được lúc nào.”",
+        "“Ngày tụ họp được để mình hỏi cho.”",
+        "“Mình sẽ hỏi thăm xem khi nào mọi người rảnh.”",
+        "“Giờ gặp nhau để mình hỏi tất cả mọi người nhé.”",
+        "“Mình sẽ hỏi xem khi nào họp mặt thì tiện.”",
+        "“Mình sẽ hỏi giờ rảnh của từng người rồi tổng hợp lại.”",
+        "“Ngày họp nhóm để mình sắp xếp thử nhé.”"
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "“Mình sẽ tìm tài liệu cần thiết rồi gửi cho.”",
+        "“Tài liệu cần thiết để mình tìm rồi gửi nhé.”",
+        "“Tài liệu cần dùng để mình gom lại rồi gửi.”",
+        "“Nếu cần tài liệu gì cứ nói mình nhé. Mình sẽ tìm cho.”",
+        "“Tài liệu nhóm cần để mình kiếm về cho.”",
+        "“Mình sẽ chọn tài liệu phù hợp rồi gửi qua.”"
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "“Mình sẽ viết ngắn gọn trước, mọi người xem cùng nhé.”",
+        "“Mình sẽ phác thảo ngắn trước. Xem cùng mình nhé.”",
+        "“Mình viết vài dòng gửi lên trước nhé. Xem giúp mình với?”",
+        "“Mình viết đơn giản trước, đọc giúp mình nhé.”",
+        "“Đoạn đầu mình viết ngắn thôi. Cùng sửa nhé.”",
+        "“Mình viết sẵn một chút, mọi người xem cùng nhé.”",
+        "“Mình ghi ngắn gọn trước nhé. Cho mình xin ý kiến với.”"
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "“Mình sẽ tìm hình ảnh rồi chèn vào.”",
+        "“Hình ảnh để mình tìm rồi thêm vào nhé.”",
+        "“Mình sẽ chọn hình ảnh phù hợp để chèn vào.”",
+        "“Hình ảnh cần chèn để mình tìm cho.”",
+        "“Mình sẽ kiếm hình rồi dán vào thử.”",
+        "“Phần chèn hình ảnh để mình làm nhé.”"
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "“Mình sẽ nhận phần thuyết trình.”",
+        "“Phần thuyết trình để mình thử làm nhé.”",
+        "“Lần này mình sẽ thuyết trình.”",
+        "“Mình sẽ lên trước lớp trình bày thử.”",
+        "“Phần thuyết trình của nhóm mình để mình phụ trách.”"
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "“Mình sẽ đọc lại xem có lỗi chính tả không.”",
+        "“Lỗi chữ để mình dò giúp nhé.”",
+        "“Mình sẽ xem có chỗ nào viết sai chữ không.”",
+        "“Chính tả để mình đọc soát lại một lượt nhé.”",
+        "“Mình sẽ đọc từ đầu để tìm lỗi chữ.”",
+        "“Có lỗi đánh máy hay không để mình kiểm tra.”",
+        "“Mình sẽ đọc bài rồi báo lại những chỗ viết sai.”"
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "“Mình sẽ kiểm tra lại từ đầu xem thứ tự đã đúng chưa.”",
+        "“Thứ tự để mình xem lại từ đầu nhé.”",
+        "“Mình sẽ kiểm tra từ trang đầu xem đúng trình tự chưa.”",
+        "“Thứ tự nội dung để mình soát từ trang đầu tiên.”",
+        "“Mình sẽ xem lại xem đã đúng theo thứ tự chưa.”",
+        "“Trình tự trước sau để mình kiểm tra cho.”",
+        "“Mình sẽ lật từ đầu để khớp lại thứ tự.”"
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "“Bạn tập thuyết trình cùng mình một lần nhé?”",
+        "“Trước khi thuyết trình, tập cùng mình một lần nhé?”",
+        "“Bạn nghe mình tập thuyết trình một lần được không?”",
+        "“Mình khớp bài thuyết trình một lần nhé?”",
+        "“Lúc mình tập thuyết trình, bạn xem giúp mình nhé?”",
+        "“Hay mình cùng tập thuyết trình một lần nhé?”",
+        "“Thử tập thuyết trình cùng mình nhé?”"
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "“Mình sẽ gom tệp lại, làm xong thì gửi cho mình nhé.”",
+        "“Tệp để mình gom nhé. Làm xong gửi cho mình.”",
+        "“Xong tệp nào cứ gửi cho mình. Mình gom lại cho.”",
+        "“Mình sẽ gom vào một chỗ, gửi bản hoàn chỉnh cho mình nhé.”",
+        "“Mọi người gửi phần xong rồi đây mình ghép lại cho.”",
+        "“Phần hoàn thành gửi qua cho mình nhé. Mình sắp xếp lại cho.”",
+        "“Việc gom tệp để mình lo. Xong thì gửi mình nhé.”"
+      ]
+    }
+  ],
+  "schoolmate": [
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem những câu dễ mở lời một cách thoải mái.",
+        "Mình sẽ tìm lời nói dễ truyền đạt thật nhẹ nhàng.",
+        "Mình sẽ chọn câu dễ nói một cách thoải mái.",
+        "Mình sẽ tìm lời hỏi thăm tự nhiên, không gượng gạo.",
+        "Mình sẽ xem câu nào nói ra thật thoải mái.",
+        "Mình sẽ tìm câu dễ mở lời một cách tự nhiên."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy hãy cho mình biết bạn muốn làm thế nào nữa nhé.",
+        "Bây giờ hãy chọn xem bạn muốn làm gì nhé.",
+        "Vậy hãy nói xem bạn nghiêng về hướng nào nhé.",
+        "Tiếp theo hãy chọn hướng bạn thấy hợp lòng nhé.",
+        "Vậy hãy cho mình biết lúc này bạn muốn làm gì nữa nhé.",
+        "Bây giờ hãy cho mình biết bạn thích hướng nào hơn."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem những câu nói không gây áp lực.",
+        "Mình sẽ tìm lời nói dễ mở miệng một cách nhẹ nhàng.",
+        "Mình sẽ chọn lời nói thoải mái cho cả hai.",
+        "Mình sẽ tìm cách nói không quá khó mở lời."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Mình sẽ xem từ câu chào ngắn gọn trước.",
+        "Mình sẽ xem qua lời chào đơn giản trước.",
+        "Mình sẽ chọn trước câu chào không dài dòng.",
+        "Mình sẽ tìm từ lời chào thật ngắn gọn.",
+        "Mình sẽ xem trước câu chào nhẹ nhàng.",
+        "Trước tiên mình sẽ xem lời chào ngắn gọn dễ nói."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn muốn bắt chuyện trước nhỉ.",
+        "Bạn muốn chủ động lại gần trước nhỉ.",
+        "Bạn muốn tự mình mở lời trước nhỉ.",
+        "Bạn muốn bắt đầu cuộc trò chuyện trước nhỉ.",
+        "Bạn quyết định sẽ bắt chuyện trước nhỉ.",
+        "Thay vì chờ đợi, bạn muốn nói trước nhỉ.",
+        "Bạn đã chọn hướng chủ động mở lời trước nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bắt đầu bằng lời ngắn gọn sẽ đỡ áp lực hơn.",
+        "Mở lời bằng câu đơn giản có thể bớt ngại hơn.",
+        "Ban đầu nói ngắn gọn sẽ dễ hơn.",
+        "Chào ngắn gọn trước có thể sẽ thấy thoải mái hơn.",
+        "Bắt đầu không dài dòng sẽ dễ chịu hơn.",
+        "Chỉ cần một câu nhẹ nhàng là dễ bắt đầu rồi.",
+        "Câu đầu tiên ngắn gọn thì sẽ dễ mở lời hơn."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Vậy mình cùng chọn bánh quy nhé.",
+        "Vậy mình cùng chọn bánh quy nhé?",
+        "Bây giờ bạn hãy chọn bánh quy đi.",
+        "Vậy mình sẽ cùng bạn chọn bánh quy.",
+        "Tiếp theo, mình cùng chọn bánh quy nhé.",
+        "Vậy mình cùng tìm chiếc bánh quy bạn thích nhé.",
+        "Bây giờ hãy chọn một trong ba chiếc bánh quy nhé."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Bạn muốn chờ thêm một chút nhỉ.",
+        "Bạn muốn quan sát thêm một lát nhỉ.",
+        "Thay vì nói ngay, bạn muốn chờ thêm nhỉ.",
+        "Bạn muốn để thêm một chút thời gian nhỉ.",
+        "Bạn đã chọn hướng chờ đợi nhỉ.",
+        "Lúc này bạn muốn cứ để yên như vậy nhỉ.",
+        "Bạn muốn nói chuyện sau một chút nhỉ."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Không cần vội đâu.",
+        "Không cần phải gấp gáp đâu.",
+        "Cứ từ từ thôi cũng được.",
+        "Không cần làm ngay đâu.",
+        "Để thêm thời gian cũng được.",
+        "Không cần quyết định ngay lúc này đâu.",
+        "Làm lúc nào bạn thấy thoải mái cũng được."
+      ]
+    },
+    {
+      "e": 1,
+      "s": [
+        "Hãy thử nói câu rút được từ bánh quy với bạn bè một lần nhé.",
+        "Hãy thử nói câu ghi trên mẩu giấy với bạn bè một lần nhé.",
+        "Hãy thử nói câu trong bánh quy với bạn bè đúng một lần nhé.",
+        "Hãy thử gửi câu trên mẩu giấy cho bạn bè một lần nhé.",
+        "Khi gặp bạn, hãy thử nói câu trên mẩu giấy một lần nhé."
+      ]
+    }
+  ],
+  "school": [
+    {
+      "e": 3,
+      "s": [
+        "Điểm tổng thể hôm nay khá tốt.",
+        "Hôm nay điểm tổng thể ở mức khá tốt.",
+        "Xem điểm cả ngày hôm nay thì nhìn chung khá tốt.",
+        "Xét về điểm tổng thể, hôm nay nghiêng về mức tốt.",
+        "Hôm nay ra điểm thuộc nhóm khá tốt.",
+        "Nhìn theo điểm tổng thể thì hôm nay rất ổn.",
+        "Xem lại thì điểm tổng thể hôm nay khá tốt đấy."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Điểm tổng thể hôm nay ở mức bình thường.",
+        "Hôm nay điểm tổng thể ra ở mức bình thường.",
+        "Xem điểm cả ngày hôm nay thì nhìn chung là bình thường.",
+        "Xét về điểm tổng thể, hôm nay ở tầm trung bình.",
+        "Hôm nay ra điểm không cao cũng không thấp.",
+        "Nhìn theo điểm tổng thể thì hôm nay là bình thường.",
+        "Xem lại thì điểm tổng thể hôm nay ở mức bình thường đấy."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Điểm tổng thể hôm nay khá thấp.",
+        "Hôm nay điểm tổng thể nghiêng về mức thấp.",
+        "Xem điểm cả ngày hôm nay thì nhìn chung khá thấp.",
+        "Xét về điểm tổng thể, hôm nay ở mức thấp.",
+        "Hôm nay ra điểm thuộc nhóm khá thấp.",
+        "Nhìn theo điểm tổng thể thì hôm nay ra mức thấp.",
+        "Xem lại thì điểm tổng thể hôm nay khá thấp đấy."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Mình sẽ cùng bạn xem những việc đang làm bạn bận lòng.",
+        "Nếu có chuyện khiến bạn để tâm, mình cùng xem nhé.",
+        "Mình cùng nói về những điều dạo này bạn lo lắng nhé.",
+        "Nếu có điều băn khoăn, mình cùng suy nghĩ nhé.",
+        "Mình sẽ cùng xem điều gì đang khiến bạn để tâm.",
+        "Nếu có nỗi lo nào, hãy cùng mình xem qua nhé.",
+        "Mình sẽ cùng bạn xem lần lượt từng chuyện còn vướng bận."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Mình sẽ cùng bạn xem cách giảm bớt áp lực.",
+        "Mình cùng tìm cách giúp bạn bớt gánh nặng nhé.",
+        "Mình cùng nói xem làm sao để đỡ mệt hơn nhé.",
+        "Mình sẽ cùng xem cách để đỡ tốn sức hơn.",
+        "Mình cùng tìm cách để không bị quá sức nhé.",
+        "Mình cùng xem cách để bạn sống dễ chịu hơn chút nhé.",
+        "Mình sẽ cùng bạn xem nên giảm bớt điều gì thì tốt."
+      ]
+    }
+  ],
+  "today": [
+    {
+      "e": 3,
+      "s": [
+        "Khi gặp ai hôm nay, hãy bình tĩnh nói ra điều bạn muốn truyền đạt.",
+        "Nếu gặp ai đó hôm nay, hãy chậm rãi nói ra điều bạn muốn nói.",
+        "Hôm nay sẽ tốt hơn nếu bạn bình tĩnh nói điều định nói với người kia.",
+        "Hãy điềm tĩnh nói điều bạn muốn chia sẻ với người bạn gặp hôm nay.",
+        "Trong buổi gặp hôm nay, hãy từ tốn nói ra điều bạn định nói.",
+        "Khi gặp ai đó, đừng vội vàng mà hãy thong thả nói điều cần nói.",
+        "Hôm nay dù gặp ai, cứ bình tĩnh từ từ mở lời sẽ tốt hơn."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Khi gặp người khác hôm nay, hãy vừa lắng nghe vừa xác nhận lại khi trò chuyện.",
+        "Nếu gặp ai đó hôm nay, hãy nghe người kia nói rồi hỏi lại xem bạn hiểu đúng chưa.",
+        "Hôm nay sẽ tốt hơn nếu hai bên nghe hết lời nhau rồi xác nhận ý nghĩa khi nói chuyện.",
+        "Trong buổi gặp hôm nay, hãy hỏi lại xem mình nghe có đúng không nhé.",
+        "Hôm nay hãy vừa trò chuyện vừa kiểm tra lại lời người kia nói.",
+        "Khi gặp ai đó, hãy xác nhận xem hai bên có hiểu cùng một ý không.",
+        "Khi nói chuyện hôm nay, hãy thử hỏi lại một lần xem bạn nghe đúng chưa."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Khi gặp người khác hôm nay, đừng đoán ý người kia mà hãy hỏi trực tiếp.",
+        "Nếu gặp ai đó hôm nay, đừng tự đoán suy nghĩ của họ mà hãy hỏi nhé.",
+        "Hôm nay khi tò mò người kia nghĩ gì, hãy hỏi thẳng và lắng nghe câu trả lời.",
+        "Nếu gặp nhau hôm nay, đừng tự suy diễn trong bụng mà hãy hỏi người kia.",
+        "Hôm nay khi không rõ ý người kia, hãy hỏi ngay nhé.",
+        "Khi gặp ai đó, đừng phỏng đoán mà hãy xác nhận trực tiếp.",
+        "Nếu muốn biết suy nghĩ của người kia hôm nay, đừng tự kết luận mà hãy hỏi nhé."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hôm nay hãy bắt đầu công việc hay học tập từ phần bạn đã chuẩn bị sẵn.",
+        "Hôm nay hãy làm trước phần việc hay bài học mà bạn đã chuẩn bị xong.",
+        "Trong các việc hay bài học hôm nay, bắt đầu từ phần đã sẵn sàng sẽ tốt hơn.",
+        "Hôm nay hãy bắt đầu trước từ việc hay bài học bạn đã chuẩn bị sẵn.",
+        "Dù là làm việc hay học tập, hôm nay hãy làm phần đã chuẩn bị xong trước.",
+        "Trong những việc hôm nay, có việc gì chuẩn bị trước rồi thì làm việc đó trước nhé.",
+        "Công việc hay học tập hôm nay, hãy bắt đầu từ việc có thể làm ngay."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hôm nay hãy hoàn thành từng việc một trong công việc hay học tập.",
+        "Hôm nay hãy làm xong một việc hoặc bài học rồi mới chuyển sang việc khác.",
+        "Sẽ tốt hơn nếu bạn sắp thứ tự và hoàn thành lần lượt từng việc hay bài học hôm nay.",
+        "Hôm nay dù làm việc hay học tập, hãy làm trọn một thứ rồi mới sang thứ tiếp theo.",
+        "Đừng làm nhiều việc cùng lúc hôm nay, hãy dứt điểm từng việc một.",
+        "Khi làm việc hay học tập hôm nay, hãy hoàn thành từng mục một.",
+        "Với việc hay bài học hôm nay, hãy chỉ tập trung một thứ cho đến khi làm xong."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hôm nay hãy ưu tiên xác định điều thật sự cần thiết trong công việc hay học tập.",
+        "Trong công việc hay học tập hôm nay, hãy chọn trước việc nhất định phải làm.",
+        "Hôm nay làm trước điều cần thiết nhất trong công việc hay học tập sẽ tốt hơn.",
+        "Hôm nay dù là làm việc hay học tập, hãy chọn trước việc không thể thiếu.",
+        "Hãy xác định trước xem trong các việc hôm nay, việc nào bắt buộc phải làm.",
+        "Trong công việc hay học tập hôm nay, hãy chọn trước điều cần thiết nhất.",
+        "Hãy làm trước việc mà hôm nay nếu không làm sẽ gặp khó khăn."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Khi kết thúc, hãy kiểm tra xem có bỏ sót gì không nhé.",
+        "Trước khi xong việc, hãy xem có quên mất điều gì không nhé.",
+        "Làm xong rồi hãy kiểm tra thêm một lần xem có thiếu gì không.",
+        "Khi hoàn tất, hãy để ý xem có bỏ lỡ điều gì không nhé.",
+        "Khi tưởng đã xong rồi, hãy thử rà lại xem có sót gì không.",
+        "Trước khi kết thúc, hãy xem có điều gì chưa kịp lo không nhé.",
+        "Trước khi kết thúc công việc, hãy kiểm tra xem còn gì chưa xong không."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Nếu có việc cần chi tiền hôm nay, hãy kiểm tra xem có nằm trong kế hoạch không.",
+        "Trước khi tiêu tiền hôm nay, hãy xem có nằm trong mức bạn định trước không.",
+        "Nếu cần mua gì hôm nay, xem lại có khớp với số tiền dự tính ban đầu sẽ tốt hơn.",
+        "Khi phải chi tiền hôm nay, hãy xem có vượt quá hạn mức đã đặt không.",
+        "Hãy kiểm tra xem số tiền định chi hôm nay có nằm trong kế hoạch ban đầu không.",
+        "Nếu phát sinh chi tiêu hôm nay, hãy so sánh với số tiền đã định trước.",
+        "Trước khi trả tiền hôm nay, hãy xác nhận xem có nằm trong mức dự tính không."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Nếu có việc cần chi tiền hôm nay, hãy xem lại một lần nữa xem có cần thiết không.",
+        "Trước khi tiêu tiền hôm nay, hãy nghĩ lại xem có thật sự cần không.",
+        "Nếu muốn mua gì hôm nay, kiểm tra lại lần nữa xem có nhất thiết cần không sẽ tốt hơn.",
+        "Khi sắp chi tiền hôm nay, hãy cân nhắc lại xem có bắt buộc phải chi không.",
+        "Nếu định mua món gì hôm nay, hãy tự hỏi lại xem có thật sự cần không.",
+        "Nếu phát sinh khoản chi hôm nay, hãy xét xem không có nó có được không.",
+        "Trước khi trả tiền hôm nay, hãy xác nhận xem có thật sự cần thiết không."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Nếu có việc cần chi tiền hôm nay, hãy kiểm tra kỹ số tiền và điều kiện.",
+        "Trước khi tiêu tiền hôm nay, hãy xem kỹ giá bao nhiêu và có điều kiện gì.",
+        "Nếu cần mua gì hôm nay, kiểm tra từng mục giá cả và điều kiện rồi hãy quyết định sẽ tốt hơn.",
+        "Khi phải chi tiền hôm nay, hãy đọc kỹ số tiền và những điều kiện cần lưu ý.",
+        "Nếu định mua gì hôm nay, hãy xem xét từng giá và từng điều kiện.",
+        "Nếu phát sinh chi tiêu hôm nay, hãy kiểm tra đầy đủ giá cả và điều kiện.",
+        "Trước khi trả tiền hôm nay, hãy để ý số tiền và các điều kiện như hoàn tiền nhé."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Nếu hôm nay người khỏe khoắn, hãy tiếp tục các hoạt động nhẹ nhàng thường ngày.",
+        "Nếu hôm nay không thấy khó chịu trong người, hãy hoạt động vừa sức như mọi khi.",
+        "Nếu hôm nay sức khỏe ổn, tiếp tục những hoạt động bạn quen làm thoải mái sẽ tốt hơn.",
+        "Nếu hôm nay thấy trong người ổn, hãy vận động đúng mức thoải mái thường ngày.",
+        "Nếu hôm nay người không có chỗ nào mệt mỏi, hãy cứ làm các hoạt động như bình thường.",
+        "Nếu hôm nay thấy khỏe, hãy tiếp tục những hoạt động quen thuộc một cách nhẹ nhàng.",
+        "Nếu hôm nay người dễ chịu, đừng tăng thêm mà hãy duy trì các hoạt động thường ngày."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hôm nay hãy để ý sức khỏe và chia rõ thời gian hoạt động với thời gian nghỉ ngơi.",
+        "Hôm nay hãy quan sát tình trạng cơ thể, hoạt động xong thì nhớ dành thời gian nghỉ.",
+        "Sẽ tốt hơn nếu hôm nay bạn vừa theo dõi cơ thể vừa tách riêng giờ vận động và giờ nghỉ.",
+        "Hôm nay hãy tùy theo sức mình mà vận động và nghỉ giữa chừng nhé.",
+        "Hôm nay hãy lắng nghe cơ thể để định lúc nào nên nghỉ ngơi.",
+        "Hôm nay hãy kiểm tra sức khỏe xen kẽ giữa các lúc hoạt động và nghỉ ngơi.",
+        "Hôm nay hãy điều chỉnh theo cơ thể, xen kẽ thời gian hoạt động và nghỉ ngơi."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Nếu hôm nay dành được thời gian nghỉ, hãy làm việc gì bạn thấy thoải mái và dễ chịu.",
+        "Nếu hôm nay có lúc nghỉ ngơi, hãy chọn một việc nhẹ nhàng thoải mái để làm.",
+        "Nếu hôm nay rảnh rỗi, vừa nghỉ vừa làm việc mình thích không gây áp lực sẽ tốt hơn.",
+        "Nếu hôm nay có chút thời gian rảnh, hãy chọn một việc dễ chịu để tận hưởng.",
+        "Nếu hôm nay được nghỉ ngơi, hãy làm điều gì khiến lòng thấy nhẹ nhàng.",
+        "Nếu hôm nay có chút thảnh thơi, hãy thoải mái làm điều bạn thích.",
+        "Nếu hôm nay có khoảng trống, hãy làm một việc vui vẻ nhé."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hôm nay đừng nhồi thêm việc phải làm vào giờ nghỉ mà hãy nghỉ một lát nhé.",
+        "Trong giờ nghỉ hôm nay, đừng thêm việc khác vào mà hãy tạm nghỉ đi.",
+        "Sẽ tốt hơn nếu hôm nay bạn cứ nghỉ đúng vào giờ đã định mà không làm thêm việc.",
+        "Hôm nay đến giờ đã định nghỉ thì đừng làm việc khác nữa mà hãy nghỉ đi.",
+        "Khi nghỉ ngơi hôm nay, đừng nghĩ tới việc phải làm mà cứ nghỉ thôi.",
+        "Thời gian nghỉ hôm nay đừng lấp bằng công việc, chỉ dùng để nghỉ thôi nhé.",
+        "Ít nhất là trong lúc tạm nghỉ hôm nay, đừng làm những việc phải làm nhé."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Ra là bạn đang bận lòng về chuyện tình cảm, quan hệ với mọi người.",
+        "Ra là chuyện quan hệ với người khác khiến bạn để tâm.",
+        "Ra là bạn đang lo lắng về các mối quan hệ xung quanh.",
+        "Ra là bạn đang có băn khoăn trong quan hệ với mọi người.",
+        "Ra là bạn để tâm đến việc cư xử với mọi người.",
+        "Ra là bạn lo lắng về mối quan hệ với người khác.",
+        "Ra là bạn đang nghĩ nhiều về các mối quan hệ."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Mình sẽ xem tập trung vào câu chuyện đó.",
+        "Hôm nay mình sẽ chia sẻ theo đúng mối lo đó.",
+        "Mình cùng xem lần lượt từng điều một nhé.",
+        "Mình sẽ xem xét dựa trên nỗi băn khoăn đó giúp bạn.",
+        "Mình sẽ xem từ mối lo bạn vừa nói trước.",
+        "Mình sẽ nói chuyện xoay quanh việc đó.",
+        "Mình sẽ cùng xem từ những gì liên quan đến việc đó trước."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Ra là bạn đang bận lòng về công việc hay học tập.",
+        "Ra là chuyện công việc hay học tập khiến bạn để tâm.",
+        "Ra là bạn đang lo lắng về công việc hoặc việc học.",
+        "Ra là bạn đang có băn khoăn về công việc hay học tập.",
+        "Ra là bạn để tâm đến phía công việc hay học tập.",
+        "Bạn đang lo lắng về công việc hoặc việc học nhỉ.",
+        "Bạn đang suy nghĩ nhiều về công việc hoặc việc học nhỉ."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Chuyện tiền bạc đang làm bạn bận lòng nhỉ.",
+        "Bạn đang để tâm nhiều vì chuyện tiền bạc nhỉ.",
+        "Bạn đang lo lắng về chuyện tiền bạc nhỉ.",
+        "Bạn đang trăn trở vì vấn đề tiền bạc nhỉ.",
+        "Chuyện tiền bạc đang làm bạn bận tâm nhỉ.",
+        "Bạn đang lo chuyện tiền bạc nhỉ.",
+        "Bạn đang nghĩ ngợi nhiều về tiền bạc nhỉ."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Tình trạng sức khỏe đang làm bạn bận lòng nhỉ.",
+        "Bạn đang để tâm vì tình trạng sức khỏe nhỉ.",
+        "Bạn đang lo lắng về tình trạng sức khỏe nhỉ.",
+        "Bạn đang trăn trở vì tình trạng sức khỏe nhỉ.",
+        "Tình trạng sức khỏe đang làm bạn bận tâm nhỉ.",
+        "Bạn đang lo về tình trạng sức khỏe nhỉ.",
+        "Bạn đang suy nghĩ nhiều về tình trạng sức khỏe nhỉ."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Thời gian nghỉ ngơi đang làm bạn bận lòng nhỉ.",
+        "Bạn đang để tâm vì thời gian nghỉ ngơi nhỉ.",
+        "Bạn đang lo lắng về thời gian nghỉ ngơi nhỉ.",
+        "Bạn đang trăn trở vì vấn đề thời gian nghỉ ngơi nhỉ.",
+        "Thời gian nghỉ ngơi đang làm bạn bận tâm nhỉ.",
+        "Bạn đang lo về thời gian nghỉ ngơi nhỉ.",
+        "Bạn đang suy nghĩ nhiều về chuyện nghỉ ngơi nhỉ."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Lời khuyên của lá bài cũng tương tự như điểm số.",
+        "Lá bài bạn chọn cũng nói điều tương tự với điểm số.",
+        "Xem ý nghĩa lá bài cũng ra lời khuyên gần giống điểm số.",
+        "Lá bài bạn rút cũng có ý nghĩa tương tự điểm số.",
+        "Lá bài và điểm số đưa ra lời khuyên gần giống nhau.",
+        "Nhìn lá bài cũng không khác điểm số là bao."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Tuy nhiên, lá bài khuyên bạn nên xem xét cả những điểm khác với điểm số.",
+        "Tuy nhiên, trong lá bài bạn chọn cũng có điều khác với điểm số.",
+        "Tuy nhiên, xem ý nghĩa lá bài thì cũng có lời khuyên khác với điểm số.",
+        "Nhưng trong lá bài có điểm cần lưu ý khác với điểm số.",
+        "Nhưng lá bài nhắc bạn đừng chỉ nhìn vào điểm số.",
+        "Tuy nhiên, lời khuyên của lá bài hơi khác so với điểm số.",
+        "Dù vậy, lá bài khuyên bạn nên xem thêm những điều không có trong điểm số."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Lá bài khuyên như thế này.",
+        "Lá bài bạn chọn có lời khuyên như sau.",
+        "Xem ý nghĩa lá bài thì có lời khuyên này.",
+        "Lời lá bài nhắn gửi là như thế này.",
+        "Tôi sẽ cho bạn biết lời khuyên của lá bài đã rút.",
+        "Lời khuyên từ lá bài là điều này."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Mức độ lo lắng của bạn khá nhỏ và điểm số khung giờ bạn chọn cũng khá tốt.",
+        "Bạn không lo lắng nhiều và điểm số khung giờ bạn chọn cũng khá tốt.",
+        "Bạn nói hơi lo lắng và điểm số của khung giờ đó khá tốt.",
+        "Bạn chỉ hơi bận tâm thôi, và điểm số khung giờ bạn chọn cũng tốt.",
+        "Nỗi lo của bạn nhỏ và điểm số khung giờ bạn nói nghiêng về hướng tốt.",
+        "Bạn không lo lắm, và điểm số khung giờ đó cũng ra khá tốt.",
+        "Mức độ bận tâm của bạn nhỏ và điểm số khung giờ bạn chọn ở mức khá tốt."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hãy bình tĩnh làm những việc bạn đã chuẩn bị.",
+        "Hãy bắt đầu chậm rãi những việc bạn đã chuẩn bị sẵn.",
+        "Bạn cứ bình tĩnh làm theo những gì đã chuẩn bị là được.",
+        "Hãy điềm tĩnh thực hiện những việc đã chuẩn bị sẵn.",
+        "Hãy làm những gì bạn đã chuẩn bị mà không cần vội vàng.",
+        "Hãy làm từng việc một theo đúng những gì bạn đã chuẩn bị trước."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Mức độ lo lắng của bạn khá nhỏ và điểm số khung giờ bạn chọn ở mức bình thường.",
+        "Bạn không lo lắng nhiều và điểm số khung giờ bạn chọn ở mức bình thường.",
+        "Bạn nói hơi lo lắng và điểm số của khung giờ đó ở mức bình thường.",
+        "Bạn chỉ hơi bận tâm thôi, và điểm số khung giờ bạn chọn cũng bình thường nhỉ.",
+        "Nỗi lo của bạn nhỏ và điểm số khung giờ bạn nói ở mức trung bình.",
+        "Bạn không lo lắm, và điểm số khung giờ đó cũng ra mức bình thường.",
+        "Mức độ bận tâm của bạn nhỏ và điểm số khung giờ bạn chọn ở mức bình thường."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hãy kiểm tra lại những sự chuẩn bị thường ngày của bạn.",
+        "Hãy chuẩn bị như bạn vẫn thường làm.",
+        "Đừng quên kiểm tra những thứ bạn vẫn hay chuẩn bị.",
+        "Đừng bỏ sót sự chuẩn bị mà bạn vẫn luôn làm.",
+        "Hãy chuẩn bị sẵn những thứ cần thiết như mọi khi.",
+        "Hãy xem lại có thứ gì bạn vẫn hay chuẩn bị bị thiếu không.",
+        "Hãy cứ làm theo trình tự chuẩn bị quen thuộc của bạn."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Mức độ lo lắng của bạn khá nhỏ nhưng điểm số khung giờ bạn chọn khá thấp.",
+        "Bạn không lo lắng nhiều nhưng điểm số khung giờ bạn chọn khá thấp.",
+        "Bạn nói hơi lo lắng nhưng điểm số của khung giờ đó khá thấp.",
+        "Bạn chỉ hơi bận tâm thôi, nhưng điểm số khung giờ bạn chọn lại thấp.",
+        "Dù nỗi lo nhỏ nhưng điểm số khung giờ bạn nói nghiêng về hướng thấp.",
+        "Bạn không lo lắm nhưng điểm số khung giờ đó ra thấp.",
+        "Mức độ bận tâm của bạn nhỏ nhưng điểm số khung giờ bạn chọn ở mức khá thấp."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hãy kiểm tra lại những thứ cần thiết một lần rồi bắt đầu.",
+        "Trước khi bắt đầu, hãy xem có thứ gì cần thiết không.",
+        "Hãy kiểm tra những thứ cần thiết trước rồi hãy bắt đầu.",
+        "Trước khi bắt đầu, hãy rà soát lại những gì cần có.",
+        "Hãy xem đã có đủ những thứ cần thiết chưa rồi mới làm.",
+        "Hãy kiểm tra qua những thứ cần mang theo rồi mới bắt đầu.",
+        "Khi bắt đầu, hãy xem có món đồ chuẩn bị nào bị thiếu không."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Dù bạn có phần bận lòng nhưng điểm số khung giờ bạn chọn khá tốt.",
+        "Dù có chút lo lắng nhưng điểm số khung giờ bạn chọn khá tốt.",
+        "Bạn nói lo lắng ở mức vừa phải và điểm số của khung giờ đó khá tốt.",
+        "Dù có phần bận tâm nhưng điểm số khung giờ bạn nói nghiêng về hướng tốt.",
+        "Dù lo lắng ở mức bình thường nhưng điểm số khung giờ đó ra khá tốt.",
+        "Mức độ bận tâm ở mức trung bình và điểm số khung giờ bạn chọn khá tốt."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hãy làm từng việc một từ những gì bạn đã chuẩn bị.",
+        "Hãy lần lượt làm từ những việc đã chuẩn bị xong.",
+        "Bạn cứ làm từng việc đã chuẩn bị là được.",
+        "Hãy làm trước những gì đã chuẩn bị sẵn, rồi lần lượt làm phần còn lại.",
+        "Hãy bắt đầu từ những gì bạn đã có sẵn.",
+        "Hãy bắt đầu từ những gì đã làm trước rồi thêm dần từng việc một."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Bạn có phần bận lòng và điểm số khung giờ bạn chọn ở mức bình thường.",
+        "Bạn có chút lo lắng và điểm số khung giờ bạn chọn ở mức bình thường.",
+        "Bạn nói lo lắng ở mức vừa phải và điểm số của khung giờ đó cũng bình thường.",
+        "Bạn có phần bận tâm và điểm số khung giờ bạn nói ở mức trung bình.",
+        "Bạn lo lắng ở mức bình thường và điểm số khung giờ đó cũng ra bình thường.",
+        "Mức độ bận tâm ở mức trung bình và điểm số khung giờ bạn chọn ở mức bình thường."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hãy chọn ra một việc cần làm trước tiên.",
+        "Hãy chọn một việc bạn sẽ làm đầu tiên.",
+        "Hãy quyết định xem sẽ làm việc gì trước tiên, chỉ một việc thôi.",
+        "Hãy chọn duy nhất một việc cần làm ngay đầu tiên.",
+        "Hãy ghi ra một việc bạn muốn bắt đầu trước tiên.",
+        "Hãy chốt trước một việc để bắt đầu."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Bạn có phần bận lòng và điểm số khung giờ bạn chọn khá thấp.",
+        "Bạn có chút lo lắng và điểm số khung giờ bạn chọn khá thấp.",
+        "Bạn nói lo lắng ở mức vừa phải và điểm số của khung giờ đó khá thấp.",
+        "Bạn có phần bận tâm và điểm số khung giờ bạn nói nghiêng về hướng thấp.",
+        "Bạn lo lắng ở mức bình thường nhưng điểm số khung giờ đó ra thấp.",
+        "Mức độ bận tâm ở mức trung bình và điểm số khung giờ bạn chọn khá thấp."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hãy kiểm tra trước một điều dễ bị bỏ sót.",
+        "Hãy xem trước một điều dễ quên.",
+        "Hãy kiểm tra trước một điều dễ bị bỏ lỡ.",
+        "Trước khi bắt đầu, hãy chuẩn bị một điều bạn thường hay quên.",
+        "Hãy kiểm tra trước một thứ dễ bị bỏ qua.",
+        "Hãy chọn ra một điều dễ bị quên để kiểm tra trước."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Dù bạn rất bận lòng nhưng điểm số khung giờ bạn chọn khá tốt.",
+        "Dù bạn lo lắng nhiều nhưng điểm số khung giờ bạn chọn khá tốt.",
+        "Bạn nói rất lo lắng nhưng điểm số của khung giờ đó khá tốt.",
+        "Dù nỗi lo lớn nhưng điểm số khung giờ bạn chọn lại tốt.",
+        "Dù bạn bận tâm nhiều thì điểm số khung giờ bạn nói cũng nghiêng về hướng tốt.",
+        "Chắc bạn đang lo nhiều lắm, nhưng điểm số khung giờ đó ra khá tốt.",
+        "Mức độ bận tâm lớn nhưng điểm số khung giờ bạn chọn ở mức khá tốt."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Đừng vội phán đoán trước kết quả mà hãy làm một việc chuẩn bị bạn có thể làm lúc này.",
+        "Đừng đoán trước kết quả mà hãy làm trước một việc cần chuẩn bị ngay bây giờ.",
+        "Vì không thể biết trước kết quả nên bạn chỉ cần làm một việc chuẩn bị có thể làm lúc này.",
+        "Đừng định trước mọi chuyện sẽ ra sao, hãy chỉ chuẩn bị một việc thôi.",
+        "Thay vì lo lắng kết quả, hãy làm một việc bạn cần lo ngay lúc này.",
+        "Dù lo có ổn không, bạn hãy cứ làm một việc chuẩn bị trong khả năng.",
+        "Kết quả vẫn chưa biết được nên hãy chọn một việc cần chuẩn bị để làm trước."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Bạn rất bận lòng và điểm số khung giờ bạn chọn ở mức bình thường.",
+        "Bạn lo lắng nhiều và điểm số khung giờ bạn chọn ở mức bình thường.",
+        "Bạn nói rất lo lắng và điểm số của khung giờ đó ở mức bình thường.",
+        "Nỗi lo lớn, và điểm số khung giờ bạn chọn ở mức bình thường nhỉ.",
+        "Bạn bận tâm nhiều và điểm số khung giờ bạn nói ở mức trung bình.",
+        "Bạn đang lo nhiều và điểm số khung giờ đó cũng ra bình thường.",
+        "Mức độ bận tâm lớn và điểm số khung giờ bạn chọn ở mức bình thường."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Bắt đầu bằng việc chốt một việc nhất định phải làm lúc này sẽ giúp bạn giảm bớt áp lực.",
+        "Chỉ cần chọn trước một việc nhất định phải làm thì áp lực có thể giảm đi.",
+        "Chốt một việc cần thiết nhất sẽ giúp bạn vơi bớt gánh nặng trong lòng.",
+        "Chọn một việc không thể thiếu lúc này sẽ giúp bạn thấy đỡ quá tải hơn.",
+        "Chỉ cần chốt trước một việc phải làm thì lòng bạn có thể nhẹ nhõm hơn.",
+        "Làm trước một việc gấp có thể giúp bạn thấy đỡ áp lực hơn."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Bạn chưa chọn mức độ bận lòng của mình.",
+        "Bạn đã bỏ qua bước chọn mức độ lo lắng.",
+        "Bạn chưa cho biết mức độ lo lắng là bao nhiêu.",
+        "Bạn chưa chọn mức độ lo lắng.",
+        "Bạn đã không chọn riêng mức độ bận tâm.",
+        "Bạn chưa nói rõ nỗi lo lớn hay nhỏ.",
+        "Bạn đã để trống phần mức độ bận lòng."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Vì vậy tôi chỉ giải thích dựa trên điểm số hôm nay và ý nghĩa lá bài.",
+        "Vì vậy tôi chỉ xem điểm số hôm nay và ý nghĩa lá bài để nói với bạn.",
+        "Vì vậy phần giải thích này chỉ gồm điểm số hôm nay và ý nghĩa lá bài.",
+        "Vì vậy tôi chỉ dựa vào điểm số và ý nghĩa lá bài để chia sẻ.",
+        "Vì vậy trong lần giải thích này tôi chỉ dùng điểm số và ý nghĩa lá bài.",
+        "Vì vậy tôi đã bỏ qua mức độ lo lắng và giải thích bằng điểm số cùng ý nghĩa lá bài."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Tôi đã giải thích theo chủ đề {topic}.",
+        "Tôi đã giải thích xoay quanh chủ đề {topic} bạn chọn.",
+        "Vì bạn chọn chủ đề {topic} nên tôi đã nói theo hướng đó.",
+        "Lần này tôi đã chia sẻ về chủ đề {topic}.",
+        "Đây là nội dung tôi nói về {topic}.",
+        "Tôi đã giải thích theo nỗi lo của bạn về {topic}."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Tôi xem khung giờ dựa trên {slot}.",
+        "Khung giờ tính theo {slot}.",
+        "Tôi đã xem điểm số theo {slot}.",
+        "Tôi dựa vào điểm số của {slot} để nói với bạn.",
+        "Tôi đã xem xét theo khung {slot}.",
+        "Tôi đã dùng điểm số {slot} cho phần giải thích này."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Dù bạn có đổi câu trả lời hay giọng điệu thì điểm số hôm nay và ý nghĩa lá bài cũng không thay đổi.",
+        "Dù chọn câu trả lời hay giọng điệu khác thì điểm số hôm nay và ý nghĩa lá bài vẫn giống nhau.",
+        "Điểm số hôm nay và ý nghĩa lá bài không thay đổi theo câu trả lời hay giọng điệu.",
+        "Dù bạn chọn lại giọng điệu hay câu trả lời thì điểm số và ý nghĩa lá bài vẫn giữ nguyên.",
+        "Dù bạn trả lời thế nào thì điểm số hôm nay và ý nghĩa lá bài cũng không đổi.",
+        "Câu trả lời và giọng điệu có thể khác đi nhưng điểm số và ý nghĩa lá bài vẫn y như cũ."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Ba lá bài bạn chọn ban đầu hôm nay vẫn giữ nguyên.",
+        "Ba lá bài chọn lúc đầu cũng không thay đổi trong suốt hôm nay.",
+        "Hôm nay tôi vẫn tiếp tục cho bạn xem ba lá bài đã chọn lúc đầu.",
+        "Ba lá bài rút đầu tiên hôm nay sẽ không đổi.",
+        "Ba lá bài bạn đã chọn sẽ giữ nguyên suốt ngày hôm nay.",
+        "Ba lá bài hôm nay cũng không thay đổi.",
+        "Bạn có thể tiếp tục xem ba lá bài đã chọn lúc đầu trong suốt hôm nay."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Bạn không cần phải làm tốt mọi thứ cùng một lúc đâu.",
+        "Không cần phải làm giỏi tất cả mọi việc trong một lần cũng không sao.",
+        "Hôm nay không làm xong hết cũng không sao cả.",
+        "Không cần cố gắng hoàn thành tất cả trong một lần đâu.",
+        "Bạn không cần phải nghĩ rằng mình phải làm tốt mọi thứ.",
+        "Không cần phải làm tốt nhiều việc cùng lúc đâu.",
+        "Không nhất thiết phải làm tốt tất cả ngay từ đầu."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hãy bắt đầu bằng một việc bạn có thể làm lúc này.",
+        "Hãy chọn một việc dễ làm nhất lúc này.",
+        "Hãy bắt đầu chậm rãi một việc bạn có thể làm được.",
+        "Hãy bắt đầu từ một việc làm được ngay bây giờ.",
+        "Hãy chọn một việc vừa sức để làm trước.",
+        "Hãy làm một việc nhỏ bạn có thể làm ngay lúc này."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Được thôi.",
+        "Vâng, tôi sẽ ghi nhớ.",
+        "Bạn chọn khéo lắm.",
+        "Vâng, được rồi.",
+        "Cứ làm như vậy nhé.",
+        "Vậy tôi sẽ làm theo thế nhé.",
+        "Tôi rõ rồi ạ."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Lần tới bạn ghé lại, tôi sẽ chỉ hỏi một lần xem bạn đã thử làm việc này chưa.",
+        "Lần tới bạn vào lại, tôi sẽ hỏi một lần xem bạn đã làm thử việc này chưa.",
+        "Ngày bạn quay lại lần sau, tôi sẽ chỉ hỏi một lần xem bạn đã làm chưa.",
+        "Lần tới bạn vào, tôi sẽ hỏi đúng một lần xem bạn đã thử chưa.",
+        "Khi nào quay lại, tôi sẽ hỏi thăm một lần xem việc này thế nào.",
+        "Lần tới gặp lại, tôi sẽ chỉ hỏi một lần xem bạn đã thử chưa thôi.",
+        "Khi bạn ghé lại, tôi sẽ chỉ hỏi một lần xem bạn đã làm việc này chưa."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Tôi sẽ giữ nguyên ba lá bài bạn vừa chọn và giải thích lại theo nỗi lo khác.",
+        "Tôi sẽ dùng lại ba lá bài vừa chọn và chỉ giải thích mới cho bạn thôi.",
+        "Tôi sẽ không chọn lá bài mới mà xem lại đúng ba lá bài vừa chọn.",
+        "Tôi sẽ không đổi ba lá bài, chỉ giải nghĩa lại cho hợp với nỗi lo mới.",
+        "Tôi sẽ dùng ba lá bài lúc nãy để xem lại nỗi lo lần này.",
+        "Ba lá bài đã rút vẫn giữ nguyên. Tôi chỉ đổi sang nỗi lo mới để đọc lại thôi.",
+        "Tôi sẽ dùng cùng ba lá bài đó để giải thích lại theo trăn trở khác."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Việc bạn chọn lần trước là “{todo}”.",
+        "Việc bạn chọn sẽ thử làm lần trước là “{todo}”.",
+        "Lần trước bạn đã chọn “{todo}”.",
+        "Việc bạn đã chọn lần trước là “{todo}”.",
+        "Điều bạn định làm thử lần trước là “{todo}”.",
+        "Việc bạn đặt ra lần trước là “{todo}”.",
+        "Việc bạn chọn trước đó là “{todo}”."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Bạn đã làm thử chưa?",
+        "Thời gian qua bạn đã làm thử chưa?",
+        "Tôi tò mò không biết bạn đã thử làm việc đó chưa.",
+        "Tôi có thể hỏi bạn đã làm thử chưa không?",
+        "Bạn có làm chưa nhỉ?",
+        "Bạn đã tự mình làm thử chưa?",
+        "Việc đó thế nào rồi?"
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Bạn làm tốt lắm.",
+        "À, bạn đã làm thử rồi nhỉ.",
+        "Bạn làm thật tốt đấy.",
+        "Bạn làm giỏi lắm.",
+        "Bạn làm được rồi đấy.",
+        "Bạn đã vất vả rồi."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Chỉ riêng việc hoàn thành một việc nhỏ cũng đã là điều tốt rồi.",
+        "Dù là việc nhỏ, việc bạn tự tay làm thử đã là rất tốt rồi.",
+        "Chỉ cần làm xong một việc đã định là đủ tốt rồi.",
+        "Bạn đã làm xong một việc, thế là đủ rồi.",
+        "Dù không phải việc lớn nhưng làm được là tốt rồi.",
+        "Chỉ riêng việc hoàn thành một việc thôi cũng đã giỏi lắm rồi."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Không sao đâu.",
+        "Dù chưa làm được cũng không sao đâu.",
+        "Không sao đâu, bạn không cần vội vàng.",
+        "Chưa làm được cũng không sao cả.",
+        "Chuyện đó cũng bình thường thôi.",
+        "Bạn không cần phải bận tâm đâu.",
+        "Chưa làm được ngay lúc này cũng không sao."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Khi nào có thời gian bạn từ từ làm thử cũng được.",
+        "Bạn có thể làm thử vào lúc nào thấy thoải mái.",
+        "Hãy làm thử khi bạn thấy rảnh rỗi.",
+        "Khi nào có chút thời gian rảnh thì làm thử cũng được.",
+        "Không gấp đâu, để sau làm thử cũng được.",
+        "Khi nào thấy có hứng muốn làm thì thử cũng được.",
+        "Lúc nào tiện thì bạn cứ từ từ làm từng bước một."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hãy nhớ lại nỗi lo của bạn liên quan đến {topic}.",
+        "Hãy nghĩ đến một điều bạn đang lo lắng về {topic}.",
+        "Hãy dành chút thời gian nghĩ về nỗi lo liên quan đến {topic}.",
+        "Hãy nghĩ đến điều làm bạn bận tâm về {topic}.",
+        "Hãy nghĩ đến việc làm bạn suy nghĩ vì {topic}.",
+        "Hãy chọn một điều bạn đang trăn trở về {topic}."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Hãy nhớ lại điều đang làm bạn bận lòng hôm nay.",
+        "Hãy nghĩ đến một việc làm bạn lo lắng hôm nay.",
+        "Hãy dành chút thời gian nghĩ về việc làm bạn bận tâm hôm nay.",
+        "Hãy nghĩ thầm trong lòng về điều khiến bạn trăn trở hôm nay.",
+        "Hãy nghĩ một chút về điều bạn đang lo lắng hôm nay.",
+        "Hãy chọn một việc vẫn còn đọng lại trong lòng bạn hôm nay."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Lần này kết quả ra là “{signal}”.",
+        "Kết quả bạn nhận được nghiêng về “{signal}”.",
+        "Dùng công cụ xong thì ra kết quả “{signal}”.",
+        "Kết quả vừa hiện ra là “{signal}”.",
+        "Kết quả vừa ra nghiêng về hướng “{signal}”.",
+        "Thứ nhận được từ công cụ là kết quả “{signal}”."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Trong công cụ “{tool}” bạn dùng hôm nay, kết quả ra là “{signal}”.",
+        "Hôm nay bạn đã dùng công cụ “{tool}”, và kết quả ra là “{signal}”.",
+        "Kết quả của công cụ “{tool}” bạn dùng hôm nay nghiêng về “{signal}”.",
+        "Kết quả công cụ “{tool}” hôm nay nghiêng về “{signal}”.",
+        "Kết quả lúc nãy từ công cụ “{tool}” là “{signal}”."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Trong lúc xào bài, hãy nhớ lại nỗi lo về {topic}.",
+        "Vừa xào bài vừa nghĩ về điều bạn đang lo liên quan đến {topic}.",
+        "Trong khi các lá bài được xào, hãy nghĩ đến một nỗi lo về {topic}.",
+        "Khi xào bài, hãy nghĩ đến điều làm bạn bận tâm về {topic}.",
+        "Vừa xào bài bạn vừa nghĩ đến điều đang trăn trở vì {topic}.",
+        "Trong lúc xào bài, hãy chọn một nỗi lo về {topic}."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Đã xào đủ rồi.",
+        "Bài đã được xào kỹ rồi.",
+        "Xào chừng này là đủ rồi.",
+        "Giờ thì xào kỹ rồi nhỉ.",
+        "Xào đến đây là được rồi.",
+        "Các lá bài đã được xào đều rồi."
+      ]
+    },
+    {
+      "e": 3,
+      "s": [
+        "Giờ bạn có thể ngừng xào được rồi.",
+        "Giờ bạn có thể dừng lại được rồi.",
+        "Bạn có thể sang bước tiếp theo rồi.",
+        "Dừng ở đây cũng được rồi.",
+        "Không cần xào thêm nữa đâu.",
+        "Kết thúc ở đây cũng ổn rồi."
+      ]
+    }
+  ],
+  "todayLeaf": [
+    {
+      "key": "opening.good",
+      "e": 3,
+      "s": [
+        "Điểm tổng hôm nay khá tốt, và trong các khung giờ thì {slot} có điểm cao nhất. Hãy cùng xem điều đang làm bạn bận lòng nhé.",
+        "Điểm tổng hôm nay ra khá tốt. Trong ngày, khung {slot} có điểm cao nhất. Nếu có điều gì bận tâm thì cùng xem nhé.",
+        "Nhìn điểm số cả ngày hôm nay thì nhìn chung khá tốt. Lúc điểm cao nhất là khung giờ {slot}. Hãy cùng trò chuyện về điều bạn đang lo gần đây nhé.",
+        "Điểm tổng ra khá tốt và điểm {slot} là cao nhất. Mình sẽ cùng suy nghĩ về điều bạn đang trăn trở.",
+        "Điểm hôm nay khá tốt. Trong đó điểm {slot} là cao nhất. Hãy cùng tôi xem điều đang làm bạn bận tâm nhé.",
+        "Hôm nay nhìn chung khá tốt, và điểm cao nhất rơi vào {slot}. Cùng xem điều gì đang làm bạn lo lắng nhé.",
+        "Điểm tổng hôm nay khá tốt, và trong các khung giờ thì {slot} có điểm cao nhất. Hãy cùng nói về điều còn đọng lại trong lòng bạn."
+      ]
+    },
+    {
+      "key": "opening.mid",
+      "e": 3,
+      "s": [
+        "Điểm tổng hôm nay ở mức bình thường, và trong các khung giờ thì {slot} có điểm cao nhất. Hãy cùng xem điều đang làm bạn bận lòng nhé.",
+        "Điểm tổng hôm nay ra mức bình thường. Trong ngày, khung {slot} có điểm cao nhất. Nếu có điều gì bận tâm thì cùng xem nhé.",
+        "Nhìn điểm số cả ngày hôm nay thì nhìn chung ở mức bình thường. Lúc điểm cao nhất là khung giờ {slot}. Hãy cùng trò chuyện về điều bạn đang lo gần đây nhé.",
+        "Điểm tổng ra mức bình thường và điểm {slot} là cao nhất. Mình sẽ cùng suy nghĩ về điều bạn đang trăn trở.",
+        "Điểm hôm nay ở mức bình thường. Trong đó điểm {slot} là cao nhất. Hãy cùng tôi xem điều đang làm bạn bận tâm nhé.",
+        "Hôm nay nhìn chung bình thường, và điểm cao nhất rơi vào {slot}. Cùng xem điều gì đang làm bạn lo lắng nhé.",
+        "Điểm tổng hôm nay ở mức bình thường, và trong các khung giờ thì {slot} có điểm cao nhất. Hãy cùng nói về điều còn đọng lại trong lòng bạn."
+      ]
+    },
+    {
+      "key": "opening.caution",
+      "e": 3,
+      "s": [
+        "Điểm tổng hôm nay khá thấp, và trong các khung giờ thì {slot} có điểm cao nhất. Hãy cùng xem cách để giảm bớt áp lực nhé.",
+        "Điểm tổng hôm nay ra khá thấp. Trong ngày, khung {slot} có điểm cao nhất. Hãy cùng tìm cách để vơi bớt gánh nặng nhé.",
+        "Nhìn điểm số cả ngày hôm nay thì nhìn chung khá thấp. Lúc điểm cao nhất là khung giờ {slot}. Hãy cùng nói xem làm sao để đỡ vất vả hơn nhé.",
+        "Điểm tổng ra thấp và trong đó điểm {slot} là cao nhất. Cùng xem cách đỡ tốn sức hơn nhé.",
+        "Điểm hôm nay khá thấp. Dù vậy, điểm {slot} là cao nhất. Hãy cùng tôi tìm cách để không quá sức nhé.",
+        "Hôm nay nhìn chung khá thấp, và điểm cao nhất rơi vào {slot}. Cùng xem cách để hôm nay đỡ mệt hơn nhé.",
+        "Điểm tổng hôm nay khá thấp, và trong các khung giờ thì {slot} có điểm cao nhất. Hãy cùng tìm hiểu cách để thấy thoải mái hơn một chút."
+      ]
+    },
+    {
+      "key": "answer.body.caution",
+      "e": 3,
+      "s": [
+        "Hôm nay hãy giảm những việc gây nặng cho cơ thể và nghỉ ngơi tùy theo tình trạng sức khỏe thực tế.",
+        "Hôm nay hãy thử giảm những việc làm cơ thể mệt mỏi. Hãy nghỉ ngơi cho hợp với tình trạng hiện tại của bạn.",
+        "Hôm nay bạn nên làm ít những việc gây quá sức cho cơ thể. Khi thấy mệt thì hãy nghỉ ngơi nhé.",
+        "Hôm nay hãy giảm các hoạt động nặng nhọc, và nghỉ ngơi nếu thấy mệt.",
+        "Hôm nay hãy giảm bớt việc quá sức và nghỉ ngơi cho phù hợp với cơ thể lúc này.",
+        "Hôm nay hãy làm ít những việc quá sức, và nghỉ ngơi khi cần thiết."
+      ]
+    },
+    {
+      "key": "answer.rest.mid",
+      "e": 3,
+      "s": [
+        "Hôm nay hãy định trước một khoảng thời gian nghỉ ngơi, dù ngắn cũng được.",
+        "Hôm nay hãy quyết định trước khi nào sẽ nghỉ. Chỉ một khoảng ngắn thôi cũng không sao.",
+        "Hôm nay bạn nên chừa sẵn một khoảng thời gian để nghỉ ngơi dù chỉ một lúc.",
+        "Hôm nay hãy sắp xếp trước một lúc nghỉ ngơi, dù ít thôi.",
+        "Hôm nay hãy chọn trước khi nào mình sẽ nghỉ, dù chỉ vài phút.",
+        "Hôm nay hãy đưa một lúc nghỉ ngắn vào lịch trình của bạn trước."
+      ]
+    },
+    {
+      "key": "slot.good",
+      "e": 3,
+      "s": [
+        "Điểm số {slot} bạn chọn khá tốt.",
+        "Khung giờ {slot} bạn chọn có điểm số khá tốt.",
+        "Bạn đã chọn khung giờ {slot}. Điểm số lúc này khá tốt.",
+        "Vào {slot}, điểm số ra khá tốt.",
+        "Nhìn điểm số {slot} bạn nói thì nghiêng về hướng tốt.",
+        "Xem điểm số {slot} thì thấy khá tốt nhỉ."
+      ]
+    },
+    {
+      "key": "slot.mid",
+      "e": 3,
+      "s": [
+        "Điểm số {slot} bạn chọn ở mức bình thường.",
+        "Khung giờ {slot} bạn chọn có điểm số ở mức bình thường.",
+        "Bạn đã chọn khung giờ {slot}. Điểm số lúc này ở mức bình thường.",
+        "Vào {slot}, điểm số ra ở mức bình thường.",
+        "Nhìn điểm số {slot} bạn nói thì ở mức trung bình.",
+        "Xem điểm số {slot} thì thấy bình thường nhỉ."
+      ]
+    },
+    {
+      "key": "slot.caution",
+      "e": 3,
+      "s": [
+        "Điểm số {slot} bạn chọn khá thấp.",
+        "Khung giờ {slot} bạn chọn có điểm số khá thấp.",
+        "Bạn đã chọn khung giờ {slot}. Điểm số lúc này khá thấp.",
+        "Vào {slot}, điểm số ra khá thấp.",
+        "Nhìn điểm số {slot} bạn nói thì nghiêng về hướng thấp.",
+        "Xem điểm số {slot} thì thấy khá thấp nhỉ."
+      ]
+    },
+    {
+      "key": "size.large.caution",
+      "e": 3,
+      "s": [
+        "Bạn rất bận lòng và điểm số khung giờ bạn chọn cũng khá thấp. Hãy chọn trước việc nhất định phải làm, và nếu khó tự lo thì hãy nhờ giúp đỡ nhé.",
+        "Bạn lo lắng nhiều và điểm số khung giờ bạn chọn cũng khá thấp. Hãy chọn từ việc cần thiết nhất, và nếu tự làm vất vả thì hãy nhờ mọi người xung quanh giúp.",
+        "Bạn nói rất lo lắng và điểm số của khung giờ đó cũng khá thấp. Hãy chọn trước việc cần thiết nhất. Nếu khó tự làm thì hãy nhờ người khác giúp đỡ nhé.",
+        "Nỗi lo lớn, và điểm số khung giờ bạn chọn cũng thấp. Hãy chọn từ việc không thể thiếu, và nếu mệt thì hãy nhờ ai đó giúp.",
+        "Bạn bận tâm nhiều mà điểm số khung giờ bạn nói cũng nghiêng về hướng thấp. Hãy làm việc phải làm trước, và nếu tự làm thấy mệt thì hãy nhờ người giúp.",
+        "Bạn đang lo nhiều mà điểm số khung giờ đó còn ra thấp. Hãy chọn việc gấp trước, và nếu khó khăn thì hãy nói với ai đó nhé.",
+        "Mức độ bận tâm lớn và điểm số khung giờ bạn chọn cũng khá thấp. Hãy chọn việc cần thiết nhất, và nếu quá sức thì hãy nhờ làm cùng nhé."
+      ]
+    },
+    {
+      "key": "why.none",
+      "e": 3,
+      "s": [
+        "Vì bạn chưa chọn chủ đề nên tôi đã cho bạn xem phần giải thích tổng quan hôm nay trước.",
+        "Vì bạn không chọn chủ đề nên tôi bắt đầu bằng phần giải thích về cả ngày hôm nay.",
+        "Bạn đã không chọn chủ đề riêng. Vì vậy tôi đã đưa ra phần giải thích tổng quan hôm nay trước.",
+        "Vì bạn không chọn chủ đề nên tôi đã bắt đầu bằng câu chuyện của ngày hôm nay.",
+        "Vì bạn không chọn chủ đề riêng nên tôi đã giải thích tổng quan cả ngày trước.",
+        "Vì bạn đã bỏ qua phần chủ đề nên tôi đã đưa ra giải thích tổng quan hôm nay trước."
+      ]
+    },
+    {
+      "key": "last.honest",
+      "e": 3,
+      "s": [
+        "Hãy kiểm tra tình hình thực tế trước, rồi chọn một việc bạn có thể làm lúc này.",
+        "Hãy xem trước tình hình hiện tại thực tế ra sao, rồi chọn ra một việc có thể làm.",
+        "Trước tiên hãy kiểm tra xem tình hình thực tế thế nào. Sau đó hãy chốt một việc cần làm lúc này.",
+        "Hãy xem sự thật ra sao trước rồi mới chọn một việc để làm.",
+        "Đừng đoán mò mà hãy kiểm tra tình hình trước, rồi chốt một việc cần làm.",
+        "Hãy nhìn thẳng vào tình hình hiện tại ra sao, rồi chọn một việc để làm.",
+        "Trước tiên hãy tìm hiểu xem chuyện gì đang xảy ra, rồi chọn một việc bạn có thể làm."
+      ]
+    },
+    {
+      "key": "tool.handover",
+      "e": 3,
+      "s": [
+        "Hôm nay tôi chuẩn bị công cụ “{tool}”. Hãy thử dùng trước khi chọn bài. Bỏ qua cũng không sao đâu.",
+        "Trước khi chọn bài hôm nay, bạn có thể dùng thử công cụ “{tool}”. Nếu không muốn thì bạn có thể bỏ qua.",
+        "Công cụ để thử hôm nay là “{tool}”. Hãy dùng thử trước rồi chọn bài nhé. Không dùng mà đi tiếp cũng không sao.",
+        "Thứ bạn sẽ dùng hôm nay là công cụ “{tool}”. Hãy thử dùng một lần trước khi rút bài. Cứ đi qua luôn cũng được.",
+        "Tôi đã chọn công cụ “{tool}” làm công cụ của hôm nay. Hãy dùng công cụ trước rồi chọn bài nhé. Không dùng mà bỏ qua cũng được.",
+        "Thứ chúng ta sẽ dùng thử hôm nay là công cụ “{tool}”. Hãy dùng trước khi chọn bài. Nếu không muốn thì không cần làm cũng được.",
+        "Hôm nay đã chuẩn bị sẵn công cụ “{tool}”. Hãy thử dùng trước khi chọn bài. Đi thẳng tới bước chọn bài cũng không sao đâu."
+      ]
+    },
+    {
+      "key": "tool.diceFixed",
+      "e": 3,
+      "s": [
+        "Mặt xúc xắc được xác định theo ngày hôm nay, nên dù có gieo lại thì cũng ra cùng một mặt.",
+        "Xúc xắc chỉ có một mặt cố định cho mỗi ngày. Vì vậy hôm nay gieo lại cũng ra cùng mặt đó.",
+        "Mặt xúc xắc hôm nay được định theo ngày. Dù có gieo nhiều lần thì hôm nay mặt cũng không đổi.",
+        "Mặt xúc xắc được định theo ngày nên hôm nay lúc nào cũng giống nhau.",
+        "Mặt ra hôm nay đã cố định sẵn, nên có tung lại cũng không thay đổi.",
+        "Dù bạn có gieo lại thì hôm nay cũng vẫn ra đúng mặt đó.",
+        "Xúc xắc hôm nay đã được định sẵn một mặt theo ngày."
+      ]
+    }
+  ]
+}

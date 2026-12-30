@@ -1,0 +1,23 @@
+{
+  "answer.title": "Đây là câu trả lời cho nỗi lo của bạn.",
+  "why.label": "Lý do hiển thị phần này trước: ",
+  "unchanged.label": "Điều không thay đổi: ",
+  "chart.week.say": "Ngày {care} có nhiều điều cần lưu ý nhất, và ngày {good} có nhiều điều giúp ích nhất.",
+  "bag.good": "Nhân vật trường học hình cặp sách, nét mặt tốt",
+  "bag.normal": "Nhân vật trường học hình cặp sách",
+  "bag.caution": "Nhân vật trường học hình cặp sách, nét mặt chú ý",
+  "why.saju.0": "Hôm nay là ngày xem Tứ trụ trước.",
+  "why.saju.1": "Mỗi ngày sẽ hiển thị một trong năm yếu tố. Hôm nay đến lượt Tứ trụ.",
+  "why.elements.0": "Hôm nay là ngày xem ngũ hành trước.",
+  "why.elements.1": "Mỗi ngày sẽ hiển thị một trong năm yếu tố. Hôm nay đến lượt ngũ hành.",
+  "why.numbers.0": "Hôm nay là ngày xem con số trước.",
+  "why.numbers.1": "Mỗi ngày sẽ hiển thị một trong năm yếu tố. Hôm nay đến lượt con số.",
+  "why.monthYear.0": "Hôm nay là ngày xem tháng này và năm nay trước.",
+  "why.monthYear.1": "Mỗi ngày sẽ hiển thị một trong năm yếu tố. Hôm nay đến lượt tháng này và năm nay.",
+  "why.star.0": "Hôm nay là ngày xem cung hoàng đạo trước.",
+  "why.star.1": "Mỗi ngày sẽ hiển thị một trong năm yếu tố. Hôm nay đến lượt cung hoàng đạo.",
+  "chart.elements.title": "Ngũ hành của tôi",
+  "chart.week.title": "Con giáp của tôi và bảy ngày tới",
+  "star.say": "{name} thuộc cung {sign}, và cung {sign} mang tính {element}.",
+  "zodiac.say": "{name} tuổi {animal}."
+}

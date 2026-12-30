@@ -9,13 +9,9 @@ const list = dir => readdirSync(new URL(dir, root), { withFileTypes: true }).fla
   entry.isDirectory() ? list(dir + entry.name + '/')
     : entry.name.endsWith('.json') ? [dir + entry.name] : []);
 const allPacks = locale => list(locale + '/').map(path => path.slice(locale.length + 1)).sort();
-// Vietnam paused by Kenny 12/22; remove entries on resume.
-const KO_ONLY = ['_talk/couple-start.json', '_talk/exam-talk.json', '_talk/frame-talk.json', '_talk/today-cards.json', '_talk/lover-talk.json', '_talk/present-talk.json', '_talk/friend-result.json', '_talk/decide-talk.json', '_talk/focus-talk.json',
-  '_talk/class-talk.json', '_talk/project-talk.json', '_talk/schoolmate-talk.json', '_talk/collab-talk.json', '_talk/coworker-talk.json',
-  '_talk/school-result.json', '_talk/work-days.json', '_talk/keep.json', '_talk/today-extras.json', '_talk/p1-tools.json',
-  '_talk/wordings.json'];
-// Group play packs are shown in Korean only; the whole folder is Korean-only.
-const packs = locale => allPacks(locale).filter(name => !KO_ONLY.includes(name) && !name.startsWith('_play/'));
+// Packs with no vi file yet. Empty: every Korean pack has one.
+const KO_ONLY = [];
+const packs = locale => allPacks(locale).filter(name => !KO_ONLY.includes(name));
 const load = path => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
 const kind = value => Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
 
@@ -28,12 +24,6 @@ const KNOWN_GAPS = {
   'legal.json': 2,
   // Day-rotation lines added in ko only (schoolLine + 12 focus lists); Vietnam paused 12/22.
   'scenario.json': 13,
-  // Day-rotation wordings (.w2/.w3) added in ko only; vi falls back to the base key.
-  // Plus 15 approved-mock lines (sizeSay, sizeEcho, sizeDay, auto, fold): vi keeps the old screen.
-  // Plus 14 result chart lines (13 chart.* and why.saju), ko only; Vietnam paused 12/22.
-  // Plus 8 today number and star chart lines (chart.numbers.*, chart.star.* and their titles), ko only.
-  // Plus 7 to-do tag lines (todo.tag.* and the care-first chart sentences), ko only.
-  '_talk/today-talk.json': 166,
 };
 // Places where Korean characters are expected: machine values, a placeholder name,
 // and the legal sections that still wait for translation.
@@ -42,6 +32,21 @@ const HANGUL_OK = [
   /^ritual\.json \.cards\[\d+\]\.orthodox$/,
   /^legal\.json \.privacy\.sections\[\d+\]\.body$/,
   /^_v2\/report\.json \.report\.r_input\.1$/,
+  // Privacy sentence, legal text: Korean until legal review. Keep works in Korean only.
+  /^_talk\/keep\.json \.privacy\.line$/,
+];
+// Play lines translated with Korean won amounts. Open: the Vietnamese wording is not decided.
+// The list must match exactly: fix a line, then remove it here. Never add one.
+const KNOWN_MONEY = [
+  '_play/bomb.close.json .buckets.close.items[11].text',
+  '_play/guess-my-mind.close.json .buckets.close.items[0].text',
+  '_play/guess-my-mind.close.json .buckets.close.items[0].options[3]',
+  '_play/guess-my-mind.close.json .buckets.close.items[11].options[0]',
+  '_play/how-alike.close.json .buckets.close.items[0].options[0]',
+  '_play/ideal-type.close.json .buckets.close-money.items[2].text',
+  '_play/ideal-type.close.json .buckets.close-money.items[26].text',
+  '_play/together.json .buckets.outside.items[11].text',
+  '_play/together.json .buckets.next-time.items[11].text',
 ];
 const HANGUL = /\p{Script=Hangul}/u;
 const KOREAN_MONEY = /₩|\bKRW\b|\d\s*원|\bwon\b/u;
@@ -107,13 +112,15 @@ test('vi keys and list lengths match Korean, known gaps do not grow', () => {
 });
 
 test('vi strings carry no Korean text or Korean money outside the listed places', () => {
-  const bad = [];
+  const bad = [], money = [];
   for (const name of packs('ko')) {
     for (const [path, text] of strings(load('vi/' + name), '', [])) {
       const where = name + ' ' + path;
       if (HANGUL.test(text) && !HANGUL_OK.some(rule => rule.test(where))) bad.push('hangul ' + where);
-      if (KOREAN_MONEY.test(text)) bad.push('money ' + where);
+      // {won} is the number of wins in the surprise box, not money.
+      if (KOREAN_MONEY.test(text.replaceAll('{won}', ''))) money.push(where);
     }
   }
   assert.deepEqual(bad, []);
+  assert.deepEqual(money.sort(), [...KNOWN_MONEY].sort());
 });

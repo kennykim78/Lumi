@@ -1,0 +1,1567 @@
+{
+  "game": "mafia",
+  "buckets": {
+    "trust": {
+      "next": 33,
+      "items": [
+        {
+          "n": 1,
+          "text": "Ai là người dù gọi lúc hai giờ sáng vẫn chịu ra ngoài cùng bạn?"
+        },
+        {
+          "n": 2,
+          "text": "Những ngày mệt mỏi, bạn muốn ai ở bên cạnh mình?"
+        },
+        {
+          "n": 3,
+          "text": "Nếu gửi gắm một bí mật, bạn sẽ giao cho ai?"
+        },
+        {
+          "n": 4,
+          "text": "Ai là người không cần nói cũng như hiểu được lòng bạn?"
+        },
+        {
+          "n": 5,
+          "text": "Ai là người có vẻ sẽ nhớ sinh nhật của bạn?"
+        },
+        {
+          "n": 6,
+          "text": "Ai là người bạn yên tâm giao chìa khóa nhà?"
+        },
+        {
+          "n": 7,
+          "text": "Khi bạn làm sai, ai là người sẽ khẽ nhắc cho bạn biết?"
+        },
+        {
+          "n": 8,
+          "text": "Khi có chuyện lớn, bạn sẽ gọi điện cho ai đầu tiên?"
+        },
+        {
+          "n": 9,
+          "text": "Nếu gửi cún cưng một ngày, bạn sẽ nhờ ai trông?"
+        },
+        {
+          "n": 10,
+          "text": "Ai là người vẫn đứng về phía bạn ngay cả khi bạn không có mặt?"
+        },
+        {
+          "n": 11,
+          "text": "Ai là người đã hứa là chắc chắn sẽ giữ lời?"
+        },
+        {
+          "n": 12,
+          "text": "Ai là người nhặt được nhật ký của bạn cũng sẽ không đọc?"
+        },
+        {
+          "n": 13,
+          "text": "Khi bị lạc đường, gọi điện thì ai sẽ đến đón bạn?"
+        },
+        {
+          "n": 14,
+          "text": "Ai là người nhặt được ví sẽ tìm trả lại cho chủ bằng được?"
+        },
+        {
+          "n": 15,
+          "text": "Ai là người nghe chuyện xấu hổ của bạn xong cũng không trêu chọc?"
+        },
+        {
+          "n": 16,
+          "text": "Ai là người khi bạn nhờ giúp sẽ không hỏi lý do?"
+        },
+        {
+          "n": 17,
+          "text": "Ai là người sẽ giữ giúp bạn chiếc bánh cuối cùng?"
+        },
+        {
+          "n": 18,
+          "text": "Ai là người dù bạn đến muộn cũng sẽ chờ đến cùng?"
+        },
+        {
+          "n": 19,
+          "text": "Ai là người sẽ đi cùng bạn trên con đường tối đáng sợ?"
+        },
+        {
+          "n": 20,
+          "text": "Đêm nay bạn muốn tin tưởng ai nhất?"
+        },
+        {
+          "n": 21,
+          "text": "Ai là người được cầm điện thoại của bạn mà không đăng bài trêu chọc?"
+        },
+        {
+          "n": 22,
+          "text": "Ai là người dù bạn nhờ trông tteokbokki rồi đi chỗ khác vẫn để nguyên đó cho bạn?"
+        },
+        {
+          "n": 23,
+          "text": "Ai là người sẽ dắt bạn đi an toàn khi bạn bịt mắt và nắm tay họ?"
+        },
+        {
+          "n": 24,
+          "text": "Ai là người sẽ mỉm cười bỏ qua khi bạn lỡ lời?"
+        },
+        {
+          "n": 25,
+          "text": "Ngày thi hỏng, ai là người không hỏi gì mà mua đồ ăn vặt cho bạn?"
+        },
+        {
+          "n": 26,
+          "text": "Ai là người sẽ giữ bí mật bữa tiệc sinh nhật bất ngờ đến phút chót?"
+        },
+        {
+          "n": 27,
+          "text": "Ai là người sẽ nhảy cùng khi bạn nhảy điệu kỳ lạ?"
+        },
+        {
+          "n": 28,
+          "text": "Ai là người dù bạn vừa khóc vừa gọi điện vẫn hiểu hết và chạy đến ngay?"
+        },
+        {
+          "n": 29,
+          "text": "Ai là người bạn có thể gửi gắm con thú bông yêu quý nhất trong một tuần?"
+        },
+        {
+          "n": 30,
+          "text": "Ai là người sẽ không bỏ bạn lại rồi chạy trốn trong nhà ma?"
+        },
+        {
+          "n": 31,
+          "text": "Ai là người sẽ cản bạn bè vẽ bậy lên mặt bạn khi bạn ngủ quên?"
+        },
+        {
+          "n": 32,
+          "text": "Ai là người sẽ nắm chặt tay bạn trên trò chơi cảm giác mạnh đáng sợ?"
+        }
+      ]
+    },
+    "together": {
+      "next": 32,
+      "items": [
+        {
+          "n": 1,
+          "text": "Bị lạc đường cùng ai thì vẫn thấy vui?"
+        },
+        {
+          "n": 2,
+          "text": "Bạn muốn cùng ai hát?"
+        },
+        {
+          "n": 3,
+          "text": "Nếu chỉ được đưa một người lên đảo hoang, bạn chọn ai?"
+        },
+        {
+          "n": 4,
+          "text": "Nếu học cùng lớp, bạn muốn ngồi cùng bàn với ai?"
+        },
+        {
+          "n": 5,
+          "text": "Hôm nay bạn muốn đi về cùng ai?"
+        },
+        {
+          "n": 6,
+          "text": "Bạn muốn gặp ai thường xuyên hơn?"
+        },
+        {
+          "n": 7,
+          "text": "Bạn muốn trò chuyện suốt đêm với ai?"
+        },
+        {
+          "n": 8,
+          "text": "Xếp hàng chờ quán ngon cùng ai thì sẽ không thấy chán?"
+        },
+        {
+          "n": 9,
+          "text": "Ở công viên giải trí, bạn muốn ngồi cạnh ai?"
+        },
+        {
+          "n": 10,
+          "text": "Cùng ai nấu ăn sẽ thấy vui?"
+        },
+        {
+          "n": 11,
+          "text": "Trên chuyến tàu dài, bạn muốn ngồi cạnh ai?"
+        },
+        {
+          "n": 12,
+          "text": "Bạn muốn bắt đầu tập thể dục cùng ai?"
+        },
+        {
+          "n": 13,
+          "text": "Bạn muốn rủ ai hai người cùng đi ăn tteokbokki?"
+        },
+        {
+          "n": 14,
+          "text": "Bạn muốn cùng ai học một sở thích mới?"
+        },
+        {
+          "n": 15,
+          "text": "Bạn muốn chụp ảnh cùng ai?"
+        },
+        {
+          "n": 16,
+          "text": "Ngày mưa, bạn muốn cùng ai ăn bánh xèo Hàn Quốc?"
+        },
+        {
+          "n": 17,
+          "text": "Bạn muốn lập đội đi thi đố vui cùng ai?"
+        },
+        {
+          "n": 18,
+          "text": "Bạn muốn cùng ai đi ngắm bình minh?"
+        },
+        {
+          "n": 19,
+          "text": "Xem phim xong, bạn muốn trò chuyện thật lâu với ai?"
+        },
+        {
+          "n": 20,
+          "text": "Nếu đi cắm trại, bạn muốn ngủ chung lều với ai?"
+        },
+        {
+          "n": 21,
+          "text": "Bạn muốn rủ ai đi làm việc vặt cùng mình?"
+        },
+        {
+          "n": 22,
+          "text": "Bạn muốn làm bài tập nghỉ hè cùng ai?"
+        },
+        {
+          "n": 23,
+          "text": "Bạn muốn chơi board game suốt đêm với ai?"
+        },
+        {
+          "n": 24,
+          "text": "Bạn muốn cùng ai quay video nhảy?"
+        },
+        {
+          "n": 25,
+          "text": "Bạn muốn cùng ai ăn thử tất cả các loại bánh mới ở cửa hàng tiện lợi?"
+        },
+        {
+          "n": 26,
+          "text": "Nếu chơi ném bóng tuyết, bạn muốn về cùng đội với ai?"
+        },
+        {
+          "n": 27,
+          "text": "Dù lỡ chuyến xe cuối, ở cùng ai vẫn thấy vui?"
+        },
+        {
+          "n": 28,
+          "text": "Bạn muốn chia đôi một bài hát để hát cùng ai?"
+        },
+        {
+          "n": 29,
+          "text": "Bạn muốn trùm chăn cùng ai nghe truyện ma?"
+        },
+        {
+          "n": 30,
+          "text": "Ở lễ hội, bạn muốn hóa trang thành ma cùng ai?"
+        },
+        {
+          "n": 31,
+          "text": "Bạn muốn cùng ai đi ăn thử đủ loại đồ ăn vặt đường phố?"
+        }
+      ]
+    },
+    "thanks": {
+      "next": 32,
+      "items": [
+        {
+          "n": 1,
+          "text": "Hôm nay ai làm bạn cười nhiều nhất?"
+        },
+        {
+          "n": 2,
+          "text": "Ai là người hưởng ứng trò đùa của bạn tốt nhất?"
+        },
+        {
+          "n": 3,
+          "text": "Bạn muốn dành một lời khen cho ai?"
+        },
+        {
+          "n": 4,
+          "text": "Bạn muốn nhường miếng cuối cùng cho ai?"
+        },
+        {
+          "n": 5,
+          "text": "Gần đây ai có vẻ đang cố gắng nhiều nhất?"
+        },
+        {
+          "n": 6,
+          "text": "Bạn muốn mời ai ăn một bữa thật ngon?"
+        },
+        {
+          "n": 7,
+          "text": "Bạn muốn viết thư tay tặng ai?"
+        },
+        {
+          "n": 8,
+          "text": "Buổi họp mặt này mà thiếu ai thì sẽ thấy trống trải nhất?"
+        },
+        {
+          "n": 9,
+          "text": "Hôm nay ai đã nói câu đáng nhớ nhất?"
+        },
+        {
+          "n": 10,
+          "text": "Nếu tặng một món quà nhỏ, bạn sẽ tặng ai?"
+        },
+        {
+          "n": 11,
+          "text": "Bạn muốn vỗ tay cổ vũ cho ai?"
+        },
+        {
+          "n": 12,
+          "text": "Ai có thói quen mà bạn muốn học theo?"
+        },
+        {
+          "n": 13,
+          "text": "Khuôn mặt cười của ai hiện lên trong đầu bạn đầu tiên?"
+        },
+        {
+          "n": 14,
+          "text": "Bạn thấy thoải mái hơn nhiều với ai so với trước đây?"
+        },
+        {
+          "n": 15,
+          "text": "Thật ra bạn đang thấy có lỗi với ai về một chuyện?"
+        },
+        {
+          "n": 16,
+          "text": "Bạn muốn nói với ai rằng hôm nay vui là nhờ họ?"
+        },
+        {
+          "n": 17,
+          "text": "Bạn muốn đưa ai một ly ca cao nóng?"
+        },
+        {
+          "n": 18,
+          "text": "Bạn muốn vỗ nhẹ lên vai an ủi ai?"
+        },
+        {
+          "n": 19,
+          "text": "Nghe giọng ai thì bạn thấy yên tâm?"
+        },
+        {
+          "n": 20,
+          "text": "Ai là người khuấy động bầu không khí hôm nay?"
+        },
+        {
+          "n": 21,
+          "text": "Ai là người giúp bạn nhìn những điều xa lạ theo cách thú vị hơn?"
+        },
+        {
+          "n": 22,
+          "text": "Bạn biết ơn ai vì vẫn cười trước những câu đùa nhạt của mình?"
+        },
+        {
+          "n": 23,
+          "text": "Ở bên ai thì bạn thấy sắp cười đến đau bụng?"
+        },
+        {
+          "n": 24,
+          "text": "Vào ngày mệt mỏi, ai có vẻ sẽ gửi video hài hước cho bạn?"
+        },
+        {
+          "n": 25,
+          "text": "Bạn biết ơn ai nhưng ngại quá nên vẫn chưa nói?"
+        },
+        {
+          "n": 26,
+          "text": "Nếu làm một tờ giấy khen, bạn sẽ trao cho ai?"
+        },
+        {
+          "n": 27,
+          "text": "Ai là người chỉ cần bước vào thôi là căn phòng sáng bừng lên?"
+        },
+        {
+          "n": 28,
+          "text": "Ai là người ngạc nhiên chân thật nhất khi nghe bạn kể chuyện?"
+        },
+        {
+          "n": 29,
+          "text": "Bạn nhớ ai từng chia đồ ăn ngon cho mình?"
+        },
+        {
+          "n": 30,
+          "text": "Bạn muốn lén treo băng rôn cổ vũ cho ai?"
+        },
+        {
+          "n": 31,
+          "text": "Bạn mong sáng mai điều tốt lành sẽ đến với ai đầu tiên?"
+        }
+      ]
+    },
+    "imagine": {
+      "next": 32,
+      "items": [
+        {
+          "n": 1,
+          "text": "Bạn muốn đổi thân xác sống thử một ngày với ai?"
+        },
+        {
+          "n": 2,
+          "text": "Nếu quái vật xuất hiện trong làng, bạn muốn nấp sau lưng ai?"
+        },
+        {
+          "n": 3,
+          "text": "Bạn muốn chia đôi bản đồ kho báu với ai?"
+        },
+        {
+          "n": 4,
+          "text": "Nếu tàu vũ trụ chỉ chở thêm được một người, bạn cho ai lên?"
+        },
+        {
+          "n": 5,
+          "text": "Nếu làm vua, bạn sẽ giữ ai ở bên cạnh đầu tiên?"
+        },
+        {
+          "n": 6,
+          "text": "Nếu mở văn phòng thám tử, bạn muốn làm việc cùng ai?"
+        },
+        {
+          "n": 7,
+          "text": "Ở trường phép thuật, bạn muốn ở chung phòng với ai?"
+        },
+        {
+          "n": 8,
+          "text": "Trong thế giới zombie, bạn dám giao sau lưng mình cho ai?"
+        },
+        {
+          "n": 9,
+          "text": "Nếu cỗ máy thời gian còn một chỗ trống, bạn sẽ gọi ai?"
+        },
+        {
+          "n": 10,
+          "text": "Nếu làm phim về câu chuyện của bạn, bạn giao ghế đạo diễn cho ai?"
+        },
+        {
+          "n": 11,
+          "text": "Nếu đi tàu cướp biển, bạn muốn để ai làm thuyền trưởng?"
+        },
+        {
+          "n": 12,
+          "text": "Đi dã ngoại trên mặt trăng, ai có vẻ sẽ gói cơm hộp mang theo?"
+        },
+        {
+          "n": 13,
+          "text": "Nếu chia một siêu năng lực cho người khác, bạn cho ai?"
+        },
+        {
+          "n": 14,
+          "text": "Nếu lập ban nhạc, bạn sẽ gọi ai đầu tiên?"
+        },
+        {
+          "n": 15,
+          "text": "Nếu mở cửa hàng, bạn muốn hùn vốn làm ăn cùng ai?"
+        },
+        {
+          "n": 16,
+          "text": "Trong nhà ma, bạn muốn nắm tay ai?"
+        },
+        {
+          "n": 17,
+          "text": "Ở sa mạc, bạn sẽ chia chai nước duy nhất cho ai?"
+        },
+        {
+          "n": 18,
+          "text": "Ai có vẻ kiếp trước cũng là bạn của bạn?"
+        },
+        {
+          "n": 19,
+          "text": "Bạn sẽ nhường chiếc áo phao cuối cùng cho ai?"
+        },
+        {
+          "n": 20,
+          "text": "Nếu đi săn rồng, bạn muốn rủ ai đi cùng?"
+        },
+        {
+          "n": 21,
+          "text": "Bạn muốn cùng ai đặt tên cho các địa điểm trên hòn đảo mới phát hiện?"
+        },
+        {
+          "n": 22,
+          "text": "Nếu biến thành người khổng lồ, bạn sẽ cõng ai trên vai?"
+        },
+        {
+          "n": 23,
+          "text": "Nếu một con mèo biết nói muốn tìm bạn, bạn sẽ giới thiệu ai?"
+        },
+        {
+          "n": 24,
+          "text": "Bạn muốn ngồi chung xe trượt tuyết của ông già Noel với ai?"
+        },
+        {
+          "n": 25,
+          "text": "Nếu chơi thoát khỏi phòng kín mà bị kẹt lại, ở cùng ai vẫn thấy hào hứng?"
+        },
+        {
+          "n": 26,
+          "text": "Nhặt được trứng rồng thì bạn muốn nuôi cùng ai?"
+        },
+        {
+          "n": 27,
+          "text": "Nếu biến thành ma, bạn sẽ đi dọa ai đầu tiên?"
+        },
+        {
+          "n": 28,
+          "text": "Bạn muốn sống chung với ai trong ngôi nhà làm bằng bánh kẹo?"
+        },
+        {
+          "n": 29,
+          "text": "Bạn muốn giới thiệu ai làm đại diện Trái Đất với người ngoài hành tinh?"
+        },
+        {
+          "n": 30,
+          "text": "Nếu thành anh hùng giải cứu thế giới, bạn muốn chọn ai làm bạn đồng hành?"
+        },
+        {
+          "n": 31,
+          "text": "Bạn muốn cùng ai đi dự tiệc của vương quốc dưới biển?"
+        }
+      ]
+    },
+    "tonight": {
+      "next": 32,
+      "items": [
+        {
+          "n": 1,
+          "text": "Lúc này ai trông giống dân thường nhất?"
+        },
+        {
+          "n": 2,
+          "text": "Đêm nay bạn muốn bảo vệ ai?"
+        },
+        {
+          "n": 3,
+          "text": "Lời nói ban ngày của ai nghe đáng tin nhất?"
+        },
+        {
+          "n": 4,
+          "text": "Sáng mai bạn muốn gặp lại ai bình an vô sự?"
+        },
+        {
+          "n": 5,
+          "text": "Nếu bầu trưởng làng này, bạn chọn ai?"
+        },
+        {
+          "n": 6,
+          "text": "Lúc này ai có vẻ đang run nhất?"
+        },
+        {
+          "n": 7,
+          "text": "Đêm nay ai có vẻ sẽ xuất hiện trong giấc mơ của bạn?"
+        },
+        {
+          "n": 8,
+          "text": "Dù là mafia thì bạn vẫn không thể ghét ai?"
+        },
+        {
+          "n": 9,
+          "text": "Bạn mong ai sống sót đến cuối cùng?"
+        },
+        {
+          "n": 10,
+          "text": "Trưa mai ai sẽ đứng về phía bạn?"
+        },
+        {
+          "n": 11,
+          "text": "Ai là người diễn tệ nhất làng này? Vì hiền quá mà."
+        },
+        {
+          "n": 12,
+          "text": "Ai có vẻ sẽ canh gác ngôi làng suốt đêm?"
+        },
+        {
+          "n": 13,
+          "text": "Lúc này ai đang nhắm mắt chặt nhất?"
+        },
+        {
+          "n": 14,
+          "text": "Ai có vẻ sẽ dọn sẵn bữa sáng rồi ngồi chờ?"
+        },
+        {
+          "n": 15,
+          "text": "Nếu mở lễ hội làng, bạn giao ai làm MC?"
+        },
+        {
+          "n": 16,
+          "text": "Nếu có người bị oan, bạn muốn bênh vực ai đầu tiên?"
+        },
+        {
+          "n": 17,
+          "text": "Ban ngày hôm nay ai có vẻ bị oan ức nhất?"
+        },
+        {
+          "n": 18,
+          "text": "Nếu rời khỏi ngôi làng, bạn muốn đi cùng ai?"
+        },
+        {
+          "n": 19,
+          "text": "Nửa đêm có người gõ cửa sổ, ai gõ thì bạn vẫn vui?"
+        },
+        {
+          "n": 20,
+          "text": "Bạn muốn trốn chung trong tủ quần áo với ai?"
+        },
+        {
+          "n": 21,
+          "text": "Nếu bạn đang trốn mà lỡ hắt xì, ai sẽ nhận là mình làm?"
+        },
+        {
+          "n": 22,
+          "text": "Khi bạn bảo sợ, ai sẽ chia cho bạn một nửa cái chăn?"
+        },
+        {
+          "n": 23,
+          "text": "Sáng mai ai sẽ thức dậy hăng hái nhất?"
+        },
+        {
+          "n": 24,
+          "text": "Lúc này ai đang cố nhịn cười?"
+        },
+        {
+          "n": 25,
+          "text": "Bạn muốn giao ai trực nấu đồ ăn khuya cho làng?"
+        },
+        {
+          "n": 26,
+          "text": "Nếu chỉ có một chiếc đèn pin, bạn đưa cho ai?"
+        },
+        {
+          "n": 27,
+          "text": "Đêm nay ai có vẻ sẽ hát ru cho bạn ngủ?"
+        },
+        {
+          "n": 28,
+          "text": "Nếu làm thám tử, ai có vẻ sẽ mua kính lúp đầu tiên?"
+        },
+        {
+          "n": 29,
+          "text": "Ai là người có thể thuyết phục mafia quay về bằng lời nói?"
+        },
+        {
+          "n": 30,
+          "text": "Ngày mai ai có vẻ sẽ lên báo làng với tư cách anh hùng?"
+        },
+        {
+          "n": 31,
+          "text": "Nếu rạng sáng nấu mì gói, ai sẽ ngửi thấy mùi mà mò ra?"
+        }
+      ]
+    },
+    "stage": {
+      "next": 53,
+      "items": [
+        {
+          "n": 1,
+          "text": "Làng Ánh Trăng",
+          "intro": "Trong đêm tối, mafia đã tìm đến Làng Ánh Trăng.",
+          "night": "Hãy khóa cửa và nín thở."
+        },
+        {
+          "n": 2,
+          "text": "Ký túc xá nửa đêm",
+          "intro": "Trong ký túc xá tắt đèn, có tiếng bước chân vang lên.",
+          "night": "Hãy trùm chăn và nhắm mắt lại."
+        },
+        {
+          "n": 3,
+          "text": "Nhà gỗ phủ tuyết",
+          "intro": "Căn nhà gỗ bị bão tuyết cô lập, có ai đó đang nói dối.",
+          "night": "Lửa lò sưởi tắt rồi. Giờ hãy trốn đi."
+        },
+        {
+          "n": 4,
+          "text": "Chuyến tàu đêm",
+          "intro": "Mafia đã lên chuyến tàu đêm chạy thẳng đến ga cuối không dừng.",
+          "night": "Tàu sắp vào đường hầm tắt đèn. Hãy nhắm mắt lại."
+        },
+        {
+          "n": 5,
+          "text": "Khu cắm trại đêm hè",
+          "intro": "Lửa trại vừa tắt, khu rừng bỗng lặng ngắt.",
+          "night": "Hãy đóng cửa lều và trốn đi."
+        },
+        {
+          "n": 6,
+          "text": "Nhà trọ chuyến dã ngoại",
+          "intro": "Đêm thầy cô ngủ say, có ai đó đang bước đi ngoài hành lang.",
+          "night": "Hãy giả vờ ngủ. Ngay bây giờ."
+        },
+        {
+          "n": 7,
+          "text": "Ngọn hải đăng trên đảo hoang",
+          "intro": "Trên hòn đảo mất chuyến tàu, chỉ còn ánh đèn hải đăng quay vòng.",
+          "night": "Khi ánh đèn quét qua, hãy trốn đi."
+        },
+        {
+          "n": 8,
+          "text": "Rạp hát cũ",
+          "intro": "Màn đã hạ nhưng vẫn còn một khán giả ngồi lại trong rạp.",
+          "night": "Đèn đã tắt. Hãy trốn dưới ghế."
+        },
+        {
+          "n": 9,
+          "text": "Trạm vũ trụ",
+          "intro": "Trong căn phòng xa Trái Đất nhất có một thành viên đáng ngờ.",
+          "night": "Chỉ còn đèn khẩn cấp. Hãy nín thở."
+        },
+        {
+          "n": 10,
+          "text": "Đêm trước ngày chợ phiên",
+          "intro": "Ngày mai là chợ phiên mà bánh gạo của làng đã biến mất. Thủ phạm đang ở trong này.",
+          "night": "Hãy tắt đèn lồng và nhắm mắt lại."
+        },
+        {
+          "n": 11,
+          "text": "Thư viện trường",
+          "intro": "Trong thư viện đã đóng cửa có tiếng lật trang sách.",
+          "night": "Hãy trốn sau những cuốn sách."
+        },
+        {
+          "n": 12,
+          "text": "Quán trọ ngày mưa",
+          "intro": "Cho đến khi tạnh mưa, không ai được ra ngoài.",
+          "night": "Khi có sấm, hãy nhắm mắt lại."
+        },
+        {
+          "n": 13,
+          "text": "Công viên giải trí nửa đêm",
+          "intro": "Trong công viên đã đóng cửa, vòng quay ngựa gỗ tự nhiên quay.",
+          "night": "Khi nhạc dừng, hãy trốn sau chú ngựa gỗ."
+        },
+        {
+          "n": 14,
+          "text": "Cửa hàng tiện lợi rạng sáng",
+          "intro": "Không có khách nhưng cơm nắm tam giác cứ lần lượt biến mất.",
+          "night": "Đèn đang nhấp nháy. Hãy trốn sau kệ bánh."
+        },
+        {
+          "n": 15,
+          "text": "Tiệm gắp thú bông",
+          "intro": "Một con thú bông trong máy vừa chớp mắt.",
+          "night": "Đèn máy đã tắt. Hãy giả làm thú bông."
+        },
+        {
+          "n": 16,
+          "text": "Quán ăn vặt giờ đóng cửa",
+          "intro": "Trong nước sốt tteokbokki có dấu chân đáng ngờ.",
+          "night": "Đèn biển hiệu đã tắt. Hãy nhắm mắt lại."
+        },
+        {
+          "n": 17,
+          "text": "Xưởng làm búp bê",
+          "intro": "Số búp bê tăng thêm một con. Không ai nhận là mình đã làm.",
+          "night": "Đèn xưởng sắp tắt. Đừng cử động."
+        },
+        {
+          "n": 18,
+          "text": "Bưu điện trên mây",
+          "intro": "Có một lá thư không ghi người gửi: \"Thủ phạm đang ở trong này.\"",
+          "night": "Quầy giao dịch sắp đóng. Hãy nhắm mắt lại."
+        },
+        {
+          "n": 19,
+          "text": "Tàu ngầm dưới đáy biển",
+          "intro": "Có ai đó đang lén đưa đồ ăn vặt của chúng ta cho bạch tuộc.",
+          "night": "Ánh đèn sắp tắt. Hãy nín thở."
+        },
+        {
+          "n": 20,
+          "text": "Tiệm sửa đồ chơi",
+          "intro": "Mỗi đêm, chú lính lên dây cót lại tiến gần thêm một bước.",
+          "night": "Tiếng tích tắc dừng rồi. Hãy trùm chăn lại."
+        },
+        {
+          "n": 21,
+          "text": "Tiệm ảnh cũ",
+          "intro": "Trong tấm ảnh tập thể có thêm một gương mặt lạ.",
+          "night": "Chớp! Mất điện rồi. Hãy nhắm mắt lại."
+        },
+        {
+          "n": 22,
+          "text": "Đài thiên văn đỉnh núi",
+          "intro": "Chúng ta đang ngắm sao, và các vì sao cũng đang nhìn chúng ta.",
+          "night": "Mái vòm sắp đóng lại. Hãy nín thở."
+        },
+        {
+          "n": 23,
+          "text": "Tiệm bánh trong ngõ",
+          "intro": "Ổ bánh mì nào nướng rạng sáng cũng bị cắn một miếng.",
+          "night": "Lò nướng tắt rồi. Hãy trốn sau bao bột mì."
+        },
+        {
+          "n": 24,
+          "text": "Đoàn kịch bóng",
+          "intro": "Bóng trên sân khấu nhiều hơn số diễn viên một cái.",
+          "night": "Màn sắp hạ xuống. Hãy giấu cả cái bóng của bạn đi."
+        },
+        {
+          "n": 25,
+          "text": "Tháp đồng hồ",
+          "intro": "Mới nửa đêm mà chuông ngân tới mười ba tiếng.",
+          "night": "Tiếng chuông cuối cùng đã dứt. Hãy nhắm mắt lại."
+        },
+        {
+          "n": 26,
+          "text": "Vương quốc trong tủ quần áo",
+          "intro": "Mở cửa tủ ra thì thấy một vương quốc. Nhưng vương miện đã bị mất.",
+          "night": "Cửa sắp đóng. Hãy trốn giữa những chiếc áo khoác."
+        },
+        {
+          "n": 27,
+          "text": "Thành phố giấy",
+          "intro": "Có ai đó đã giấu kéo lọt vào thành phố làm bằng giấy.",
+          "night": "Đèn đường đang gập lại. Hãy ép mình trốn thật dẹt."
+        },
+        {
+          "n": 28,
+          "text": "Mê cung gương",
+          "intro": "Hình phản chiếu của bạn trong gương vừa cười trước.",
+          "night": "Đèn sắp tắt. Đừng nhìn vào gương."
+        },
+        {
+          "n": 29,
+          "text": "Hồ bơi đã đóng cửa",
+          "intro": "Trong hồ bơi không một bóng người có tiếng vẫy nước.",
+          "night": "Mặt nước ngừng gợn sóng. Hãy trốn sau chiếc phao."
+        },
+        {
+          "n": 30,
+          "text": "Bảo tàng nửa đêm",
+          "intro": "Bộ xương khủng long đang đứng khác tư thế hôm qua.",
+          "night": "Đèn pin tắt rồi. Hãy trốn sau bộ xương."
+        },
+        {
+          "n": 31,
+          "text": "Đêm trong nhà ăn",
+          "intro": "Toàn bộ thịt chiên xù cho ngày mai đã biến mất.",
+          "night": "Hãy lấy khay cơm che mặt và nhắm mắt lại."
+        },
+        {
+          "n": 32,
+          "text": "Tàu cướp biển",
+          "intro": "Một nửa bản đồ kho báu đã biến mất. Thủ phạm đang ở trên tàu.",
+          "night": "Sóng làm tắt đèn lồng rồi. Hãy trốn vào thùng gỗ."
+        },
+        {
+          "n": 33,
+          "text": "Đài truyền hình bỏ hoang",
+          "intro": "Chiếc TV đã tắt bỗng phát câu chuyện của chúng ta.",
+          "night": "Màn hình đang nhiễu rè. Hãy nhắm mắt lại."
+        },
+        {
+          "n": 34,
+          "text": "Chuyến du hành khinh khí cầu",
+          "intro": "Giữa bầu trời, ai đó đã tháo sợi dây buộc.",
+          "night": "Chúng ta sắp bay vào mây. Hãy trốn trong giỏ."
+        },
+        {
+          "n": 35,
+          "text": "Làng suối nước nóng trên núi",
+          "intro": "Hơi nước vừa tan thì thấy thừa ra một đôi dép không có chủ.",
+          "night": "Đèn lồng mờ dần. Hãy trốn vào làn hơi nước."
+        },
+        {
+          "n": 36,
+          "text": "Trường phép thuật",
+          "intro": "Ai đó mặc áo choàng tàng hình vừa lướt qua bên cạnh.",
+          "night": "Hãy tắt ánh sáng trên đũa phép và trốn đi."
+        },
+        {
+          "n": 37,
+          "text": "Sở thú nửa đêm",
+          "intro": "Cửa chuồng mở toang mà sư tử vẫn ngáy bên trong. Vậy ai đã ra ngoài?",
+          "night": "Có tiếng bước chân. Hãy giả làm ngựa vằn."
+        },
+        {
+          "n": 38,
+          "text": "Tiệm giặt là khu phố",
+          "intro": "Có chiếc áo choàng đen treo đó mà không ai nhớ mình đã gửi.",
+          "night": "Máy giặt dừng rồi. Hãy trốn vào đống quần áo."
+        },
+        {
+          "n": 39,
+          "text": "Quán trọ giữa sa mạc",
+          "intro": "Dấu chân trên cát kết thúc ngay trong quán trọ.",
+          "night": "Gió cát đang thổi. Hãy nhắm chặt mắt lại."
+        },
+        {
+          "n": 40,
+          "text": "Phòng thí nghiệm đảo khủng long",
+          "intro": "Quả trứng khổng lồ đã vỡ, bên trong trống không.",
+          "night": "Mất điện rồi. Đừng phát ra cả tiếng thở."
+        },
+        {
+          "n": 41,
+          "text": "Tiệm truyện tranh đêm khuya",
+          "intro": "Trang tiếp theo của cuốn truyện vẽ gương mặt của chúng ta.",
+          "night": "Hãy gấp sách lại và nhắm mắt."
+        },
+        {
+          "n": 42,
+          "text": "Quán pizza",
+          "intro": "Địa chỉ giao hàng là ở đây nhưng không ai đặt.",
+          "night": "Chuông cửa đang reo. Hãy giả vờ không có ai."
+        },
+        {
+          "n": 43,
+          "text": "Bến cảng đầy sương",
+          "intro": "Từ trong sương mù, một con tàu giống hệt tàu ta đang tiến lại gần.",
+          "night": "Tiếng chuông ngừng rồi. Hãy trốn xuống dưới boong tàu."
+        },
+        {
+          "n": 44,
+          "text": "Ngôi nhà bằng bánh kẹo",
+          "intro": "Mỗi đêm bức tường lại mất đi một miếng cắn. Kẻ ăn đang ở trong này.",
+          "night": "Đèn lồng kẹo sắp tắt. Hãy lau miệng rồi nhắm mắt lại."
+        },
+        {
+          "n": 45,
+          "text": "Khu cắm trại sân thượng",
+          "intro": "Đếm sao xong quay lại thì thấy tăng thêm một cái lều.",
+          "night": "Hãy tắt đèn pin và chui vào túi ngủ."
+        },
+        {
+          "n": 46,
+          "text": "Bữa tiệc của nhà vua",
+          "intro": "Kẻ trộm bánh gạo của nhà vua vẫn đang ngồi rất thản nhiên.",
+          "night": "Nến tắt rồi. Hãy giấu biểu cảm trên mặt trước đã."
+        },
+        {
+          "n": 47,
+          "text": "Nhà máy robot",
+          "intro": "Có một con robot giả làm người đang trà trộn trong này.",
+          "night": "Nguồn điện sắp tắt. Đừng phát ra cả tiếng bíp."
+        },
+        {
+          "n": 48,
+          "text": "Thang máy kỳ lạ",
+          "intro": "Thang máy dừng ở một tầng không tồn tại.",
+          "night": "Cửa sắp mở. Hãy áp sát vào tường và nhắm mắt."
+        },
+        {
+          "n": 49,
+          "text": "Làng người tuyết",
+          "intro": "Tất cả người tuyết đắp sáng nay đều đang quay mặt về phía nhà chúng ta.",
+          "night": "Hãy kéo rèm và trốn đi."
+        },
+        {
+          "n": 50,
+          "text": "Vườn dâu đêm trăng",
+          "intro": "Dâu tây biến mất hết rồi. Phải tìm người có đầu ngón tay đỏ.",
+          "night": "Trăng đã nấp sau mây. Hãy giả làm bù nhìn."
+        },
+        {
+          "n": 51,
+          "text": "Phòng âm nhạc nửa đêm",
+          "intro": "Trong phòng âm nhạc trống không, cây đàn piano vừa vang lên một nốt.",
+          "night": "Nắp đàn đóng sập lại. Hãy trốn sau ghế."
+        },
+        {
+          "n": 52,
+          "text": "Phòng cuối quán karaoke",
+          "intro": "Một bài hát chưa từng đặt bỗng vang lên.",
+          "night": "Nhạc nền vụt tắt. Hãy ôm trống lắc tay mà trốn."
+        }
+      ]
+    },
+    "first-night": {
+      "next": 15,
+      "items": [
+        {
+          "n": 1,
+          "text": "Đêm đầu tiên mọi người chỉ làm quen mặt nhau. Không ai phải rời đi."
+        },
+        {
+          "n": 2,
+          "text": "Đêm nay mafia chỉ đứng xem thôi."
+        },
+        {
+          "n": 3,
+          "text": "Đây là đêm đầu tiên. Mafia vẫn chưa rành đường."
+        },
+        {
+          "n": 4,
+          "text": "Đêm nay chỉ để quan sát lẫn nhau thôi."
+        },
+        {
+          "n": 5,
+          "text": "Đêm đầu tiên mọi người cũng bấm chọn một cái tên nhé."
+        },
+        {
+          "n": 6,
+          "text": "Hãy đọc chậm câu hỏi rồi chọn một cái tên."
+        },
+        {
+          "n": 7,
+          "text": "Đêm đầu tiên trôi qua thật êm đềm."
+        },
+        {
+          "n": 8,
+          "text": "Chỉ tự xem màn hình của mình rồi chuyền cho người tiếp theo nhé."
+        },
+        {
+          "n": 9,
+          "text": "Sáng mai mọi người gặp lại nhau nhé."
+        },
+        {
+          "n": 10,
+          "text": "Đừng nói vai trò của mình cho người bên cạnh."
+        },
+        {
+          "n": 11,
+          "text": "Khi nhận điện thoại, nhớ giữ nguyên biểu cảm nhé."
+        },
+        {
+          "n": 12,
+          "text": "Đừng nhìn màn hình của người bên cạnh nhé."
+        },
+        {
+          "n": 13,
+          "text": "Từ đêm sau có thể sẽ có người phải rời đi."
+        },
+        {
+          "n": 14,
+          "text": "Đêm nay hãy quan sát kỹ lẫn nhau nhé."
+        }
+      ]
+    },
+    "morning-safe": {
+      "next": 7,
+      "items": [
+        {
+          "n": 1,
+          "text": "Trời sáng rồi. Đêm qua không có chuyện gì xảy ra."
+        },
+        {
+          "n": 2,
+          "text": "Mọi người đều bình an. Chắc có ai đó đã bảo vệ suốt đêm."
+        },
+        {
+          "n": 3,
+          "text": "Mafia vồ hụt rồi. Tất cả vẫn còn sống."
+        },
+        {
+          "n": 4,
+          "text": "Một đêm yên ắng. Chính vì thế lại càng đáng ngờ."
+        },
+        {
+          "n": 5,
+          "text": "Gà đã gáy. Không thiếu một ai."
+        },
+        {
+          "n": 6,
+          "text": "Chắc là mafia ngủ quên rồi."
+        }
+      ]
+    },
+    "morning-out": {
+      "next": 7,
+      "items": [
+        {
+          "n": 1,
+          "text": "Trời sáng rồi. Chỗ của {name} đang để trống."
+        },
+        {
+          "n": 2,
+          "text": "Đêm qua {name} đã rời khỏi làng."
+        },
+        {
+          "n": 3,
+          "text": "Không thấy {name} đâu. Chỉ còn lại đôi giày."
+        },
+        {
+          "n": 4,
+          "text": "Mafia đã chọn {name}."
+        },
+        {
+          "n": 5,
+          "text": "Từ hôm nay {name} sẽ ngồi xem."
+        },
+        {
+          "n": 6,
+          "text": "Trên mâm cơm sáng chỉ còn lại chiếc thìa của {name}."
+        }
+      ]
+    },
+    "day-out": {
+      "next": 38,
+      "items": [
+        {
+          "n": 1,
+          "text": "{name} đúng là mafia. Cả làng thở phào nhẹ nhõm."
+        },
+        {
+          "n": 2,
+          "text": "{name} không phải mafia. Cả làng lặng đi."
+        },
+        {
+          "n": 3,
+          "text": "{name} rời đi với vẻ mặt oan ức. Bị oan thật rồi."
+        },
+        {
+          "n": 4,
+          "text": "Màn diễn của {name} kết thúc tại đây."
+        },
+        {
+          "n": 5,
+          "text": "Đoán chuẩn rồi. {name} vỗ tay rồi bước ra ngoài."
+        },
+        {
+          "n": 6,
+          "text": "Xin lỗi nhé, {name}. Mọi người đều bảo ánh mắt trông đáng ngờ quá."
+        },
+        {
+          "n": 7,
+          "text": "Lần này dân làng đã đoán đúng."
+        },
+        {
+          "n": 8,
+          "text": "{name} không cần phải trốn nữa rồi."
+        },
+        {
+          "n": 9,
+          "text": "{name}, kể xem nãy giờ lừa mọi người thế nào đi."
+        },
+        {
+          "n": 10,
+          "text": "{name} đã ẩn mình rất khéo đến tận phút cuối."
+        },
+        {
+          "n": 11,
+          "text": "{name} làm tốt rồi, nhưng dân làng tìm còn giỏi hơn."
+        },
+        {
+          "n": 12,
+          "text": "Hãy nói lời xin lỗi với {name} đi nào."
+        },
+        {
+          "n": 13,
+          "text": "{name} nói đúng rồi. Lần này chọn sai mất."
+        },
+        {
+          "n": 14,
+          "text": "Mafia vẫn còn ở trong làng."
+        },
+        {
+          "n": 15,
+          "text": "Giờ này chắc mafia đang cười thầm."
+        },
+        {
+          "n": 16,
+          "text": "{name} là người của dân làng."
+        },
+        {
+          "n": 17,
+          "text": "Lần này đã chọn nhầm người vô tội rồi."
+        },
+        {
+          "n": 18,
+          "text": "Lần sau hãy lắng nghe {name} kỹ hơn nhé."
+        },
+        {
+          "n": 19,
+          "text": "Cả nhà vỗ tay an ủi {name} vì bị nghi oan nào."
+        },
+        {
+          "n": 20,
+          "text": "Dân làng đã tìm ra {name} đang ẩn nấp."
+        },
+        {
+          "n": 21,
+          "text": "{name}, giờ hãy thoải mái ngồi xem nhé."
+        },
+        {
+          "n": 22,
+          "text": "Bí mật của {name} cuối cùng đã bị lộ."
+        },
+        {
+          "n": 23,
+          "text": "Ánh mắt của dân làng tinh tường thật."
+        },
+        {
+          "n": 24,
+          "text": "{name}, nãy giờ giả vờ vất vả quá rồi."
+        },
+        {
+          "n": 25,
+          "text": "Màn suy luận lần này quá xuất sắc."
+        },
+        {
+          "n": 26,
+          "text": "{name} cười ngượng rồi bước ra ngoài."
+        },
+        {
+          "n": 27,
+          "text": "{name} đã âm thầm bảo vệ ngôi làng."
+        },
+        {
+          "n": 28,
+          "text": "Mafia thật đang ở chỗ khác."
+        },
+        {
+          "n": 29,
+          "text": "{name}, xin lỗi vì đã không tin bạn."
+        },
+        {
+          "n": 30,
+          "text": "{name} rời đi trong sự trong sạch."
+        },
+        {
+          "n": 31,
+          "text": "Tiếc quá, lần suy luận này bị trật rồi."
+        },
+        {
+          "n": 32,
+          "text": "Hãy gửi lời an ủi đến {name} nhé."
+        },
+        {
+          "n": 33,
+          "text": "Có khi mafia đang thở phào trong lòng đấy."
+        },
+        {
+          "n": 34,
+          "text": "Chỗ trống của {name} đã thấy rõ lắm rồi."
+        },
+        {
+          "n": 35,
+          "text": "Lần sau hãy chọn chậm lại một chút nhé."
+        },
+        {
+          "n": 36,
+          "text": "{name}, hãy thoải mái theo dõi phần còn lại nhé."
+        },
+        {
+          "n": 37,
+          "text": "Cả làng lại phải đi tìm mafia thôi."
+        }
+      ]
+    },
+    "tie": {
+      "next": 4,
+      "items": [
+        {
+          "n": 1,
+          "text": "Số phiếu bằng nhau. Hãy chọn lại giữa hai người này."
+        },
+        {
+          "n": 2,
+          "text": "Lại hòa nữa rồi. Hôm nay không ai phải rời đi."
+        },
+        {
+          "n": 3,
+          "text": "Làng chia làm hai phe rồi. Mình hỏi lại một lần nữa thôi nhé."
+        }
+      ]
+    },
+    "to-out": {
+      "next": 5,
+      "items": [
+        {
+          "n": 1,
+          "text": "Giờ bạn có thể mở mắt nhìn hết rồi. Nhưng nhớ giữ im lặng nhé."
+        },
+        {
+          "n": 2,
+          "text": "Hãy thử đoán xem ai là mafia. Kết thúc sẽ tiết lộ."
+        },
+        {
+          "n": 3,
+          "text": "Đừng để lộ qua nét mặt nhé. Nhịn cười nữa."
+        },
+        {
+          "n": 4,
+          "text": "Thật ra ngồi xem mới là vị trí vui nhất đấy."
+        }
+      ]
+    },
+    "town-wins": {
+      "next": 5,
+      "items": [
+        {
+          "n": 1,
+          "text": "Hòa bình đã trở lại ngôi làng. Dân thường chiến thắng."
+        },
+        {
+          "n": 2,
+          "text": "Tất cả mafia đã bị bắt. Đêm nay ngủ ngon nhé."
+        },
+        {
+          "n": 3,
+          "text": "Không qua mắt được dân thường đâu."
+        },
+        {
+          "n": 4,
+          "text": "Sự thật đã chiến thắng. Mafia về luyện diễn thêm nhé."
+        }
+      ]
+    },
+    "mafia-wins": {
+      "next": 5,
+      "items": [
+        {
+          "n": 1,
+          "text": "Ngôi làng đã rơi vào tay mafia."
+        },
+        {
+          "n": 2,
+          "text": "Không ai nhận ra cả. Vỗ tay cho màn diễn của mafia đi."
+        },
+        {
+          "n": 3,
+          "text": "Dân thường chỉ nghi ngờ lẫn nhau rồi kết thúc mất."
+        },
+        {
+          "n": 4,
+          "text": "Mafia mỉm cười rồi tháo mặt nạ ra."
+        }
+      ]
+    },
+    "title": {
+      "next": 13,
+      "items": [
+        {
+          "n": 1,
+          "text": "Dân thường bị nghi nhiều nhất"
+        },
+        {
+          "n": 2,
+          "text": "Mafia không bị nghi đến phút cuối"
+        },
+        {
+          "n": 3,
+          "text": "Người nhận được nhiều niềm tin nhất"
+        },
+        {
+          "n": 4,
+          "text": "Đôi mắt phát hiện mafia đầu tiên"
+        },
+        {
+          "n": 5,
+          "text": "Cái bóng chưa từng nhận phiếu nào"
+        },
+        {
+          "n": 6,
+          "text": "Vua bị oan ra đi trong tiếc nuối"
+        },
+        {
+          "n": 7,
+          "text": "Người ngây thơ tin mafia đến cùng"
+        },
+        {
+          "n": 8,
+          "text": "Người chung thủy đêm nào cũng bảo vệ một người"
+        },
+        {
+          "n": 9,
+          "text": "Người đổi ý bỏ phiếu nhiều nhất"
+        },
+        {
+          "n": 10,
+          "text": "Khán giả bị loại vẫn đoán đúng mafia"
+        },
+        {
+          "n": 11,
+          "text": "Thám tử xui xẻo soi ai cũng ra dân thường"
+        },
+        {
+          "n": 12,
+          "text": "Mafia nói dối dở nhất"
+        }
+      ]
+    }
+  },
+  "ui": {
+    "label": {
+      "title": "Mafia trong tôi",
+      "count": "{n} người",
+      "start.button": "Bắt đầu nào!",
+      "how.button": "Xem cách chơi",
+      "how": "Cách chơi",
+      "how.done": "Mình hiểu rồi",
+      "role.mafia": "Mafia",
+      "role.detective": "Thám tử",
+      "role.doctor": "Bác sĩ",
+      "role.citizen": "Dân thường",
+      "scene.night": "Trong đêm tối,\nmafia đã tìm đến",
+      "scene.hide": "Suỵt!\nMọi người trốn đi",
+      "scene.skip": "Bỏ qua",
+      "art.night": "Mafia xuất hiện trên mái nhà làng trong đêm",
+      "art.hide": "Bạn bè trốn sau bụi cây và thùng gỗ",
+      "art.deal": "Yeona đang chia {cards} lá bài",
+      "cards.4": "bốn",
+      "cards.5": "năm",
+      "cards.6": "sáu",
+      "cards.7": "bảy",
+      "cards.8": "tám",
+      "hold.press": "Nhấn giữ để xem vai trò của bạn",
+      "night.1": "Đêm ngày 1",
+      "night.2": "Đêm ngày 2",
+      "night.3": "Đêm ngày 3",
+      "night.4": "Đêm ngày 4",
+      "night.5": "Đêm ngày 5",
+      "night.6": "Đêm ngày 6",
+      "night.7": "Đêm ngày 7",
+      "night.8": "Đêm ngày 8",
+      "night.9": "Đêm ngày 9",
+      "night.10": "Đêm ngày 10",
+      "ask.mafia.first": "Ai có vẻ dễ bị lừa nhất?",
+      "person": "{name}",
+      "morning.2": "Sáng ngày 2",
+      "morning.3": "Sáng ngày 3",
+      "morning.4": "Sáng ngày 4",
+      "morning.5": "Sáng ngày 5",
+      "morning.6": "Sáng ngày 6",
+      "morning.7": "Sáng ngày 7",
+      "morning.8": "Sáng ngày 8",
+      "morning.9": "Sáng ngày 9",
+      "morning.10": "Sáng ngày 10",
+      "morning.11": "Sáng ngày 11",
+      "noon.2": "Trưa ngày 2",
+      "noon.3": "Trưa ngày 3",
+      "noon.4": "Trưa ngày 4",
+      "noon.5": "Trưa ngày 5",
+      "noon.6": "Trưa ngày 6",
+      "noon.7": "Trưa ngày 7",
+      "noon.8": "Trưa ngày 8",
+      "noon.9": "Trưa ngày 9",
+      "noon.10": "Trưa ngày 10",
+      "noon.11": "Trưa ngày 11",
+      "times.2": "hai",
+      "times.3": "ba",
+      "times.4": "bốn",
+      "times.5": "năm",
+      "times.6": "sáu",
+      "times.7": "bảy",
+      "times.8": "tám",
+      "times.9": "chín",
+      "times.10": "mười",
+      "art.safe": "Ngôi làng buổi sáng mọi người đều bình an",
+      "art.gone": "Ngôi làng buổi sáng có một người biến mất",
+      "art.saved": "Bác sĩ đã bảo vệ ngôi làng",
+      "art.out": "{name} đứng dưới ánh đèn",
+      "art.out.mafia": "Mafia đứng dưới ánh đèn",
+      "art.tie": "{a} và {b} nhìn nhau",
+      "art.win.citizens": "Dân thường, thám tử và bác sĩ vui mừng",
+      "art.win.small": "Dân thường và thám tử vui mừng",
+      "art.win.mafia": "Mafia đang cười",
+      "art.pair": "{a} và {b}",
+      "day.start": "Tìm mafia nào!",
+      "clue.again": "Xem lại manh mối",
+      "suspect.none": "Không nghi ngờ ai cả",
+      "drum.open": "Mở kết quả xem là ai!",
+      "votes": "{n} phiếu",
+      "votes.show": "Xem ai chọn ai",
+      "votes.back": "Quay lại kết quả",
+      "go.night": "Sang đêm thứ {n}",
+      "go.end": "Xem vai trò của mọi người",
+      "end.title": "Trò chơi kết thúc",
+      "end.button": "Xem Độ hợp",
+      "pair.title": "Độ hợp của {name}",
+      "pair.dots": "Thẻ thứ 1 trong {total} thẻ",
+      "pair.next": "Xem thẻ tiếp theo",
+      "sum.title": "Kết quả tổng quan",
+      "sum.who": "Kết quả của {name}",
+      "sum.roles": "Vai trò của mọi người",
+      "sum.eye": "Mắt tinh của {name}",
+      "sum.days": "Những chuyện đã xảy ra",
+      "sum.times": "{n} lần",
+      "sum.suspect": "Người bạn nghi nhiều nhất",
+      "sum.trust": "Người bạn tin nhiều nhất",
+      "sum.by": "Người nghi bạn nhiều nhất",
+      "sum.guess": "Người bạn đoán là mafia sau khi bị loại",
+      "sum.again": "Chơi lại với vai trò mới!",
+      "sum.other": "Chọn trò chơi khác"
+    },
+    "sentence": {
+      "start.head": "Trong đây có mafia",
+      "start.sub": "Giữ biểu cảm thật tốt nhé.",
+      "how.roles": "Vai trò sẽ được chia tự động",
+      "how.night": "Ban đêm, mỗi người chọn một người",
+      "how.night.first": "Đêm đầu tiên không ai phải rời đi",
+      "how.day": "Ban ngày, chọn người bạn nghi ngờ",
+      "deal.head": "Đã chia xong vai trò",
+      "deal.sub": "{name} xem lén trước nhé.",
+      "role.citizen.text": "Hãy tìm ra hết tất cả mafia.",
+      "role.mafia.text": "Bạn cùng phe với {name}.",
+      "role.mafia.alone": "Hãy ẩn mình thật khéo để không bị lộ.",
+      "role.detective.text": "Mỗi đêm tìm ra danh tính một người.",
+      "role.doctor.text": "Mỗi đêm hãy bảo vệ một người.",
+      "ask.detective": "Bạn muốn kiểm tra danh tính của ai?",
+      "ask.mafia": "Đêm nay bạn muốn loại ai?",
+      "ask.doctor": "Bạn muốn bảo vệ ai?",
+      "ask.out": "Mafia còn lại là ai?",
+      "ask.out.sub": "Đoán đúng là phục thù thành công đấy.",
+      "blocked.mafia": "Không thể chọn người cùng phe. Hãy chọn người khác.",
+      "blocked.doctor": "Bạn đã bảo vệ người này đêm qua rồi. Hãy chọn người khác.",
+      "done.head": "Đã chọn xong",
+      "done.text": "Bạn đã chọn {name}.",
+      "check.mafia": "Đúng là mafia",
+      "check.clear": "Không phải mafia",
+      "check.text": "Đây là danh tính của {name}.",
+      "first.head": "Đêm đầu tiên mọi người đều bình an",
+      "first.sub": "Nhưng mafia vẫn đang ẩn nấp.",
+      "gone.head": "{name} đã biến mất",
+      "gone.sub": "Không phải mafia đâu.",
+      "saved.head": "Không có ai biến mất cả",
+      "saved.sub": "Bác sĩ đã bảo vệ thành công.",
+      "clue.one-of-three": "Trong số {names}\ncó một mafia",
+      "clue.answered": "Trong số {names}\ncó ít nhất một dân thường",
+      "clue.next-to": "Ngay bên cạnh {names}\ncó một mafia",
+      "ask.trust": "Bạn tin ai?",
+      "ask.suspect": "Ai trông giống mafia?",
+      "same.person": "Bạn vừa chọn tin người này mà. Hãy chọn người khác.",
+      "drum.line": "Ai là người bị nghi nhiều nhất?",
+      "tie.head.1": "Hòa nhau một phiếu!",
+      "tie.head.2": "Hòa nhau hai phiếu!",
+      "tie.head.3": "Hòa nhau ba phiếu!",
+      "tie.head.4": "Hòa nhau bốn phiếu!",
+      "tie.sub": "Hãy chọn lại một lần nữa thôi nhé.",
+      "tie.self": "Không thể tự chọn chính mình. Hãy chọn người khác.",
+      "tie.again": "Lại hòa nữa rồi",
+      "nobody.head": "Không ai bị nghi ngờ cả",
+      "nobody.sub": "Hôm nay không ai phải rời đi.",
+      "out.mafia": "{name} đúng là mafia!",
+      "out.other": "{name} không phải mafia",
+      "out.left": "Vẫn còn một người nữa.",
+      "votes.head": "Ai đã nghi ngờ ai?",
+      "votes.none": "Không có ai nghi ngờ ai",
+      "win.citizens": "Phe dân thường thắng rồi!",
+      "win.mafia": "Phe mafia thắng rồi!",
+      "win.even": "Trò chơi kết thúc vì số dân thường không còn nhiều hơn mafia.",
+      "win.cap": "Đã qua đêm thứ mười mà vẫn chưa tìm hết mafia.",
+      "pair.suspect.1": "Đã nghi {name} một lần",
+      "pair.suspect": "Đã nghi {name} tới {n} lần",
+      "pair.trust": "Tin {name} nhiều nhất",
+      "pair.more": "Tiếp theo hãy xem hai bạn là kiểu quan hệ nào nhé.",
+      "pair.only": "Giờ hãy kể xem vì sao lại chọn người đó đi.",
+      "sum.was.citizen": "{name} là dân thường.",
+      "sum.was.mafia": "{name} là mafia.",
+      "sum.was.detective": "{name} là thám tử.",
+      "sum.was.doctor": "{name} là bác sĩ.",
+      "suspect.mafia": "Đúng là mafia thật!",
+      "suspect.citizen": "Thật ra là dân thường.",
+      "suspect.detective": "Thật ra là thám tử.",
+      "suspect.doctor": "Thật ra là bác sĩ.",
+      "trust.mafia": "Thật ra lại là mafia!",
+      "trust.citizen": "Đúng là dân thường thật.",
+      "trust.detective": "Là thám tử đang tìm mafia.",
+      "trust.doctor": "Là bác sĩ đã bảo vệ chúng ta.",
+      "by.both": "Hai bạn đấu mắt căng thật đấy.",
+      "by.one": "Hãy hỏi vì sao lại nghi ngờ đi nào.",
+      "guess.hit": "Đoán chuẩn rồi. Phục thù thành công!",
+      "guess.miss": "Tiếc quá, không phải mafia rồi.",
+      "best.note": "Cũng là người được tin nhiều nhất đấy!",
+      "log.safe": "Mọi người đều bình an",
+      "log.gone": "{name} đã biến mất",
+      "log.saved": "Bác sĩ đã bảo vệ thành công",
+      "log.caught": "Đã bắt được mafia {name}",
+      "log.caught.too": "Cũng đã bắt được mafia {name}",
+      "log.voted": "{name} bị loại oan rồi",
+      "log.tie": "Hòa phiếu nên không ai bị loại",
+      "log.nobody": "Không ai bị nghi ngờ cả"
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "game": "parts",
+  "buckets": {
+    "label": {
+      "next": 15,
+      "items": [
+        {
+          "n": 1,
+          "key": "turn.count",
+          "text": "{n} / {total}"
+        },
+        {
+          "n": 2,
+          "key": "turn.label",
+          "text": "Lượt của {name}, người thứ {n} trong {total} người"
+        },
+        {
+          "n": 3,
+          "key": "receive.vowel",
+          "text": "Tôi là {name}"
+        },
+        {
+          "n": 4,
+          "key": "receive.consonant",
+          "text": "Tôi là {name}"
+        },
+        {
+          "n": 5,
+          "key": "skip",
+          "text": "Lần này tôi xin nghỉ"
+        },
+        {
+          "n": 6,
+          "key": "hold.timed",
+          "text": "Nếu khó nhấn giữ thì chỉ mở 5 giây thôi"
+        },
+        {
+          "n": 7,
+          "key": "hold.done",
+          "text": "Xem xong rồi"
+        },
+        {
+          "n": 8,
+          "key": "tiles.skip",
+          "text": "Bỏ qua câu hỏi này"
+        },
+        {
+          "n": 9,
+          "key": "drum.head",
+          "text": "Tùng tùng tùng tùng!"
+        },
+        {
+          "n": 10,
+          "key": "drum.art",
+          "text": "Hình minh họa đang đánh trống chờ kết quả"
+        },
+        {
+          "n": 11,
+          "key": "flip.back",
+          "text": "Thẻ vai trò đang úp"
+        },
+        {
+          "n": 12,
+          "key": "flip.open",
+          "text": "Lật cùng lúc thôi!"
+        },
+        {
+          "n": 13,
+          "key": "wheel.art",
+          "text": "Vòng quay"
+        },
+        {
+          "n": 14,
+          "key": "resume",
+          "text": "Tiếp tục trò chơi đang chơi"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 5,
+      "items": [
+        {
+          "n": 1,
+          "key": "turn.head",
+          "text": "Đến lượt {name} rồi"
+        },
+        {
+          "n": 2,
+          "key": "turn.give",
+          "text": "Hãy đưa điện thoại cho người tiếp theo."
+        },
+        {
+          "n": 3,
+          "key": "hold.press",
+          "text": "Chỉ {name} nhấn giữ thôi nhé"
+        },
+        {
+          "n": 4,
+          "key": "flip.head",
+          "text": "Mọi người đều đã chọn xong!"
+        }
+      ]
+    }
+  }
+}

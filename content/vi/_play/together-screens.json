@@ -1,0 +1,365 @@
+{
+  "game": "together-screens",
+  "buckets": {
+    "label": {
+      "next": 52,
+      "items": [
+        {
+          "n": 33,
+          "key": "tie.split",
+          "text": "Ý kiến của hai người đang khác nhau"
+        },
+        {
+          "n": 32,
+          "key": "noun.end",
+          "text": "Khí"
+        },
+        {
+          "n": 29,
+          "key": "vs",
+          "text": "VS"
+        },
+        {
+          "n": 30,
+          "key": "names.honored",
+          "text": ", "
+        },
+        {
+          "n": 34,
+          "key": "names.and.vowel",
+          "text": "{a} và {b}"
+        },
+        {
+          "n": 1,
+          "key": "title",
+          "text": "Chọn việc làm cùng nhau"
+        },
+        {
+          "n": 2,
+          "key": "count",
+          "text": "{n} người"
+        },
+        {
+          "n": 3,
+          "key": "start.button",
+          "text": "Rút bốn lá bài!"
+        },
+        {
+          "n": 4,
+          "key": "how.button",
+          "text": "Xem cách chơi"
+        },
+        {
+          "n": 5,
+          "key": "how",
+          "text": "Cách chơi"
+        },
+        {
+          "n": 6,
+          "key": "how.done",
+          "text": "Đã hiểu"
+        },
+        {
+          "n": 7,
+          "key": "kind.do",
+          "text": "Việc cần làm"
+        },
+        {
+          "n": 8,
+          "key": "kind.where",
+          "text": "Địa điểm"
+        },
+        {
+          "n": 9,
+          "key": "kind.how",
+          "text": "Tư thế"
+        },
+        {
+          "n": 10,
+          "key": "kind.what",
+          "text": "Hành động"
+        },
+        {
+          "n": 11,
+          "key": "veto",
+          "text": "Bỏ ra!"
+        },
+        {
+          "n": 12,
+          "key": "pick.button",
+          "text": "Bí mật chọn!"
+        },
+        {
+          "n": 13,
+          "key": "final.go",
+          "text": "Vào chung kết thôi!"
+        },
+        {
+          "n": 14,
+          "key": "two",
+          "text": "Hai phiếu"
+        },
+        {
+          "n": 15,
+          "key": "either",
+          "text": "Sao cũng được"
+        },
+        {
+          "n": 16,
+          "key": "votes",
+          "text": "{n} phiếu"
+        },
+        {
+          "n": 17,
+          "key": "roles.button",
+          "text": "Chia vai trò nào!"
+        },
+        {
+          "n": 18,
+          "key": "promise.button",
+          "text": "Xem thẻ lời hứa!"
+        },
+        {
+          "n": 19,
+          "key": "promise.small",
+          "text": "Lời hứa của chúng ta"
+        },
+        {
+          "n": 20,
+          "key": "role.guide",
+          "text": "Người dẫn đường"
+        },
+        {
+          "n": 21,
+          "key": "role.mood",
+          "text": "Khuấy động"
+        },
+        {
+          "n": 22,
+          "key": "role.seats",
+          "text": "Giữ chỗ"
+        },
+        {
+          "n": 23,
+          "key": "pair.button",
+          "text": "Xem độ hợp của chúng ta!"
+        },
+        {
+          "n": 24,
+          "key": "sum.title",
+          "text": "Kết quả tổng quan"
+        },
+        {
+          "n": 25,
+          "key": "sum.how",
+          "text": "Đã chọn bằng cách nào?"
+        },
+        {
+          "n": 26,
+          "key": "sum.turned",
+          "text": "Người lật kèo chung kết"
+        },
+        {
+          "n": 27,
+          "key": "sum.done",
+          "text": "Chốt lời hứa này nhé!"
+        },
+        {
+          "n": 28,
+          "key": "sum.other",
+          "text": "Chọn thêm việc khác"
+        },
+        {
+          "n": 35,
+          "key": "names.and.consonant",
+          "text": "{a} và {b}"
+        },
+        {
+          "n": 36,
+          "key": "pick.head",
+          "text": "Một điều muốn làm,\nmột điều muốn bỏ!"
+        },
+        {
+          "n": 37,
+          "key": "drop.head",
+          "text": "{card}, bị loại!"
+        },
+        {
+          "n": 38,
+          "key": "drop.double",
+          "text": "{names}, được hai phiếu ở chung kết!"
+        },
+        {
+          "n": 39,
+          "key": "num.1",
+          "text": "một"
+        },
+        {
+          "n": 40,
+          "key": "num.2",
+          "text": "hai"
+        },
+        {
+          "n": 41,
+          "key": "num.3",
+          "text": "ba"
+        },
+        {
+          "n": 42,
+          "key": "num.4",
+          "text": "bốn"
+        },
+        {
+          "n": 43,
+          "key": "num.5",
+          "text": "năm"
+        },
+        {
+          "n": 44,
+          "key": "num.6",
+          "text": "sáu"
+        },
+        {
+          "n": 45,
+          "key": "num.7",
+          "text": "bảy"
+        },
+        {
+          "n": 46,
+          "key": "num.8",
+          "text": "tám"
+        },
+        {
+          "n": 47,
+          "key": "roles.guide",
+          "text": "{name} là người dẫn đường"
+        },
+        {
+          "n": 48,
+          "key": "roles.mood",
+          "text": "{name} phụ trách khuấy động"
+        },
+        {
+          "n": 49,
+          "key": "roles.seats",
+          "text": "Hai người hợp nhau nhất"
+        },
+        {
+          "n": 50,
+          "key": "promise.head",
+          "text": "{card}!"
+        },
+        {
+          "n": 51,
+          "key": "sum.two",
+          "text": "Hai phiếu của {names}"
+        }
+      ]
+    },
+    "sentence": {
+      "next": 29,
+      "items": [
+        {
+          "n": 1,
+          "key": "start.head",
+          "text": "Tiếp theo chúng ta làm gì đây?"
+        },
+        {
+          "n": 2,
+          "key": "start.sub",
+          "text": "Việc cần làm, địa điểm và hành động sẽ hiện ra lẫn lộn."
+        },
+        {
+          "n": 3,
+          "key": "how.pick",
+          "text": "Bí mật chọn một lá muốn làm và một lá muốn bỏ."
+        },
+        {
+          "n": 4,
+          "key": "how.drop",
+          "text": "Lá bài bị chọn bỏ nhiều nhất sẽ bị loại."
+        },
+        {
+          "n": 5,
+          "key": "how.final",
+          "text": "Hai lá còn lại sẽ vào chung kết."
+        },
+        {
+          "n": 6,
+          "key": "how.double",
+          "text": "Nếu lá của bạn bị loại, bạn sẽ có hai phiếu ở chung kết!"
+        },
+        {
+          "n": 9,
+          "key": "drop.sub",
+          "text": "{n} người muốn bỏ lá này."
+        },
+        {
+          "n": 11,
+          "key": "final.head",
+          "text": "Lựa chọn cuối cùng"
+        },
+        {
+          "n": 12,
+          "key": "reveal.turned",
+          "text": "{names} đã lật ngược tình thế!"
+        },
+        {
+          "n": 13,
+          "key": "reveal.head",
+          "text": "Đã chốt xong!"
+        },
+        {
+          "n": 14,
+          "key": "reveal.pair",
+          "text": "Hai người đã chọn!"
+        },
+        {
+          "n": 15,
+          "key": "reveal.wheel",
+          "text": "Vòng quay đã chọn!"
+        },
+        {
+          "n": 16,
+          "key": "reveal.noun",
+          "text": "Đã chốt là {card}."
+        },
+        {
+          "n": 17,
+          "key": "reveal.said",
+          "text": "Đã chốt là “{card}”."
+        },
+        {
+          "n": 18,
+          "key": "tie.head",
+          "text": "Hòa nhau rồi!"
+        },
+        {
+          "n": 19,
+          "key": "tie.sub",
+          "text": "Hai người hợp nhau nhất hãy chọn giúp nhé."
+        },
+        {
+          "n": 20,
+          "key": "roles.head",
+          "text": "Cũng đã phân vai xong!"
+        },
+        {
+          "n": 22,
+          "key": "roles.guide.sub",
+          "text": "Hãy tìm đường giúp mọi người nhé."
+        },
+        {
+          "n": 24,
+          "key": "roles.mood.sub",
+          "text": "Hãy chọn nhạc giúp mọi người nhé."
+        },
+        {
+          "n": 26,
+          "key": "roles.seats.sub",
+          "text": "Hãy đi trước giữ chỗ nhé."
+        }
+      ]
+    }
+  }
+}

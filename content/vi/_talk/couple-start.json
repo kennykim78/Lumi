@@ -1,0 +1,32 @@
+{
+  "head": "Độ hợp giữa hai người",
+  "title": "Bạn muốn xem độ hợp với ai?",
+  "lead": "Trước tiên hãy chọn mối quan hệ của hai người. Chúng ta sẽ trò chuyện theo mối quan hệ đó.",
+  "friend": {
+    "label": "Bạn bè",
+    "desc": "Xem độ hợp với bạn bè.",
+    "resultTitle": "Điều cần lưu ý khi ở cùng bạn bè"
+  },
+  "lover": {
+    "label": "Người yêu hoặc người đang tìm hiểu",
+    "desc": "Xem độ hợp với người bạn thích.",
+    "resultTitle": "Điều cần lưu ý khi ở cùng người bạn thích"
+  },
+  "work": {
+    "label": "Đồng nghiệp",
+    "desc": "Xem độ hợp với người làm cùng.",
+    "resultTitle": "Điều cần lưu ý khi làm cùng đồng nghiệp"
+  },
+  "partnerLine": "Lần này bạn sẽ xem cùng {name}.",
+  "formLead": "Xem độ hợp của hai người bằng ngày sinh của người kia. Ngày sinh của bạn đã được lưu sẵn.",
+  "birthLabel": "Ngày sinh của người kia",
+  "birthHelp": "Hãy nhập năm, tháng, ngày sinh bằng tám chữ số. Nếu là ngày 5 tháng 3 năm 1970, hãy nhập 19700305.",
+  "birthExample": "1974.03.15",
+  "calendarLabel": "Loại lịch",
+  "nameLabel": "Tên gọi của người kia",
+  "nameHelp": "Không ghi tên cũng không sao.",
+  "hourLabel": "Giờ sinh của người kia",
+  "hourUnknown": "Tôi không rõ.",
+  "hourHelp": "Không biết giờ sinh vẫn xem được độ hợp.",
+  "submit": "Bắt đầu trò chuyện."
+}

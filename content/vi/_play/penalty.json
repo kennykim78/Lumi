@@ -1,0 +1,1108 @@
+{
+  "game": "penalty",
+  "buckets": {
+    "body": {
+      "next": 35,
+      "items": [
+        {
+          "n": 1,
+          "text": "Nhảy tự do thật sung trong 10 giây"
+        },
+        {
+          "n": 2,
+          "text": "Đi vòng quanh phòng như con gà"
+        },
+        {
+          "n": 3,
+          "text": "Dùng mông viết tên mình"
+        },
+        {
+          "n": 4,
+          "text": "Đứng yên như tượng trong 10 giây"
+        },
+        {
+          "n": 5,
+          "text": "Đứng một chân và đếm đến mười"
+        },
+        {
+          "n": 6,
+          "text": "Đi ngang như con cua để quay về chỗ ngồi"
+        },
+        {
+          "n": 7,
+          "text": "Giả vờ chạy thật chậm như phim quay chậm"
+        },
+        {
+          "n": 8,
+          "text": "Đi lạch bạch như chim cánh cụt để đi lấy nước"
+        },
+        {
+          "n": 9,
+          "text": "Xoay năm vòng tại chỗ rồi đi thẳng"
+        },
+        {
+          "n": 10,
+          "text": "Nhảy điệu robot trong 10 giây"
+        },
+        {
+          "n": 11,
+          "text": "Nhảy dây tưởng tượng hai mươi cái"
+        },
+        {
+          "n": 12,
+          "text": "Xoay một vòng rồi cúi chào như diễn viên ba lê"
+        },
+        {
+          "n": 13,
+          "text": "Nhắm mắt đứng một chân trong 5 giây"
+        },
+        {
+          "n": 14,
+          "text": "Làm động tác bơi để đi qua phòng"
+        },
+        {
+          "n": 15,
+          "text": "Diễn cảnh đang bê một tảng đá nặng trong 10 giây"
+        },
+        {
+          "n": 16,
+          "text": "Vươn vai như mèo rồi kêu meo meo"
+        },
+        {
+          "n": 17,
+          "text": "Chơi trò soi gương với người bên cạnh trong 10 giây"
+        },
+        {
+          "n": 18,
+          "text": "Nhún vai chào tất cả mọi người"
+        },
+        {
+          "n": 19,
+          "text": "Đặt một món đồ lên đầu và đi năm bước"
+        },
+        {
+          "n": 20,
+          "text": "Đi giật lùi như đang đi trên mặt trăng"
+        },
+        {
+          "n": 21,
+          "text": "Chỉ dùng tay diễn tả quả bóng bay phồng lên rồi xẹp xuống"
+        },
+        {
+          "n": 22,
+          "text": "Dùng tay ngắn như khủng long bạo chúa để nhặt một món đồ"
+        },
+        {
+          "n": 23,
+          "text": "Đứng dậy loạng choạng như hươu cao cổ mới sinh"
+        },
+        {
+          "n": 24,
+          "text": "Dắt một chú chó vô hình đi dạo. Chú chó này rất khỏe đấy."
+        },
+        {
+          "n": 25,
+          "text": "Giả làm ma-nơ-canh, hễ không ai nhìn là đổi tư thế"
+        },
+        {
+          "n": 26,
+          "text": "Từ từ ngồi sụp xuống như hình nộm bơm hơi bị xì"
+        },
+        {
+          "n": 27,
+          "text": "Xoay chậm một vòng như chiếc bánh bao trong lò vi sóng"
+        },
+        {
+          "n": 28,
+          "text": "Đi tới như thây ma rồi bắt tay thật lịch sự"
+        },
+        {
+          "n": 29,
+          "text": "Biểu diễn múa ba lê bằng hai ngón tay"
+        },
+        {
+          "n": 30,
+          "text": "Đi qua phòng như tên trộm im lặng nhất thế giới"
+        },
+        {
+          "n": 31,
+          "text": "Diễn cảnh người bị kẹt sau bức tường vô hình trong 10 giây"
+        },
+        {
+          "n": 32,
+          "text": "Bước lên như ca sĩ ra sân khấu rồi chỉ ngồi xuống"
+        },
+        {
+          "n": 33,
+          "text": "Diễn cảnh đánh nhau với muỗi và bị thua"
+        },
+        {
+          "n": 34,
+          "text": "Đi lạch bạch như vịt ra chạm cửa rồi quay lại"
+        }
+      ]
+    },
+    "act": {
+      "next": 35,
+      "items": [
+        {
+          "n": 1,
+          "text": "Chụp ảnh tập thể với gương mặt hài hước"
+        },
+        {
+          "n": 2,
+          "text": "Làm gương mặt buồn nhất thế giới trong 5 giây"
+        },
+        {
+          "n": 3,
+          "text": "Làm gương mặt như vừa ăn chanh chua"
+        },
+        {
+          "n": 4,
+          "text": "Phát biểu cảm tưởng như vừa nhận giải thưởng"
+        },
+        {
+          "n": 5,
+          "text": "Đưa tin về buổi họp mặt hôm nay như phát thanh viên"
+        },
+        {
+          "n": 6,
+          "text": "Giới thiệu món đồ bên cạnh như người mẫu quảng cáo"
+        },
+        {
+          "n": 7,
+          "text": "Diễn câu “Đừng đi” như nhân vật chính trong phim truyền hình"
+        },
+        {
+          "n": 8,
+          "text": "Cười điệu ác nhân trong 3 giây"
+        },
+        {
+          "n": 9,
+          "text": "Nói “Cho bé ăn cơm” như em bé"
+        },
+        {
+          "n": 10,
+          "text": "Giật mình sợ hãi như vừa thấy ma"
+        },
+        {
+          "n": 11,
+          "text": "Diễn cảnh chú cún lần đầu thấy tuyết rơi"
+        },
+        {
+          "n": 12,
+          "text": "Ra một mệnh lệnh cho mọi người như nhà vua"
+        },
+        {
+          "n": 13,
+          "text": "Tự giới thiệu bản thân bằng giọng robot"
+        },
+        {
+          "n": 14,
+          "text": "Nói “Chúc buổi tối tốt lành” bằng giọng điệu sến súa"
+        },
+        {
+          "n": 15,
+          "text": "Diễn cảnh biến hình như nhân vật hoạt hình"
+        },
+        {
+          "n": 16,
+          "text": "Không được cười trong 30 giây. Mọi người có thể chọc cười."
+        },
+        {
+          "n": 17,
+          "text": "Chỉ ra một điểm đáng ngờ trong phòng như thám tử"
+        },
+        {
+          "n": 18,
+          "text": "Báo cáo tâm trạng hiện tại của bạn như dự báo thời tiết"
+        },
+        {
+          "n": 19,
+          "text": "Hướng dẫn cách uống nước như chương trình dạy nấu ăn"
+        },
+        {
+          "n": 20,
+          "text": "Giơ hai tay đi một vòng như vận động viên vừa vô địch"
+        },
+        {
+          "n": 21,
+          "text": "Giới thiệu vật trưng bày vô hình trong lòng bàn tay như hướng dẫn viên bảo tàng"
+        },
+        {
+          "n": 22,
+          "text": "Giả vờ ăn bánh gạo cay cực cay nhưng mặt tỉnh bơ như không cay"
+        },
+        {
+          "n": 23,
+          "text": "Hét lớn “Thần đói bụng rồi” như diễn viên phim cổ trang"
+        },
+        {
+          "n": 24,
+          "text": "Rao bán đôi tất của mình như người dẫn chương trình mua sắm trên TV"
+        },
+        {
+          "n": 25,
+          "text": "Giới thiệu món ăn tối nay bằng giọng lồng tiếng giới thiệu phim"
+        },
+        {
+          "n": 26,
+          "text": "Diễn cảnh học sinh ăn vụng bánh bị thầy cô bắt gặp"
+        },
+        {
+          "n": 27,
+          "text": "Diễn cảnh người nuôi mèo bị mèo phớt lờ"
+        },
+        {
+          "n": 28,
+          "text": "Nổi giận nhưng vẫn phải giữ khuôn mặt tươi cười"
+        },
+        {
+          "n": 29,
+          "text": "Giả vờ ăn món dở nhất thế giới nhưng khen ngon"
+        },
+        {
+          "n": 30,
+          "text": "Diễn cảnh đứng trước cửa tự động không chịu mở"
+        },
+        {
+          "n": 31,
+          "text": "Giật mình khi thấy điện thoại như người vừa tỉnh dậy sau 100 năm"
+        },
+        {
+          "n": 32,
+          "text": "Chỉ dùng lông mày thể hiện vui, buồn và ngạc nhiên"
+        },
+        {
+          "n": 33,
+          "text": "Đóng vai robot hút bụi, gặp tường là tự đổi hướng"
+        },
+        {
+          "n": 34,
+          "text": "Chào mọi người như ca sĩ thần tượng lần đầu lên sóng"
+        }
+      ]
+    },
+    "sound": {
+      "next": 30,
+      "items": [
+        {
+          "n": 1,
+          "text": "Hát một đoạn bài hát yêu thích"
+        },
+        {
+          "n": 2,
+          "text": "Hát bài hát thiếu nhi bằng giọng thật nghiêm túc"
+        },
+        {
+          "n": 3,
+          "text": "Hát bài chúc mừng sinh nhật nhanh nhất có thể"
+        },
+        {
+          "n": 4,
+          "text": "Nói nhanh ba lần câu “Nồi đồng nấu ốc, nồi đất nấu ếch”"
+        },
+        {
+          "n": 5,
+          "text": "Chào mọi người bằng giọng cao nhất có thể"
+        },
+        {
+          "n": 6,
+          "text": "Vừa giả tiếng trống bằng miệng vừa đi về chỗ ngồi"
+        },
+        {
+          "n": 7,
+          "text": "Tự sáng tác một câu cổ vũ bằng tên mình rồi hô to"
+        },
+        {
+          "n": 8,
+          "text": "Báo sáng bằng tiếng gà gáy"
+        },
+        {
+          "n": 9,
+          "text": "Hát bài hát yêu thích chỉ bằng âm “la”"
+        },
+        {
+          "n": 10,
+          "text": "Kể một câu chuyện ngày xưa bằng giọng ông cụ"
+        },
+        {
+          "n": 11,
+          "text": "Dẫn dắt trò chơi tiếp theo bằng giọng thì thầm"
+        },
+        {
+          "n": 12,
+          "text": "Thuật lại chuyện vừa xảy ra như bình luận viên bóng đá"
+        },
+        {
+          "n": 13,
+          "text": "Giả tiếng đánh răng"
+        },
+        {
+          "n": 14,
+          "text": "Bắt chước liên tiếp tiếng ba loài động vật"
+        },
+        {
+          "n": 15,
+          "text": "Hát nhạc phim hoạt hình theo phong cách tình ca"
+        },
+        {
+          "n": 16,
+          "text": "Tự nghĩ ra tiếng báo thang máy đến nơi kiểu mới"
+        },
+        {
+          "n": 17,
+          "text": "Hát một đoạn nhạc bằng giọng con dê"
+        },
+        {
+          "n": 18,
+          "text": "Tự giới thiệu bản thân bằng một đoạn rap"
+        },
+        {
+          "n": 19,
+          "text": "Sáng tác một câu hát về món ăn hôm nay"
+        },
+        {
+          "n": 20,
+          "text": "Vừa tạo nhạc nền bằng miệng vừa hát"
+        },
+        {
+          "n": 21,
+          "text": "Chỉ ngân nga giai điệu để mọi người đoán tên bài hát"
+        },
+        {
+          "n": 22,
+          "text": "Thông báo mình bị phạt như tiếng phát thanh trên tàu điện ngầm"
+        },
+        {
+          "n": 23,
+          "text": "Hát câu “Cho xin nước uống” theo phong cách opera"
+        },
+        {
+          "n": 24,
+          "text": "Tạo liên tiếp tiếng mưa rơi, tiếng sấm và tiếng mèo giật mình"
+        },
+        {
+          "n": 25,
+          "text": "Hát bài hát ru theo phong cách nhạc cổ vũ"
+        },
+        {
+          "n": 26,
+          "text": "Giả tiếng lò vi sóng quay xong rồi kêu tít tít"
+        },
+        {
+          "n": 27,
+          "text": "Giả ba kiểu tiếng đánh rắm bằng miệng"
+        },
+        {
+          "n": 28,
+          "text": "Hát ngắt quãng như ca sĩ bị hỏng micro"
+        },
+        {
+          "n": 29,
+          "text": "Tự giả tiếng chuông điện thoại rồi tự nghe máy"
+        }
+      ]
+    },
+    "each-other": {
+      "next": 30,
+      "items": [
+        {
+          "n": 1,
+          "text": "Bắn tim bằng tay gửi tất cả mọi người"
+        },
+        {
+          "n": 2,
+          "text": "Lấy một cốc nước cho người ngồi gần nhất"
+        },
+        {
+          "n": 3,
+          "text": "Khen ngợi người bên phải trong 30 giây"
+        },
+        {
+          "n": 4,
+          "text": "Nói một điểm tốt của từng người ở đây"
+        },
+        {
+          "n": 5,
+          "text": "Bóp vai cho người bên trái mười cái"
+        },
+        {
+          "n": 6,
+          "text": "Nhìn chằm chằm thi không cười với người được chọn. Ai cười trước thì thua."
+        },
+        {
+          "n": 7,
+          "text": "Đập tay một cái với tất cả mọi người"
+        },
+        {
+          "n": 8,
+          "text": "Đặt biệt danh cho người bên cạnh rồi gọi ba lần"
+        },
+        {
+          "n": 9,
+          "text": "Làm một việc sai vặt cho người bên cạnh trong trò tiếp theo"
+        },
+        {
+          "n": 10,
+          "text": "Nói với mọi người: “Cảm ơn vì hôm nay đã đến”"
+        },
+        {
+          "n": 11,
+          "text": "Bắt chước người đối diện để người đó chấm điểm"
+        },
+        {
+          "n": 12,
+          "text": "Nói lời cảm ơn với người gần đây nhất giúp bạn"
+        },
+        {
+          "n": 13,
+          "text": "Xếp lại giày dép của mọi người cho gọn gàng"
+        },
+        {
+          "n": 14,
+          "text": "Chọn một người rồi cổ vũ như thể bạn là fan của họ"
+        },
+        {
+          "n": 15,
+          "text": "Oẳn tù tì với người bên cạnh cho đến khi thắng"
+        },
+        {
+          "n": 16,
+          "text": "Giới thiệu lượt của người tiếp theo như dẫn lễ trao giải"
+        },
+        {
+          "n": 17,
+          "text": "Cùng người bên cạnh nối từng từ một thành một câu ngắn"
+        },
+        {
+          "n": 18,
+          "text": "Nghĩ ra một bằng khen hài hước rồi đọc tặng người bên cạnh"
+        },
+        {
+          "n": 19,
+          "text": "Làm quản lý cho mọi người và giới thiệu từng người thật hoành tráng"
+        },
+        {
+          "n": 20,
+          "text": "Phiên dịch lời người bên cạnh nói sang tiếng người ngoài hành tinh"
+        },
+        {
+          "n": 21,
+          "text": "Chọn một người và làm họ cười trong 10 giây. Cười là xong ngay."
+        },
+        {
+          "n": 22,
+          "text": "Chào đón người bên trái như ngôi sao nổi tiếng rồi xin chữ ký"
+        },
+        {
+          "n": 23,
+          "text": "Chơi một ván đấu ngón tay cái với người bên cạnh"
+        },
+        {
+          "n": 24,
+          "text": "Chào mỗi người một kiểu khác nhau"
+        },
+        {
+          "n": 25,
+          "text": "Cùng người đối diện tạo một tư thế chào sân của riêng hai người"
+        },
+        {
+          "n": 26,
+          "text": "Hỏi thăm người bên cạnh theo giọng phim cổ trang"
+        },
+        {
+          "n": 27,
+          "text": "Sáng tác một câu cổ vũ dành riêng cho một người rồi hát tặng"
+        },
+        {
+          "n": 28,
+          "text": "Làm cái bóng của người bên phải và bắt chước theo trong 30 giây"
+        },
+        {
+          "n": 29,
+          "text": "Cùng một người sáng tạo cái bắt tay bí mật gồm ba bước"
+        }
+      ]
+    },
+    "until-next": {
+      "next": 30,
+      "items": [
+        {
+          "n": 1,
+          "text": "Bị gọi bằng biệt danh cho đến khi trò chơi kết thúc"
+        },
+        {
+          "n": 2,
+          "text": "Tháo một chiếc tất để chơi trò tiếp theo"
+        },
+        {
+          "n": 3,
+          "text": "Ở trò tiếp theo phải chọn cuối cùng"
+        },
+        {
+          "n": 4,
+          "text": "Thêm tiếng “meo” ở cuối mỗi câu khi chơi trò tiếp theo"
+        },
+        {
+          "n": 5,
+          "text": "Chỉ nói lời lịch sự kính trọng trong suốt trò tiếp theo"
+        },
+        {
+          "n": 6,
+          "text": "Đứng suốt trong trò chơi tiếp theo"
+        },
+        {
+          "n": 7,
+          "text": "Chỉ dùng một tay trong suốt trò chơi tiếp theo"
+        },
+        {
+          "n": 8,
+          "text": "Đội mũ hoặc trùm khăn trong suốt trò chơi tiếp theo"
+        },
+        {
+          "n": 9,
+          "text": "Trong trò tiếp theo, gọi tất cả mọi người là “Đại ca” thay vì tên"
+        },
+        {
+          "n": 10,
+          "text": "Mỗi khi cười phải che miệng bằng tay cho đến hết trò tiếp theo"
+        },
+        {
+          "n": 11,
+          "text": "Trả lời bằng cách hát trong suốt trò chơi tiếp theo"
+        },
+        {
+          "n": 12,
+          "text": "Làm trợ lý cho người cầm điện thoại trong suốt trò chơi tiếp theo"
+        },
+        {
+          "n": 13,
+          "text": "Khi ván tiếp theo bắt đầu, hét thật to “Bắt đầu!”"
+        },
+        {
+          "n": 14,
+          "text": "Đổi chỗ cho người bên cạnh trong suốt trò chơi tiếp theo"
+        },
+        {
+          "n": 15,
+          "text": "Nói chuyện bằng giọng nhà vua trong 5 phút"
+        },
+        {
+          "n": 16,
+          "text": "Mỗi khi đến lượt mình ở trò tiếp theo phải tự tạo âm thanh ra mắt"
+        },
+        {
+          "n": 17,
+          "text": "Trong trò tiếp theo, nói cuối mỗi câu theo kiểu cung đình “tâu bệ hạ”"
+        },
+        {
+          "n": 18,
+          "text": "Vỗ tay mỗi khi có ai cười trong suốt trò chơi tiếp theo"
+        },
+        {
+          "n": 19,
+          "text": "Giả vờ ôm một chú mèo vô hình trong suốt trò chơi tiếp theo"
+        },
+        {
+          "n": 20,
+          "text": "Ở trò tiếp theo dù thua vẫn phải phát biểu cảm tưởng vô địch"
+        },
+        {
+          "n": 21,
+          "text": "Trong trò tiếp theo, tự xưng bằng tên của mình"
+        },
+        {
+          "n": 22,
+          "text": "Nói chuyện lịch sự với mọi đồ vật trong suốt trò chơi tiếp theo"
+        },
+        {
+          "n": 23,
+          "text": "Cử động như robot trong suốt trò chơi tiếp theo"
+        },
+        {
+          "n": 24,
+          "text": "Mỗi khi nói “tôi” trong trò tiếp theo thì nhún vai múa"
+        },
+        {
+          "n": 25,
+          "text": "Làm bình luận viên tường thuật trò chơi tiếp theo"
+        },
+        {
+          "n": 26,
+          "text": "Làm vệ sĩ cho người bên cạnh trong suốt trò chơi tiếp theo"
+        },
+        {
+          "n": 27,
+          "text": "Khi trò tiếp theo kết thúc, thông báo kết quả như tin nóng trên TV"
+        },
+        {
+          "n": 28,
+          "text": "Mỗi khi giật mình ở trò tiếp theo phải kêu lên “Trời ơi đất hỡi!”"
+        },
+        {
+          "n": 29,
+          "text": "Trả lời bằng giọng nàng tiên hoạt hình trong suốt trò chơi tiếp theo"
+        }
+      ]
+    },
+    "draw": {
+      "next": 27,
+      "items": [
+        {
+          "n": 1,
+          "text": "Nhắm mắt vẽ khuôn mặt của chính mình"
+        },
+        {
+          "n": 2,
+          "text": "Cho mọi người xem bức ảnh hài hước nhất của mình"
+        },
+        {
+          "n": 3,
+          "text": "Vẽ mặt người bên cạnh bằng tay trái"
+        },
+        {
+          "n": 4,
+          "text": "Cho xem bức ảnh cũ nhất trong điện thoại"
+        },
+        {
+          "n": 5,
+          "text": "Vẽ bức tranh về buổi họp mặt này trong 10 giây"
+        },
+        {
+          "n": 6,
+          "text": "Mô tả bức ảnh thứ mười trong thư viện ảnh của bạn"
+        },
+        {
+          "n": 7,
+          "text": "Khoe bức ảnh đồ ăn mới chụp gần đây nhất"
+        },
+        {
+          "n": 8,
+          "text": "Giới thiệu một món đồ trong túi hoặc hộp bút của bạn"
+        },
+        {
+          "n": 9,
+          "text": "Nhắm mắt vẽ một chú chó rồi đặt tên cho bức tranh"
+        },
+        {
+          "n": 10,
+          "text": "Kẹp bút bằng ngón chân rồi viết một chữ trong tên mình"
+        },
+        {
+          "n": 11,
+          "text": "Cho xem ba biểu tượng cảm xúc bạn hay dùng nhất"
+        },
+        {
+          "n": 12,
+          "text": "Vẽ mặt cười lên mu bàn tay rồi chơi trò tiếp theo"
+        },
+        {
+          "n": 13,
+          "text": "Bắt đầu từ một hình vuông rồi vẽ thành một con vật mới"
+        },
+        {
+          "n": 14,
+          "text": "Chỉ vẽ ô đầu tiên của truyện tranh ba ô rồi kể tiếp câu chuyện"
+        },
+        {
+          "n": 15,
+          "text": "Vẽ chiếc nút bấm vô dụng nhất thế giới và giải thích công dụng"
+        },
+        {
+          "n": 16,
+          "text": "Vẽ bản thân mình thành một loại rau củ"
+        },
+        {
+          "n": 17,
+          "text": "Vẽ một con gà rán trong 10 giây"
+        },
+        {
+          "n": 18,
+          "text": "Vẽ một con voi chui vào tủ lạnh"
+        },
+        {
+          "n": 19,
+          "text": "Vẽ một chiếc xe đạp mà không nhấc bút lên lần nào"
+        },
+        {
+          "n": 20,
+          "text": "Vẽ tâm trạng hiện tại thành một củ khoai tây có mặt"
+        },
+        {
+          "n": 21,
+          "text": "Vẽ theo từng đường nét do mọi người lần lượt đọc"
+        },
+        {
+          "n": 22,
+          "text": "Cho xem hình nền điện thoại và kể câu chuyện đằng sau"
+        },
+        {
+          "n": 23,
+          "text": "Vẽ nhân vật hoạt hình yêu thích để mọi người đoán"
+        },
+        {
+          "n": 24,
+          "text": "Dùng ngón tay vẽ trên không trung để mọi người đoán"
+        },
+        {
+          "n": 25,
+          "text": "Vẽ một con quái vật đại diện cho nhóm của chúng ta"
+        },
+        {
+          "n": 26,
+          "text": "Vẽ một con ma dễ thương giống như đang sống trong căn phòng này"
+        }
+      ]
+    },
+    "talk": {
+      "next": 28,
+      "items": [
+        {
+          "n": 1,
+          "text": "Đặt một bài thơ ba câu để khen buổi họp mặt này"
+        },
+        {
+          "n": 2,
+          "text": "Quảng cáo buổi họp mặt hôm nay trong 30 giây"
+        },
+        {
+          "n": 3,
+          "text": "Bào chữa lý do mình thua như một luật sư"
+        },
+        {
+          "n": 4,
+          "text": "Đặt hai câu thơ ngắn về điểm tốt của người bên cạnh"
+        },
+        {
+          "n": 5,
+          "text": "Kể ba câu bắt đầu bằng “Thực ra tôi là người ngoài hành tinh”"
+        },
+        {
+          "n": 6,
+          "text": "Mô tả món ăn yêu thích nhất mà không nói tên món đó"
+        },
+        {
+          "n": 7,
+          "text": "Nhắn một câu cho bản thân mình của 10 năm sau"
+        },
+        {
+          "n": 8,
+          "text": "Nói thật to ước mơ hồi nhỏ của bạn"
+        },
+        {
+          "n": 9,
+          "text": "Hô to quyết tâm hôm nay như đang tuyên thệ"
+        },
+        {
+          "n": 10,
+          "text": "Xin lỗi một món đồ bất kỳ trong căn phòng này"
+        },
+        {
+          "n": 11,
+          "text": "Nói cảm nghĩ khi chịu phạt chỉ bằng ba từ"
+        },
+        {
+          "n": 12,
+          "text": "Khoe tài lẻ vô dụng nhất thế giới của bạn"
+        },
+        {
+          "n": 13,
+          "text": "Đọc bức thư tình dài ba dòng gửi cho gà rán"
+        },
+        {
+          "n": 14,
+          "text": "Làm luật sư bào chữa cho con muỗi"
+        },
+        {
+          "n": 15,
+          "text": "Chứng minh bạn không phải là robot"
+        },
+        {
+          "n": 16,
+          "text": "Kể lại ngày hôm nay như một câu chuyện cổ tích"
+        },
+        {
+          "n": 17,
+          "text": "Giải thích cho người ngoài hành tinh biết hình phạt là gì"
+        },
+        {
+          "n": 18,
+          "text": "Nói lời cảm ơn với chiếc gối vì đã luôn bên bạn"
+        },
+        {
+          "n": 19,
+          "text": "Tuyên bố thủ phạm đã làm mất một chiếc tất"
+        },
+        {
+          "n": 20,
+          "text": "Công bố ba điều luật của đất nước do bạn thành lập"
+        },
+        {
+          "n": 21,
+          "text": "Diễn thuyết lý do nên xóa bỏ ngày thứ Hai"
+        },
+        {
+          "n": 22,
+          "text": "Thuyết phục con ma vì sao không nên đến vào ban đêm"
+        },
+        {
+          "n": 23,
+          "text": "Giới thiệu một loại bánh mang tên của bạn"
+        },
+        {
+          "n": 24,
+          "text": "Nói lời chia tay cuối cùng với món bánh gạo cay tteokbokki"
+        },
+        {
+          "n": 25,
+          "text": "Bịa ra lý do thật sự khiến khủng long tuyệt chủng"
+        },
+        {
+          "n": 26,
+          "text": "Chấm sao và viết đánh giá cho một ngụm nước lọc"
+        },
+        {
+          "n": 27,
+          "text": "Chỉ đường về nhà cho một chú chim bồ câu bị lạc"
+        }
+      ]
+    },
+    "lucky": {
+      "next": 7,
+      "items": [
+        {
+          "n": 1,
+          "text": "Trật rồi! Không có hình phạt, thay vào đó nhận một tràng pháo tay."
+        },
+        {
+          "n": 2,
+          "text": "Chuyển hình phạt cho người bên cạnh."
+        },
+        {
+          "n": 3,
+          "text": "Mọi người cùng làm. Quay thêm lần nữa rồi cả nhóm cùng thực hiện."
+        },
+        {
+          "n": 4,
+          "text": "Quay thêm một lần nữa. Lần này làm hai hình phạt."
+        },
+        {
+          "n": 5,
+          "text": "Người chịu phạt sẽ tự chọn hình phạt tiếp theo."
+        },
+        {
+          "n": 6,
+          "text": "Oẳn tù tì kéo một người vào làm chung."
+        }
+      ]
+    },
+    "nickname-head": {
+      "next": 21,
+      "items": [
+        {
+          "n": 1,
+          "text": "ngái ngủ"
+        },
+        {
+          "n": 2,
+          "text": "biết nhảy"
+        },
+        {
+          "n": 3,
+          "text": "bị lạc"
+        },
+        {
+          "n": 4,
+          "text": "đói bụng"
+        },
+        {
+          "n": 5,
+          "text": "nói nhiều"
+        },
+        {
+          "n": 6,
+          "text": "nhút nhát"
+        },
+        {
+          "n": 7,
+          "text": "dũng cảm"
+        },
+        {
+          "n": 8,
+          "text": "giận dỗi"
+        },
+        {
+          "n": 9,
+          "text": "lấp lánh"
+        },
+        {
+          "n": 10,
+          "text": "thong thả"
+        },
+        {
+          "n": 11,
+          "text": "bận rộn"
+        },
+        {
+          "n": 12,
+          "text": "kỳ quặc"
+        },
+        {
+          "n": 13,
+          "text": "mất ngủ"
+        },
+        {
+          "n": 14,
+          "text": "giấu đồ ăn vặt"
+        },
+        {
+          "n": 15,
+          "text": "vừa mới dậy"
+        },
+        {
+          "n": 16,
+          "text": "biết hát"
+        },
+        {
+          "n": 17,
+          "text": "nhát gan"
+        },
+        {
+          "n": 18,
+          "text": "mạnh mẽ"
+        },
+        {
+          "n": 19,
+          "text": "lăn tròn"
+        },
+        {
+          "n": 20,
+          "text": "hay ngáp"
+        }
+      ]
+    },
+    "nickname-tail": {
+      "next": 21,
+      "items": [
+        {
+          "n": 1,
+          "text": "hổ"
+        },
+        {
+          "n": 2,
+          "text": "khoai tây"
+        },
+        {
+          "n": 3,
+          "text": "xương rồng"
+        },
+        {
+          "n": 4,
+          "text": "chim cánh cụt"
+        },
+        {
+          "n": 5,
+          "text": "con ma"
+        },
+        {
+          "n": 6,
+          "text": "viên sỏi"
+        },
+        {
+          "n": 7,
+          "text": "bánh bao"
+        },
+        {
+          "n": 8,
+          "text": "khoai lang"
+        },
+        {
+          "n": 9,
+          "text": "sóc"
+        },
+        {
+          "n": 10,
+          "text": "đám mây"
+        },
+        {
+          "n": 11,
+          "text": "ấm nước"
+        },
+        {
+          "n": 12,
+          "text": "bánh cá"
+        },
+        {
+          "n": 13,
+          "text": "kẹo bông gòn"
+        },
+        {
+          "n": 14,
+          "text": "rái cá"
+        },
+        {
+          "n": 15,
+          "text": "chiếc tất"
+        },
+        {
+          "n": 16,
+          "text": "hạt sồi"
+        },
+        {
+          "n": 17,
+          "text": "sứa biển"
+        },
+        {
+          "n": 18,
+          "text": "ổ bánh mì"
+        },
+        {
+          "n": 19,
+          "text": "cú mèo"
+        },
+        {
+          "n": 20,
+          "text": "giá đỗ"
+        }
+      ]
+    },
+    "picked": {
+      "next": 9,
+      "items": [
+        {
+          "n": 1,
+          "text": "Tùng tùng, {name} đã được chọn!"
+        },
+        {
+          "n": 2,
+          "text": "Vòng quay đã dừng trước {name}."
+        },
+        {
+          "n": 3,
+          "text": "{name}, sẵn sàng chưa? Mọi người đang chờ đấy."
+        },
+        {
+          "n": 4,
+          "text": "Nhân vật chính hôm nay là {name}."
+        },
+        {
+          "n": 5,
+          "text": "{name}, chạy trốn cũng vô ích thôi."
+        },
+        {
+          "n": 6,
+          "text": "Số phận đã gọi tên {name}."
+        },
+        {
+          "n": 7,
+          "text": "{name} hãy bước ra giữa sân khấu nào."
+        },
+        {
+          "n": 8,
+          "text": "Vỗ tay nào! {name} sẽ làm được thôi."
+        }
+      ]
+    }
+  }
+}

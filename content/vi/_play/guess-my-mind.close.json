@@ -1,0 +1,510 @@
+{
+  "game": "guess-my-mind",
+  "buckets": {
+    "close": {
+      "next": 51,
+      "items": [
+        {
+          "n": 1,
+          "text": "Trong tài khoản chỉ còn 10.000 won. Bạn sẽ làm gì?",
+          "options": [
+            "Mua tokbokki ăn rồi hối hận.",
+            "Nhịn thở cầm cự đến ngày có tiền tiêu vặt.",
+            "Nhắn cho bạn bảo đang đói.",
+            "Nghĩ 10.000 won là giàu rồi."
+          ]
+        },
+        {
+          "n": 2,
+          "text": "Khi nhìn vào gương, bạn làm gì đầu tiên?",
+          "options": [
+            "Chỉnh lại tóc.",
+            "Làm vài biểu cảm xem thử.",
+            "Tự thấy khâm phục chính mình.",
+            "Giả vờ như không thấy."
+          ]
+        },
+        {
+          "n": 3,
+          "text": "Bắt đầu tập thể dục thì trụ được mấy ngày?",
+          "options": [
+            "Một ngày",
+            "Ba ngày",
+            "Một tháng",
+            "Đã tập mỗi ngày rồi."
+          ]
+        },
+        {
+          "n": 4,
+          "text": "Sáng không dậy nổi thì sẽ làm sao?",
+          "options": [
+            "Lăn xuống giường.",
+            "Ngủ thêm 5 phút nữa.",
+            "Chờ ai đó gọi dậy.",
+            "Giả vờ bật dậy ngay."
+          ]
+        },
+        {
+          "n": 5,
+          "text": "Nhận được tiền tiêu vặt thì việc đầu tiên là gì?",
+          "options": [
+            "Mua món mình muốn ăn.",
+            "Bỏ tiết kiệm.",
+            "Trả những khoản cần trả trước.",
+            "Tiền biến mất không kịp biết là đã nhận."
+          ]
+        },
+        {
+          "n": 6,
+          "text": "Chụp ảnh tự sướng khoảng mấy tấm?",
+          "options": [
+            "Một tấm là đủ.",
+            "Khoảng mười tấm",
+            "Chụp ba mươi tấm rồi giữ lại một tấm.",
+            "Không chụp."
+          ]
+        },
+        {
+          "n": 7,
+          "text": "Thấy đồ giảm giá thì sẽ làm sao?",
+          "options": [
+            "Không cần cũng mua.",
+            "Đắn đo ba lần rồi mới mua.",
+            "Chỉ xem thôi.",
+            "Bảo bạn mình mua đi."
+          ]
+        },
+        {
+          "n": 8,
+          "text": "Khi mua quần áo, điều đầu tiên bạn nhìn là gì?",
+          "options": [
+            "Mác giá",
+            "Màu sắc",
+            "Có thoải mái không",
+            "Có bị đụng hàng với người khác không"
+          ]
+        },
+        {
+          "n": 9,
+          "text": "Có cả cầu thang bộ và thang máy thì sẽ làm sao?",
+          "options": [
+            "Một tầng cũng đi thang máy",
+            "Dưới 3 tầng thì đi thang bộ",
+            "Nhất định đi thang bộ",
+            "Tùy tâm trạng hôm đó"
+          ]
+        },
+        {
+          "n": 10,
+          "text": "Cắt tóc xong mà không ưng thì sẽ làm sao?",
+          "options": [
+            "Đội mũ.",
+            "Giả vờ thấy ổn.",
+            "Không soi gương suốt ba ngày.",
+            "Tự an ủi rằng tóc sẽ nhanh dài thôi."
+          ]
+        },
+        {
+          "n": 11,
+          "text": "Đêm muộn thấy đói bụng thì sẽ làm sao?",
+          "options": [
+            "Nhịn đói đi ngủ.",
+            "Uống nước.",
+            "Bắc nước nấu mì gói.",
+            "Mở tủ lạnh xem đi xem lại năm lần."
+          ]
+        },
+        {
+          "n": 12,
+          "text": "Khi tính tiền với bạn bè, mình sẽ làm sao?",
+          "options": [
+            "Chia đều đến từng 1 won.",
+            "Góp đại khái gần bằng nhau.",
+            "Nói lần này để mình trả.",
+            "Chờ bạn lấy máy tính ra bấm."
+          ]
+        },
+        {
+          "n": 13,
+          "text": "Kiểu biểu hiện nào chỉ xuất hiện trước mặt bạn bè?",
+          "options": [
+            "Nói giọng nhõng nhẽo",
+            "Nhảy những điệu kỳ quặc",
+            "Than vãn không ngừng",
+            "Cười thật to"
+          ]
+        },
+        {
+          "n": 14,
+          "text": "Khi không có ai nhìn thì sẽ làm gì?",
+          "options": [
+            "Hát thật to.",
+            "Diễn xuất trước gương.",
+            "Nói chuyện một mình.",
+            "Lăn lộn trên sàn nhà."
+          ]
+        },
+        {
+          "n": 15,
+          "text": "Lén giấu đồ ăn vặt mà bị phát hiện thì sẽ làm sao?",
+          "options": [
+            "Rủ cùng ăn chung.",
+            "Chối là không phải của mình.",
+            "Nhanh tay nhét vào miệng.",
+            "Đem đi giấu chỗ khác."
+          ]
+        },
+        {
+          "n": 16,
+          "text": "Khi nghe chuyện bí mật của bạn, trông mình sẽ như thế nào?",
+          "options": [
+            "Mắt sáng rỡ.",
+            "Kéo ghế ngồi sát lại.",
+            "Nghe giữa chừng lại nghĩ sang chuyện khác.",
+            "Nghe xong rồi tuôn ra một tràng lời khuyên."
+          ]
+        },
+        {
+          "n": 17,
+          "text": "Cãi nhau với bạn thì cuối cùng sẽ ra sao?",
+          "options": [
+            "Mình xin lỗi trước.",
+            "Cố nhịn cho đến khi bạn làm hòa trước.",
+            "Tự nhiên bật cười thế là hết giận.",
+            "Quên luôn lý do cãi nhau."
+          ]
+        },
+        {
+          "n": 18,
+          "text": "Ngày lười tắm rửa thì sẽ làm sao?",
+          "options": [
+            "Vẫn đi tắm ngay.",
+            "Nằm ì thêm một tiếng đồng hồ.",
+            "Chỉ rửa mặt thôi.",
+            "Tự tin rằng mình đã tắm rồi."
+          ]
+        },
+        {
+          "n": 19,
+          "text": "Việc gì hay lén làm trước khi đi ngủ?",
+          "options": [
+            "Tưởng tượng hình ảnh tuyệt vời của mình",
+            "Đọc lại tin nhắn cũ",
+            "Ăn bánh kẹo",
+            "Xem video không biết chán"
+          ]
+        },
+        {
+          "n": 20,
+          "text": "Khi bạn bè ít liên lạc đi thì sẽ làm sao?",
+          "options": [
+            "Chủ động trêu trước.",
+            "Nói thẳng là mình thấy buồn.",
+            "Mình cũng im lặng chờ đợi.",
+            "Tìm đến tận trước nhà bạn."
+          ]
+        },
+        {
+          "n": 21,
+          "text": "Việc mình hay trì hoãn nhất là gì?",
+          "options": [
+            "Gấp quần áo",
+            "Trả lời tin nhắn",
+            "Dọn phòng",
+            "Đi ngủ sớm"
+          ]
+        },
+        {
+          "n": 22,
+          "text": "Đang ở một mình mà nghe thấy tiếng động lạ thì sẽ làm sao?",
+          "options": [
+            "Dũng cảm đi kiểm tra.",
+            "Trùm kín chăn lại.",
+            "Gọi điện cho bạn.",
+            "Bật nhạc thật to."
+          ]
+        },
+        {
+          "n": 23,
+          "text": "Bạn nhắc lại chuyện xấu hổ ngày xưa thì sẽ làm sao?",
+          "options": [
+            "Cười theo cùng.",
+            "Lấy tay bịt miệng bạn lại.",
+            "Lôi chuyện của bạn ra kể lại ngay.",
+            "Bảo mình chẳng nhớ gì cả."
+          ]
+        },
+        {
+          "n": 24,
+          "text": "Khi dỗi thì hành động đầu tiên là gì?",
+          "options": [
+            "Trả lời cộc lốc.",
+            "Bĩu môi.",
+            "Chỉ chăm chăm nhìn điện thoại.",
+            "Nói to cho mọi người biết là mình đang dỗi."
+          ]
+        },
+        {
+          "n": 25,
+          "text": "Đến nhà bạn chơi thì việc đầu tiên là gì?",
+          "options": [
+            "Nằm ra chỗ thoải mái",
+            "Xem kệ sách",
+            "Mở tủ lạnh xem thử",
+            "Ngồi im ngoan ngoãn"
+          ]
+        },
+        {
+          "n": 26,
+          "text": "Giả vờ biết rồi bị phát hiện thì sẽ làm sao?",
+          "options": [
+            "Cười trừ rồi nhận thật.",
+            "Bịa ra lý do nghe có vẻ hợp lý hơn.",
+            "Đánh trống lảng sang chuyện khác.",
+            "Chối bay chối biến là chưa từng nói thế."
+          ]
+        },
+        {
+          "n": 27,
+          "text": "Bạn lấy mất đồ ăn của mình thì sẽ làm sao?",
+          "options": [
+            "Gắp thêm cho bạn.",
+            "Trợn tròn mắt.",
+            "Lấy lại đồ ăn của bạn.",
+            "Nhớ cả đời."
+          ]
+        },
+        {
+          "n": 28,
+          "text": "Bạn tự nhiên hát lên thì sẽ làm sao?",
+          "options": [
+            "Hát theo còn to hơn.",
+            "Nhảy phụ họa theo.",
+            "Lặng lẽ nhìn sang chỗ khác.",
+            "Trêu bạn cho đến khi hát xong."
+          ]
+        },
+        {
+          "n": 29,
+          "text": "Khi bị bạn trêu thì sẽ đáp trả thế nào?",
+          "options": [
+            "Trêu lại mạnh hơn.",
+            "Giả vờ khóc.",
+            "Làm như không nghe thấy.",
+            "Đến hôm sau mới nghĩ ra câu đáp trả."
+          ]
+        },
+        {
+          "n": 30,
+          "text": "Ngày không muốn đi chơi theo hẹn thì sẽ làm sao?",
+          "options": [
+            "Vẫn đi và lại là người quẩy nhiệt tình nhất.",
+            "Nói thẳng là hẹn lần sau nhé.",
+            "Chờ tin nhắn hủy hẹn.",
+            "Nằm mãi trên giường đắn đo hồi lâu."
+          ]
+        },
+        {
+          "n": 31,
+          "text": "Tự nhiên có tiền tiêu vặt thì nghĩ ngay đến điều gì?",
+          "options": [
+            "Đứa bạn muốn đi ăn cùng",
+            "Món đồ đang muốn mua",
+            "Ống heo tiết kiệm",
+            "Khoản nợ cần trả"
+          ]
+        },
+        {
+          "n": 32,
+          "text": "Hôm sau một đêm thức trắng trông sẽ như thế nào?",
+          "options": [
+            "Ít nói hẳn đi.",
+            "Tự nhiên lại phấn khích hơn.",
+            "Ngủ gật ở bất cứ đâu.",
+            "Giả vờ như vẫn bình thường."
+          ]
+        },
+        {
+          "n": 33,
+          "text": "Khi đói cồn cào thì sẽ thay đổi thế nào?",
+          "options": [
+            "Ít nói lại.",
+            "Hơi cáu kỉnh một chút.",
+            "Món gì cũng thấy ngon.",
+            "Chỉ nói về chuyện ăn uống."
+          ]
+        },
+        {
+          "n": 34,
+          "text": "Bạn khoe món đồ mới mua thì sẽ làm sao?",
+          "options": [
+            "Tấm tắc khen cùng bạn.",
+            "Hỏi ngay bao nhiêu tiền.",
+            "Cũng thấy muốn mua theo.",
+            "Bảo mình biết có món còn tốt hơn."
+          ]
+        },
+        {
+          "n": 35,
+          "text": "Ngay tối hôm tuyên bố giảm cân thì sẽ làm gì?",
+          "options": [
+            "Kiên quyết nhịn thật.",
+            "Nói ăn chút thôi rồi ăn sạch.",
+            "Bảo để ngày mai bắt đầu.",
+            "Chối là chưa từng nói thế."
+          ]
+        },
+        {
+          "n": 36,
+          "text": "Sáng dậy tóc bị dựng ngược lên thì sẽ làm sao?",
+          "options": [
+            "Vuốt chút nước lên.",
+            "Đội mũ.",
+            "Cứ thế đi ra ngoài luôn.",
+            "Đi gội lại đầu."
+          ]
+        },
+        {
+          "n": 37,
+          "text": "Thấy có vẻ bị cảm lạnh thì sẽ làm sao?",
+          "options": [
+            "Nghỉ ngơi ngay.",
+            "Kêu với mọi người là mình bị ốm.",
+            "Bảo không sao đâu rồi vẫn đi chơi.",
+            "Tìm đồ uống ấm."
+          ]
+        },
+        {
+          "n": 38,
+          "text": "Khi mượn tiền bạn, mình sẽ trả lại thế nào?",
+          "options": [
+            "Trả lại ngay lập tức.",
+            "Ghi ngày lại rồi trả đúng hẹn.",
+            "Bạn nhắc thì mới trả.",
+            "Mời ăn một bữa để trả."
+          ]
+        },
+        {
+          "n": 39,
+          "text": "Chụp ảnh thấy mình bị xấu thì sẽ làm sao?",
+          "options": [
+            "Nhờ xóa giúp.",
+            "Cười rồi giữ lại làm kỷ niệm.",
+            "Rủ chụp lại tấm khác.",
+            "Thu thập luôn cả ảnh dìm của bạn."
+          ]
+        },
+        {
+          "n": 40,
+          "text": "Chưa dọn phòng mà bạn sắp đến chơi thì sẽ làm sao?",
+          "options": [
+            "Nhét hết xuống gầm giường.",
+            "Cứ để nguyên như thế đón bạn.",
+            "Rủ bạn ra ngoài gặp nhau.",
+            "Rủ bạn cùng dọn phòng."
+          ]
+        },
+        {
+          "n": 41,
+          "text": "Đang hát mà bị lạc tông thì sẽ làm sao?",
+          "options": [
+            "Hát càng to hơn.",
+            "Cười rồi hát lại.",
+            "Chuyển micro cho người khác.",
+            "Bảo bài gốc nó vốn như thế."
+          ]
+        },
+        {
+          "n": 42,
+          "text": "Bạn bắt chước điệu bộ của mình thì sẽ làm sao?",
+          "options": [
+            "Làm lố hơn cho bạn xem.",
+            "Khăng khăng chối là không phải.",
+            "Bắt chước lại bạn.",
+            "Ngượng quá nên ngăn bạn lại."
+          ]
+        },
+        {
+          "n": 43,
+          "text": "Tự nhiên bị xì hơi thì sẽ làm sao?",
+          "options": [
+            "Cười tỉnh bơ đầy tự tin.",
+            "Quay sang nhìn người bên cạnh.",
+            "Giả vờ như chẳng có chuyện gì xảy ra.",
+            "Vội vàng đánh trống lảng."
+          ]
+        },
+        {
+          "n": 44,
+          "text": "Làm đổ thức ăn lên áo mượn của bạn thì sẽ làm sao?",
+          "options": [
+            "Nói ngay rồi giặt sạch trả bạn.",
+            "Lén tự tẩy thử.",
+            "Trả áo kèm theo đồ ăn vặt.",
+            "Tìm mua một chiếc áo giống hệt."
+          ]
+        },
+        {
+          "n": 45,
+          "text": "Cuối tuần hết tiền tiêu vặt thì sẽ làm gì?",
+          "options": [
+            "Lăn lộn ở nhà.",
+            "Đi dạo.",
+            "Rủ bạn về nhà chơi.",
+            "Lôi đồ cũ đã gom góp ra dùng."
+          ]
+        },
+        {
+          "n": 46,
+          "text": "Thứ gì từng lén tập luyện sau lưng bạn bè?",
+          "options": [
+            "Nhảy",
+            "Kiểu chào thật ngầu",
+            "Hát",
+            "Biểu cảm hài hước"
+          ]
+        },
+        {
+          "n": 47,
+          "text": "Bạn trả lời tin nhắn chậm thì trong lòng nghĩ gì?",
+          "options": [
+            "Chắc bạn đang bận.",
+            "Mình có làm gì sai không nhỉ?",
+            "Cố tình làm thế đúng không?",
+            "Mình cũng sẽ trả lời chậm lại."
+          ]
+        },
+        {
+          "n": 48,
+          "text": "Gặp món ăn không thích thì sẽ làm sao?",
+          "options": [
+            "Gắp sang bát của bạn.",
+            "Nhắm mắt ăn cho xong.",
+            "Chừa lại đến cuối cùng.",
+            "Giả vờ như thích ăn."
+          ]
+        },
+        {
+          "n": 49,
+          "text": "Kiểu ngái ngủ nào chỉ để bạn bè thấy?",
+          "options": [
+            "Lẩm bẩm trong miệng.",
+            "Hơi cáu kỉnh một chút.",
+            "Cứ nói cho thêm 5 phút nữa thôi.",
+            "Nhất quyết không buông chăn."
+          ]
+        },
+        {
+          "n": 50,
+          "text": "Bị ngã sóng soài trước mặt bạn bè thì sẽ làm sao?",
+          "options": [
+            "Tự mình cười to nhất.",
+            "Giả vờ không đau chút nào.",
+            "Nhờ mọi người kéo dậy.",
+            "Đổ lỗi tại cái sàn nhà."
+          ]
+        }
+      ]
+    }
+  }
+}

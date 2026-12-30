@@ -1,0 +1,2284 @@
+{
+  "game": "together",
+  "buckets": {
+    "now": {
+      "next": 65,
+      "items": [
+        {
+          "n": 1,
+          "text": "Chụp chung một bức ảnh tập thể."
+        },
+        {
+          "n": 2,
+          "text": "Cả nhóm cùng đi cửa hàng tiện lợi."
+        },
+        {
+          "n": 3,
+          "text": "Đi dạo một vòng quanh khu phố."
+        },
+        {
+          "n": 4,
+          "text": "Mỗi người bật một bài hát mình thích."
+        },
+        {
+          "n": 5,
+          "text": "Mỗi người cho xem một bức ảnh cũ."
+        },
+        {
+          "n": 6,
+          "text": "Vẽ chân dung của nhau ra giấy."
+        },
+        {
+          "n": 7,
+          "text": "Mỗi người kể chuyện buồn cười nhất gần đây."
+        },
+        {
+          "n": 8,
+          "text": "Cả nhóm cùng giãn cơ trong 1 phút."
+        },
+        {
+          "n": 9,
+          "text": "Đặt biệt danh cho nhau."
+        },
+        {
+          "n": 10,
+          "text": "Úp điện thoại xuống và chỉ trò chuyện trong 10 phút."
+        },
+        {
+          "n": 11,
+          "text": "Mọi người cùng tạo một dáng giống nhau để chụp ảnh."
+        },
+        {
+          "n": 12,
+          "text": "Oẳn tù tì chọn người phụ trách đồ ăn vặt."
+        },
+        {
+          "n": 13,
+          "text": "Chơi nối từ ba vòng."
+        },
+        {
+          "n": 14,
+          "text": "So kích thước bàn tay với nhau."
+        },
+        {
+          "n": 15,
+          "text": "Bịa một câu chuyện dựa vào thứ nhìn thấy ngoài cửa sổ."
+        },
+        {
+          "n": 16,
+          "text": "Mỗi người khoe một tài lẻ bí mật."
+        },
+        {
+          "n": 17,
+          "text": "Nghĩ ra một khẩu hiệu cho buổi họp mặt rồi hô to."
+        },
+        {
+          "n": 18,
+          "text": "Nhắm mắt đếm 1 phút, tìm người đoán gần đúng nhất."
+        },
+        {
+          "n": 19,
+          "text": "Mỗi người đưa một từ rồi ghép lại thành câu chuyện ngắn."
+        },
+        {
+          "n": 20,
+          "text": "Một người chỉ mấp máy môi, mọi người đoán bài hát."
+        },
+        {
+          "n": 21,
+          "text": "Cả nhóm quay một video ngắn cùng làm một động tác."
+        },
+        {
+          "n": 22,
+          "text": "Mỗi người lấy món đồ thú vị nhất trong túi ra giới thiệu."
+        },
+        {
+          "n": 23,
+          "text": "Mỗi người giả giọng ai đó để mọi người đoán."
+        },
+        {
+          "n": 24,
+          "text": "Nhắm mắt vẽ con lợn rồi chọn bức đẹp nhất."
+        },
+        {
+          "n": 25,
+          "text": "Im lặng xếp hàng theo thứ tự chiều cao."
+        },
+        {
+          "n": 26,
+          "text": "Mỗi người khoe bức ảnh buồn cười nhất trong điện thoại."
+        },
+        {
+          "n": 27,
+          "text": "Bắt chước giọng điệu người bên cạnh nói chuyện trong 1 phút."
+        },
+        {
+          "n": 28,
+          "text": "Cả nhóm ngắm trời và đặt tên cho hình dáng đám mây."
+        },
+        {
+          "n": 29,
+          "text": "Một người làm tượng, những người khác tạo dáng cho họ."
+        },
+        {
+          "n": 30,
+          "text": "Dùng ngón tay viết chữ lên lưng để đối phương đoán."
+        },
+        {
+          "n": 31,
+          "text": "Trò chuyện trong 5 phút không dùng tiếng Anh."
+        },
+        {
+          "n": 32,
+          "text": "Cả nhóm chụp ảnh với nụ cười tươi nhất."
+        },
+        {
+          "n": 33,
+          "text": "Một người ngân nga giai điệu, mọi người đoán tên bài hát."
+        },
+        {
+          "n": 34,
+          "text": "Mỗi người dùng hành động thể hiện tâm trạng hiện tại."
+        },
+        {
+          "n": 35,
+          "text": "Lần lượt nói mỗi người một câu để tạo truyện cổ tích kỳ quặc."
+        },
+        {
+          "n": 36,
+          "text": "Xếp giày của mọi người thành một hàng rồi chụp ảnh."
+        },
+        {
+          "n": 37,
+          "text": "Dùng bút vẽ hình nhỏ lên móng tay cho nhau."
+        },
+        {
+          "n": 38,
+          "text": "Cùng hô một từ vừa nghĩ ra xem có bao nhiêu người trùng nhau."
+        },
+        {
+          "n": 39,
+          "text": "Cả nhóm nhắm mắt và kể tên âm thanh đang nghe thấy."
+        },
+        {
+          "n": 40,
+          "text": "Mỗi người đặt một bài thơ ba câu theo tên mình."
+        },
+        {
+          "n": 41,
+          "text": "Đặt một bài thơ ba câu theo tên người bên cạnh."
+        },
+        {
+          "n": 42,
+          "text": "Mỗi người khoe biểu cảm tự tin nhất của mình."
+        },
+        {
+          "n": 43,
+          "text": "Tạo ra một kiểu chào riêng của nhóm chúng ta."
+        },
+        {
+          "n": 44,
+          "text": "Đứng đối diện như soi gương và bắt chước động tác của người kia."
+        },
+        {
+          "n": 45,
+          "text": "Mỗi người đưa tin tức hôm nay như phát thanh viên."
+        },
+        {
+          "n": 46,
+          "text": "Hát nối tiếp nhau mỗi người một đoạn bài hát quen thuộc."
+        },
+        {
+          "n": 47,
+          "text": "Mỗi người cho xem bức ảnh cũ nhất trong điện thoại."
+        },
+        {
+          "n": 48,
+          "text": "Cùng vẽ một chủ đề trong 1 phút rồi so sánh."
+        },
+        {
+          "n": 49,
+          "text": "Trò chuyện trong 3 phút nhưng không nói từ bị cấm do một người chọn."
+        },
+        {
+          "n": 50,
+          "text": "Mỗi người nói một từ mình thích và giải thích lý do."
+        },
+        {
+          "n": 51,
+          "text": "Thi xem ai tìm thấy đồ vật màu đỏ xung quanh nhanh nhất."
+        },
+        {
+          "n": 52,
+          "text": "Nhìn biểu cảm của nhau rồi đoán tâm trạng hiện tại."
+        },
+        {
+          "n": 53,
+          "text": "Cả nhóm bắt chước một cảnh trong truyện tranh rồi chụp ảnh."
+        },
+        {
+          "n": 54,
+          "text": "Theo thứ tự tên, mỗi người bịa ra một tin tức buồn cười."
+        },
+        {
+          "n": 55,
+          "text": "Nhắm mắt đoán giọng nói của người bên cạnh."
+        },
+        {
+          "n": 56,
+          "text": "Mỗi người dùng món đồ trong túi làm một mẩu quảng cáo ngắn."
+        },
+        {
+          "n": 57,
+          "text": "Cả nhóm cùng xếp hạng theo một chủ đề."
+        },
+        {
+          "n": 58,
+          "text": "Kể ba chuyện trong đó có một chuyện bịa để mọi người đoán."
+        },
+        {
+          "n": 59,
+          "text": "Nghĩ ra một tên gọi mới thật hợp cho nhóm mình."
+        },
+        {
+          "n": 60,
+          "text": "Thử trò chuyện chỉ bằng tên các bài hát."
+        },
+        {
+          "n": 61,
+          "text": "Cùng hô lên cho đến khi nghĩ ra cùng một từ."
+        },
+        {
+          "n": 62,
+          "text": "Một người diễn tả con vật bằng động tác để mọi người đoán."
+        },
+        {
+          "n": 63,
+          "text": "Mỗi người nói tâm trạng ngày mai như dự báo thời tiết."
+        },
+        {
+          "n": 64,
+          "text": "Cả nhóm cùng đặt tiêu đề cho bức ảnh tập thể."
+        }
+      ]
+    },
+    "eat": {
+      "next": 57,
+      "items": [
+        {
+          "n": 1,
+          "text": "Đi ăn bánh gạo cay tteokbokki."
+        },
+        {
+          "n": 2,
+          "text": "Mỗi người mua một món ăn vặt rồi chia nhau ăn."
+        },
+        {
+          "n": 3,
+          "text": "Đi thử một quán ăn chưa từng ghé bao giờ."
+        },
+        {
+          "n": 4,
+          "text": "Đi tìm mua bánh cá bungeoppang hoặc bánh hotteok."
+        },
+        {
+          "n": 5,
+          "text": "Cùng nấu mì gói ăn chung."
+        },
+        {
+          "n": 6,
+          "text": "Gọi một tô đá bào bingsu ăn chung."
+        },
+        {
+          "n": 7,
+          "text": "Đi ăn vặt ở chợ."
+        },
+        {
+          "n": 8,
+          "text": "Cùng nhau cuộn kimbap."
+        },
+        {
+          "n": 9,
+          "text": "Bịt mắt đoán vị bánh kẹo."
+        },
+        {
+          "n": 10,
+          "text": "Mỗi người chọn mua loại bánh mì mình thích nhất."
+        },
+        {
+          "n": 11,
+          "text": "Nặn cơm nắm rồi thi xem ai làm đẹp nhất."
+        },
+        {
+          "n": 12,
+          "text": "Mua nguyên liệu ở cửa hàng tiện lợi rồi chế món mới."
+        },
+        {
+          "n": 13,
+          "text": "Thi xem ai cuộn trứng đẹp nhất."
+        },
+        {
+          "n": 14,
+          "text": "Vừa ăn kem vừa đi dạo."
+        },
+        {
+          "n": 15,
+          "text": "Thử xếp hàng ở quán đông khách nhất."
+        },
+        {
+          "n": 16,
+          "text": "Chọn giúp nhau loại đồ uống hợp với từng người."
+        },
+        {
+          "n": 17,
+          "text": "Một người chọn món, cả nhóm cùng gọi giống hệt."
+        },
+        {
+          "n": 18,
+          "text": "Chuẩn bị hộp cơm rồi ra công viên ăn."
+        },
+        {
+          "n": 19,
+          "text": "Đi ăn một tô mì nóng."
+        },
+        {
+          "n": 20,
+          "text": "Tìm đến quán ăn vặt lâu đời nhất khu phố."
+        },
+        {
+          "n": 21,
+          "text": "Mỗi người gọi một món khác nhau rồi chia nhau thử mỗi người một miếng."
+        },
+        {
+          "n": 22,
+          "text": "Chiên bánh xèo Hàn Quốc rồi chia nhau ăn."
+        },
+        {
+          "n": 23,
+          "text": "Nướng khoai lang ăn cùng nhau."
+        },
+        {
+          "n": 24,
+          "text": "Mỗi người tự làm bánh mì kẹp theo sở thích."
+        },
+        {
+          "n": 25,
+          "text": "Cắt trái cây xiên thành que ăn."
+        },
+        {
+          "n": 26,
+          "text": "Mua cùng một loại bánh ở ba tiệm khác nhau rồi so sánh vị."
+        },
+        {
+          "n": 27,
+          "text": "Đi ăn pizza nướng bằng lò củi."
+        },
+        {
+          "n": 28,
+          "text": "Cùng nhau nặn bánh xếp mandu."
+        },
+        {
+          "n": 29,
+          "text": "Nhắm mắt đoán tên nước giải khát."
+        },
+        {
+          "n": 30,
+          "text": "Thử gọi món có tên khiến bạn tò mò nhất."
+        },
+        {
+          "n": 31,
+          "text": "Đi ăn món nóng như cháo hoặc súp."
+        },
+        {
+          "n": 32,
+          "text": "Rán bánh pancake rồi vẽ hình lên trên."
+        },
+        {
+          "n": 33,
+          "text": "Mỗi người ra chợ mua một món ăn kèm rồi làm cơm trộn bibimbap."
+        },
+        {
+          "n": 34,
+          "text": "Mỗi người chọn một món ăn vặt rồi nhắm mắt đổi cho nhau."
+        },
+        {
+          "n": 35,
+          "text": "Dùng bánh quy xếp thành ngôi nhà nhỏ rồi ăn cùng nhau."
+        },
+        {
+          "n": 36,
+          "text": "Đi ăn món của một đất nước chưa từng thử."
+        },
+        {
+          "n": 37,
+          "text": "Chọn một món ăn thích từ hồi nhỏ rồi đi ăn."
+        },
+        {
+          "n": 38,
+          "text": "Vừa uống trà nóng ăn bánh gạo vừa thong thả trò chuyện."
+        },
+        {
+          "n": 39,
+          "text": "Đi ăn mì cắt tay kalguksu hoặc mì xé sujebi."
+        },
+        {
+          "n": 40,
+          "text": "Nấu một nồi cà ri rồi ăn chung."
+        },
+        {
+          "n": 41,
+          "text": "Làm cơm chiên bằng nguyên liệu mỗi người tự chọn."
+        },
+        {
+          "n": 42,
+          "text": "Nướng bánh mì lát rồi thêm nhân mình thích."
+        },
+        {
+          "n": 43,
+          "text": "Mua bánh mì mới ra lò ở tiệm bánh khu phố."
+        },
+        {
+          "n": 44,
+          "text": "Ghé quán ăn vặt uống nước dùng chả cá nóng."
+        },
+        {
+          "n": 45,
+          "text": "Làm trái cây dầm một tô lớn rồi chia nhau ăn."
+        },
+        {
+          "n": 46,
+          "text": "Mỗi người giới thiệu một món ăn vặt ngon ở cửa hàng tiện lợi."
+        },
+        {
+          "n": 47,
+          "text": "Nướng bánh quy rồi tự trang trí hình dáng tùy thích."
+        },
+        {
+          "n": 48,
+          "text": "Gọi mì tương đen và mì hải sản cay chia nhau ăn."
+        },
+        {
+          "n": 49,
+          "text": "Đi ăn thịt heo chiên xù tonkatsu."
+        },
+        {
+          "n": 50,
+          "text": "Hấp ngô hoặc khoai tây ăn chung."
+        },
+        {
+          "n": 51,
+          "text": "Ghé thử quán ăn bạn bè hay lui tới hồi nhỏ."
+        },
+        {
+          "n": 52,
+          "text": "Làm sushi đậu hũ (inari) rồi xếp vào hộp cơm."
+        },
+        {
+          "n": 53,
+          "text": "Cho trái cây và bánh quy lên sữa chua rồi ăn."
+        },
+        {
+          "n": 54,
+          "text": "Đun chảy sô-cô-la rồi chấm trái cây ăn."
+        },
+        {
+          "n": 55,
+          "text": "Tìm đến một quán mới mở trong khu."
+        },
+        {
+          "n": 56,
+          "text": "Rán bánh xèo kim chi và bánh khoai tây rồi so sánh vị."
+        }
+      ]
+    },
+    "outside": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Trải chiếu nằm dài trong công viên."
+        },
+        {
+          "n": 2,
+          "text": "Đi ngắm hoàng hôn."
+        },
+        {
+          "n": 3,
+          "text": "Đi dạo qua những con hẻm chưa từng ghé."
+        },
+        {
+          "n": 4,
+          "text": "Đi đạp xe."
+        },
+        {
+          "n": 5,
+          "text": "Vào hiệu sách và chọn sách cho nhau."
+        },
+        {
+          "n": 6,
+          "text": "Vào tiệm chụp ảnh lấy liền chụp kiểu 4 tấm."
+        },
+        {
+          "n": 7,
+          "text": "Chơi xích đu ở sân chơi."
+        },
+        {
+          "n": 8,
+          "text": "Đi xe buýt đến tận bến cuối xem sao."
+        },
+        {
+          "n": 9,
+          "text": "Đi dạo bên bờ sông hoặc bờ biển."
+        },
+        {
+          "n": 10,
+          "text": "Leo lên chỗ cao nhất trong khu."
+        },
+        {
+          "n": 11,
+          "text": "Đánh cầu lông."
+        },
+        {
+          "n": 12,
+          "text": "Vào cửa hàng văn phòng phẩm mua quà cho nhau với giá 1.000 won."
+        },
+        {
+          "n": 13,
+          "text": "Đi khu trò chơi điện tử."
+        },
+        {
+          "n": 14,
+          "text": "Đi hát karaoke."
+        },
+        {
+          "n": 15,
+          "text": "Đi xem phim."
+        },
+        {
+          "n": 16,
+          "text": "Đi chơi bowling hoặc bóng bàn."
+        },
+        {
+          "n": 17,
+          "text": "Đi dạo buổi tối và tìm các ngôi sao."
+        },
+        {
+          "n": 18,
+          "text": "Vừa đi dạo vừa tra tên hoa và cây."
+        },
+        {
+          "n": 19,
+          "text": "Tìm mèo quanh khu và chào hỏi chúng."
+        },
+        {
+          "n": 20,
+          "text": "Đi xem triển lãm hoặc bảo tàng."
+        },
+        {
+          "n": 21,
+          "text": "Đi thả diều."
+        },
+        {
+          "n": 22,
+          "text": "Vào thư viện tìm cuốn sách dày nhất."
+        },
+        {
+          "n": 23,
+          "text": "Đi sở thú tìm con vật giống nhau cho mỗi người."
+        },
+        {
+          "n": 24,
+          "text": "Nhặt lá rụng hoặc sỏi đá đẹp nhất để thi xem ai hơn."
+        },
+        {
+          "n": 25,
+          "text": "Đứng trên cầu ngắm dòng người và xe cộ qua lại."
+        },
+        {
+          "n": 26,
+          "text": "Đi bộ từ đầu đến cuối một khu chợ lâu đời."
+        },
+        {
+          "n": 27,
+          "text": "Thi xem ai nhảy dây được lâu nhất."
+        },
+        {
+          "n": 28,
+          "text": "Thổi bong bóng xà phòng chơi."
+        },
+        {
+          "n": 29,
+          "text": "Dùng tuyết hoặc cát nặn thứ gì đó."
+        },
+        {
+          "n": 30,
+          "text": "Tìm tranh tường hoặc biển hiệu thú vị quanh khu để chụp ảnh."
+        },
+        {
+          "n": 31,
+          "text": "Đi tàu điện ngầm và thử xuống ở một ga có tên đẹp."
+        },
+        {
+          "n": 32,
+          "text": "Đi tham quan vườn bách thảo hoặc tiệm hoa lớn."
+        },
+        {
+          "n": 33,
+          "text": "Tìm xem biểu diễn đường phố."
+        },
+        {
+          "n": 34,
+          "text": "Chơi đuổi bắt trong công viên."
+        },
+        {
+          "n": 35,
+          "text": "Thi chạy ở sân trường."
+        },
+        {
+          "n": 36,
+          "text": "Đi dạo trên con đường lên đèn đẹp vào buổi tối."
+        },
+        {
+          "n": 37,
+          "text": "Ngâm chân ở con suối hoặc khe nước gần đây."
+        },
+        {
+          "n": 38,
+          "text": "Đi dạo chợ đồ cũ."
+        },
+        {
+          "n": 39,
+          "text": "Đi bộ đường mòn quanh ngọn núi gần khu."
+        },
+        {
+          "n": 40,
+          "text": "Đi trượt patin hoặc trượt tuyết bằng ván."
+        },
+        {
+          "n": 41,
+          "text": "Mỗi người chụp một tấm ảnh bầu trời rồi bình chọn tấm đẹp nhất."
+        },
+        {
+          "n": 42,
+          "text": "Chọn tên một trạm xe buýt lạ lẫm rồi đi thử tới đó."
+        },
+        {
+          "n": 43,
+          "text": "Chơi ném và bắt đĩa bay trong công viên."
+        },
+        {
+          "n": 44,
+          "text": "Thi xem ai tìm thấy cỏ bốn lá trước."
+        },
+        {
+          "n": 45,
+          "text": "Cứ đến ngã rẽ là oẳn tù tì để chọn hướng đi."
+        },
+        {
+          "n": 46,
+          "text": "Tìm đến cái cây lâu năm nhất trong khu."
+        },
+        {
+          "n": 47,
+          "text": "Mỗi người tìm các biển hiệu có chữ để ghép thành một câu."
+        },
+        {
+          "n": 48,
+          "text": "Thử qua từng dụng cụ tập thể dục ngoài trời."
+        },
+        {
+          "n": 49,
+          "text": "Dạo quanh tiệm văn phòng phẩm và quán ăn vặt trước cổng trường."
+        },
+        {
+          "n": 50,
+          "text": "Chơi đá cầu trên bãi cỏ."
+        },
+        {
+          "n": 51,
+          "text": "Đi dạo chậm rãi tìm dấu hiệu của mùa hè hoặc mùa đông."
+        },
+        {
+          "n": 52,
+          "text": "Đến quảng trường có đài phun nước ngồi chơi."
+        },
+        {
+          "n": 53,
+          "text": "Ra ga tàu ngồi ngắm những chuyến tàu đến."
+        },
+        {
+          "n": 54,
+          "text": "Chào nhẹ bằng ánh mắt với những chú chó đi dạo."
+        },
+        {
+          "n": 55,
+          "text": "Xem bản đồ khu mình sống và chọn một nơi chưa từng đến."
+        },
+        {
+          "n": 56,
+          "text": "Vừa leo cầu thang vừa chơi oẳn tù tì."
+        },
+        {
+          "n": 57,
+          "text": "Dậy sớm đi dạo ngắm bình minh."
+        },
+        {
+          "n": 58,
+          "text": "Tìm nơi có biểu diễn âm nhạc ngoài trời để ghé xem."
+        },
+        {
+          "n": 59,
+          "text": "Vào tiệm hoa chọn loài hoa hợp với nhau."
+        },
+        {
+          "n": 60,
+          "text": "Tìm càng nhiều đồ vật màu xanh lá càng tốt trong thời gian quy định."
+        }
+      ]
+    },
+    "inside": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Chơi board game."
+        },
+        {
+          "n": 2,
+          "text": "Cùng chọn một bộ phim rồi xem chung."
+        },
+        {
+          "n": 3,
+          "text": "Chơi ghép hình."
+        },
+        {
+          "n": 4,
+          "text": "Mỗi người mở bài hát mở đầu phim hoạt hình yêu thích hồi nhỏ."
+        },
+        {
+          "n": 5,
+          "text": "Gấp máy bay giấy rồi thi xem ai phóng xa nhất."
+        },
+        {
+          "n": 6,
+          "text": "Viết thư ngắn cho nhau."
+        },
+        {
+          "n": 7,
+          "text": "Cả nhóm cùng vẽ tiếp nhau trên một tờ giấy."
+        },
+        {
+          "n": 8,
+          "text": "Tắt đèn cho tối phòng rồi kể chuyện ma."
+        },
+        {
+          "n": 9,
+          "text": "Mỗi người mở cho cả nhóm xem một video yêu thích."
+        },
+        {
+          "n": 10,
+          "text": "Chơi giữ bóng bay không cho rơi xuống đất."
+        },
+        {
+          "n": 11,
+          "text": "Chơi trò diễn tả bằng hành động để đoán từ."
+        },
+        {
+          "n": 12,
+          "text": "Chơi trò đoán từ qua chữ cái đầu."
+        },
+        {
+          "n": 13,
+          "text": "Thi đẩy tay để tìm ra người khỏe nhất."
+        },
+        {
+          "n": 14,
+          "text": "Bịt mắt sờ đồ vật đoán tên."
+        },
+        {
+          "n": 15,
+          "text": "Xếp cốc giấy thành tháp cao."
+        },
+        {
+          "n": 16,
+          "text": "Dùng chăn làm căn cứ bí mật."
+        },
+        {
+          "n": 17,
+          "text": "Chơi trò 20 câu hỏi."
+        },
+        {
+          "n": 18,
+          "text": "Mỗi người có 3 phút giới thiệu thứ mình đang mê dạo gần đây."
+        },
+        {
+          "n": 19,
+          "text": "Chỉ vẽ một phần của món đồ lên giấy rồi cả nhóm đoán xem là gì."
+        },
+        {
+          "n": 20,
+          "text": "Dùng đồ có sẵn trong nhà tổ chức buổi trình diễn thời trang hài hước nhất."
+        },
+        {
+          "n": 21,
+          "text": "Chơi Yut."
+        },
+        {
+          "n": 22,
+          "text": "Thi chơi chuyền (nhặt đá)."
+        },
+        {
+          "n": 23,
+          "text": "Xếp tháp bằng bài tây."
+        },
+        {
+          "n": 24,
+          "text": "Thử xem có tối đa bao nhiêu người đứng được trên một tờ báo."
+        },
+        {
+          "n": 25,
+          "text": "Dùng ống hút thổi quả bóng nhỏ đi chuyển chỗ."
+        },
+        {
+          "n": 26,
+          "text": "Vẽ lá cờ cho nhóm mình trên giấy."
+        },
+        {
+          "n": 27,
+          "text": "Mỗi người chọn một bài để tạo danh sách nhạc chung của cả nhóm."
+        },
+        {
+          "n": 28,
+          "text": "Dùng bóng bàn tay tạo hình các con vật."
+        },
+        {
+          "n": 29,
+          "text": "Chơi trò truyền tin bằng cách thì thầm."
+        },
+        {
+          "n": 30,
+          "text": "Dùng đất sét hoặc bột nặn tạo hình nhau."
+        },
+        {
+          "n": 31,
+          "text": "Ném cuộn tất vào rổ."
+        },
+        {
+          "n": 32,
+          "text": "Một người mô tả còn những người khác vẽ lại theo đúng lời tả."
+        },
+        {
+          "n": 33,
+          "text": "Lật xem album ảnh và kể lại chuyện hồi đó."
+        },
+        {
+          "n": 34,
+          "text": "Lần lượt kể tên các quốc gia."
+        },
+        {
+          "n": 35,
+          "text": "Làm rối giấy rồi diễn một vở kịch ngắn."
+        },
+        {
+          "n": 36,
+          "text": "Tắt tiếng bộ phim rồi cả nhóm tự lồng tiếng."
+        },
+        {
+          "n": 37,
+          "text": "Thi xem ai gấp giấy nhanh nhất."
+        },
+        {
+          "n": 38,
+          "text": "Chơi tìm kho báu ngay trong phòng."
+        },
+        {
+          "n": 39,
+          "text": "Nói chuyện với nhau mà không được nói “có” hay “không”."
+        },
+        {
+          "n": 40,
+          "text": "Cắt hình từ tạp chí hoặc giấy cũ để làm bảng điều ước."
+        },
+        {
+          "n": 41,
+          "text": "Một người đóng vai dẫn chương trình nấu ăn rồi cùng làm đồ ăn vặt."
+        },
+        {
+          "n": 42,
+          "text": "Mỗi người đọc cho cả nhóm nghe một đoạn sách hoặc truyện tranh thích nhất."
+        },
+        {
+          "n": 43,
+          "text": "Chơi trò viết nhanh tên người, con vật và món ăn."
+        },
+        {
+          "n": 44,
+          "text": "Tự ra câu hỏi và tổ chức cuộc thi đố vui của riêng nhóm mình."
+        },
+        {
+          "n": 45,
+          "text": "Nghe đoạn dạo đầu bài hát rồi đoán tên."
+        },
+        {
+          "n": 46,
+          "text": "Vẽ mê cung lên giấy rồi đưa cho nhau giải."
+        },
+        {
+          "n": 47,
+          "text": "Nhắm mắt vẽ tiếp bức tranh do một người bắt đầu."
+        },
+        {
+          "n": 48,
+          "text": "Cùng chơi đan dây bằng chỉ."
+        },
+        {
+          "n": 49,
+          "text": "Gấp thẻ giấy rồi chơi trò đập thẻ."
+        },
+        {
+          "n": 50,
+          "text": "Vẽ một ngày của mỗi người thành truyện tranh 4 ô."
+        },
+        {
+          "n": 51,
+          "text": "Chọn một màu rồi đi gom đồ vật có màu đó trong phòng."
+        },
+        {
+          "n": 52,
+          "text": "Diễn lại một cảnh phim yêu thích để mọi người đoán tên phim."
+        },
+        {
+          "n": 53,
+          "text": "Tổ chức thi làm thơ 3 dòng rồi chọn câu buồn cười nhất."
+        },
+        {
+          "n": 54,
+          "text": "Chơi trò thả khăn tay."
+        },
+        {
+          "n": 55,
+          "text": "Xếp khối đồ chơi thành ngôi nhà theo chủ đề."
+        },
+        {
+          "n": 56,
+          "text": "Mỗi người ghi một từ ra giấy rồi bốc thăm và diễn tả bằng hình vẽ."
+        },
+        {
+          "n": 57,
+          "text": "Viết thư cho nhau rồi hẹn 1 năm sau mới mở."
+        },
+        {
+          "n": 58,
+          "text": "Chơi bài phản xạ nhanh kiểu Halli Galli."
+        },
+        {
+          "n": 59,
+          "text": "Cả nhóm cùng xem video và học động tác nhảy."
+        },
+        {
+          "n": 60,
+          "text": "Đóng các câu chuyện cả nhóm tự nghĩ thành một cuốn truyện tranh."
+        }
+      ]
+    },
+    "next-time": {
+      "next": 61,
+      "items": [
+        {
+          "n": 1,
+          "text": "Lần tới mình đi dã ngoại nhé."
+        },
+        {
+          "n": 2,
+          "text": "Lần tới mỗi người tự làm một món ăn mang theo nhé."
+        },
+        {
+          "n": 3,
+          "text": "Lần tới cả nhóm mặc đồ đồng màu rồi gặp nhau nhé."
+        },
+        {
+          "n": 4,
+          "text": "Lần tới hẹn sáng sớm gặp nhau ngắm bình minh nhé."
+        },
+        {
+          "n": 5,
+          "text": "Lần tới mình đi công viên giải trí nhé."
+        },
+        {
+          "n": 6,
+          "text": "Lần tới mỗi người xem phim người kia gợi ý rồi gặp nhau bàn nhé."
+        },
+        {
+          "n": 7,
+          "text": "Lần tới mình leo một ngọn núi gần đây nhé."
+        },
+        {
+          "n": 8,
+          "text": "Lần tới mình đi biển ngắm sóng nhé."
+        },
+        {
+          "n": 9,
+          "text": "Lần tới mình đi dạo quanh khu nhà một người trong nhóm nhé."
+        },
+        {
+          "n": 10,
+          "text": "Lần tới mình tổ chức thi đấu thể thao nhé."
+        },
+        {
+          "n": 11,
+          "text": "Lần tới nhớ mang theo ảnh hồi nhỏ nhé."
+        },
+        {
+          "n": 12,
+          "text": "Lần tới mình đổi quà giá 1.000 won nhé."
+        },
+        {
+          "n": 13,
+          "text": "Lần tới mình cùng đi học nấu ăn nhé."
+        },
+        {
+          "n": 14,
+          "text": "Lần tới mình đi cắm trại nhé."
+        },
+        {
+          "n": 15,
+          "text": "Lần tới cả nhóm cùng đọc một cuốn sách rồi gặp nhau nhé."
+        },
+        {
+          "n": 16,
+          "text": "Lần tới mình thử đạp xe đi thật xa nhé."
+        },
+        {
+          "n": 17,
+          "text": "Lần tới hễ tuyết rơi là hẹn gặp nhau liền nhé."
+        },
+        {
+          "n": 18,
+          "text": "Lần tới mỗi người dẫn theo một người bạn mới nhé."
+        },
+        {
+          "n": 19,
+          "text": "Lần tới cả nhóm mặc đồ ngủ đến tụ tập nhé."
+        },
+        {
+          "n": 20,
+          "text": "Lần tới mình bốc thăm vai diễn rồi nhập vai cả ngày nhé."
+        },
+        {
+          "n": 21,
+          "text": "Lần tới mình đi hái dâu hoặc hái táo nhé."
+        },
+        {
+          "n": 22,
+          "text": "Lần tới mình đi làm đồ gốm nhé."
+        },
+        {
+          "n": 23,
+          "text": "Lần tới cả nhóm cùng đi tàu hỏa chơi xa nhé."
+        },
+        {
+          "n": 24,
+          "text": "Lần tới lần lượt từng người làm hướng dẫn viên giới thiệu khu mình sống nhé."
+        },
+        {
+          "n": 25,
+          "text": "Lần tới mình cùng làm kim chi hoặc mứt nhé."
+        },
+        {
+          "n": 26,
+          "text": "Lần tới mình đi trượt ván tuyết hoặc trượt băng nhé."
+        },
+        {
+          "n": 27,
+          "text": "Lần tới mình đi xem bóng chày hoặc bóng đá nhé."
+        },
+        {
+          "n": 28,
+          "text": "Lần tới mình đi xem một buổi biểu diễn nhỏ nhé."
+        },
+        {
+          "n": 29,
+          "text": "Lần tới mỗi người chuẩn bị một tiết mục văn nghệ nhé."
+        },
+        {
+          "n": 30,
+          "text": "Lần tới mình hẹn gặp buổi tối để ngắm sao nhé."
+        },
+        {
+          "n": 31,
+          "text": "Lần tới mình đi ngắm hoa nhé."
+        },
+        {
+          "n": 32,
+          "text": "Lần tới mình đi ngắm lá mùa thu nhé."
+        },
+        {
+          "n": 33,
+          "text": "Lần tới mình cùng ghé lại những nơi từng lui tới hồi nhỏ nhé."
+        },
+        {
+          "n": 34,
+          "text": "Lần tới mỗi người mang đồ không dùng nữa đến đổi cho nhau nhé."
+        },
+        {
+          "n": 35,
+          "text": "Lần tới mình thử học sở thích của nhau nhé."
+        },
+        {
+          "n": 36,
+          "text": "Lần tới mỗi người đeo một phụ kiện cùng màu khi gặp nhau nhé."
+        },
+        {
+          "n": 37,
+          "text": "Lần tới mình cùng đi bộ đủ 10.000 bước nhé."
+        },
+        {
+          "n": 38,
+          "text": "Lần tới mình cùng trồng một chậu cây nhỏ nhé."
+        },
+        {
+          "n": 39,
+          "text": "Lần tới mình cùng đi làm tình nguyện nhé."
+        },
+        {
+          "n": 40,
+          "text": "Lần tới mỗi người tự nghĩ ra một trò chơi rồi mang đến nhé."
+        },
+        {
+          "n": 41,
+          "text": "Lần tới mình đi tàu ra đảo chơi nhé."
+        },
+        {
+          "n": 42,
+          "text": "Lần tới nhớ rửa ảnh hôm nay mang đi chia cho nhau nhé."
+        },
+        {
+          "n": 43,
+          "text": "Lần tới mình đi ăn ở quán mỗi người gợi ý nhé."
+        },
+        {
+          "n": 44,
+          "text": "Lần tới mình đi học làm bánh mì nhé."
+        },
+        {
+          "n": 45,
+          "text": "Lần tới mình đi chơi theo lịch trình bí mật của một người nhé."
+        },
+        {
+          "n": 46,
+          "text": "Lần tới mình hẹn gặp ở thư viện khu nhé."
+        },
+        {
+          "n": 47,
+          "text": "Lần tới mỗi người mang một cuốn sách yêu thích đến đổi đọc nhé."
+        },
+        {
+          "n": 48,
+          "text": "Lần tới mình đi thủy cung nhé."
+        },
+        {
+          "n": 49,
+          "text": "Lần tới mình đi đài thiên văn ngắm sao nhé."
+        },
+        {
+          "n": 50,
+          "text": "Lần tới mình đi xem lễ hội địa phương nhé."
+        },
+        {
+          "n": 51,
+          "text": "Lần tới mình tự tổ chức một hội thao nhỏ nhé."
+        },
+        {
+          "n": 52,
+          "text": "Lần tới mình đi làm nến thơm hoặc xà phòng nhé."
+        },
+        {
+          "n": 53,
+          "text": "Lần tới mình đi chơi phòng thoát hiểm (escape room) nhé."
+        },
+        {
+          "n": 54,
+          "text": "Lần tới mình mặc đồng phục giống kiểu xưa rồi chụp ảnh nhé."
+        },
+        {
+          "n": 55,
+          "text": "Lần tới mình đi dạo chợ sáng sớm nhé."
+        },
+        {
+          "n": 56,
+          "text": "Lần tới mình đi dạo quanh trường học hoặc chỗ làm của nhau nhé."
+        },
+        {
+          "n": 57,
+          "text": "Lần tới mình quay một video thư gửi 1 năm sau nhé."
+        },
+        {
+          "n": 58,
+          "text": "Lần tới nhắm mắt chỉ đại một chỗ trên bản đồ rồi đi nhé."
+        },
+        {
+          "n": 59,
+          "text": "Lần tới cả nhóm cùng tập một bài hát rồi hát chung nhé."
+        },
+        {
+          "n": 60,
+          "text": "Lần tới mình làm một chuyến đi chơi đúng nửa ngày nhé."
+        }
+      ]
+    },
+    "bet": {
+      "next": 39,
+      "items": [
+        {
+          "n": 1,
+          "text": "Ai thua oẳn tù tì thì đi đổ rác."
+        },
+        {
+          "n": 2,
+          "text": "Tìm xem ai nhịn cười được lâu nhất trong 1 phút."
+        },
+        {
+          "n": 3,
+          "text": "Tung đồng xu để chọn trò chơi tiếp theo."
+        },
+        {
+          "n": 4,
+          "text": "Thi nhìn chằm chằm không chớp mắt xem ai phải rửa bát."
+        },
+        {
+          "n": 5,
+          "text": "Ai phóng giấy đi xa nhất được chọn bài nhạc tiếp theo."
+        },
+        {
+          "n": 6,
+          "text": "Thi bật xa tại chỗ để quyết định thứ tự chọn chỗ ngồi."
+        },
+        {
+          "n": 7,
+          "text": "Tìm xem ai ngân tiếng “a” được lâu nhất."
+        },
+        {
+          "n": 8,
+          "text": "Ai đứng bằng một chân lâu nhất được chọn trò tiếp theo."
+        },
+        {
+          "n": 9,
+          "text": "Chơi úp ngửa lòng bàn tay để chia đội."
+        },
+        {
+          "n": 10,
+          "text": "Vẽ trò thang leo (chọn đường) để xếp thứ tự chọn đồ ăn vặt."
+        },
+        {
+          "n": 11,
+          "text": "Tìm ra vua oẳn tù tì (Muk-jji-ppa)."
+        },
+        {
+          "n": 12,
+          "text": "Ai ngáp trước thì phải dọn dẹp."
+        },
+        {
+          "n": 13,
+          "text": "Ai không chớp mắt lâu nhất được chọn món trước."
+        },
+        {
+          "n": 14,
+          "text": "Ai dùng đũa gắp được ít hạt đậu nhất thì lau bàn."
+        },
+        {
+          "n": 15,
+          "text": "Ai búng nắp chai lại gần đích nhất được chọn chỗ ngồi."
+        },
+        {
+          "n": 16,
+          "text": "Ai bị bí trong trò nối từ thì đi lấy nước."
+        },
+        {
+          "n": 17,
+          "text": "Lần lượt đếm số, hai người nào đếm trùng thì phụ trách dọn dẹp."
+        },
+        {
+          "n": 18,
+          "text": "Ai vỗ tay sai nhịp thì hát bài tiếp theo."
+        },
+        {
+          "n": 19,
+          "text": "Ai giơ tay chậm nhất thì chụp ảnh cho cả nhóm."
+        },
+        {
+          "n": 20,
+          "text": "Ai tung xúc xắc ra số nhỏ nhất thì đi mở cửa."
+        },
+        {
+          "n": 21,
+          "text": "Chỉ nhìn bóng lưng mà không đoán ra đang bắt chước ai thì phải nhảy."
+        },
+        {
+          "n": 22,
+          "text": "Đội nào thua trò lăn bóng qua chân thì dọn chỗ ngồi."
+        },
+        {
+          "n": 23,
+          "text": "Ai thua trò chỉ hướng (Cham-cham-cham) thì phải khen 3 câu."
+        },
+        {
+          "n": 24,
+          "text": "Ai đọc câu líu lưỡi sai nhiều nhất thì làm mặt dễ thương."
+        },
+        {
+          "n": 25,
+          "text": "Ai ném giày lại gần đích nhất được chọn đường đi."
+        },
+        {
+          "n": 26,
+          "text": "Ai đọc ngược tên bị vấp thì lo hẹn lịch buổi gặp tới."
+        },
+        {
+          "n": 27,
+          "text": "Ai trụ lại cuối cùng khi oẳn tù tì được chọn trò tiếp theo."
+        },
+        {
+          "n": 28,
+          "text": "Ai đoán sai mặt sấp ngửa của đồng xu thì bắt chước giọng một ai đó."
+        },
+        {
+          "n": 29,
+          "text": "Ai không giải được câu đố chữ cái đầu thì ra câu đố tiếp theo."
+        },
+        {
+          "n": 30,
+          "text": "Ai đếm trùng số trong trò đếm tinh ý thì hát một đoạn ngắn."
+        },
+        {
+          "n": 31,
+          "text": "Ai sai trong trò 3-6-9 thì khen tất cả mọi người."
+        },
+        {
+          "n": 32,
+          "text": "Ai bốc trúng tờ giấy có ngôi sao thì làm nhiếp ảnh gia."
+        },
+        {
+          "n": 33,
+          "text": "Ai gấp máy bay giấy nhỏ nhất thì làm trọng tài."
+        },
+        {
+          "n": 34,
+          "text": "Ai bị bí tên nước thì nhảy một điệu."
+        },
+        {
+          "n": 35,
+          "text": "Ai làm rơi quả bóng trên thìa trước thì dọn dẹp."
+        },
+        {
+          "n": 36,
+          "text": "Đội nào thua trò đoán tên thì rót nước cho mọi người."
+        },
+        {
+          "n": 37,
+          "text": "Ai thắng vật tay được chọn chỗ ngồi trước."
+        },
+        {
+          "n": 38,
+          "text": "Ai bật cười trước thì chọn cách chào cho buổi gặp tới."
+        }
+      ]
+    },
+    "share": {
+      "next": 47,
+      "items": [
+        {
+          "n": 1,
+          "text": "Từng người kể về chuyện vui nhất của mình trong năm nay."
+        },
+        {
+          "n": 2,
+          "text": "Nói thật về ấn tượng đầu tiên của mọi người về nhau."
+        },
+        {
+          "n": 3,
+          "text": "Nói một điều bạn biết ơn ở người ngồi cạnh."
+        },
+        {
+          "n": 4,
+          "text": "Mỗi người chia sẻ điều mình quan tâm nhất dạo gần đây."
+        },
+        {
+          "n": 5,
+          "text": "Chọn ra ngày đáng nhớ nhất của nhóm mình."
+        },
+        {
+          "n": 6,
+          "text": "Mỗi người nhắn một dòng cho cả nhóm của 1 năm sau."
+        },
+        {
+          "n": 7,
+          "text": "Đặt một tên phim có người ngồi cạnh đóng vai chính."
+        },
+        {
+          "n": 8,
+          "text": "Lần lượt kể về ước mơ hồi nhỏ."
+        },
+        {
+          "n": 9,
+          "text": "Nói cho nhau nghe câu nói mà dạo này bạn muốn nghe nhất."
+        },
+        {
+          "n": 10,
+          "text": "Mỗi người kể một điều nhất định muốn thử trong năm nay."
+        },
+        {
+          "n": 11,
+          "text": "Viết điểm tốt của nhau ra giấy rồi gấp lại tặng nhau."
+        },
+        {
+          "n": 12,
+          "text": "Nói về khoảnh khắc bạn thích nhất ở nhóm này."
+        },
+        {
+          "n": 13,
+          "text": "Nhớ lại và kể một điều bạn làm lần đầu tiên nhờ có cả nhóm."
+        },
+        {
+          "n": 14,
+          "text": "Mỗi người kể một bí mật buồn cười từng giấu kín đến giờ."
+        },
+        {
+          "n": 15,
+          "text": "Nói một điều bạn muốn học từ người ngồi cạnh."
+        },
+        {
+          "n": 16,
+          "text": "Mỗi người chia sẻ một việc dạo này bạn thấy mình làm tốt."
+        },
+        {
+          "n": 17,
+          "text": "Chọn tặng nhau một bài hát thấy hợp với người đó."
+        },
+        {
+          "n": 18,
+          "text": "Kể lại khoảnh khắc bắt đầu thân nhau theo trí nhớ của mỗi người."
+        },
+        {
+          "n": 19,
+          "text": "Chia sẻ một câu nói từng giúp bạn khi khó khăn."
+        },
+        {
+          "n": 20,
+          "text": "Tưởng tượng xem 10 năm nữa cả nhóm đang làm gì rồi kể cho nhau nghe."
+        },
+        {
+          "n": 21,
+          "text": "Nghĩ ra tên một giải thưởng nhỏ rồi trao cho người ngồi cạnh."
+        },
+        {
+          "n": 22,
+          "text": "Kể về một người bạn thấy biết ơn trong tuần này."
+        },
+        {
+          "n": 23,
+          "text": "Mỗi người giới thiệu nơi mình thích nhất hồi nhỏ."
+        },
+        {
+          "n": 24,
+          "text": "Hỏi nhau một điều bạn vẫn chưa biết về người kia."
+        },
+        {
+          "n": 25,
+          "text": "Lần lượt kể về lúc bạn thấy thoải mái nhất."
+        },
+        {
+          "n": 26,
+          "text": "Mỗi người nói một nơi muốn cùng nhau đi vào một ngày nào đó."
+        },
+        {
+          "n": 27,
+          "text": "Ví người ngồi cạnh với một màu sắc rồi giải thích lý do."
+        },
+        {
+          "n": 28,
+          "text": "Tâm sự một chuyện nhỏ từng thấy có lỗi nhưng chưa kịp nói."
+        },
+        {
+          "n": 29,
+          "text": "Viết ra điều bạn muốn làm cùng nhau trước khi hết năm nay."
+        },
+        {
+          "n": 30,
+          "text": "Mỗi người kể một khoảnh khắc vui trong buổi gặp hôm nay."
+        },
+        {
+          "n": 31,
+          "text": "Chia sẻ một điều mới mẻ bạn vừa biết dạo gần đây."
+        },
+        {
+          "n": 32,
+          "text": "Nhớ lại và kể về một ngày bạn được cười nhờ người ngồi cạnh."
+        },
+        {
+          "n": 33,
+          "text": "Mỗi người chọn một khoảnh khắc của năm nay để chia sẻ."
+        },
+        {
+          "n": 34,
+          "text": "Kể về món đồ bạn trân quý nhất hồi nhỏ."
+        },
+        {
+          "n": 35,
+          "text": "Mỗi người kể một việc dạo này bạn đang mong được cổ vũ."
+        },
+        {
+          "n": 36,
+          "text": "Gửi cho nhau một lời động viên cho tháng tới."
+        },
+        {
+          "n": 37,
+          "text": "Nói về điều bạn muốn học và lý do vì sao."
+        },
+        {
+          "n": 38,
+          "text": "Kể về người thầy hoặc người lớn mà bạn yêu quý nhất."
+        },
+        {
+          "n": 39,
+          "text": "Chia sẻ một câu hát gần đây còn đọng lại trong lòng bạn."
+        },
+        {
+          "n": 40,
+          "text": "Nói về điểm tốt của nhau mà lúc đầu bạn không nhận ra."
+        },
+        {
+          "n": 41,
+          "text": "Mỗi người chọn một kỷ niệm của nhóm mà bạn muốn làm lại."
+        },
+        {
+          "n": 42,
+          "text": "Kể về một lần gần đây bạn đã lấy hết can đảm để làm gì đó."
+        },
+        {
+          "n": 43,
+          "text": "Nói về một khả năng bạn muốn mượn từ người ngồi cạnh."
+        },
+        {
+          "n": 44,
+          "text": "Chia sẻ việc mỗi người thường làm khi muốn nghỉ ngơi."
+        },
+        {
+          "n": 45,
+          "text": "Mỗi người nêu một lý do thấy vui khi có nhóm này."
+        },
+        {
+          "n": 46,
+          "text": "Nói điều bạn muốn hỏi chính mình của 5 năm sau."
+        }
+      ]
+    },
+    "decided": {
+      "next": 31,
+      "items": [
+        {
+          "n": 1,
+          "text": "Chốt rồi nhé. Không được đổi ý đâu đấy."
+        },
+        {
+          "n": 2,
+          "text": "Tuyệt, đứng dậy ngay thôi."
+        },
+        {
+          "n": 3,
+          "text": "Lần này chốt việc này nhé."
+        },
+        {
+          "n": 4,
+          "text": "Hơn nhau đúng một phiếu. Bên thua để lần sau nhé."
+        },
+        {
+          "n": 5,
+          "text": "Số phiếu bằng nhau rồi. Để vòng quay chọn giúp nhé."
+        },
+        {
+          "n": 6,
+          "text": "Chắc ai cũng đang chờ điều này rồi."
+        },
+        {
+          "n": 7,
+          "text": "Hứa rồi nhé. Nhớ ghi vào lịch đi."
+        },
+        {
+          "n": 8,
+          "text": "Để xem ai đứng dậy trước nào."
+        },
+        {
+          "n": 9,
+          "text": "Quyết định vậy nhé. Chúc đi chơi vui vẻ."
+        },
+        {
+          "n": 10,
+          "text": "Mọi người cùng chọn nên chắc chắn sẽ vui lắm."
+        },
+        {
+          "n": 11,
+          "text": "Ai lúc đầu phản đối khéo làm xong lại thích nhất đấy."
+        },
+        {
+          "n": 12,
+          "text": "Vậy là hôm nay có thêm một cái hẹn rồi."
+        },
+        {
+          "n": 13,
+          "text": "Nhân tiện đang nhắc thì chốt luôn ngày đi nhé."
+        },
+        {
+          "n": 14,
+          "text": "Giờ chỉ còn việc tận hưởng thôi."
+        },
+        {
+          "n": 15,
+          "text": "Lựa chọn còn lại vào chung kết thì để dành lần sau nhé."
+        },
+        {
+          "n": 16,
+          "text": "Cả nhà vỗ tay một cái rồi bắt đầu nào."
+        },
+        {
+          "n": 17,
+          "text": "Nhớ chụp ảnh lưu lại nhé."
+        },
+        {
+          "n": 18,
+          "text": "Hết giờ phân vân rồi."
+        },
+        {
+          "n": 19,
+          "text": "Nào, xỏ giày trước đã."
+        },
+        {
+          "n": 20,
+          "text": "Việc cần làm hôm nay chốt xong rồi."
+        },
+        {
+          "n": 21,
+          "text": "Bắt đầu là đã đi được nửa chặng đường. Làm ngay thôi."
+        },
+        {
+          "n": 22,
+          "text": "Để xem ai chuẩn bị xong trước nào."
+        },
+        {
+          "n": 23,
+          "text": "Lựa chọn hay đấy. Cứ tận hưởng hết mình nhé."
+        },
+        {
+          "n": 24,
+          "text": "Lại có thêm chuyện để kể rồi đây."
+        },
+        {
+          "n": 25,
+          "text": "Làm xong mỗi người chia sẻ cảm nhận một câu nhé."
+        },
+        {
+          "n": 26,
+          "text": "Sẵn sàng chưa? Cùng xuất phát thôi."
+        },
+        {
+          "n": 27,
+          "text": "Cứ vui vẻ làm theo điều đã chốt nhé."
+        },
+        {
+          "n": 28,
+          "text": "Đã cùng chọn thì cùng làm nhé."
+        },
+        {
+          "n": 29,
+          "text": "Lần này mình làm việc này nhé."
+        },
+        {
+          "n": 30,
+          "text": "Cùng chọn luôn thời gian làm nữa nhé."
+        }
+      ]
+    },
+    "where": {
+      "next": 49,
+      "items": [
+        {
+          "n": 1,
+          "text": "Gặp nhau bên bờ sông"
+        },
+        {
+          "n": 2,
+          "text": "Gặp nhau ở bãi cỏ công viên"
+        },
+        {
+          "n": 3,
+          "text": "Gặp nhau trước ga tàu"
+        },
+        {
+          "n": 4,
+          "text": "Gặp nhau ở sân chơi trong khu"
+        },
+        {
+          "n": 5,
+          "text": "Gặp nhau ở cổng chợ"
+        },
+        {
+          "n": 6,
+          "text": "Gặp nhau trước thư viện"
+        },
+        {
+          "n": 7,
+          "text": "Gặp nhau ở hiệu sách"
+        },
+        {
+          "n": 8,
+          "text": "Gặp nhau bên bờ biển"
+        },
+        {
+          "n": 9,
+          "text": "Gặp nhau dưới chân núi"
+        },
+        {
+          "n": 10,
+          "text": "Gặp nhau ở sân trường"
+        },
+        {
+          "n": 11,
+          "text": "Gặp nhau ở quán ăn vặt"
+        },
+        {
+          "n": 12,
+          "text": "Gặp nhau trước tiệm bánh"
+        },
+        {
+          "n": 13,
+          "text": "Tụ tập tại nhà một người"
+        },
+        {
+          "n": 14,
+          "text": "Gặp nhau trước rạp chiếu phim"
+        },
+        {
+          "n": 15,
+          "text": "Gặp nhau ở cổng công viên giải trí"
+        },
+        {
+          "n": 16,
+          "text": "Gặp nhau trước bảo tàng"
+        },
+        {
+          "n": 17,
+          "text": "Gặp nhau ở trạm xe buýt"
+        },
+        {
+          "n": 18,
+          "text": "Gặp nhau trên đường hoa"
+        },
+        {
+          "n": 19,
+          "text": "Gặp nhau bên bờ hồ"
+        },
+        {
+          "n": 20,
+          "text": "Gặp nhau dưới tán cây lớn"
+        },
+        {
+          "n": 21,
+          "text": "Gặp nhau trước sở thú"
+        },
+        {
+          "n": 22,
+          "text": "Tụ tập trên sân thượng"
+        },
+        {
+          "n": 23,
+          "text": "Tụ tập ở sân hoặc ban công"
+        },
+        {
+          "n": 24,
+          "text": "Gặp nhau ở ghế trước cửa hàng tiện lợi"
+        },
+        {
+          "n": 25,
+          "text": "Gặp nhau trên cầu"
+        },
+        {
+          "n": 26,
+          "text": "Gặp nhau ở nhà thi đấu"
+        },
+        {
+          "n": 27,
+          "text": "Gặp nhau trước khu trò chơi điện tử"
+        },
+        {
+          "n": 28,
+          "text": "Gặp nhau trước quán karaoke"
+        },
+        {
+          "n": 29,
+          "text": "Gặp nhau trong con hẻm yên tĩnh"
+        },
+        {
+          "n": 30,
+          "text": "Gặp nhau dưới đồng hồ ở ga tàu"
+        },
+        {
+          "n": 31,
+          "text": "Gặp nhau ở nơi có tầm nhìn đẹp"
+        },
+        {
+          "n": 32,
+          "text": "Gặp nhau trên đường dạo có ghế đá"
+        },
+        {
+          "n": 33,
+          "text": "Gặp nhau ở một khu chưa từng tới"
+        },
+        {
+          "n": 34,
+          "text": "Đến nơi chúng mình gặp nhau lần đầu"
+        },
+        {
+          "n": 35,
+          "text": "Gặp nhau ở nơi tuyết hay đọng lại"
+        },
+        {
+          "n": 36,
+          "text": "Gặp nhau dưới mái che tránh mưa"
+        },
+        {
+          "n": 37,
+          "text": "Gặp nhau trước thủy cung"
+        },
+        {
+          "n": 38,
+          "text": "Gặp nhau trước tiệm văn phòng phẩm"
+        },
+        {
+          "n": 39,
+          "text": "Gặp nhau trước đài phun nước"
+        },
+        {
+          "n": 40,
+          "text": "Gặp nhau ở lối ra ga tàu điện ngầm"
+        },
+        {
+          "n": 41,
+          "text": "Gặp nhau trước tiệm hoa"
+        },
+        {
+          "n": 42,
+          "text": "Gặp nhau ở cổng khu triển lãm"
+        },
+        {
+          "n": 43,
+          "text": "Gặp nhau trước cổng chính trường học"
+        },
+        {
+          "n": 44,
+          "text": "Gặp nhau ở quán trà trong khu"
+        },
+        {
+          "n": 45,
+          "text": "Gặp nhau ở đầu đường mòn"
+        },
+        {
+          "n": 46,
+          "text": "Gặp nhau ở tiệm truyện tranh"
+        },
+        {
+          "n": 47,
+          "text": "Gặp nhau trước tiệm kem"
+        },
+        {
+          "n": 48,
+          "text": "Gặp nhau ở điểm bắt đầu đường xe đạp"
+        }
+      ]
+    },
+    "how": {
+      "next": 43,
+      "items": [
+        {
+          "n": 1,
+          "text": "Đi thành từng cặp hai người"
+        },
+        {
+          "n": 2,
+          "text": "Tất cả cùng đi hàng ngang"
+        },
+        {
+          "n": 3,
+          "text": "Mặc quần áo cùng màu"
+        },
+        {
+          "n": 4,
+          "text": "Mỗi người đội một chiếc mũ khi đến"
+        },
+        {
+          "n": 5,
+          "text": "Tụ tập trong đồ thể thao thoải mái"
+        },
+        {
+          "n": 6,
+          "text": "Tụ tập trong bộ đồ ngủ"
+        },
+        {
+          "n": 7,
+          "text": "Mặc bộ đồ mình thích nhất khi đến"
+        },
+        {
+          "n": 8,
+          "text": "Ngồi quây quần thành vòng tròn trên chiếu"
+        },
+        {
+          "n": 9,
+          "text": "Chia làm hai đội thi đấu"
+        },
+        {
+          "n": 10,
+          "text": "Lần lượt từng người làm đội trưởng"
+        },
+        {
+          "n": 11,
+          "text": "Bốc thăm chia cặp"
+        },
+        {
+          "n": 12,
+          "text": "Quy định thứ tự nói rồi lần lượt đến lượt"
+        },
+        {
+          "n": 13,
+          "text": "Cất điện thoại vào túi suốt buổi"
+        },
+        {
+          "n": 14,
+          "text": "Chỉ gọi nhau bằng biệt danh"
+        },
+        {
+          "n": 15,
+          "text": "Chỉ nói chuyện với nhau bằng lời lịch sự"
+        },
+        {
+          "n": 16,
+          "text": "Cả nhóm cùng đi một kiểu tất"
+        },
+        {
+          "n": 17,
+          "text": "Một người làm người dẫn đường"
+        },
+        {
+          "n": 18,
+          "text": "Bắt đầu từ sáng sớm"
+        },
+        {
+          "n": 19,
+          "text": "Bắt đầu lúc hoàng hôn"
+        },
+        {
+          "n": 20,
+          "text": "Ăn trưa xong rồi thong thả tụ tập"
+        },
+        {
+          "n": 21,
+          "text": "Chơi thật trọn vẹn trong đúng một tiếng"
+        },
+        {
+          "n": 22,
+          "text": "Chơi thoải mái không giới hạn thời gian"
+        },
+        {
+          "n": 23,
+          "text": "Mỗi người tự chuẩn bị một món đồ cần thiết"
+        },
+        {
+          "n": 24,
+          "text": "Đi bộ từ đầu đến cuối"
+        },
+        {
+          "n": 25,
+          "text": "Cùng nhau đạp xe đi khắp nơi"
+        },
+        {
+          "n": 26,
+          "text": "Mỗi người cầm một quả bóng bay"
+        },
+        {
+          "n": 27,
+          "text": "Cài hoa hoặc kẹp tóc lên đầu"
+        },
+        {
+          "n": 28,
+          "text": "Đeo chiếc túi to nhất khi đến"
+        },
+        {
+          "n": 29,
+          "text": "Mặc hoặc mang một món đồ màu nổi bật"
+        },
+        {
+          "n": 30,
+          "text": "Cứ hai người một nhóm chăm sóc nhau"
+        },
+        {
+          "n": 31,
+          "text": "Đi giày thể thao cho nhẹ nhàng"
+        },
+        {
+          "n": 32,
+          "text": "Mỗi người mang theo một món ăn vặt"
+        },
+        {
+          "n": 33,
+          "text": "Cử một người làm nhiếp ảnh gia hôm nay"
+        },
+        {
+          "n": 34,
+          "text": "Mỗi người được chọn đường đi một lần"
+        },
+        {
+          "n": 35,
+          "text": "Bắt đầu bằng việc khen nhau"
+        },
+        {
+          "n": 36,
+          "text": "Có mặt sớm hơn giờ hẹn 5 phút"
+        },
+        {
+          "n": 37,
+          "text": "Cùng lập kế hoạch rồi làm theo"
+        },
+        {
+          "n": 38,
+          "text": "Oẳn tù tì để xếp thứ tự"
+        },
+        {
+          "n": 39,
+          "text": "Mỗi người mặc một món đồ kẻ sọc"
+        },
+        {
+          "n": 40,
+          "text": "Bắt đầu bằng khẩu hiệu riêng của nhóm"
+        },
+        {
+          "n": 41,
+          "text": "Chơi chậm rãi vừa chơi vừa nghỉ"
+        },
+        {
+          "n": 42,
+          "text": "Lần lượt nhắc giờ cho cả nhóm"
+        }
+      ]
+    },
+    "what": {
+      "next": 53,
+      "items": [
+        {
+          "n": 1,
+          "text": "Chụp ảnh tập thể"
+        },
+        {
+          "n": 2,
+          "text": "Ăn bánh gạo cay (tteokbokki)"
+        },
+        {
+          "n": 3,
+          "text": "Ăn kem"
+        },
+        {
+          "n": 4,
+          "text": "Chia nhau ăn hộp cơm"
+        },
+        {
+          "n": 5,
+          "text": "Lần lượt hát"
+        },
+        {
+          "n": 6,
+          "text": "Cả nhóm cùng nhảy một điệu"
+        },
+        {
+          "n": 7,
+          "text": "Chụp ảnh cho nhau"
+        },
+        {
+          "n": 8,
+          "text": "Quay một đoạn video ngắn"
+        },
+        {
+          "n": 9,
+          "text": "Viết thư tay rồi đổi cho nhau"
+        },
+        {
+          "n": 10,
+          "text": "Vẽ tranh tặng nhau"
+        },
+        {
+          "n": 11,
+          "text": "Chơi một ván board game"
+        },
+        {
+          "n": 12,
+          "text": "Chơi nối từ"
+        },
+        {
+          "n": 13,
+          "text": "Chơi trốn tìm"
+        },
+        {
+          "n": 14,
+          "text": "Đánh cầu lông"
+        },
+        {
+          "n": 15,
+          "text": "Chơi ném bắt bóng"
+        },
+        {
+          "n": 16,
+          "text": "Cùng nhảy dây"
+        },
+        {
+          "n": 17,
+          "text": "Thổi bong bóng xà phòng"
+        },
+        {
+          "n": 18,
+          "text": "Thả diều"
+        },
+        {
+          "n": 19,
+          "text": "Tra tên các loài hoa"
+        },
+        {
+          "n": 20,
+          "text": "Ngắm mây"
+        },
+        {
+          "n": 21,
+          "text": "Ngắm sao"
+        },
+        {
+          "n": 22,
+          "text": "Ngắm hoàng hôn"
+        },
+        {
+          "n": 23,
+          "text": "Vừa đi dạo vừa nhặt rác"
+        },
+        {
+          "n": 24,
+          "text": "Chọn sách cho nhau"
+        },
+        {
+          "n": 25,
+          "text": "Đổi những món quà nhỏ"
+        },
+        {
+          "n": 26,
+          "text": "Mỗi người nói một điều ước"
+        },
+        {
+          "n": 27,
+          "text": "Kể điều vui trong năm nay"
+        },
+        {
+          "n": 28,
+          "text": "Thử làm một việc chưa từng làm"
+        },
+        {
+          "n": 29,
+          "text": "Tổ chức giải oẳn tù tì"
+        },
+        {
+          "n": 30,
+          "text": "Hô khẩu hiệu của nhóm"
+        },
+        {
+          "n": 31,
+          "text": "Ngủ trưa"
+        },
+        {
+          "n": 32,
+          "text": "Đọc truyện tranh"
+        },
+        {
+          "n": 33,
+          "text": "Cuộn cơm kimbap"
+        },
+        {
+          "n": 34,
+          "text": "Chọn bánh mì rồi ăn"
+        },
+        {
+          "n": 35,
+          "text": "Chọn một bài hát chung của nhóm"
+        },
+        {
+          "n": 36,
+          "text": "Chốt ngày cho buổi hẹn tới"
+        },
+        {
+          "n": 37,
+          "text": "Cùng chơi ghép hình"
+        },
+        {
+          "n": 38,
+          "text": "Phóng máy bay giấy"
+        },
+        {
+          "n": 39,
+          "text": "Đá cầu"
+        },
+        {
+          "n": 40,
+          "text": "Ném đĩa bay"
+        },
+        {
+          "n": 41,
+          "text": "Chơi đoán từ qua chữ cái đầu"
+        },
+        {
+          "n": 42,
+          "text": "Chơi trò 20 câu hỏi"
+        },
+        {
+          "n": 43,
+          "text": "Rán bánh xèo Hàn Quốc ăn"
+        },
+        {
+          "n": 44,
+          "text": "Mua bánh cá (bungeoppang) ăn"
+        },
+        {
+          "n": 45,
+          "text": "Xem một bộ phim"
+        },
+        {
+          "n": 46,
+          "text": "Chụp ảnh 4 ô"
+        },
+        {
+          "n": 47,
+          "text": "Vẽ cờ của nhóm"
+        },
+        {
+          "n": 48,
+          "text": "Chơi một ván Yut"
+        },
+        {
+          "n": 49,
+          "text": "Đi dạo quanh hẻm"
+        },
+        {
+          "n": 50,
+          "text": "Kể chuyện xưa"
+        },
+        {
+          "n": 51,
+          "text": "Trao giải thưởng cho nhau"
+        },
+        {
+          "n": 52,
+          "text": "Viết điều ước của năm nay"
+        }
+      ]
+    }
+  }
+}
