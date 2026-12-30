@@ -264,7 +264,9 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   const winnerCard = () => state.cards[state.winner];
   const decidedLine = card => {
     const said = cardName(card);
-    return t(said.endsWith(t('noun.end')) ? 'reveal.noun' : 'reveal.said', { card: said });
+    // A language without a noun ending has '' here, and every text ends with ''.
+    const end = t('noun.end');
+    return t(end && said.endsWith(end) ? 'reveal.noun' : 'reveal.said', { card: said });
   };
 
   /* Frame 162. */

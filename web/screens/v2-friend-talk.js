@@ -303,7 +303,8 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   }
   /* ── Result charts. A block is drawn only when every word it needs is in the pack. ── */
   // A nameless friend's label is a placeholder, so a sentence that names a person is not drawn for them.
-  const words = (...keys) => keys.every(key => typeof pack[key] === 'string' && pack[key].trim()
+  // Some languages have no subject particle: join.subject may be ''.
+  const words = (...keys) => keys.every(key => typeof pack[key] === 'string' && (key === 'join.subject' || pack[key].trim())
     && (named() || !/\{(them|name|from|to|giver)\}/.test(pack[key])));
   // The particle follows the word (locale/ko/particles.js); my own label takes its pronoun form.
   const subject = (name, mine) => resolveParticles(mine

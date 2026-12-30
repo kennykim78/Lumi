@@ -1,0 +1,32 @@
+{
+  "rows": {
+    "web/screens/v2-friend-talk.js": {
+      "reverse": [
+        [
+          "  // Some languages have no subject particle: join.subject may be ''.\n  const words = (...keys) => keys.every(key => typeof pack[key] === 'string' && (key === 'join.subject' || pack[key].trim())\n",
+          "  const words = (...keys) => keys.every(key => typeof pack[key] === 'string' && pack[key].trim()\n"
+        ]
+      ]
+    },
+    "web/screens/v2-lover-talk.js": {
+      "reverse": [
+        [
+          "    // Some languages have no subject particle: join.subject may be ''.\n    if (!paired || typeof optional['join.subject'] !== 'string') return [];\n",
+          "    if (!paired || !optional['join.subject']) return [];\n"
+        ],
+        [
+          "      if (typeof raw !== 'string' || (key !== 'join.subject' && !raw.trim())) return null;\n",
+          "      if (typeof raw !== 'string' || !raw.trim()) return null;\n"
+        ]
+      ]
+    },
+    "web/play/screens/together.js": {
+      "reverse": [
+        [
+          "    // A language without a noun ending has '' here, and every text ends with ''.\n    const end = t('noun.end');\n    return t(end && said.endsWith(end) ? 'reveal.noun' : 'reveal.said', { card: said });\n",
+          "    return t(said.endsWith(t('noun.end')) ? 'reveal.noun' : 'reveal.said', { card: said });\n"
+        ]
+      ]
+    }
+  }
+}

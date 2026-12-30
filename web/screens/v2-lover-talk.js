@@ -345,12 +345,13 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
 
   // The chart of the day (the company result's part) with the lover sentences under it.
   function dayCharts({ basis, turn }) {
-    if (!paired || !optional['join.subject']) return [];
+    // Some languages have no subject particle: join.subject may be ''.
+    if (!paired || typeof optional['join.subject'] !== 'string') return [];
     const words = (key, values = {}) => {
       // Two sentences have a second wording of their own; the friend pack holds the other.
       let raw = !turn && (key === 'wheels.line' || key === 'need.both') ? copy(key) : shared[key];
       if (own && key === 'wheels.line') raw = copy(turn ? 'wheels.line.shared.named' : 'wheels.line.named');
-      if (typeof raw !== 'string' || !raw.trim()) return null;
+      if (typeof raw !== 'string' || (key !== 'join.subject' && !raw.trim())) return null;
       const all = { me: labels.me, ...values };
       return raw.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(all, name) ? String(all[name]) : match);
     };
