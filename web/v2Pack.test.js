@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { V2_PACKS, V2_LOCALES, v2PackUrl, loadV2Pack, _resetV2Cache } from './v2Pack.js';
+import { V2_PACKS, V2_LOCALES, v2PackUrl, loadV2Pack, loadTalkPack, loadKeepPack, loadDecideTalkPack, _resetV2Cache } from './v2Pack.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -125,10 +125,10 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
 test('V3 ★unknown name or locale throws — it does not fall back to something plausible', () => {
   /* ★「모르면 터진다」(CLAUDE.md 규율 4) — 추측으로 채운 폴백이 조용한 오답을 만든다. */
   assert.throws(() => v2PackUrl('nope'), /unknown pack/);
-  assert.throws(() => v2PackUrl('step', 'en'), /unknown locale/);
-  assert.throws(() => loadV2Pack('step', 'en'), /unknown locale/);
+  assert.throws(() => v2PackUrl('step', 'fr'), /unknown locale/);
+  assert.throws(() => loadV2Pack('step', 'fr'), /unknown locale/);
   assert.throws(() => loadV2Pack('README'), /unknown pack/);        // 같은 폴더지만 팩이 아니다
-  assert.deepEqual([...V2_LOCALES], ['ko', 'vi']);
+  assert.deepEqual([...V2_LOCALES], ['ko', 'vi', 'en', 'ja', 'ru', 'zh-Hans']);
   /* ★둘이 늘었다(`0286`) — `ganji` 는 04장 간지 표기 · `board` 는 09장 §4 후보 0 문구. */
   assert.deepEqual([...V2_PACKS], ['step', 'report', 'tarot', 'ganji', 'board', 'couplealt']);
 });
@@ -176,5 +176,36 @@ test('V7 cache entries are separate for Korean and Vietnamese packs', async () =
     assert.notDeepEqual(ko, vi);
     assert.equal(await loadV2Pack('step', 'vi'), vi);
     assert.equal(stub.calls.length, 2);
+  });
+});
+
+test('V8 a pack the language does not have comes from Korean; a server error does not', async () => {
+  const disk = diskFetch();
+  const without = async (url) => (fileURLToPath(url).includes(join('content', 'vi'))
+    ? { ok: false, status: 404, json: async () => null } : disk(url));
+  await withFetch(without, async () => {
+    assert.deepEqual(await loadV2Pack('step', 'vi'), readFromDisk('step'));
+    assert.deepEqual(await loadTalkPack('vi'), await loadTalkPack('ko'));
+    assert.deepEqual(await loadKeepPack('vi'), await loadKeepPack('ko'));
+    assert.deepEqual(await loadDecideTalkPack('vi'), await loadDecideTalkPack('ko'));
+  });
+  const calls = [];
+  const broken = async (url) => { calls.push(url); return { ok: false, status: 500, json: async () => null }; };
+  await withFetch(broken, async () => {
+    assert.equal(await loadV2Pack('step', 'vi'), null);
+    assert.equal(await loadKeepPack('vi'), null);
+  });
+  assert.equal(calls.length, 2, 'a server error must not be answered with another language');
+});
+
+test('V9 a language that has the pack gets its own file', async () => {
+  const stub = diskFetch();
+  await withFetch(stub, async () => {
+    for (const locale of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {
+      assert.ok(await loadTalkPack(locale), locale);
+      assert.ok(stub.calls.at(-1).includes(join('content', locale, '_talk')), locale);
+    }
+    await loadKeepPack('en');
+    assert.ok(stub.calls.at(-1).endsWith(join('content', 'en', '_talk', 'keep.json')));
   });
 });

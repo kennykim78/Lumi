@@ -10,7 +10,10 @@
 
 import { honorificTail } from '../locale/ko/particles.js';
 
-const SUPPORTED_LOCALES = ['ko', 'vi'];
+/** The one list of locales the code knows. Pack loaders use it too. */
+export const LOCALES = Object.freeze(['ko', 'vi', 'en', 'ja', 'ru', 'zh-Hans']);
+/** Without a release list only these open; the others must be named in LUMI_CONFIG.languages. */
+const OPEN_WITHOUT_LIST = ['ko', 'vi'];
 const FALLBACK_LOCALE = 'ko';
 
 /** locale → country 기본 매핑(분석/규제 레이어). 추후 명시 선택으로 덮어쓴다. */
@@ -21,7 +24,7 @@ const LOCALE_COUNTRY = { ko: 'KR', vi: 'VN' };
  * 국가(country)는 달력/규제 축이라 여기선 언어만(분리 원칙). 앞 판은 web/app.js 안 상수였다 —
  * v2 공유 카드 날짜(0352 §10-3 ②)가 같은 표를 써야 해서 이 모듈로 옮겼다(값 무변경).
  */
-export const LOCALE_TAG = Object.freeze({ ko: 'ko-KR', vi: 'vi-VN' });
+export const LOCALE_TAG = Object.freeze({ ko: 'ko-KR', vi: 'vi-VN', en: 'en-US', ja: 'ja-JP', ru: 'ru-RU', 'zh-Hans': 'zh-CN' });
 
 /**
  * 저장된 언어 선호의 localStorage 키. 설정의 언어 행은 없어졌다(한국어 먼저 출시).
@@ -30,12 +33,12 @@ const LANG_KEY = 'lumi:lang';
 
 /**
  * 이 배포가 내보내는 언어 = window.LUMI_CONFIG.languages(vercel.json buildCommand 가 config.js 에 쓴다).
- * 없으면 지원 언어 전부(로컬·시험). 베트남어를 다시 열 때는 그 목록에 'vi' 를 더한다.
+ * 없으면 ko·vi(로컬·시험). 베트남어를 다시 열 때는 그 목록에 'vi' 를 더한다.
  * 같은 규칙의 짝 = web/bootGuard.js.
  */
 function releaseLocales() {
   const list = typeof window === 'undefined' ? undefined : window.LUMI_CONFIG?.languages;
-  return Array.isArray(list) ? SUPPORTED_LOCALES.filter((l) => list.includes(l)) : SUPPORTED_LOCALES;
+  return Array.isArray(list) ? LOCALES.filter((l) => list.includes(l)) : OPEN_WITHOUT_LIST;
 }
 
 /** localStorage 안전 접근(사생활 모드/차단 시 null · throw 0). */
@@ -92,7 +95,7 @@ export function getLanguage() {
  * @returns {boolean} 저장됐으면 true
  */
 export function setLanguage(lang) {
-  if (!SUPPORTED_LOCALES.includes(lang)) return false;
+  if (!LOCALES.includes(lang)) return false;
   const store = safeStorage();
   if (!store) return false;
   try {
@@ -119,7 +122,7 @@ async function loadDict(locale) {
  * 폴백 사전(ko)은 항상 적재 → vi 키 누락 시 ko 로 메움.
  */
 export async function initI18n(language) {
-  _language = SUPPORTED_LOCALES.includes(language)
+  _language = LOCALES.includes(language)
     ? language
     : readSavedLanguage() || detectLanguage();
   _country = LOCALE_COUNTRY[_language] || LOCALE_COUNTRY[FALLBACK_LOCALE];

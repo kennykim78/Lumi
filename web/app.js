@@ -9201,8 +9201,8 @@ function renderPrivacyPolicy(onBack = () => backTo('#/settings')) {
  * @param {HTMLElement} slot 채울 슬롯
  */
 async function renderPrivacyBody(slot) {
-  const language = getLanguage();
-  const pack = await loadLegalPack(language);
+  // Legal text is Korean in every language.
+  const pack = await loadLegalPack('ko');
   const privacy = pack && pack.privacy && typeof pack.privacy === 'object' ? pack.privacy : null;
 
   if (!privacy) {
@@ -9268,8 +9268,7 @@ function renderTerms() {
  * @param {HTMLElement} slot 채울 슬롯
  */
 async function renderTermsBody(slot) {
-  const language = getLanguage();
-  const pack = await loadLegalPack(language);
+  const pack = await loadLegalPack('ko');
   const terms = pack && pack.terms && typeof pack.terms === 'object' ? pack.terms : null;
 
   if (!terms) {

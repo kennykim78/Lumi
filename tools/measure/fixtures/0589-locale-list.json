@@ -1,0 +1,220 @@
+{
+  "rows": {
+    "web/app.js": {
+      "reverse": [
+        [
+          "async function renderTermsBody(slot) {\n  const pack = await loadLegalPack('ko');\n  const terms = pack && pack.terms && typeof pack.terms === 'object' ? pack.terms : null;\n",
+          "async function renderTermsBody(slot) {\n  const language = getLanguage();\n  const pack = await loadLegalPack(language);\n  const terms = pack && pack.terms && typeof pack.terms === 'object' ? pack.terms : null;\n"
+        ],
+        [
+          "  // Legal text is Korean in every language.\n  const pack = await loadLegalPack('ko');\n",
+          "  const language = getLanguage();\n  const pack = await loadLegalPack(language);\n"
+        ]
+      ]
+    },
+    "web/i18nClient.js": {
+      "reverse": [
+        [
+          "  _language = LOCALES.includes(language)\n",
+          "  _language = SUPPORTED_LOCALES.includes(language)\n"
+        ],
+        [
+          "  if (!LOCALES.includes(lang)) return false;\n",
+          "  if (!SUPPORTED_LOCALES.includes(lang)) return false;\n"
+        ],
+        [
+          "  return Array.isArray(list) ? LOCALES.filter((l) => list.includes(l)) : OPEN_WITHOUT_LIST;\n",
+          "  return Array.isArray(list) ? SUPPORTED_LOCALES.filter((l) => list.includes(l)) : SUPPORTED_LOCALES;\n"
+        ],
+        [
+          " * 없으면 ko·vi(로컬·시험). 베트남어를 다시 열 때는 그 목록에 'vi' 를 더한다.\n",
+          " * 없으면 지원 언어 전부(로컬·시험). 베트남어를 다시 열 때는 그 목록에 'vi' 를 더한다.\n"
+        ],
+        [
+          "export const LOCALE_TAG = Object.freeze({ ko: 'ko-KR', vi: 'vi-VN', en: 'en-US', ja: 'ja-JP', ru: 'ru-RU', 'zh-Hans': 'zh-CN' });\n",
+          "export const LOCALE_TAG = Object.freeze({ ko: 'ko-KR', vi: 'vi-VN' });\n"
+        ],
+        [
+          "/** The one list of locales the code knows. Pack loaders use it too. */\nexport const LOCALES = Object.freeze(['ko', 'vi', 'en', 'ja', 'ru', 'zh-Hans']);\n/** Without a release list only these open; the others must be named in LUMI_CONFIG.languages. */\nconst OPEN_WITHOUT_LIST = ['ko', 'vi'];\n",
+          "const SUPPORTED_LOCALES = ['ko', 'vi'];\n"
+        ]
+      ]
+    },
+    "web/v2Pack.js": {
+      "reverse": [
+        [
+          "        if (!res.ok) return res.status === 404 && missing ? missing() : null;\n",
+          "        if (!res.ok) return null;\n"
+        ],
+        [
+          "/** 같은 키는 한 번만 읽는다 · 못 실으면 null. `missing` answers instead when the file is not there (404). */\nfunction cached(key, url, missing) {\n",
+          "/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\nfunction cached(key, url) {\n"
+        ],
+        [
+          "/** Wordings of one sentence in the order of days (web/dayWordings.js). Null when it does not arrive. */\nexport function loadWordingsPack(locale = getLanguage()) {\n  return talkPack('wordings', 'wordings', locale);\n",
+          "/** Wordings of one sentence in the order of days (web/dayWordings.js). Korean only; null when it does not arrive. */\nexport function loadWordingsPack() {\n  return cached('ko/wordings', new URL('../content/ko/_talk/wordings.json', import.meta.url));\n"
+        ],
+        [
+          "/** Card collection, same question and 7-day look back (flags v2Keep, v2SameQuestion). */\nexport function loadKeepPack(locale = getLanguage()) {\n  return talkPack('keep', 'keep', locale);\n",
+          "/** Card collection, same question and 7-day look back (flags v2Keep, v2SameQuestion). Korean only. */\nexport function loadKeepPack() {\n  return cached('ko/keep', new URL('../content/ko/_talk/keep.json', import.meta.url));\n"
+        ],
+        [
+          "    talkPack('coworkerTalk', 'coworker-talk', locale),\n    talkPack('friendTalk', 'friend-talk', locale),\n    talkPack('friendResult', 'friend-result', locale),\n",
+          "    cached('ko/coworkerTalk', new URL('../content/ko/_talk/coworker-talk.json', import.meta.url)),\n    cached('ko/friendTalk', new URL('../content/ko/_talk/friend-talk.json', import.meta.url)),\n    cached('ko/friendResult', new URL('../content/ko/_talk/friend-result.json', import.meta.url)),\n"
+        ],
+        [
+          "export function loadCoworkerTalkParts(locale = getLanguage()) {\n",
+          "export function loadCoworkerTalkParts() {\n"
+        ],
+        [
+          "export function loadFrameTalkPack(locale = getLanguage()) {\n  return talkPack('frameTalk', 'frame-talk', locale);\n",
+          "export function loadFrameTalkPack() {\n  return cached('ko/frameTalk', new URL('../content/ko/_talk/frame-talk.json', import.meta.url));\n"
+        ],
+        [
+          "export function loadLoverTalkPack(locale = getLanguage()) {\n  return talkPack('loverTalk', 'lover-talk', locale);\n",
+          "export function loadLoverTalkPack() {\n  return cached('ko/loverTalk', new URL('../content/ko/_talk/lover-talk.json', import.meta.url));\n"
+        ],
+        [
+          "/** Relation choices and partner form of the new compatibility start (flag v2CoupleStart). */\nexport function loadCoupleStartPack(locale = getLanguage()) {\n  return talkPack('coupleStart', 'couple-start', locale);\n",
+          "/** Relation choices and partner form of the new compatibility start (flag v2CoupleStart). Korean only. */\nexport function loadCoupleStartPack() {\n  return cached('ko/coupleStart', new URL('../content/ko/_talk/couple-start.json', import.meta.url));\n"
+        ],
+        [
+          "export function loadCollabTalkPack(locale = getLanguage()) {\n  return withWorkDays(talkPack('collabTalk', 'collab-talk', locale), locale);\n",
+          "export function loadCollabTalkPack() {\n  return withWorkDays(cached('ko/collabTalk', new URL('../content/ko/_talk/collab-talk.json', import.meta.url)));\n"
+        ],
+        [
+          "export function loadSchoolResultPack(locale = getLanguage()) {\n  return talkPack('schoolResult', 'school-result', locale);\n",
+          "export function loadSchoolResultPack() {\n  return cached('ko/schoolResult', new URL('../content/ko/_talk/school-result.json', import.meta.url));\n"
+        ],
+        [
+          "export function loadSchoolmateTalkPack(locale = getLanguage()) {\n  return talkPack('schoolmateTalk', 'schoolmate-talk', locale);\n",
+          "export function loadSchoolmateTalkPack() {\n  return cached('ko/schoolmateTalk', new URL('../content/ko/_talk/schoolmate-talk.json', import.meta.url));\n"
+        ],
+        [
+          "export function loadProjectTalkPack(locale = getLanguage()) {\n  return talkPack('projectTalk', 'project-talk', locale);\n",
+          "export function loadProjectTalkPack() {\n  return cached('ko/projectTalk', new URL('../content/ko/_talk/project-talk.json', import.meta.url));\n"
+        ],
+        [
+          "export function loadClassTalkPack(locale = getLanguage()) {\n  return talkPack('classTalk', 'class-talk', locale);\n",
+          "export function loadClassTalkPack() {\n  return cached('ko/classTalk', new URL('../content/ko/_talk/class-talk.json', import.meta.url));\n"
+        ],
+        [
+          "export function loadFocusTalkPack(locale = getLanguage()) {\n  return withWorkDays(talkPack('focusTalk', 'focus-talk', locale), locale);\n",
+          "export function loadFocusTalkPack() {\n  return withWorkDays(cached('ko/focusTalk', new URL('../content/ko/_talk/focus-talk.json', import.meta.url)));\n"
+        ],
+        [
+          "export function loadDecideTalkPack(locale = getLanguage()) {\n  return withWorkDays(talkPack('decideTalk', 'decide-talk', locale), locale);\n",
+          "export function loadDecideTalkPack() {\n  return withWorkDays(cached('ko/decideTalk', new URL('../content/ko/_talk/decide-talk.json', import.meta.url)));\n"
+        ],
+        [
+          "function withWorkDays(talk, locale, prefix = '') {\n  const days = talkPack('workDays', 'work-days', locale);\n",
+          "function withWorkDays(talk, prefix = '') {\n  const days = cached('ko/workDays', new URL('../content/ko/_talk/work-days.json', import.meta.url));\n"
+        ],
+        [
+          "export function loadExamTalkPack(locale = getLanguage()) {\n  return talkPack('examTalk', 'exam-talk', locale);\n",
+          "export function loadExamTalkPack() {\n  return cached('ko/examTalk', new URL('../content/ko/_talk/exam-talk.json', import.meta.url));\n"
+        ],
+        [
+          "  return withWorkDays(talkPack('presentTalk', 'present-talk', locale), locale, 'day.why.');\n",
+          "  return withWorkDays(cached('ko/presentTalk', new URL('../content/ko/_talk/present-talk.json', import.meta.url)), 'day.why.');\n"
+        ],
+        [
+          "/** Presentation, exam and lover chats and their shared frame. */\nexport function loadPresentTalkPack(locale = getLanguage()) {\n",
+          "/** Presentation, exam and lover chats and their shared frame. Korean only. */\nexport function loadPresentTalkPack() {\n"
+        ],
+        [
+          "/** The five P1 today tools (flag v2P1Tools). */\nexport function loadP1ToolsPack(locale = getLanguage()) {\n  return talkPack('p1Tools', 'p1-tools', locale);\n",
+          "/** The five P1 today tools (flag v2P1Tools). Korean only. */\nexport function loadP1ToolsPack() {\n  return cached('ko/p1Tools', new URL('../content/ko/_talk/p1-tools.json', import.meta.url));\n"
+        ],
+        [
+          "  return talkPack('groupTalk', 'group-talk', locale);\n",
+          "  const lang = locale === 'vi' ? 'vi' : 'ko';\n  return cached(`${lang}/groupTalk`, new URL(`../content/${lang}/_talk/group-talk.json`, import.meta.url));\n"
+        ],
+        [
+          "  const talk = talkPack('friendTalk', 'friend-talk', locale);\n  if (locale === 'vi') return talk;\n  // Chart words of the result. Without them the chat still runs and draws no chart.\n  const result = talkPack('friendResult', 'friend-result', locale);\n",
+          "  const lang = locale === 'vi' ? 'vi' : 'ko';\n  const talk = cached(`${lang}/friendTalk`, new URL(`../content/${lang}/_talk/friend-talk.json`, import.meta.url));\n  if (lang === 'vi') return talk;\n  // Chart words of the result, Korean only. Without them the chat still runs and draws no chart.\n  const result = cached('ko/friendResult', new URL('../content/ko/_talk/friend-result.json', import.meta.url));\n"
+        ],
+        [
+          "  return talkPack('talkCards', 'today-cards', locale);\n",
+          "  return cached('ko/talkCards', new URL('../content/ko/_talk/today-cards.json', import.meta.url));\n"
+        ],
+        [
+          "  // No Korean stand-in in the Vietnamese chat: it runs without the card sentences.\n",
+          ""
+        ],
+        [
+          "/** Per card obstacle and to-do sentences for the today chat. */\n",
+          "/** Per card obstacle and to-do sentences for the today chat. Korean only; other languages get null. */\n"
+        ],
+        [
+          "  return talkPack('talk', 'today-talk', locale);\n",
+          "  const lang = locale === 'vi' ? 'vi' : 'ko';\n  return cached(`${lang}/talk`, new URL(`../content/${lang}/_talk/today-talk.json`, import.meta.url));\n"
+        ],
+        [
+          "/** 오늘의 운세 대화 문장 팩. 주소는 언어만 따르고 고른 답은 주소에 실리지 않는다. */\n",
+          "/** 오늘의 운세 대화 문장 팩(한국어·베트남어). 주소는 언어만 따르고 고른 답은 주소에 실리지 않는다. */\n"
+        ],
+        [
+          "  return localPack('discovery', 'discovery', locale);\n",
+          "  return cached(`${locale}/discovery`, new URL(`../content/${locale}/discovery.json`, import.meta.url));\n"
+        ],
+        [
+          "  return cached(key, url, locale === 'ko' ? undefined : () => cached(`ko/${name}`, v2PackUrl(name)));\n}\n\n/** A language without this file gets the Korean one. */\nfunction localPack(key, path, locale) {\n  const lang = LOCALES.includes(locale) ? locale : 'ko';\n  return cached(`${lang}/${key}`, new URL(`../content/${lang}/${path}.json`, import.meta.url),\n    lang === 'ko' ? undefined : () => localPack(key, path, 'ko'));\n}\n\nfunction talkPack(key, name, locale) {\n  return localPack(key, `_talk/${name}`, locale);\n",
+          "  return cached(key, url);\n"
+        ],
+        [
+          "export const V2_LOCALES = LOCALES;\n",
+          "export const V2_LOCALES = Object.freeze(['ko', 'vi']);\n"
+        ],
+        [
+          "import { getLanguage, LOCALES } from './i18nClient.js';\n",
+          "import { getLanguage } from './i18nClient.js';\n"
+        ]
+      ]
+    },
+    "web/play/pack.js": {
+      "reverse": [
+        [
+          "  cache.set(key, request);\n",
+          "  cache.set(game, request);\n"
+        ],
+        [
+          "    cache.delete(key);\n",
+          "    cache.delete(game);\n"
+        ],
+        [
+          "        const read = (l) => get(new URL(`../../content/${l}/_play/${game}.json`, import.meta.url),\n          { cache: 'no-cache', signal: controller.signal });\n        let res = await read(lang);\n        if (res.status === 404 && lang !== 'ko') res = await read('ko');\n",
+          "        const url = new URL(`../../content/ko/_play/${game}.json`, import.meta.url);\n        const res = await get(url, { cache: 'no-cache', signal: controller.signal });\n"
+        ],
+        [
+          "  const lang = getLanguage();\n  const key = `${lang}/${game}`;\n  if (cache.has(key)) return cache.get(key);\n",
+          "  if (cache.has(game)) return cache.get(game);\n"
+        ],
+        [
+          "import { getLanguage } from '../i18nClient.js';\n\n",
+          ""
+        ],
+        [
+          "// Loads content/<language>/_play/<game>.json, or the Korean file when the language has none. Only a good answer is kept, so a failed load can be tried again.\n",
+          "// Loads content/ko/_play/<game>.json. Only a good answer is kept, so a failed load can be tried again.\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-extras.js": {
+      "reverse": [
+        [
+          "      const lang = getLanguage();\n      let res = await fetch(packUrl(lang), { cache: 'no-cache' });\n      if (res.status === 404 && lang !== 'ko') res = await fetch(packUrl('ko'), { cache: 'no-cache' });\n",
+          "      const res = await fetch(PACK_URL, { cache: 'no-cache' });\n"
+        ],
+        [
+          "const packUrl = (lang) => new URL(`../../content/${lang}/_talk/today-extras.json`, import.meta.url);\n",
+          "const PACK_URL = new URL('../../content/ko/_talk/today-extras.json', import.meta.url);\n"
+        ],
+        [
+          "import { getLanguage } from '../i18nClient.js';\n",
+          ""
+        ]
+      ]
+    }
+  }
+}

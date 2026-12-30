@@ -31,12 +31,12 @@
    ⛔걸음 팩(`step`)에 안 넣었다: 그 팩은 **재료표가 주소를 정하는** 자리이고 이 문장은 §4 소관이다. */
 /* ★`couplealt` 가 늘었다(2026-12-14 · design_1213b (f)) — 궁합 면 문장의 다른 표현(손으로 앉힌 팩 · 슬롯 예산 밖 ·
    키 = couplealt.<걸음 팩 키>.<n>). 원래 문장은 `step` 팩에 그대로 있고 `web/v2CoupleRotate.js` 가 날마다 하나를 고른다. */
-import { getLanguage } from './i18nClient.js';
+import { getLanguage, LOCALES } from './i18nClient.js';
 
 export const V2_PACKS = Object.freeze(['step', 'report', 'tarot', 'ganji', 'board', 'couplealt']);
 
 /** Supported pack locales. `loadV2Pack` defaults to the current UI language. */
-export const V2_LOCALES = Object.freeze(['ko', 'vi']);
+export const V2_LOCALES = LOCALES;
 
 /** fetch와 본문 읽기 전체의 제한시간. 시험에서는 가짜 시계로 진행한다. */
 export const V2_PACK_TIMEOUT_MS = 18000;
@@ -71,7 +71,18 @@ export function v2PackUrl(name, locale = 'ko') {
 export function loadV2Pack(name, locale = getLanguage()) {
   const url = v2PackUrl(name, locale);          // ★먼저 던진다 — 캐시에 쓰레기를 안 남긴다
   const key = `${locale}/${name}`;
-  return cached(key, url);
+  return cached(key, url, locale === 'ko' ? undefined : () => cached(`ko/${name}`, v2PackUrl(name)));
+}
+
+/** A language without this file gets the Korean one. */
+function localPack(key, path, locale) {
+  const lang = LOCALES.includes(locale) ? locale : 'ko';
+  return cached(`${lang}/${key}`, new URL(`../content/${lang}/${path}.json`, import.meta.url),
+    lang === 'ko' ? undefined : () => localPack(key, path, 'ko'));
+}
+
+function talkPack(key, name, locale) {
+  return localPack(key, `_talk/${name}`, locale);
 }
 
 /**
@@ -80,121 +91,119 @@ export function loadV2Pack(name, locale = getLanguage()) {
  * @returns {Promise<object|null>}
  */
 export function loadTomorrowPack(locale) {
-  return cached(`${locale}/discovery`, new URL(`../content/${locale}/discovery.json`, import.meta.url));
+  return localPack('discovery', 'discovery', locale);
 }
 
-/** 오늘의 운세 대화 문장 팩(한국어·베트남어). 주소는 언어만 따르고 고른 답은 주소에 실리지 않는다. */
+/** 오늘의 운세 대화 문장 팩. 주소는 언어만 따르고 고른 답은 주소에 실리지 않는다. */
 export function loadTalkPack(locale) {
-  const lang = locale === 'vi' ? 'vi' : 'ko';
-  return cached(`${lang}/talk`, new URL(`../content/${lang}/_talk/today-talk.json`, import.meta.url));
+  return talkPack('talk', 'today-talk', locale);
 }
 
-/** Per card obstacle and to-do sentences for the today chat. Korean only; other languages get null. */
+/** Per card obstacle and to-do sentences for the today chat. */
 export function loadTalkCardsPack(locale) {
+  // No Korean stand-in in the Vietnamese chat: it runs without the card sentences.
   if (locale === 'vi') return Promise.resolve(null);
-  return cached('ko/talkCards', new URL('../content/ko/_talk/today-cards.json', import.meta.url));
+  return talkPack('talkCards', 'today-cards', locale);
 }
 
 /** Friend chat in the screen language; answers never enter a URL. */
 export function loadFriendTalkPack(locale) {
-  const lang = locale === 'vi' ? 'vi' : 'ko';
-  const talk = cached(`${lang}/friendTalk`, new URL(`../content/${lang}/_talk/friend-talk.json`, import.meta.url));
-  if (lang === 'vi') return talk;
-  // Chart words of the result, Korean only. Without them the chat still runs and draws no chart.
-  const result = cached('ko/friendResult', new URL('../content/ko/_talk/friend-result.json', import.meta.url));
+  const talk = talkPack('friendTalk', 'friend-talk', locale);
+  if (locale === 'vi') return talk;
+  // Chart words of the result. Without them the chat still runs and draws no chart.
+  const result = talkPack('friendResult', 'friend-result', locale);
   return Promise.all([talk, result]).then(([words, extra]) => words && { ...extra, ...words });
 }
 
 /** Group chat in the screen language. Room data never enters the URL or cache key. */
 export function loadGroupTalkPack(locale) {
-  const lang = locale === 'vi' ? 'vi' : 'ko';
-  return cached(`${lang}/groupTalk`, new URL(`../content/${lang}/_talk/group-talk.json`, import.meta.url));
+  return talkPack('groupTalk', 'group-talk', locale);
 }
 
-/** The five P1 today tools (flag v2P1Tools). Korean only. */
-export function loadP1ToolsPack() {
-  return cached('ko/p1Tools', new URL('../content/ko/_talk/p1-tools.json', import.meta.url));
+/** The five P1 today tools (flag v2P1Tools). */
+export function loadP1ToolsPack(locale = getLanguage()) {
+  return talkPack('p1Tools', 'p1-tools', locale);
 }
 
-/** Presentation, exam and lover chats and their shared frame. Korean only. */
-export function loadPresentTalkPack() {
+/** Presentation, exam and lover chats and their shared frame. */
+export function loadPresentTalkPack(locale = getLanguage()) {
   // Its own mock has the chart sentences; only the reason line of the other days is shared.
-  return withWorkDays(cached('ko/presentTalk', new URL('../content/ko/_talk/present-talk.json', import.meta.url)), 'day.why.');
+  return withWorkDays(talkPack('presentTalk', 'present-talk', locale), locale, 'day.why.');
 }
 
-export function loadExamTalkPack() {
-  return cached('ko/examTalk', new URL('../content/ko/_talk/exam-talk.json', import.meta.url));
+export function loadExamTalkPack(locale = getLanguage()) {
+  return talkPack('examTalk', 'exam-talk', locale);
 }
 
 /** The sentences of the other days that the company chats share. Without them a chat still runs with its own lines. */
-function withWorkDays(talk, prefix = '') {
-  const days = cached('ko/workDays', new URL('../content/ko/_talk/work-days.json', import.meta.url));
+function withWorkDays(talk, locale, prefix = '') {
+  const days = talkPack('workDays', 'work-days', locale);
   return Promise.all([talk, days]).then(([words, shared]) => words
     && { ...Object.fromEntries(Object.entries(shared ?? {}).filter(([key]) => key.startsWith(prefix))), ...words });
 }
 
-export function loadDecideTalkPack() {
-  return withWorkDays(cached('ko/decideTalk', new URL('../content/ko/_talk/decide-talk.json', import.meta.url)));
+export function loadDecideTalkPack(locale = getLanguage()) {
+  return withWorkDays(talkPack('decideTalk', 'decide-talk', locale), locale);
 }
 
-export function loadFocusTalkPack() {
-  return withWorkDays(cached('ko/focusTalk', new URL('../content/ko/_talk/focus-talk.json', import.meta.url)));
+export function loadFocusTalkPack(locale = getLanguage()) {
+  return withWorkDays(talkPack('focusTalk', 'focus-talk', locale), locale);
 }
 
-export function loadClassTalkPack() {
-  return cached('ko/classTalk', new URL('../content/ko/_talk/class-talk.json', import.meta.url));
+export function loadClassTalkPack(locale = getLanguage()) {
+  return talkPack('classTalk', 'class-talk', locale);
 }
 
-export function loadProjectTalkPack() {
-  return cached('ko/projectTalk', new URL('../content/ko/_talk/project-talk.json', import.meta.url));
+export function loadProjectTalkPack(locale = getLanguage()) {
+  return talkPack('projectTalk', 'project-talk', locale);
 }
 
-export function loadSchoolmateTalkPack() {
-  return cached('ko/schoolmateTalk', new URL('../content/ko/_talk/schoolmate-talk.json', import.meta.url));
+export function loadSchoolmateTalkPack(locale = getLanguage()) {
+  return talkPack('schoolmateTalk', 'schoolmate-talk', locale);
 }
 
-export function loadSchoolResultPack() {
-  return cached('ko/schoolResult', new URL('../content/ko/_talk/school-result.json', import.meta.url));
+export function loadSchoolResultPack(locale = getLanguage()) {
+  return talkPack('schoolResult', 'school-result', locale);
 }
 
-export function loadCollabTalkPack() {
-  return withWorkDays(cached('ko/collabTalk', new URL('../content/ko/_talk/collab-talk.json', import.meta.url)));
+export function loadCollabTalkPack(locale = getLanguage()) {
+  return withWorkDays(talkPack('collabTalk', 'collab-talk', locale), locale);
 }
 
-/** Relation choices and partner form of the new compatibility start (flag v2CoupleStart). Korean only. */
-export function loadCoupleStartPack() {
-  return cached('ko/coupleStart', new URL('../content/ko/_talk/couple-start.json', import.meta.url));
+/** Relation choices and partner form of the new compatibility start (flag v2CoupleStart). */
+export function loadCoupleStartPack(locale = getLanguage()) {
+  return talkPack('coupleStart', 'couple-start', locale);
 }
 
-export function loadLoverTalkPack() {
-  return cached('ko/loverTalk', new URL('../content/ko/_talk/lover-talk.json', import.meta.url));
+export function loadLoverTalkPack(locale = getLanguage()) {
+  return talkPack('loverTalk', 'lover-talk', locale);
 }
 
-export function loadFrameTalkPack() {
-  return cached('ko/frameTalk', new URL('../content/ko/_talk/frame-talk.json', import.meta.url));
+export function loadFrameTalkPack(locale = getLanguage()) {
+  return talkPack('frameTalk', 'frame-talk', locale);
 }
 
 /** The files of the work person chat: its own words, then the two friend files its chart lines come from. */
-export function loadCoworkerTalkParts() {
+export function loadCoworkerTalkParts(locale = getLanguage()) {
   return Promise.all([
-    cached('ko/coworkerTalk', new URL('../content/ko/_talk/coworker-talk.json', import.meta.url)),
-    cached('ko/friendTalk', new URL('../content/ko/_talk/friend-talk.json', import.meta.url)),
-    cached('ko/friendResult', new URL('../content/ko/_talk/friend-result.json', import.meta.url)),
+    talkPack('coworkerTalk', 'coworker-talk', locale),
+    talkPack('friendTalk', 'friend-talk', locale),
+    talkPack('friendResult', 'friend-result', locale),
   ]);
 }
 
-/** Card collection, same question and 7-day look back (flags v2Keep, v2SameQuestion). Korean only. */
-export function loadKeepPack() {
-  return cached('ko/keep', new URL('../content/ko/_talk/keep.json', import.meta.url));
+/** Card collection, same question and 7-day look back (flags v2Keep, v2SameQuestion). */
+export function loadKeepPack(locale = getLanguage()) {
+  return talkPack('keep', 'keep', locale);
 }
 
-/** Wordings of one sentence in the order of days (web/dayWordings.js). Korean only; null when it does not arrive. */
-export function loadWordingsPack() {
-  return cached('ko/wordings', new URL('../content/ko/_talk/wordings.json', import.meta.url));
+/** Wordings of one sentence in the order of days (web/dayWordings.js). Null when it does not arrive. */
+export function loadWordingsPack(locale = getLanguage()) {
+  return talkPack('wordings', 'wordings', locale);
 }
 
-/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */
-function cached(key, url) {
+/** 같은 키는 한 번만 읽는다 · 못 실으면 null. `missing` answers instead when the file is not there (404). */
+function cached(key, url, missing) {
   if (_cache.has(key)) return _cache.get(key);
   const p = (async () => {
     let timer;
@@ -211,7 +220,7 @@ function cached(key, url) {
           cache: 'no-cache',
           ...(controller ? { signal: controller.signal } : {}),
         });
-        if (!res.ok) return null;
+        if (!res.ok) return res.status === 404 && missing ? missing() : null;
         const json = await res.json();
         /* ⛔꼴이 평평한 맵이 아니면 **없는 것으로 친다** — 반쪽 팩을 위로 올리지 않는다. */
         if (!json || typeof json !== 'object' || Array.isArray(json)) return null;

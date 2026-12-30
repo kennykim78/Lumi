@@ -1,13 +1,14 @@
 // Screen parts of the today talk additions (approved mock 2026-12-24 p2-today-extras).
 // The talk passes in its own bubble, line and button builders, so nothing here styles a new voice.
 import { noteVisit, notePick, specialDay, drawerThing, takeEveningAsk, weekday, weekSet } from '../todayExtras.js';
+import { getLanguage } from '../i18nClient.js';
 
 const ICON = '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--color-surface-alt)"/><path d="M9 6.6 h6 a1 1 0 0 1 1 1 v9.8 l-4 -2.6 l-4 2.6 v-9.8 a1 1 0 0 1 1 -1 z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 const ART = Object.freeze({
   candy: new URL('../../public/assets/p2-drawer/drawer-candy.svg', import.meta.url).href,
   key: new URL('../../public/assets/p2-drawer/drawer-key.svg', import.meta.url).href,
 });
-const PACK_URL = new URL('../../content/ko/_talk/today-extras.json', import.meta.url);
+const packUrl = (lang) => new URL(`../../content/${lang}/_talk/today-extras.json`, import.meta.url);
 const PACK_TIMEOUT_MS = 8000;
 
 export const STYLES = `
@@ -44,7 +45,9 @@ export async function loadExtrasPack() {
   let timer;
   try {
     const read = (async () => {
-      const res = await fetch(PACK_URL, { cache: 'no-cache' });
+      const lang = getLanguage();
+      let res = await fetch(packUrl(lang), { cache: 'no-cache' });
+      if (res.status === 404 && lang !== 'ko') res = await fetch(packUrl('ko'), { cache: 'no-cache' });
       return res.ok ? res.json() : null;
     })();
     const late = new Promise(resolve => { timer = setTimeout(resolve, PACK_TIMEOUT_MS, null); });
