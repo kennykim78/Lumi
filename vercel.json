@@ -9,6 +9,18 @@
   ],
   "rewrites": [
     { "source": "/c/:code", "destination": "/public/c.html" },
+    { "source": "/privacy", "has": [{ "type": "header", "key": "accept-language", "value": "^ko(?![A-Za-z]).*$" }], "destination": "/public/privacy.html" },
+    { "source": "/privacy", "has": [{ "type": "header", "key": "accept-language", "value": "^vi(?![A-Za-z]).*$" }], "destination": "/public/privacy.vi.html" },
+    { "source": "/privacy", "has": [{ "type": "header", "key": "accept-language", "value": "^ja(?![A-Za-z]).*$" }], "destination": "/public/privacy.ja.html" },
+    { "source": "/privacy", "has": [{ "type": "header", "key": "accept-language", "value": "^ru(?![A-Za-z]).*$" }], "destination": "/public/privacy.ru.html" },
+    { "source": "/privacy", "has": [{ "type": "header", "key": "accept-language", "value": "^zh(?![A-Za-z])(?![^,;]*-(?:[Hh]ant|TW|HK)(?![A-Za-z])).*$" }], "destination": "/public/privacy.zh-Hans.html" },
+    { "source": "/privacy", "has": [{ "type": "header", "key": "accept-language", "value": "^.+$" }], "destination": "/public/privacy.en.html" },
+    { "source": "/privacy/", "has": [{ "type": "header", "key": "accept-language", "value": "^ko(?![A-Za-z]).*$" }], "destination": "/public/privacy.html" },
+    { "source": "/privacy/", "has": [{ "type": "header", "key": "accept-language", "value": "^vi(?![A-Za-z]).*$" }], "destination": "/public/privacy.vi.html" },
+    { "source": "/privacy/", "has": [{ "type": "header", "key": "accept-language", "value": "^ja(?![A-Za-z]).*$" }], "destination": "/public/privacy.ja.html" },
+    { "source": "/privacy/", "has": [{ "type": "header", "key": "accept-language", "value": "^ru(?![A-Za-z]).*$" }], "destination": "/public/privacy.ru.html" },
+    { "source": "/privacy/", "has": [{ "type": "header", "key": "accept-language", "value": "^zh(?![A-Za-z])(?![^,;]*-(?:[Hh]ant|TW|HK)(?![A-Za-z])).*$" }], "destination": "/public/privacy.zh-Hans.html" },
+    { "source": "/privacy/", "has": [{ "type": "header", "key": "accept-language", "value": "^.+$" }], "destination": "/public/privacy.en.html" },
     { "source": "/privacy", "destination": "/public/privacy.html" },
     { "source": "/privacy/", "destination": "/public/privacy.html" }
   ],
