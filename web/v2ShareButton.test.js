@@ -67,10 +67,10 @@ function spies(shareResult = 'downloaded') {
   return log;
 }
 
-test('S1 플래그 — kr 설정 true · vn 설정 false · 코드 기본 false · KR 설정으로 버튼 각 1 · VN · 폴백 0', () => {
+test('S1 플래그 — kr, vn 설정 true · 코드 기본 false · KR, VN 설정으로 버튼 각 1 · 폴백 0', () => {
   const cfgOf = (c) => JSON.parse(readFileSync(join(ROOT, `locale/${c}/config.json`), 'utf8'));
   assert.equal(cfgOf('kr').features.v2Share, true, 'kr 설정이 true 가 아니다(0354 F · K-018 ①)');
-  assert.equal(cfgOf('vn').features.v2Share, false, 'vn 설정이 false 가 아니다');
+  assert.equal(cfgOf('vn').features.v2Share, true, 'vn 설정이 true 가 아니다(Kenny 2027-01-01)');
   assert.equal(parseFeatures(null).v2Share, false, '코드 기본(폴백)이 false 가 아니다');
   /* ⓐ 국가 설정을 실제 파일에서 읽어 앉힌다(베낀 값 0) — 오늘 · 궁합 각 1 / VN · 폴백 각 0. */
   _resetFlags();
@@ -78,8 +78,8 @@ test('S1 플래그 — kr 설정 true · vn 설정 false · 코드 기본 false 
   assert.ok(v2ShareButton('today', '문장', DATE), 'KR 설정에서 오늘 버튼이 없다');
   assert.ok(v2ShareButton('couple', '문장', DATE), 'KR 설정에서 궁합 버튼이 없다');
   _setFlagsForTest(cfgOf('vn').features);
-  assert.equal(v2ShareButton('today', '문장', DATE), null);
-  assert.equal(v2ShareButton('couple', '문장', DATE), null);
+  assert.ok(v2ShareButton('today', '문장', DATE), 'VN 설정에서 오늘 버튼이 없다');
+  assert.ok(v2ShareButton('couple', '문장', DATE), 'VN 설정에서 궁합 버튼이 없다');
   _resetFlags();                       // 폴백(설정 미로드)
   assert.equal(v2ShareButton('today', '문장', DATE), null);
   assert.equal(v2ShareButton('couple', '문장', DATE), null);

@@ -15,6 +15,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { handleMockApi } from '../../tools/mock-api.mjs';
+import { OLD_VN_FLAGS } from '../../tools/measure/0601-vn-screens.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
 const PORT = 4173;
@@ -310,12 +311,13 @@ try {
     await c.close();
   }
 
-  // ── F) VN locale (entry screens off): home, couple entry and today render without Korean text.
+  // ── F) VN locale (old screens, pinned as before 0601): home, couple entry and today render without Korean text.
   {
     const c = await browser.newContext({ locale: 'vi-VN' });
-    await c.addInitScript(() => {
+    await c.addInitScript((oldVn) => {
       localStorage.setItem('lumi:ageConfirmed', '1'); localStorage.setItem('lumi:selfBirth', '1996-04-12');
-    });
+      localStorage.setItem('lumi:flagOverrides', JSON.stringify(oldVn));
+    }, OLD_VN_FLAGS);
     const p = await newPageWithErrors(c, errors);
     await p.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
     await p.waitForSelector('[data-act="createRoom"]', { timeout: 10000 });
@@ -481,13 +483,14 @@ try {
   // ── H) VN: saved people without a name. The list label may stand alone, never inside a sentence.
   {
     const c = await browser.newContext({ locale: 'vi-VN' });
-    await c.addInitScript(() => {
+    await c.addInitScript((oldVn) => {
       localStorage.setItem('lumi:ageConfirmed', '1'); localStorage.setItem('lumi:selfBirth', '1996-04-12');
+      localStorage.setItem('lumi:flagOverrides', JSON.stringify(oldVn));
       localStorage.setItem('lumi:people', JSON.stringify([
         { id: 'p1', nickname: '', birth: '1993-11-08', relation: 'friend' },
         { id: 'p2', nickname: '', birth: '1991-03-02', relation: 'work' },
       ]));
-    });
+    }, OLD_VN_FLAGS);
     const p = await newPageWithErrors(c, errors);
     await p.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
     const i18n = JSON.parse(await readFile(join(ROOT, 'i18n', 'vi.json'), 'utf8'));

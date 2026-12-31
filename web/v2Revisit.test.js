@@ -176,13 +176,13 @@ test('A3 ★저장 — 기록(한 번만) · 답(하루 한 번) · kind 하나 
   assert.deepEqual(listJournal(), [], '★「내 데이터 삭제」(clearRitual)가 지운다');
 });
 
-test('A4 ★플래그 — 코드 기본 false · kr 설정 true(Kenny 11/21 19:3x 「고지 없이 켜기」) · vn false · 이름 상수 하나', () => {
+test('A4 ★플래그 — 코드 기본 false · kr 설정 true(Kenny 11/21 19:3x 「고지 없이 켜기」) · vn true · 이름 상수 하나', () => {
   assert.equal(REVISIT_FLAG, 'v2Revisit');
   assert.equal(parseFeatures(null)[REVISIT_FLAG], false);
   const kr = JSON.parse(read('locale/kr/config.json'));
   assert.equal(kr.features[REVISIT_FLAG], true, 'kr 설정이 true 가 아니다 — 켠 결정(총괄 19:3x · legal.json 손 안 댐)');
   const vn = JSON.parse(read('locale/vn/config.json'));
-  assert.equal(vn.features[REVISIT_FLAG], false, 'vn 은 켜지 않는다 — vi 값 [VI-TODO] 10개 번역 전');
+  assert.equal(vn.features[REVISIT_FLAG], true, 'vn 설정이 true 가 아니다 (Kenny 2027-01-01)');
 });
 
 /* ── 진짜 렌더 — 최소 DOM 위에서 ① → ④ 를 끝까지 걷는다 ─────────────────────────────── */

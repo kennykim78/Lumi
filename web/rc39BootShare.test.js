@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { fixedContextOptions, fixClock } from '../tools/harness-clock.mjs';
 import { stillPage } from './stillHarness.js';
+import { OLD_VN_FLAGS } from '../tools/measure/0601-vn-screens.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const OUT = process.env.RC40_SETTINGS_OUT ? resolve(ROOT, process.env.RC40_SETTINGS_OUT, 'existing-bootshare') : resolve(ROOT, '_workspace/design/RC39/bootshare');
@@ -43,10 +44,10 @@ async function session(t, { lang = 'ko', path = '/public/index.html', width = 39
     try { return route.fulfill({ body: earlierTodayConfig(file, readFileSync(file)), contentType: MIME[extname(file)] || 'application/octet-stream' }); }
     catch { return route.fulfill({ status: 404, body: '' }); }
   });
-  await context.addInitScript(({ lang, shareOn }) => {
+  await context.addInitScript(({ lang, shareOn, oldVn }) => {
     localStorage.setItem('lumi:lang', lang); localStorage.setItem('lumi:anonId', 'rc39-bootshare-fixed');
     localStorage.setItem('lumi:ageConfirmed', '1'); localStorage.setItem('lumi:selfBirth', '1990-05-17');
-    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2EntryScreens: false, ageOneTap: false, ...(shareOn ? { v2Share: true } : {}) }));
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2EntryScreens: false, ageOneTap: false, ...(lang === 'vi' ? oldVn : {}), ...(shareOn ? { v2Share: true } : {}) }));
     // 해당 신호가 실제로 타이머·리스너를 해제했는지 관측한다(구현 상태를 수입하지 않는다).
     window.__guardTimers = new Set(); window.__guardErrors = new Set(); window.__guardDcl = new Set();
     const later = window.setTimeout, cancel = window.clearTimeout;
@@ -62,7 +63,7 @@ async function session(t, { lang = 'ko', path = '/public/index.html', width = 39
     const da = document.addEventListener, dr = document.removeEventListener;
     document.addEventListener = function (type, fn, opts) { if (type === 'DOMContentLoaded') __guardDcl.add(fn); return da.call(this, type, fn, opts); };
     document.removeEventListener = function (type, fn, opts) { __guardDcl.delete(fn); return dr.call(this, type, fn, opts); };
-  }, { lang, shareOn });
+  }, { lang, shareOn, oldVn: OLD_VN_FLAGS });
   const page = await context.newPage();
   if (timed) {
     await page.clock.install({ time: new Date('2026-08-05T00:00:00Z') });

@@ -1,0 +1,13 @@
+{
+ "rows": {
+  "locale/vn/config.json": {
+   "reverse": [
+    [
+     "    \"v2Share\": true,\n    \"v2Calendar\": true,\n    \"v2Category4\": true,\n    \"ageOneTap\": true,\n    \"v2EntryScreens\": true,\n    \"v2Art\": true,\n    \"v2CoupleDoor\": true,\n    \"v2FriendTalk\": true,\n    \"v2GroupTalk\": true,\n    \"v2PresentTalk\": true,\n    \"v2ExamTalk\": true,\n    \"v2DecideTalk\": true,\n    \"v2CollabTalk\": true,\n    \"v2FocusTalk\": true,\n    \"v2CoworkerTalk\": true,\n    \"v2LoverTalk\": true,\n    \"v2CoupleStart\": true,\n    \"v2ClassTalk\": true,\n    \"v2ProjectTalk\": true,\n    \"v2SchoolmateTalk\": true,\n    \"v2Keep\": true,\n    \"v2SameQuestion\": true,\n    \"v2Sound\": true,\n    \"v2Music\": true,\n    \"v2Move\": true,\n    \"v2Push\": true,\n    \"v2GroupParts\": true,\n    \"v2Play\": true,\n    \"v2PlayClose\": true,\n    \"v2PlayRomance\": true,\n    \"v2PlayInvite\": true,\n    \"v2TodayExtras\": true,\n    \"v2Revisit\": true,\n    \"v2PairReveal\": true,\n    \"v2TodayTalk\": true,\n    \"v2P1Tools\": true,\n    \"v2Almanac\": true,\n    \"introCards\": true,\n    \"boardQueue\": true,\n    \"boardEvent\": true,\n    \"boardReplay\": true,\n    \"boardSeal\": true",
+     "    \"v2Share\": false,\n    \"v2Calendar\": false,\n    \"v2Category4\": false,\n    \"v2EntryScreens\": false,\n    \"v2Art\": false,\n    \"v2CoupleDoor\": false,\n    \"v2FriendTalk\": false,\n    \"v2GroupTalk\": false,\n    \"v2PresentTalk\": false,\n    \"v2ExamTalk\": false,\n    \"v2LoverTalk\": false,\n    \"v2CoupleStart\": false,\n    \"v2Play\": false,\n    \"v2Revisit\": false",
+     1
+    ]
+   ]
+  }
+ }
+}

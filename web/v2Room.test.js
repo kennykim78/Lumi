@@ -51,6 +51,7 @@ import { createBody, joinBody } from './roomClient.js';
 import * as R from './screens/v2-room.js';
 import { shareInvite } from './screens/v2-room-view.js';
 import { t } from './i18nClient.js';
+import { OLD_VN_FLAGS } from '../tools/measure/0601-vn-screens.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
@@ -931,7 +932,7 @@ test('B6 정할 것 — vi 기기 게스트가 KR 호스트 v2 방에(기존 joi
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: J({ country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '', kind: 'pair', hour: 10, cal: null, day }),
   }).then((r) => r.json());
-  const G = await device({ 'lumi:anonId': 'anon_vi', 'lumi:lang': 'vi' });
+  const G = await device({ 'lumi:anonId': 'anon_vi', 'lumi:lang': 'vi', 'lumi:flagOverrides': J(OLD_VN_FLAGS) });
   try {
     await G.page.goto(`${ENV.base}/public/join.html?room=${encodeURIComponent(c.roomId)}`);
     await G.page.waitForSelector('[data-room-state="join"]');

@@ -22,6 +22,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
+import { OLD_VN_FLAGS } from '../tools/measure/0601-vn-screens.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
@@ -55,6 +56,7 @@ const STATE_FIXED = {
 };
 const ON = { 'lumi:flagOverrides': J({ v2CoupleDoor: true }) };
 const OFF = { 'lumi:flagOverrides': J({ v2CoupleDoor: false }) };
+const OLD_VN = { 'lumi:lang': 'vi', 'lumi:flagOverrides': J(OLD_VN_FLAGS) };
 const PTR_CODE = '987654';
 const ptr = (roomId, at = Date.now()) => ({ [`lumi:room:pair:${roomId}`]: J({ code: PTR_CODE, day: '2026-10-23', at }) });
 const SEVEN_H = 7 * 60 * 60 * 1000;
@@ -146,8 +148,8 @@ test('H2 ★ⓐ 꺼짐 · 포인터 0 · 만료 7 시간 · VN → 행 0 · #app
     offPtr: { ...OFF, ...ptr('abc') },
     onNoPtr: ON,
     onExpired: { ...ON, ...ptr('old7h', Date.now() - SEVEN_H) },
-    viPtr: { 'lumi:lang': 'vi', ...ptr('abc') },          // VN 기기 · 덮어쓰기 없음
-    viNoPtr: { 'lumi:lang': 'vi' },
+    viPtr: { ...OLD_VN, ...ptr('abc') },                   // VN 기기 · 앞 판 플래그 고정
+    viNoPtr: OLD_VN,
   };
   const out = {};
   for (const [name, seed] of Object.entries(cases)) {
@@ -255,7 +257,7 @@ test('H4b ★0366 TQ-b(D-RO1) 포인터 쓰기 스파이 13 칸 — 홈이 죽�
     on: ON,
     offOverride: OFF,
     krDefault: {},                                                                    // 덮어쓰기 없음 = config 기본(KR 켬 · K-023 ①) — 규칙은 on 과 같다
-    offVn: { 'lumi:lang': 'vi' },                                                     // VN 기기 · 덮어쓰기 없음
+    offVn: OLD_VN,                                                                    // VN 기기 · 앞 판 플래그 고정
   };
   const names = [];
   const diag = [];

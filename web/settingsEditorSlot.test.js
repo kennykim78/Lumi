@@ -15,6 +15,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { walkSettingsDelete } from '../tools/harness-settings-delete.mjs';
+import { OLD_VN_FLAGS } from '../tools/measure/0601-vn-screens.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 let SKIP = false;
@@ -148,7 +149,7 @@ function walkVariant(name) {
     try {
       const ctx = await browser.newContext({ ...fixedContextOptions({ viewport: { width: v.width, height: 844 } }), colorScheme: v.scheme });
       await fixClock(ctx);
-      await ctx.addInitScript((lang) => {
+      await ctx.addInitScript(({ lang, oldVn }) => {
         if (sessionStorage.getItem('sesSeeded')) return;
         sessionStorage.setItem('sesSeeded', '1');
         localStorage.clear();
@@ -156,7 +157,8 @@ function walkVariant(name) {
         localStorage.setItem('lumi:ageConfirmed', '1');
         localStorage.setItem('lumi:selfBirth', '1997-07-15');
         localStorage.setItem('lumi:lang', lang);
-      }, v.lang);
+        if (lang === 'vi') localStorage.setItem('lumi:flagOverrides', JSON.stringify(oldVn));
+      }, { lang: v.lang, oldVn: OLD_VN_FLAGS });
       const page = await ctx.newPage();
       page.setDefaultTimeout(15000);
       const errors = [];

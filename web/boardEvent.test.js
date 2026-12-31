@@ -98,7 +98,7 @@ test('E1 ★플래그 boardEvent — 기본 false · KR 켬(true) · VN 은 키 
   assert.equal(flag('boardEvent'), false);
   /* ★G-open 가지(0436): kr 설정만 true · vn 은 키 0 · 코드 기본값은 false 그대로. */
   assert.equal(JSON.parse(read('locale/kr/config.json')).features.boardEvent, true, 'kr 설정에 boardEvent: true 가 없다');
-  assert.equal(Object.hasOwn(JSON.parse(read('locale/vn/config.json')).features || {}, 'boardEvent'), false, 'vn 설정에 boardEvent 가 들어왔다');
+  assert.equal(JSON.parse(read('locale/vn/config.json')).features.boardEvent, true, 'vn 설정에 boardEvent: true 가 없다'); // Kenny 2027-01-01
   const src = read('web/flags.js');
   assert.match(src, /boardEvent:\s*false,/);
   assert.equal(/boardEvent:\s*true/.test(src), false);

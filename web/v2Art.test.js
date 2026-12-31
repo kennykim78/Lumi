@@ -85,8 +85,8 @@ const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
 
 test('A1 default/config off, URL cannot enable, local override can',()=>{
   assert.equal(parseFeatures(null).v2Art,false);
-  // Kenny 12/16: 한국만 켠다. 베트남은 [VI-TODO] 가 남아 꺼 둔다.
-  for(const [country,on] of [['kr',true],['vn',false]])assert.equal(JSON.parse(read('locale/'+country+'/config.json')).features.v2Art,on,country);
+  // Kenny 2027-01-01: 베트남도 켠다.
+  for(const [country,on] of [['kr',true],['vn',true]])assert.equal(JSON.parse(read('locale/'+country+'/config.json')).features.v2Art,on,country);
   applyFlagOverrides('?test=v2Art');assert.equal(flag('v2Art'),false);
   enable();assert.equal(flag('v2Art'),true);
 });

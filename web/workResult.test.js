@@ -5,6 +5,7 @@ import { installEnv } from '../tools/measure/0278-walk.mjs';
 import { initI18n, t } from './i18nClient.js';
 import { clearPackCache, loadFortunePack } from './contentClient.js';
 import { _resetFlags, loadFlags, flag } from './flags.js';
+import { OLD_VN_FLAGS } from '../tools/measure/0601-vn-screens.mjs';
 import { generateDaily } from '../engine/fortune.js';
 import { coworkerIndex, bossForecast } from '../engine/scenario.js';
 import { toBand } from '../engine/score.js';
@@ -24,6 +25,14 @@ async function env(language = 'ko') {
   installEnv();
   _resetFlags(); clearPackCache();
   await initI18n(language);
+  // The old vn screens stay covered: the flags as they were before 0601.
+  if (language === 'vi') {
+    // No storage in this environment: a stub only until the flag module has read the override (it keeps it).
+    const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => JSON.stringify(OLD_VN_FLAGS) } });
+    flag('v2Art');
+    if (before) Object.defineProperty(globalThis, 'localStorage', before); else delete globalThis.localStorage;
+  }
   await loadFlags(language === 'vi' ? 'VN' : 'KR');
   const pack = await loadFortunePack(language);
   const scenarioPack = disk(`content/${language}/scenario.json`);

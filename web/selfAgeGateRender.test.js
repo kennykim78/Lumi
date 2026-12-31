@@ -16,6 +16,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
+import { OLD_VN_FLAGS } from '../tools/measure/0601-vn-screens.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(await readFile(join(ROOT, 'i18n', 'ko.json'), 'utf8'));
@@ -29,6 +30,7 @@ const tooYoung = (dict, age) => dict.onboarding.tooYoung.replace('{age}', String
 const shiftYears = (iso, y) => `${Number(iso.slice(0, 4)) - y}${iso.slice(4)}`;
 const nextDay = (iso) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 const V1_PIN = { 'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: false, ageOneTap: false }) };
+const VI_PIN = { 'lumi:flagOverrides': JSON.stringify({ ...OLD_VN_FLAGS, v2CoupleDoor: false, ageOneTap: false }) };
 
 /** 입구 표 — 제출 단추 · 통과 판정(부작용). create 요청은 page 에서 센다. */
 const ENTRANCES = {
@@ -78,7 +80,7 @@ async function walk(entrance, lang, isos) {
         sessionStorage.setItem('sagSeeded', '1');
         localStorage.clear();
         for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
-      }, { 'lumi:anonId': 'anon_fixed_q2207', 'lumi:ageConfirmed': '1', ...V1_PIN, ...(lang ? { 'lumi:lang': lang } : {}) });
+      }, { 'lumi:anonId': 'anon_fixed_q2207', 'lumi:ageConfirmed': '1', ...(lang === 'vi' ? VI_PIN : V1_PIN), ...(lang ? { 'lumi:lang': lang } : {}) });
       const page = await ctx.newPage();
       page.setDefaultTimeout(20000);
       page.on('pageerror', (e) => errors.push(`${entrance}: ${String(e.message).split('\n')[0]}`));

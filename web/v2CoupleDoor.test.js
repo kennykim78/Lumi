@@ -181,11 +181,11 @@ test('N5 ★양력 · 윤달 확정 상대 — judgeCouple = judgePair(나, {bir
   }
 });
 
-// K-023 ①(2026-10-27 · 0366 §6 K3) — kr 만 켠다 · vn 은 꺼진 채(문 · 두 사람 방 VN 미개방) · 기본값은 false 그대로(설정 없는 나라 = 꺼짐).
-test('N6 플래그 v2CoupleDoor — 기본 false · kr 설정 true(K-023 ①) · vn 설정 false', () => {
+// K-023 ①(2026-10-27 · 0366 §6 K3) kr 켬 · 2027-01-01 Kenny vn 도 켬 · 기본값은 false 그대로(설정 없는 나라 = 꺼짐).
+test('N6 플래그 v2CoupleDoor — 기본 false · kr, vn 설정 true', () => {
   flags._resetFlags();
   assert.equal(flags.parseFeatures({}).v2CoupleDoor, false, '★기본값에 v2CoupleDoor 가 없다');
-  for (const [c, want] of [['kr', true], ['vn', false]]) {
+  for (const [c, want] of [['kr', true], ['vn', true]]) {
     const cfg = JSON.parse(readFileSync(join(ROOT, `locale/${c}/config.json`), 'utf8'));
     assert.equal(cfg.features.v2CoupleDoor, want, `${c} 설정 v2CoupleDoor 가 ${want} 가 아니다`);
   }

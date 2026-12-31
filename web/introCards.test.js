@@ -150,7 +150,7 @@ test('I3 with the flag off the age question leads straight home', OPTS, async ()
   });
 });
 
-test('I4 the flag is on for kr only', () => {
+test('I4 the flag is on for kr and vn', () => {
   assert.equal(json('locale/kr/config.json').features.introCards, true);
-  assert.notEqual(json('locale/vn/config.json').features.introCards, true);
+  assert.equal(json('locale/vn/config.json').features.introCards, true); // Kenny 2027-01-01
 });

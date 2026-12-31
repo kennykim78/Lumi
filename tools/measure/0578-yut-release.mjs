@@ -22,11 +22,13 @@ import { beforeBusinessName } from './0597-business-name.mjs';
 import { beforePushOn } from './0598-push-on.mjs';
 import { beforeKoGate } from './0599-ko-gate.mjs';
 import { beforeLegalTranslation } from './0600-legal-translation.mjs';
+import { beforeVnScreens } from './0601-vn-screens.mjs';
 
 export const yutReleaseLayer = JSON.parse(readFileSync(new URL('./fixtures/0578-yut-release.json', import.meta.url), 'utf8'));
 
 export function beforeYutRelease(file, source) {
-  source = beforeLegalTranslation(file, source); // 0600 (newest layer) comes first.
+  source = beforeVnScreens(file, source); // 0601 (newest layer) comes first.
+  source = beforeLegalTranslation(file, source); // 0600 comes next.
   source = beforeKoGate(file, source); // 0599 comes next.
   source = beforePushOn(file, source); // 0598 comes next.
   source = beforeBusinessName(file, source); // 0597 comes next.

@@ -11,6 +11,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
+import { OLD_VN_FLAGS } from '../tools/measure/0601-vn-screens.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 let SKIP = false;
@@ -33,7 +34,7 @@ function serve() {
 }
 
 const SEED = { 'lumi:lang': 'vi', 'lumi:anonId': 'anon_fixed_hit', 'lumi:selfBirth': '1990-01-01', 'lumi:selfName': 'An', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1', 'lumi:onboarded': '1',
-  'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: false }) };
+  'lumi:flagOverrides': JSON.stringify({ ...OLD_VN_FLAGS, v2CoupleDoor: false }) };
 
 async function check(page, role, width) {
   const sel = `input[data-role="${role}"]`;

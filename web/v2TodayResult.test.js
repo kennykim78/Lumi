@@ -6,6 +6,7 @@ import { initI18n, t } from './i18nClient.js';
 import { loadFortunePack, clearPackCache } from './contentClient.js';
 import { _resetV2Cache } from './v2Pack.js';
 import { _resetFlags, loadFlags, flag } from './flags.js';
+import { OLD_VN_FLAGS } from '../tools/measure/0601-vn-screens.mjs';
 import { _resetMemory, setPicksOnce, setScene, readAction } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { renderV2TodaySteps, stepFourTexts, stepThreeTexts } from './screens/v2-today-steps.js';
@@ -46,6 +47,8 @@ async function env(locale = 'ko', missing = []) {
   globalThis.fetch = (url, opts) => missing.some(name => String(url).endsWith(`/${name}.json`))
     ? Promise.resolve({ ok: false, status: 404 }) : read(url, opts);
   await initI18n(locale);
+  // The old vn screens stay covered: the flags as they were before 0601.
+  if (locale === 'vi') localStorage.setItem('lumi:flagOverrides', JSON.stringify(OLD_VN_FLAGS));
   await loadFlags(locale === 'vi' ? 'VN' : 'KR');
   return entries;
 }

@@ -34,6 +34,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { stillPage } from './stillHarness.js';
+import { OLD_VN_FLAGS } from '../tools/measure/0601-vn-screens.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(await readFile(join(ROOT, 'i18n', 'ko.json'), 'utf8'));
@@ -302,7 +303,7 @@ async function openSurface(browser, s, w, h, lang = 'ko') {
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
     localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
     sessionStorage.setItem('__seeded', '1');
-  }, { ...(s.guest ? GUEST_SEED : SEED), ...(lang === 'vi' ? { 'lumi:lang': 'vi' } : {}) });
+  }, { ...(s.guest ? GUEST_SEED : SEED), ...(lang === 'vi' ? { 'lumi:lang': 'vi', 'lumi:flagOverrides': J(OLD_VN_FLAGS) } : {}) });
   if (s.guest) {
     const room = { id: 'vn2fake', code: '123456', hostId: 'h', kind: 'pair', day: FIXED_DATE, nextPollMs: 2500,
       members: [{ id: 'h', nickname: null, birth: '1990-05-17', hour: null, cal: null }] };

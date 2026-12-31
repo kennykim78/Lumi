@@ -1,6 +1,6 @@
 /* ★G-open 가지(판정 0436 §3-1 ⓒ) — kr 보드 네 키는 「함께 true 이거나 함께 없다」.
  * boardSeal 은 큐 없이 뜻이 없고, Replay 타일은 Event 저장과 같은 스냅숏을 쓴다 → 갈라 켜기 0.
- * vn 은 네 키 모두 없음. 코드 기본값(flags.js DEFAULT_FLAGS) 네 값은 false 그대로.
+ * vn 도 네 키 모두 true(2027-01-01). 코드 기본값(flags.js DEFAULT_FLAGS) 네 값은 false 그대로.
  * 못 보는 축: 켜진 화면이 실제로 서는가(그건 실렌더 하네스 몫) — 이 시험은 설정 묶음만 잠근다. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,9 +18,9 @@ test('KB1 kr 네 키는 함께 true 이거나 함께 없다(하나만 빠지면 
   if (present.length) for (const k of KEYS) assert.equal(f[k], true, `kr ${k} 가 true 가 아니다`);
 });
 
-test('KB2 vn 은 네 키 모두 없다 · 코드 기본값 네 개는 false', () => {
+test('KB2 vn 네 키는 모두 true (Kenny 2027-01-01) · 코드 기본값 네 개는 false', () => {
   const f = JSON.parse(read('locale/vn/config.json')).features || {};
-  for (const k of KEYS) assert.equal(Object.hasOwn(f, k), false, `vn 에 ${k} 가 들어왔다`);
+  for (const k of KEYS) assert.equal(f[k], true, `vn ${k} 가 true 가 아니다`);
   const src = read('web/flags.js');
   for (const k of KEYS) {
     assert.match(src, new RegExp(`${k}:\\s*false,`), `${k} 기본값이 false 가 아니다`);

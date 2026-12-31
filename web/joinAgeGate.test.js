@@ -42,6 +42,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { selfBirthVerdict } from './ui/birthField.js';   // 제품 규칙 — 읽어서 따른다(복제 0)
+import { OLD_VN_FLAGS } from '../tools/measure/0601-vn-screens.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const J = (x) => JSON.stringify(x);
@@ -154,6 +155,7 @@ async function cell(c, t) {
   const ctx = await env.browser.newContext({ viewport: { width: 430, height: 932 }, locale: c.lang === 'vi' ? 'vi-VN' : 'ko-KR' });
   try {
     if (c.clock) await ctx.addInitScript(clockScript, { iso: c.clock });
+    if (c.lang === 'vi') await ctx.addInitScript((v) => localStorage.setItem('lumi:flagOverrides', v), JSON.stringify(OLD_VN_FLAGS));
     const errors = [];
     const api = [];               // 제출 뒤 room/save 요청(전부)
     let armed = false;            // 제출 클릭 직전에 켠다(부팅 get 은 세지 않는다)

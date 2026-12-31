@@ -250,7 +250,7 @@ test('_resetFlags 가 저장소 오버라이드(lumi:flagOverrides)를 비워 �
 test('entry screens: safe default, KR/VN config and independent override', () => {
   _resetFlags();
   assert.equal(parseFeatures(null).v2EntryScreens, false);
-  for (const [country, enabled] of [['kr', true], ['vn', false]]) {
+  for (const [country, enabled] of [['kr', true], ['vn', true]]) {
     const config = JSON.parse(readFileSync(new URL(`../locale/${country}/config.json`, import.meta.url), 'utf8'));
     assert.equal(config.features.v2EntryScreens, enabled);
     assert.equal(parseFeatures(config).v2EntryScreens, enabled);

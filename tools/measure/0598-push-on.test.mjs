@@ -29,10 +29,11 @@ test('0598 reverses exact blocks, rejects unregistered edits and adds no digests
   assert.equal(beforePushOn('unrelated', 'untouched'), 'untouched');
 });
 
-test('push is on in kr only together with its privacy text, and stays off in vn', () => {
+test('push is on in kr and vn together with its privacy text', () => {
   const on = (country) => JSON.parse(read(`locale/${country}/config.json`)).features.v2Push;
   assert.equal(on('kr'), true);
-  assert.notEqual(on('vn'), true);
+  assert.equal(on('vn'), true); // Kenny 2027-01-01: the vn screens match kr.
+  for (const file of ['content/vi/legal.json']) assert.ok(read(file).includes('Firebase'), file);
   for (const file of ['content/ko/legal.json', 'public/privacy.html']) {
     const source = read(file);
     for (const text of ['(14) 앱 알림', '앱 알림 전달을 위한 목적으로만', '알림 주소는 방을 만들 때', 'Firebase를 통한 앱 알림 전달']) {

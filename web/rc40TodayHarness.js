@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { stillPage } from './stillHarness.js';
+import { OLD_VN_FLAGS } from '../tools/measure/0601-vn-screens.mjs';
 import { chromium } from 'playwright';
 const ROOT = new URL('../', import.meta.url);
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.woff2':'font/woff2' };
@@ -33,8 +34,8 @@ export async function openToday(browser, sample, width=390, lang='ko') {
   const context=await browser.newContext({viewport:{width,height:844},locale:'ko-KR',timezoneId:'Asia/Seoul',serviceWorkers:'block'});
   await stillPage(context);
   await context.clock.setFixedTime(new Date(`${sample.when}T09:00:00+09:00`));
-  await context.addInitScript(({sample,lang})=>{
-    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
+  await context.addInitScript(({sample,lang,oldVn})=>{
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...(lang === 'vi' ? oldVn : {}), ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
     if(!localStorage.getItem('lumi:selfBirth')) {
       localStorage.setItem('lumi:anonId','rc40-today-fixed');
       localStorage.setItem('lumi:selfBirth',sample.birth);
@@ -42,7 +43,7 @@ export async function openToday(browser, sample, width=390, lang='ko') {
       localStorage.setItem('lumi:ageConfirmed','1');
       localStorage.setItem('lumi:lang',lang);
     }
-  },{sample,lang});
+  },{sample,lang,oldVn:OLD_VN_FLAGS});
   await fileRoutes(context);
   const page=await context.newPage(), errors=[];
   page.on('pageerror',e=>errors.push(e.message));

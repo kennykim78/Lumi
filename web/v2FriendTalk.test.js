@@ -104,9 +104,9 @@ async function mount({ face = 'friend', room = false, entry = false, date = when
   await flush(); await flush(); return root;
 }
 
-test('friend talk: code default off, kr on, vn off', async () => {
+test('friend talk: code default off, kr on, vn on', async () => {
   _resetFlags(); assert.equal(flag('v2FriendTalk'), false);
-  for (const [country, on] of [['kr', true], ['vn', false]]) assert.equal(disk(`locale/${country}/config.json`).features.v2FriendTalk, on);
+  for (const [country, on] of [['kr', true], ['vn', true]]) assert.equal(disk(`locale/${country}/config.json`).features.v2FriendTalk, on);
 });
 test('a nameless friend gets copy sentences that do not address the placeholder', async () => {
   await env(); const root = renderV2CoupleSteps(person, when, { partner: { birth: partner.birth }, face: 'friend' });
