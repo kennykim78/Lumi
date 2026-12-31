@@ -16,16 +16,25 @@ test('a day dated after the phone clock is dropped (clock set ahead and back)', 
   assert.deepEqual(readKeepWeek('2026-12-24', me), {});
 });
 
-test('outside Korean nothing is shown or saved, even with both flags on', async () => {
-  _setFlagsForTest({ v2Keep: true, v2SameQuestion: true });
-  await initI18n('vi');
+test('outside Korean the flags still decide: off saves nothing, on saves the three cards', async () => {
   try {
-    assert.equal(keepOn('v2Keep'), false);
-    assert.deepEqual(keepResultNodes('2026-12-24', me), []);
-    assert.equal(sameQuestionNode(), null);
-    assert.equal(friendArrivalNote(null, 'from=friend', false), null);
-    setPicksOnce('today', '2026-12-24', { spread: 'today-3', cards }, null, me);
-    assert.deepEqual(readKeepCards(), {});
+    for (const lang of ['en', 'ja', 'ru', 'zh-Hans', 'vi']) {
+      data.clear(); clearKeep(); clearActions();
+      await initI18n(lang);
+      _resetFlags();
+      assert.equal(keepOn('v2Keep'), false, lang);
+      assert.deepEqual(keepResultNodes('2026-12-24', me), [], lang);
+      assert.equal(sameQuestionNode(), null, lang);
+      assert.equal(friendArrivalNote(null, 'from=friend', false), null, lang);
+      setPicksOnce('today', '2026-12-24', { spread: 'today-3', cards }, null, me);
+      assert.deepEqual(readKeepCards(), {}, lang);
+      clearActions();
+      _setFlagsForTest({ v2Keep: true, v2SameQuestion: true });
+      assert.equal(keepOn('v2Keep'), true, lang);
+      assert.equal(keepOn('v2SameQuestion'), true, lang);
+      setPicksOnce('today', '2026-12-24', { spread: 'today-3', cards }, null, me);
+      assert.deepEqual(Object.keys(readKeepCards()).sort(), [...cards].sort(), lang);
+    }
   } finally { await initI18n('ko'); }
 });
 import { strictKeys } from '../tools/_strict-keys.mjs';

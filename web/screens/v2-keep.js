@@ -1,9 +1,9 @@
 // P3 screens: card collection, one card, and the two parts added at the end of the today result.
 // Basis: frozen mock approved-mocks/2026-12-24-p3-keep-share.html (flag v2Keep; code default false).
-// Korean only, like the other talk packs. Records are read from web/keepStore.js and stay on the device.
+// Words follow the screen language, like the other talk packs. Records are read from web/keepStore.js and stay on the device.
 
 import { backTo } from '../backTo.js';
-import { t } from '../i18nClient.js';
+import { t, getLanguage } from '../i18nClient.js';
 import { v2ArtImage } from '../flags.js';
 import { Mascot } from '../ui/mascot.js';
 import { cardImage, cardBack } from '../rc41Cards.js';
@@ -61,7 +61,7 @@ function frame(titleKey, backHash, draw) {
   const screen = node('section', 'v2-talk v2-keep');
   root.appendChild(screen);
   const load = () => {
-    root.ready = Promise.all([loadKeepPack(), loadV2Pack('tarot', 'ko')]).then(([pack, tarot]) => {
+    root.ready = Promise.all([loadKeepPack(), loadV2Pack('tarot')]).then(([pack, tarot]) => {
       screen.textContent = '';
       const bar = node('div', 'v2-talk__bar');
       const back = press(t('v2steps.back'), 'p3-back', () => backTo(backHash));
@@ -432,7 +432,7 @@ function drawWeek(chat, copy, tarot, talk, when) {
 
 /** #/v2/week: what was picked over the last seven days, counted and nothing more. */
 export function renderKeepWeek(when) {
-  return frame('cards.week', CARDS_HASH, (chat, copy, tarot) => loadTalkPack('ko').then(talk => {
+  return frame('cards.week', CARDS_HASH, (chat, copy, tarot) => loadTalkPack(getLanguage()).then(talk => {
     if (!talk) { chat.append(node('p', 'v2-talk__fine', t('boot.loadFailed')), press(t('common.retry'), 'btn btn--line', () => location.reload())); return; }
     drawWeek(chat, copy, tarot, talk, when);
   }));

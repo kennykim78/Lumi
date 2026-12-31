@@ -48,11 +48,11 @@ test('N1 ★★3-a — **반증 기회가 없다**는 것을 분모와 함께 �
     'web/screens/v2-room-view.js', // 여섯째 = 궁합 면 방 화면 19a · `0364 §20-4` · 같은 PACK · 같은 슬롯 함수
     'web/screens/v2-today-steps.js',
   ], '★`_v2` 팩 **소비자**가 달라졌다 — 새 소비자가 생겼으면 **판정을 받아라**(⛔목록만 늘리지 마라)');
-  // v2-keep reads one _v2 pack, the Korean tarot pack with the card names. Any other call shape fails here.
+  // v2-keep reads one _v2 pack, the tarot pack of the screen language (batch D, ko-gated plan). Any other call shape fails here.
   const keepCode = readFileSync(join(ROOT, 'web/screens/v2-keep.js'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).replace(/^\s*\/\/.*$/gm, '');
-  assert.deepEqual([...keepCode.matchAll(/\bloadV2Pack\(\s*([^)]*?)\s*\)/g)].map((x) => x[1]), ["'tarot', 'ko'"],
-    'v2-keep.js may load only the Korean tarot pack');
+  assert.deepEqual([...keepCode.matchAll(/\bloadV2Pack\(\s*([^)]*?)\s*\)/g)].map((x) => x[1]), ["'tarot'"],
+    'v2-keep.js may load only the tarot pack, in the screen language');
   /* ★T1 `0364 §20-4` — 여섯째를 등재한 같은 커밋의 울릴 것: `v2-room-view.js` 의 `loadV2Pack(` 인자는 전부 가져온 식별자 `PACK`
      (따옴표 팩 이름 0). 주석을 걷고 잰다(주석의 `loadV2Pack('x')` 예시는 호출이 아니다). 호출 0 이면 던진다(모르면 터진다). */
   const roomSrc = readFileSync(join(ROOT, 'web/screens/v2-room-view.js'), 'utf8');
