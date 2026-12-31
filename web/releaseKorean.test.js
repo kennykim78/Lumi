@@ -1,5 +1,5 @@
-/** 한국어 먼저 출시: 배포 설정(vercel.json buildCommand 의 languages)이면 베트남어 휴대폰·저장된 'vi' 도 한국어.
- * 목록이 없으면(로컬·시험) 두 언어 그대로. 파일 응답만 사용(서버/DB/외부 접속 0).
+/** 출시 언어: 배포 설정(vercel.json buildCommand 의 languages) = 여섯 언어라 베트남어 휴대폰·저장된 'vi' 는 베트남어.
+ * 목록이 ['ko'] 하나면 그래도 한국어. 목록이 없으면(로컬·시험) 두 언어 그대로. 파일 응답만 사용(서버/DB/외부 접속 0).
  * 안 보는 것: 실제 Vercel 빌드 결과 · 실기기.
  */
 import test from 'node:test';
@@ -101,15 +101,15 @@ test('default language: device languages, then region, then en; earlier users st
   }
 });
 
-test('배포 설정 목록 = 한국어 하나', () => {
-  assert.deepEqual(found && JSON.parse(found[1].replaceAll("'", '"')), ['ko']);
+test('배포 설정 목록 = 여섯 언어', () => {
+  assert.deepEqual(found && JSON.parse(found[1].replaceAll("'", '"')), ALL);
 });
 
 for (const path of ['/public/index.html', '/public/join.html?room=ABC123']) {
-  test(`${path}: 배포 설정이면 vi 휴대폰·저장된 vi 도 한국어 · 목록이 없으면 vi`, async () => {
+  test(`${path}: 배포 설정·목록 없음이면 vi 휴대폰은 vi · 목록이 ko 하나면 한국어`, async () => {
     const browser = await chromium.launch();
     try {
-      for (const [config, want] of [[RELEASE, 'ko'], ['window.LUMI_CONFIG={};', 'vi']]) {
+      for (const [config, want] of [[RELEASE, 'vi'], ["window.LUMI_CONFIG={languages:['ko']};", 'ko'], ['window.LUMI_CONFIG={};', 'vi']]) {
         for (const saved of [null, 'vi']) {
           const { context, page } = await open(browser, { path, config, saved });
           assert.equal(await appLanguage(page), want, `${want} · 저장 ${saved}`);

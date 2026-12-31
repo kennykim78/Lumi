@@ -1,5 +1,5 @@
 // Guard: content/{en,ja,ru,zh-Hans} and i18n/<l>.json keep the shape of the Korean source,
-// keep its placeholders, carry no Korean text, and stay off every public path.
+// keep its placeholders, carry no Korean text, and are served by the web release.
 // It checks structure and script only, not translation quality.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,13 +30,12 @@ function leaves(value, path, out) {
 const PARTICLES = ['{wa}', '{ga}', '{eul}', '{ro}', '{copula}'];
 const holders = text => (text.match(/\{[^{}]+\}/g) || []).filter(token => !PARTICLES.includes(token)).sort();
 const HANGUL = /\p{Script=Hangul}/u;
-// Machine values, a placeholder name, and the screen labels that are still Korean.
+// Machine values and a placeholder name.
 const HANGUL_OK = [
   /^actions\.json \/\d+\/timeHint$/,
   /^ritual\.json \/cards\/\d+\/orthodox$/,
   /^_v2\/report\.json \/report\.r_input\.1$/,
   /^push\.json \/_seam$/,
-  /^i18n \/(ageOne\/privacy|curious\/privacyNote|join\/privacyNote|share\/sheet\/privacy)$/,
 ];
 // Cells that are empty on purpose where Korean is not (languages without that word part).
 const LISTED_EMPTY = [
@@ -77,11 +76,12 @@ for (const locale of LOCALES) {
   });
 }
 
-test('the new languages stay off the public paths', () => {
-  const ignored = read('.vercelignore').split('\n');
+test('the new languages are public on the web and left out of the server upload', () => {
+  const ignored = read('.vercelignore').split(/\r?\n/);
   for (const locale of LOCALES) {
-    assert.ok(ignored.includes(`/content/${locale}/`), `.vercelignore misses content/${locale}`);
-    assert.ok(ignored.includes(`/i18n/${locale}.json`), `.vercelignore misses i18n/${locale}.json`);
+    for (const path of [`content/${locale}`, `content/${locale}/`, `i18n/${locale}.json`]) {
+      assert.ok(!ignored.includes(path) && !ignored.includes('/' + path), `.vercelignore hides ${path}`);
+    }
   }
   // The server upload copies content/ whole, so each staging script must remove them again.
   const removal = 'rm -rf ' + LOCALES.map(locale => `._deploy/content/${locale}`).join(' ');

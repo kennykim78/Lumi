@@ -27,7 +27,7 @@
     "yes": "Yes, I'm {age} or older",
     "no": "No, not yet",
     "saved": "Your answer is saved only on this device.",
-    "privacy": "개인정보처리방침",
+    "privacy": "Privacy Policy",
     "noTitle": "Come back when you're a little older.",
     "noBody": "Yeona is available to people ages {age} and up. You're welcome back anytime once you turn {age}.",
     "noAsk": "Did you tap the wrong answer?",
@@ -727,7 +727,7 @@
   "curious": {
     "title": "Explore the other person's fortune",
     "intro": "Explore their luck today using their birthday. This doesn't tell you their actual mood or current situation.",
-    "privacyNote": "이 조회는 나만 봐요. 상대에겐 아무 알림도 가지 않아요",
+    "privacyNote": "Only you can see this lookup. The other person gets no notification",
     "needSelf": "We need your birthday to read your relationship with this person. Enter it to continue to the screen where you choose someone.",
     "selfGateCta": "Enter my birthday",
     "pickTitle": "Who are you curious about?",
@@ -1240,7 +1240,7 @@
     "needCode": "Please enter the join code.",
     "failed": "We couldn't join the room. Please check the code.",
     "appBridge": "Go see my compatibility today",
-    "privacyNote": "생년월일은 궁합 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요",
+    "privacyNote": "Your birth date is used only to work out compatibility. Others see only your name and score",
     "error": {
       "roomFull": "This room is full. Ask the person who invited you for a link to another room.",
       "notFound": "We couldn't find the room.",
@@ -1444,7 +1444,7 @@
       "linkPending": "Creating a link…",
       "copyLink": "Copy link",
       "saveImage": "Save card image",
-      "privacy": "링크를 열면 '나도 우리 궁합 보기' 화면이 나와요. 자세한 풀이와 생년월일, 상세 점수는 공유하지 않아요. 상대는 화면에 표시된 이름과 점수, 등급만 봐요.",
+      "privacy": "Opening the link shows the “See our compatibility too” screen. The detailed reading, birth date and detailed scores are not shared. The other person sees only the displayed name, score and grade.",
       "linkFailed": "We couldn't create the link. Please try again in a moment.",
       "linkRateLimited": "Please try creating it again in a moment."
     },
