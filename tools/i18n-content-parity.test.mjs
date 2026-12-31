@@ -37,7 +37,6 @@ const HANGUL_OK = [
   /^_v2\/report\.json \/report\.r_input\.1$/,
   /^push\.json \/_seam$/,
   /^i18n \/(ageOne\/privacy|curious\/privacyNote|join\/privacyNote|share\/sheet\/privacy)$/,
-  /^i18n \/settings\/(terms|privacy)$/,
 ];
 // Cells that are empty on purpose where Korean is not (languages without that word part).
 const LISTED_EMPTY = [

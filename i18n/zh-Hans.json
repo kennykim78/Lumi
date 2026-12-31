@@ -1752,9 +1752,9 @@
     "exportHint": "将本设备保存的数据下载为 JSON 文件，不会发送到服务器。",
     "exportDone": "已下载数据文件",
     "exportFailed": "暂时无法导出，请稍后再试",
-    "terms": "이용약관",
+    "terms": "使用条款",
     "version": "yeona {version}",
-    "privacy": "개인정보처리방침",
+    "privacy": "隐私政策",
     "genderHelp": "这是在四柱八字中推算大运（十年运势）时用到的信息。如果不想填写，可以选择“不知道”。修改选择后请记得保存。"
   },
   "legal": {

@@ -1752,9 +1752,9 @@
     "exportHint": "Download the data saved on this device as a JSON file. It won't be sent to the server.",
     "exportDone": "Your data file has been downloaded.",
     "exportFailed": "We couldn't export your data right now. Please try again in a moment.",
-    "terms": "이용약관",
+    "terms": "Terms of Use",
     "version": "yeona {version}",
-    "privacy": "개인정보처리방침",
+    "privacy": "Privacy Policy",
     "genderHelp": "This information is used to calculate 10-year luck cycles in Saju. If you'd rather not enter it, choose \"I don't know.\" Save if you change your choice."
   },
   "legal": {
