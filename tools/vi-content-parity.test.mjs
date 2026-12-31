@@ -20,20 +20,14 @@ const kind = value => Array.isArray(value) ? 'array' : value === null ? 'null' :
 const KNOWN_GAPS = {
   'chemistry.json': 9, 'numerology.json': 32, 'party.json': 2,
   'relation-axes.json': 26, 'starsign.json': 12,
-  // The two draft review notices left the ko text (Kenny 12/25 item 8); the parked vi text keeps them.
-  'legal.json': 2,
   // Day-rotation lines added in ko only (schoolLine + 12 focus lists); Vietnam paused 12/22.
   'scenario.json': 13,
 };
-// Places where Korean characters are expected: machine values, a placeholder name,
-// and the legal sections that still wait for translation.
+// Places where Korean characters are expected: machine values and a placeholder name.
 const HANGUL_OK = [
   /^actions\.json \[\d+\]\.timeHint$/,
   /^ritual\.json \.cards\[\d+\]\.orthodox$/,
-  /^legal\.json \.privacy\.sections\[\d+\]\.body$/,
   /^_v2\/report\.json \.report\.r_input\.1$/,
-  // Privacy sentence, legal text: Korean until legal review. Keep works in Korean only.
-  /^_talk\/keep\.json \.privacy\.line$/,
 ];
 // Play lines translated with Korean won amounts. Open: the Vietnamese wording is not decided.
 // The list must match exactly: fix a line, then remove it here. Never add one.

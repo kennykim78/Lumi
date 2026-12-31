@@ -6,13 +6,14 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {isMain} from '../_is-main.mjs';
+import {beforeLegalTranslation} from './0600-legal-translation.mjs'; // 0600 is reversed first
 import {beforeViContent,viContentRows,viContentLock} from './0489-vi-content-copy.mjs';
 import {beforeViSajuZodiac} from './0500-vi-saju-zodiac.mjs';
 import {beforeViTimeline} from './0501-vi-timeline.mjs';
 import {beforeViFortuneFix} from './0503-vi-fortune-wording.mjs';
 import {beforeViDailyPeople} from './0502-vi-daily-people.mjs';
 const root=new URL('../../',import.meta.url);
-const read=p=>fs.readFileSync(new URL(p,root),'utf8');
+const read=p=>beforeLegalTranslation(p,fs.readFileSync(new URL(p,root),'utf8'));
 const json=p=>JSON.parse(read(p));
 export function buildViContent(){
  const translations=json('tools/measure/fixtures/0489-vi-content-translations.json');

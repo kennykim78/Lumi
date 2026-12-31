@@ -1,14 +1,5 @@
 {
   "_comment": "Registry of accepted [VI-TODO] untranslated vi content cells (B8 debt). Array-level granularity (append-only growth does not add paths). contract.mjs --content-strict FAILS if a vi [VI-TODO] cell path is not registered here — forcing every untranslated cell to be declared (blocks silent untranslated release). Remove an entry when the cell is translated (no [VI-TODO] left).",
-  "cells": {
-    "legal.json": [
-      "privacy.intro",
-      "privacy.reviewNotice",
-      "privacy.sections",
-      "terms.intro",
-      "terms.reviewNotice",
-      "terms.sections"
-    ]
-  },
+  "cells": {},
   "_priority": []
 }

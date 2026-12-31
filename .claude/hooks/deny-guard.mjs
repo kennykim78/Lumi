@@ -141,6 +141,8 @@ export const ROUND_ALLOW = [
   //    approved privacy sentences, CLOSED again before their commit.
   // ⑫ 12/30 (Kenny typed it in the yeona window, K-043): content/ko/legal.json only was opened for the shown
   //    app push wording, CLOSED again before its commit.
+  // ⑬ 12/31 (Kenny's choice dialog in the yeona window, "allow opening these 5 only"): the legal files for
+  //    en, ja, ru, zh-Hans, vi were opened for their translations, CLOSED again before the commit.
 ];
 
 /** 이 경로가 한시 예외에 드는가. **`DENY_PATHS` 보다 먼저** 본다. */

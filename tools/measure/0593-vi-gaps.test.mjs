@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeViGaps, LOADER, VI_TALK } from './0593-vi-gaps.mjs';
+import { beforeLegalTranslation } from './0600-legal-translation.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const read = file => beforeLegalTranslation(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
 
 test('0593 takes exactly the appended vi lines back and rejects any other shape', () => {
   const source = read(VI_TALK.file), old = beforeViGaps(VI_TALK.file, source);

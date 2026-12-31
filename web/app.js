@@ -9239,8 +9239,7 @@ function renderPrivacyPolicy(onBack = () => backTo('#/settings')) {
  * @param {HTMLElement} slot 채울 슬롯
  */
 async function renderPrivacyBody(slot) {
-  // Legal text is Korean in every language.
-  const pack = await loadLegalPack('ko');
+  const pack = await loadLegalPack(getLanguage());
   const privacy = pack && pack.privacy && typeof pack.privacy === 'object' ? pack.privacy : null;
 
   if (!privacy) {
@@ -9248,7 +9247,7 @@ async function renderPrivacyBody(slot) {
     return;
   }
 
-  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.
+  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on.
   const keepPack = keepOn('v2Keep') ? await loadKeepPack() : null;
 
   const nodes = [];
@@ -9301,12 +9300,12 @@ function renderTerms() {
 
 /**
  * 이용약관 본문 비동기 채움(renderPrivacyBody 패턴): loadLegalPack → terms(intro/검토고지/섹션).
- * A pack that still carries a reviewNotice (vi) shows it at the top; ko has none (Kenny 12/25 item 8).
+ * A pack that carries a reviewNotice shows it at the top; none does now.
  *   팩 부재면 graceful 안내 1줄(하드코딩 0 · 라벨만 t()).
  * @param {HTMLElement} slot 채울 슬롯
  */
 async function renderTermsBody(slot) {
-  const pack = await loadLegalPack('ko');
+  const pack = await loadLegalPack(getLanguage());
   const terms = pack && pack.terms && typeof pack.terms === 'object' ? pack.terms : null;
 
   if (!terms) {

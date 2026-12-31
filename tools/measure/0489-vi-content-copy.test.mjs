@@ -13,8 +13,9 @@ import {beforeViTimeline} from './0501-vi-timeline.mjs';
 import {beforeViFortuneFix} from './0503-vi-fortune-wording.mjs';
 import {beforeViDailyPeople} from './0502-vi-daily-people.mjs';
 import {beforeDayRotationSource} from './0543-day-rotation.mjs';
+import {beforeLegalTranslation} from './0600-legal-translation.mjs';
 /* 0498~0501 이 채운 vi 팩과 그 버전 칸은 먼저 걷는다. */
-const read=p=>beforeViFortune(p,beforeViPacks(p,beforeViSajuZodiac(p,beforeViTimeline(p,beforeViDailyPeople(p,beforeViFortuneFix(p,readFileSync(new URL('../../'+p,import.meta.url),'utf8')))))));
+const read=p=>beforeViFortune(p,beforeViPacks(p,beforeViSajuZodiac(p,beforeViTimeline(p,beforeViDailyPeople(p,beforeViFortuneFix(p,beforeLegalTranslation(p,readFileSync(new URL('../../'+p,import.meta.url),'utf8'))))))));
 const json=p=>JSON.parse(read(p));
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const at=(o,p)=>p.reduce((v,k)=>v?.[k],o);

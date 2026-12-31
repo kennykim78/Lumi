@@ -30,17 +30,18 @@ test('R1 원래 결함(0042: 로케일당 7 · 총 14)과 지금 토큰 수', { 
   //   banners and terms.sections.3.body (payment and refund). vi stays 7.
   // 2026-12-25 evening (Kenny item 8: publish without draft marks): both ko banners and the payment memo are gone,
   //   so ko is 0. The payment and refund terms themselves are still undecided; no token stands for that any more.
-  assert.equal(a.token, 7, '토큰 파생분');
+  // 2026-12-31 (Kenny approved the translated legal text): the seven vi notes and banners are gone, so no token is left.
+  assert.equal(a.token, 0, '토큰 파생분');
   assert.equal(a.kenny, 2, 'Kenny 지목 — 과금·광고');
-  assert.equal(a.total, 9, '합');
+  assert.equal(a.total, 2, '합');
   assert.equal(a.byLocale.ko ?? 0, 0);
   assert.deepEqual(a.blockers.filter((b) => b.source === '토큰' && b.locale === 'ko').map((b) => b.key).sort(),
     []);
-  assert.equal(a.byLocale.vi, 7);
-  assert.deepEqual(a.locales.sort(), ['ko', 'vi']);
+  assert.equal(a.byLocale.vi ?? 0, 0);
+  assert.deepEqual(a.locales.sort(), ['en', 'ja', 'ko', 'ru', 'vi', 'zh-Hans']);
   // 두 종류로 갈린다 — 본문에 섞인 자리표시 ↔ 상단 검토중 배너.
-  assert.equal(a.placeholder, 5);
-  assert.equal(a.banner, 2);
+  assert.equal(a.placeholder, 0);
+  assert.equal(a.banner, 0);
   // ★종류가 셋이다 — 자리표시 5 · 검토중 배너 2 · **미지정 2**(Kenny 지목).
   const unspec = a.blockers.filter((b) => b.kind === '미지정').length;
   assert.equal(unspec, 2);
@@ -113,7 +114,8 @@ test('R8 보류는 항목을 지우지 않는다 — 사유와 해제 사건을 
   // 15→14(2026-11-01 · 판정 0389 Q3W): 보류가 지운 것이 아니라 ko 면책 문장이 해결됐다 · 0389 Q3W.
   // 14 to 12 (2026-12-25, Kenny decision 1): the hold removed nothing, the two ko contact notes were answered.
   // 12 to 9 (2026-12-25 evening, Kenny item 8: publish without draft marks): Kenny removed the three ko notes, not the hold.
-  assert.ok(a.total >= 9, '보류가 항목을 지우면 안 된다');
+  // 9 to 2 (2026-12-31): the translated text resolved the seven vi notes; the two Kenny items stay.
+  assert.ok(a.total >= 2, '보류가 항목을 지우면 안 된다');
 });
 
 test('R8b 보류 해제 범위(lifted)는 좁게 — ko legal 문안만 · 과금·광고·결제·환불은 그대로 · 출력에 찍힌다', () => {
@@ -238,7 +240,9 @@ test('O3 ★★★범위가 넓어지면 **자동으로 다시 막힌다**(손 �
      파생되는지를 본다. 손으로 적은 목록이면 이 계산이 안 움직인다. */
   const now = open1Audit();
   const viRows = now.rows.filter((r) => r.locale === 'vi');
-  assert.ok(viRows.length > 0, 'vi 항목이 없다 — 이 잠금의 전제가 깨졌다');
+  // 2026-12-31: the vi text is translated, so no vi row is left. A new vi token shows up here.
+  assert.equal(viRows.length, 0);
+  assert.equal(OPEN1_BUCKETS['Kenny 값'].blocks, true);
   assert.ok(viRows.every((r) => !r.blocks), '지금은 vi 가 범위 밖이라 안 막아야 한다');
   /* 정의대로 다시 계산 — 로케일이 늘면 그 행들은 「Kenny 값」으로 옮겨 **막아야** 한다. */
   const widened = ['ko', 'vi'];

@@ -11,6 +11,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {meetupNameRows,meetupNameVersions,meetupNamePreserve,beforeMeetupName} from './0481-meetupname-copy.mjs';
 import {beforeLegalAge} from './0545-legal-age.mjs';
+import {beforeLegalTranslation} from './0600-legal-translation.mjs';
 import {beforeIntroCards} from './0482-intro-copy.mjs';
 import {beforeCalendar} from './0483-calendar-copy.mjs';
 import {beforeCalendarSaved} from './0485-calendar-saved-copy.mjs';
@@ -18,7 +19,7 @@ import {beforePairGroupChain} from './0493-pair-group-copy.mjs';
 import {beforeDesign1213} from './0486-design1213-copy.mjs';
 import {beforeCategory4} from './0484-category4-copy.mjs';
 
-const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
+const read=p=>beforeLegalTranslation(p,readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
 const json=p=>beforeViContent(p,beforeViFill(p,JSON.parse(beforeViSajuZodiac(p,beforeViTimeline(p,beforeViDailyPeople(p,beforeViFortuneFix(p,beforePlainUiCopy(p,read(p),{ifCurrent:true}))))))));
 const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);
 const at=(v,path)=>path.reduce((a,x)=>a?.[x],v);

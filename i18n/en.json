@@ -1758,10 +1758,10 @@
     "genderHelp": "This information is used to calculate 10-year luck cycles in Saju. If you'd rather not enter it, choose \"I don't know.\" Save if you change your choice."
   },
   "legal": {
-    "privacyTitle": "개인정보처리방침",
-    "termsTitle": "이용약관",
-    "updatedAt": "최종 수정일",
-    "unavailable": "지금은 방침 내용을 불러오지 못했어요. 잠시 후 다시 확인해 주세요"
+    "privacyTitle": "Privacy Policy",
+    "termsTitle": "Terms of Use",
+    "updatedAt": "Last updated",
+    "unavailable": "We couldn't load the policy right now. Please check again in a moment."
   },
   "ageGate": {
     "title": "Let's check your age",

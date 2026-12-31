@@ -43,7 +43,7 @@ test('play and extras packs follow the language and fall back to Korean on 404',
   }
 });
 
-test('legal text is always Korean', () => {
+test('legal text follows the page language', () => {
   const app = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
-  assert.deepEqual(app.match(/loadLegalPack\([^)]*\)/g), ["loadLegalPack('ko')", "loadLegalPack('ko')"]);
+  assert.deepEqual(app.match(/loadLegalPack\([^)]*\)/g), ['loadLegalPack(getLanguage()', 'loadLegalPack(getLanguage()']);
 });

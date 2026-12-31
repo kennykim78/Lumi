@@ -1758,10 +1758,10 @@
     "genderHelp": "这是在四柱八字中推算大运（十年运势）时用到的信息。如果不想填写，可以选择“不知道”。修改选择后请记得保存。"
   },
   "legal": {
-    "privacyTitle": "개인정보처리방침",
-    "termsTitle": "이용약관",
-    "updatedAt": "최종 수정일",
-    "unavailable": "지금은 방침 내용을 불러오지 못했어요. 잠시 후 다시 확인해 주세요"
+    "privacyTitle": "隐私政策",
+    "termsTitle": "使用条款",
+    "updatedAt": "最后更新日期",
+    "unavailable": "目前无法加载政策内容，请稍后再查看。"
   },
   "ageGate": {
     "title": "等一下，先确认一下年龄",

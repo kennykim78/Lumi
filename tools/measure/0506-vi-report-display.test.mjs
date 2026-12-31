@@ -5,6 +5,7 @@ import { beforeDeleteAllCopy } from './0519-ko-delete-all-copy.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { beforeViReportDisplay, reportDisplay, reportDisplayHash } from './0506-vi-report-display.mjs';
 import { sortedBars } from '../../web/ui/charts.js';
+import { beforeLegalTranslation } from './0600-legal-translation.mjs';
 
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
 const json = file => JSON.parse(read(file));
@@ -18,7 +19,7 @@ test('0506 reversal preserves prior digests; rejects unregistered edits; all edi
     assert.equal(beforeViReportDisplay(file, before), before);
     assert.throws(() => beforeViReportDisplay(file, current + ' '), /0506 registered/);
     if (row.leaves) {
-      assert.deepEqual(beforeViReportDisplay(file, JSON.parse(current)), JSON.parse(before));
+      assert.deepEqual(beforeViReportDisplay(file, JSON.parse(beforeLegalTranslation(file, current))), JSON.parse(before)); // 0600 (newer) first
       const changed = JSON.parse(current);
       const path = row.leaves[0].path;
       const parent = path.slice(0, -1).reduce((v, k) => v[k], changed);
