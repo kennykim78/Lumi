@@ -62,6 +62,8 @@
 .v2-keep .p3-pile i { display: block; width: 100%; aspect-ratio: 200 / 336; border: 2px dashed var(--color-border); border-radius: 4px; }
 .v2-keep .p3-week b { font-size: 13px; }
 .v2-keep .p3-week small { font-size: 12px; color: var(--color-text-muted); }
+/* "Сегодня" is wider than a day column at 360px: one line, a step smaller so it stays inside the outline. */
+.v2-keep .p3-week button[data-today="true"] small:lang(ru) { white-space: nowrap; font-size: 11px; letter-spacing: -0.04em; }
 .v2-keep .p3-weekbox [role="status"] { margin-top: 8px; }
 .v2-keep .p3-bars { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .v2-keep .p3-bar { display: grid; grid-template-columns: 32px 5.2em minmax(0, 1fr) 2.6em; align-items: center; gap: 8px; font-size: 14px; }
