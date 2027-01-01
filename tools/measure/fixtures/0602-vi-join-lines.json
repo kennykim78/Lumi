@@ -1,0 +1,18 @@
+{
+ "rows": {
+  "i18n/vi.json": {
+   "reverse": [
+    [
+     "      \"body\": \"Trong phòng này có thể xuất hiện thẻ có nội dung tinh nghịch. Nếu thấy không thoải mái, bạn không cần đọc hay làm theo. Không thể tắt các thẻ đó ở màn hình nhập này.\"\n",
+     "      \"body\": \"Có xen vài câu hỏi hơi tinh nghịch. Nếu bạn xin rút thì riêng bạn chỉ nhận thẻ nhẹ nhàng — phòng vẫn giữ nguyên.\"\n",
+     1
+    ],
+    [
+     "      \"localOnly\": \"Ngày sinh và tên bạn nhập sẽ được gửi đến máy chủ. Sau khi tham gia xong, các ô nhập của người trước sẽ được xoá trống.\",\n",
+     "      \"localOnly\": \"Chỉ lưu trên máy này và sẽ xoá khi ván kết thúc\",\n",
+     1
+    ]
+   ]
+  }
+ }
+}

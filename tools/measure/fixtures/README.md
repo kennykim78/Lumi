@@ -31,6 +31,7 @@
 | `0599-ko-gate.json` | `tools/measure/0599-ko-gate.mjs` | exact [current, before, count] blocks for the plays opened in every language | ko-gated plan batches A, B, C, E, F0 | exact reversal |
 | `0600-legal-translation.json` | `tools/measure/0600-legal-translation.mjs` | exact [current, before, count] blocks for the translated vi legal text, its cache version and register, and the legal page language | Kenny 12/31 approved translations | exact reversal |
 | `0601-vn-screens.json` | `tools/measure/0601-vn-screens.mjs` | exact [current, before, count] blocks for the vn feature flags turned on | Kenny 2027-01-01 VN screens | exact reversal |
+| `0602-vi-join-lines.json` | `tools/measure/0602-vi-join-lines.mjs` | exact [current, before, count] lines for the two vi join lines | 2027-01-01 verify: vi omitted that input goes to the server | exact reversal |
 | `0490-vi-v2-lock.json` | `tools/measure/0490-vi-v2.test.mjs` | Korean source and Vietnamese v2 pack hashes and counts | 0490 Vietnamese v2 pack | Preserve the reviewed content bytes |
 | `0451-w10-source-lock.json` | `tools/measure/0451-w10-copy.test.mjs` | UI 설명 추가 역변환·행동 원본 해시 | 시작 해시와 검토된 변경 조각 | 계산·시드·전송·환영 동작 불변 |
 | `0451-w10-before.json` | `tools/measure/0451-w10-copy.test.mjs` | W10 직전 i18n·버전 | 시작 파일 복사 | 범위 밖·버전 보존 |
