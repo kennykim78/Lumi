@@ -11,6 +11,11 @@
      "      \"localOnly\": \"Ngày sinh và tên bạn nhập sẽ được gửi đến máy chủ. Sau khi tham gia xong, các ô nhập của người trước sẽ được xoá trống.\",\n",
      "      \"localOnly\": \"Chỉ lưu trên máy này và sẽ xoá khi ván kết thúc\",\n",
      1
+    ],
+    [
+     "    \"intro\": \"Ngày sinh và tên bạn nhập để cùng xem độ hợp sẽ được gửi đến máy chủ. Nếu thấy ô mã, hãy nhập cả mã 6 ký tự bạn nhận được.\",\n",
+     "    \"intro\": \"Nhập ngày sinh để cùng xem độ hợp nhóm\",\n",
+     1
     ]
    ]
   }

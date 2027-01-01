@@ -1227,7 +1227,7 @@
   },
   "join": {
     "title": "Tham gia buổi gặp",
-    "intro": "Nhập ngày sinh để cùng xem độ hợp nhóm",
+    "intro": "Ngày sinh và tên bạn nhập để cùng xem độ hợp sẽ được gửi đến máy chủ. Nếu thấy ô mã, hãy nhập cả mã 6 ký tự bạn nhận được.",
     "codeInput": "Mã tham gia",
     "codeHint": "6 ký tự do chủ phòng cung cấp",
     "ttlGeneral": "Phòng sẽ hết hạn sau 6 giờ kể từ khi tạo.",
