@@ -36,7 +36,7 @@
   "week.hint": "Chạm vào ngày để xem nội dung bên dưới.",
   "week.weekdays": "CN T2 T3 T4 T5 T6 T7",
   "week.date": "{weekday}, {date}",
-  "week.day": "ngày {day}",
+  "week.day": "{day}",
   "week.today": "Hôm nay",
   "week.topics": "Chủ đề: {list}",
   "week.cards": "Lá bài: {list}",

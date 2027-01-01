@@ -10,6 +10,11 @@ import { collectionSentence, keepResultNodes, sameQuestionNode, friendArrivalNot
 import { keepOn } from './keepStore.js';
 import { initI18n } from './i18nClient.js';
 
+test('the Vietnamese 7-day strip shows the bare day number, which fits one line at 360px', () => {
+  const pack = JSON.parse(readFileSync(new URL('../content/vi/_talk/keep.json', import.meta.url), 'utf8'));
+  assert.equal(pack['week.day'], '{day}');
+});
+
 test('a day dated after the phone clock is dropped (clock set ahead and back)', () => {
   recordKeep('2026-12-30', { topics: ['work'] }, me);
   pruneKeepWeek('2026-12-24');
