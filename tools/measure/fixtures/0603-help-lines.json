@@ -1,0 +1,94 @@
+{
+ "rows": {
+  "content/en/_talk/exam-talk.json": {
+   "reverse": [
+    [
+     "  \"help.worry\": \"If your worries feel too hard to handle, talk to someone. In Korea, call the youth counseling line at 1388. People age 24 and younger can call, and the line is answered at night too. From a mobile phone, dial your area code first, then 1388. If you feel like you want to die, call 109 in Korea right away. If you are outside Korea, call your local emergency number.\"\n",
+     "  \"help.worry\": \"If your worries feel too hard to handle, call the youth counseling line at 1388 to talk. People age 24 and younger can call, and the line is answered at night too. From a mobile phone, dial your area code first, then 1388. If you feel like you want to die, call 109 right away.\"\n",
+     1
+    ]
+   ]
+  },
+  "content/en/_talk/lover-talk.json": {
+   "reverse": [
+    [
+     "  \"help.quarrel\": \"If you are afraid of the other person, call for help. In Korea, call the Women's Emergency Hotline at 1366. Men can call too, and calls are answered at night as well. Call charges apply. If you are in immediate danger, call 112 in Korea. If you are outside Korea, call your local emergency number.\"\n",
+     "  \"help.quarrel\": \"If you are afraid of the other person, call the Women's Emergency Hotline at 1366. Men can call too, and calls are answered at night as well. Call charges apply. If you are in immediate danger, call 112.\"\n",
+     1
+    ]
+   ]
+  },
+  "content/ja/_talk/exam-talk.json": {
+   "reverse": [
+    [
+     "  \"help.worry\": \"不安のせいでとてもつらいときは、誰かに話してみてください。韓国では青少年相談1388に電話できます。24歳まで電話でき、夜間も受け付けています。携帯電話からは市外局番を先に押してから1388を押してください。死にたい気持ちになったら、韓国ではすぐに109に電話してください。韓国の外にいる場合は、その国の緊急通報番号に電話してください。\"\n",
+     "  \"help.worry\": \"不安のせいでとてもつらいときは、青少年相談1388に電話して話してみてください。24歳まで電話でき、夜間も受け付けています。携帯電話からは市外局番を先に押してから1388を押してください。死にたい気持ちになったら、すぐに109に電話してください。\"\n",
+     1
+    ]
+   ]
+  },
+  "content/ja/_talk/lover-talk.json": {
+   "reverse": [
+    [
+     "  \"help.quarrel\": \"相手が怖い場合は、電話で助けを求めてください。韓国では女性緊急電話1366にお電話ください。男性も電話でき、夜間も受け付けています。通話料金がかかります。今すぐ危険な場合は、韓国では112にお電話ください。韓国の外にいる場合は、その国の緊急通報番号にお電話ください。\"\n",
+     "  \"help.quarrel\": \"相手が怖い場合は、女性緊急電話1366にお電話ください。男性も電話でき、夜間も受け付けています。通話料金がかかります。今すぐ危険な場合は112にお電話ください。\"\n",
+     1
+    ]
+   ]
+  },
+  "content/ru/_talk/exam-talk.json": {
+   "reverse": [
+    [
+     "  \"help.worry\": \"Если вам очень тяжело из-за тревоги, поговорите с кем-нибудь. В Корее позвоните на молодёжную линию поддержки 1388. Звонить можно до 24 лет, линия работает и ночью. С мобильного телефона сначала наберите код региона, а затем 1388. Если возникают мысли о самоубийстве, в Корее сразу звоните 109. Если вы не в Корее, звоните по местному номеру экстренной помощи.\"\n",
+     "  \"help.worry\": \"Если вам очень тяжело из-за тревоги, позвоните на молодёжную линию поддержки 1388 и поговорите. Звонить можно до 24 лет, линия работает и ночью. С мобильного телефона сначала наберите код региона, а затем 1388. Если возникают мысли о самоубийстве, сразу звоните 109.\"\n",
+     1
+    ]
+   ]
+  },
+  "content/ru/_talk/lover-talk.json": {
+   "reverse": [
+    [
+     "  \"help.quarrel\": \"Если вам страшно рядом с другим человеком, позвоните и попросите о помощи. В Корее звоните на экстренную линию для женщин 1366. Мужчины тоже могут звонить, линия работает и ночью. Звонок платный. Если вы в непосредственной опасности, в Корее звоните 112. Если вы не в Корее, звоните по местному номеру экстренной помощи.\"\n",
+     "  \"help.quarrel\": \"Если вам страшно рядом с другим человеком, позвоните на экстренную линию 1366. Мужчины тоже могут звонить, линия работает и ночью. Звонок платный. Если вы в непосредственной опасности, звоните 112.\"\n",
+     1
+    ]
+   ]
+  },
+  "content/zh-Hans/_talk/exam-talk.json": {
+   "reverse": [
+    [
+     "  \"help.worry\": \"如果因为担心而觉得实在太难受，请找人聊一聊。在韩国，可以拨打青少年咨询热线 1388。24岁以下都可以拨打，夜间也有人接听。用手机拨打时，请先拨区号再拨 1388。如果产生了轻生的念头，在韩国请立刻拨打自杀预防热线 109。如果不在韩国，请拨打当地的紧急求助电话。\"\n",
+     "  \"help.worry\": \"如果因为担心而觉得实在太难受，可以拨打韩国青少年咨询热线 1388 聊聊。24岁以下都可以拨打，夜间也有人接听。用手机拨打时，请先拨区号再拨 1388。如果产生了轻生的念头，请立刻拨打韩国自杀预防热线 109。\"\n",
+     1
+    ]
+   ]
+  },
+  "content/zh-Hans/_talk/lover-talk.json": {
+   "reverse": [
+    [
+     "  \"help.quarrel\": \"如果觉得对方可怕，请打电话求助。在韩国，请拨打女性紧急电话1366。男性也可以拨打，夜间也有人接听，会产生通话费用。如果现在马上有危险，在韩国请拨打112。如果不在韩国，请拨打当地的紧急求助电话。\"\n",
+     "  \"help.quarrel\": \"如果觉得对方可怕，请拨打女性紧急电话1366。男性也可以拨打，夜间也有人接听，会产生通话费用。如果现在马上有危险，请拨打112。\"\n",
+     1
+    ]
+   ]
+  },
+  "content/vi/_talk/exam-talk.json": {
+   "reverse": [
+    [
+     "  \"help.worry\": \"Nếu quá mệt mỏi vì lo lắng, hãy gọi điện để chia sẻ. Ở Việt Nam, hãy gọi 111, đường dây bảo vệ trẻ em dành cho người dưới 16 tuổi. Ở Hàn Quốc, hãy gọi đường dây tư vấn thanh thiếu niên 1388, hỗ trợ đến 24 tuổi và hoạt động cả ban đêm; khi gọi bằng điện thoại di động, hãy bấm mã vùng trước rồi bấm 1388. Nếu có ý định tự làm hại bản thân, hãy gọi ngay 115 nếu ở Việt Nam hoặc 109 nếu ở Hàn Quốc.\"\n",
+     "  \"help.worry\": \"Nếu quá mệt mỏi vì lo lắng, bạn có thể gọi đường dây tư vấn thanh thiếu niên 1388 ở Hàn Quốc để chia sẻ. Số này hỗ trợ đến 24 tuổi và hoạt động cả ban đêm. Khi gọi bằng điện thoại di động, hãy bấm mã vùng trước rồi bấm 1388. Nếu có ý định tự làm hại bản thân, hãy gọi ngay 109.\"\n",
+     1
+    ]
+   ]
+  },
+  "content/vi/_talk/lover-talk.json": {
+   "reverse": [
+    [
+     "  \"help.quarrel\": \"Nếu bạn thấy sợ người kia, hãy gọi điện để được giúp đỡ. Ở Việt Nam, hãy gọi 117, tổng đài phòng, chống bạo lực gia đình hoạt động 24/7. Ở Hàn Quốc, hãy gọi đường dây nóng khẩn cấp dành cho phụ nữ 1366; nam giới cũng có thể gọi, tổng đài trực cả ban đêm và có tính cước điện thoại. Nếu đang gặp nguy hiểm ngay lúc này, hãy gọi 113 nếu ở Việt Nam hoặc 112 nếu ở Hàn Quốc.\"\n",
+     "  \"help.quarrel\": \"Nếu bạn thấy sợ người kia, hãy gọi đường dây nóng khẩn cấp dành cho phụ nữ 1366. Nam giới cũng có thể gọi và tổng đài trực cả ban đêm. Có tính cước điện thoại. Nếu đang gặp nguy hiểm ngay lúc này, hãy gọi 112.\"\n",
+     1
+    ]
+   ]
+  }
+ }
+}
