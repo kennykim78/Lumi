@@ -533,7 +533,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   const meId = recallMember(roomId);
 
   // C1 게스트→앱 본체 다리(모듈 appBridge): "내 오늘 케미 보러 가기" → yeona 본체 착지(이탈 방지).
-  const appBridge = () => { location.href = appUrlFor('#/today'); };
+  const appBridge = () => { location.href = appUrlFor('#/couple'); }; // 1:1 match (Kenny 01/02 A8.7)
 
   let headingFocused = false; // once per join: later poll ticks must not move focus
   // 로스터 모듈 재mount(폴링 tick·보드 열기 후 공통). waiting=보드 미개봉 시 펄스 행 노출.

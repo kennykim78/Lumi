@@ -8728,13 +8728,13 @@ function showSplash(root) {
  * @param {number} minAge 이 country 최소연령
  * @param {() => void} onDone 완료 콜백(라우팅 활성화·홈 mount)
  */
-// 0449 §5-4: join.js와 키 계약. 매 부팅에 키를 지우고 오늘 진입 값만 폼 마운트까지 메모리에 둔다.
+// 0449 §5-4: join.js와 키 계약. 매 부팅에 키를 지우고 1:1 궁합 진입 값만 폼 마운트까지 메모리에 둔다.
 let _joinSelfPrefill = null;
 function takeJoinSelfPrefill() {
   try {
     const key = 'lumi:joinSelfPrefill';
     // 이미 본인이 있으면 값은 읽지도 않는다. 다른 진입에서도 잔여를 지운다.
-    if (getSelfBirth() || (location.hash || '').split('?')[0] !== '#/today') {
+    if (getSelfBirth() || (location.hash || '').split('?')[0] !== '#/couple') {
       sessionStorage.removeItem(key); return null;
     }
     const raw = sessionStorage.getItem(key);
@@ -8749,8 +8749,9 @@ function takeJoinSelfPrefill() {
 
 /** edit = the birth form reached later from today's result or home: {copy, onYoung}; no welcome page after it. */
 function renderOnboardingProfile(root, minAge, onDone, edit = null) {
-  const prefill = edit ? edit.prefill : _joinSelfPrefill;
-  if (!edit) _joinSelfPrefill = null;
+  // A guest who confirmed their age without a birth date reaches this form from the 1:1 birth gate.
+  const prefill = edit ? edit.prefill ?? _joinSelfPrefill : _joinSelfPrefill;
+  _joinSelfPrefill = null;
   // R3 step4: 컴프 4b(내 정보) 바인드 모듈에 위임. host 가 컨트롤·값·게이트를 소유하고,
   //   모듈은 마크업+data-act(display 행 + › 편집) 배선만. 편집=기존 컨트롤을 리빌 슬롯에 노출
   //   (BirthInput·이름·성별·HourSelect 재사용·강요 0·불변 #5) → 완료 시 재마운트로 display 동기화.

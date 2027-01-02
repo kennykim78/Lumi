@@ -125,9 +125,13 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
     // The waiting room has one button; the app bridge sits under the opened board.
     await s.page.locator('[data-act="openBoard"]:not([disabled])').click();
     await s.page.getByRole('button', { name: KO.join.appBridge, exact: true }).click();
-    if (own) await s.page.locator('.v2-step').first().waitFor();
-    else if (fallback) await s.page.locator('.person-group input').first().waitFor();
-    else await s.page.locator('#onb-birth').waitFor();
+    // The bridge opens the 1:1 match. With an age already confirmed and no birth date it shows the birth gate first.
+    if (own) await s.page.locator('.v2-steps--couple').first().waitFor();
+    else {
+      if (fallback) await s.page.locator('[data-birth-gate] a[href="#/birth"]').click();
+      await s.page.locator('#onb-birth').waitFor();
+    }
+    assert.match(s.page.url(), fallback ? /#\/birth/ : /#\/couple|#\/v2\/couple/);
     const state = await s.page.evaluate(snapshot);
     assert.deepEqual(s.errors, [], 'pageerror 0');
     for (const href of s.hrefs) assert.ok(!/1990(?:-?05-?17|\.05\.17)/.test(href), '이동 중 주소에도 생일 0');
@@ -144,7 +148,7 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
     await page.locator('#onb-name').fill('고친 이름');
     await page.locator('[data-act="start"]').click();
     await page.getByRole('button', { name: '다음', exact: true }).click(); // 0451③ 환영 안내는 눌러야 넘어간다
-    await page.locator('.v2-step').first().waitFor();
+    await page.locator('.v2-steps--couple').first().waitFor();
     const result = await page.evaluate(snapshot);
     const writes = result.audit.filter(row => row.store === 'local' && row.method === 'setItem' && row.key === 'lumi:selfBirth');
     assert.equal(writes.length, 1, '제출 시 생일 저장 한 번');
@@ -230,7 +234,7 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
           assert.equal(first.audit.filter(row => row.key === KEY && row.method === 'getItem').length, 0, '오늘 아닌 진입은 값 읽기 0');
           assert.equal(first.audit.filter(row => row.key === KEY && row.method === 'removeItem').length, 1, '오늘 아닌 진입도 키 삭제');
           // 쿼리를 달리해 해시만 바꾸는 이동이 아닌 새 문서 부팅을 보장한다.
-          await s.page.goto(BASE + '/public/index.html?prefill-reentry=1#/today');
+          await s.page.goto(BASE + '/public/index.html?prefill-reentry=1#/couple');
           await s.page.locator('#onb-birth').waitFor();
           const next = await s.page.evaluate(snapshot);
           assert.equal(next.birth, ''); assert.equal(next.name, ''); assert.equal(next.handoff, null);
@@ -276,8 +280,8 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
         assert.equal(form.birth, block ? '' : '1990.05.17'); assert.equal(form.handoff, null);
         privateBeforeSubmit(form);
         await s.page.reload();
-        await s.page.locator(block ? '#onb-birth' : '.person-group input').first().waitFor();
-        assert.equal((await s.page.evaluate(snapshot)).birth, '');
+        await s.page.locator(block ? '#onb-birth' : '#onb-birth, [data-birth-gate]').first().waitFor();
+        assert.ok(!(await s.page.evaluate(snapshot)).birth, 'reload does not bring the value back');
         observations[block ? 'blocked' : 'fallback'] = form;
       } finally { await s.context.close(); }
     }
