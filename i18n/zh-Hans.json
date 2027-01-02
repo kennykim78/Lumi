@@ -2072,6 +2072,7 @@
       "body": "身体状态",
       "rest": "休息时间"
     },
+    "topicShortMoney": "金钱相关的事",
     "topicReply": "我最在意的是{topic}。",
     "whenQuestion": "一天当中什么时候最让你在意？请在下方点击时间。",
     "whenReply": "最在意的是{slot}这个时段。",

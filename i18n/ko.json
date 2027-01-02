@@ -2072,6 +2072,7 @@
       "body": "몸 상태",
       "rest": "쉬는 시간"
     },
+    "topicShortMoney": "돈",
     "topicReply": "{topic}에 마음이 쓰여요.",
     "whenQuestion": "하루 중 언제 가장 신경 쓰이나요? 아래에서 시간을 눌러 주세요.",
     "whenReply": "{slot} 시간이 신경 쓰여요.",

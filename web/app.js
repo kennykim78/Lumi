@@ -925,7 +925,7 @@ function renderHome() {
     const top = Array.isArray(h.topPairs) && h.topPairs.length ? h.topPairs[0] : null;
     return {
       title: names || t('party.rosterTitle'),
-      dateLabel: h.date || '',
+      dateLabel: monthDayLabel(h.date),
       scoreLabel: top ? t('people.todayScore', { score: top.score }) : '',
     };
   };

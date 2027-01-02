@@ -123,6 +123,29 @@ test('R6 `.board-replay__save:disabled` 규칙 삭제 · 소비 0', () => {
   assert.deepEqual(hits, [], '그 셀렉터를 쓰는 파일');
 });
 
+test('the past gathering on home shows month and day, not the stored date', { skip: SKIP, timeout: 120000 }, async () => {
+  const { chromium } = await import('playwright');
+  const { fixedContextOptions } = await import('../tools/harness-clock.mjs');
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 390, height: 1200 } }));
+    await ctx.clock.setFixedTime(new Date(DAY2));
+    await ctx.addInitScript((hist) => {
+      localStorage.setItem('lumi:selfBirth', '1990-01-01'); localStorage.setItem('lumi:selfName', '예시');
+      localStorage.setItem('lumi:ageConfirmed', '1'); localStorage.setItem('lumi:onboarded', '1');
+      localStorage.setItem('lumi:history', JSON.stringify(hist));
+      localStorage.setItem('lumi:flagOverrides', JSON.stringify({ boardReplay: false }));
+    }, HIST);
+    const page = await ctx.newPage();
+    await page.goto(`${base}/public/index.html#/`);
+    await page.waitForSelector('nav.tabbar', { state: 'attached', timeout: 15000 });
+    const text = await settledText(page);
+    assert.ok(text.includes('8월 5일'), text);
+    assert.equal(text.includes('2026-08-05'), false);
+  } finally { await browser.close(); server.close(); }
+});
+
 test('R1~R5·R7 저장 뒤 홈 = 새로고침한 홈 · 카드 · 버튼 0 · 필드 불변 · 대조군 · 3회 원자료 동일', { skip: SKIP, timeout: 600000 }, async (t) => {
   const { chromium } = await import('playwright');
   const { server, base } = await serve();

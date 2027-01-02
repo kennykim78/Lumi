@@ -10,6 +10,7 @@ import { renderV2TodaySteps } from './screens/v2-today-steps.js';
 import { readAction, setScene, _resetMemory } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { readTalkTodo, saveTalkTodo } from './settingsStore.js';
+import { dayWording } from './friendTalk.js';
 import { EXTRAS_KEY, drawerThing, isBirthday, localDate, noteVisit, readExtras, specialDay, takeEveningAsk, termOn } from './todayExtras.js';
 
 const words = JSON.parse(readFileSync(new URL('../content/ko/_talk/today-extras.json', import.meta.url), 'utf8'));
@@ -49,6 +50,37 @@ function finish(root, ctx) {
   for (let i = 0; i < 2; i += 1) { flip(root); ctx.mock.timers.tick(3000); one(talk(root), 'rc41-next-card').click(); }
   flip(root); ctx.mock.timers.tick(3000); one(talk(root), 'v2-talk__done').click();
 }
+const talkWords = JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json', import.meta.url), 'utf8'));
+// The first date of 2026 whose wording of "why" is not the base sentence.
+function rewordedDay() {
+  for (let d = Date.UTC(2026, 0, 1); d < Date.UTC(2026, 11, 31); d += 86400000) {
+    const date = new Date(d).toISOString().slice(0, 10);
+    if (dayWording('why', date) === 'why.w3') return date;
+  }
+  return null;
+}
+
+test('money as the topic: the shuffle line uses the short name', async () => {
+  await env();
+  const root = await mount(when, {});
+  attr(talk(root), 'data-topic', 'money').click();
+  attr(one(talk(root), 'v2-talk__strip'), 'data-slot', 'evening').click();
+  one(talk(root), 'v2-talk__skip-size').click(); one(talk(root), 'v2-talk__skip-tool').click();
+  one(talk(root), 'v2-talk__pile').click();
+  const hint = one(talk(root), 'v2-talk__hint').textContent;
+  assert.match(hint, /돈에 관/);
+  assert.equal(hint.includes(t('v2talk.topic.money')), false, hint);
+});
+
+test('without a birth date the reason never names a score, whatever the day', async ctx => {
+  await env();
+  const date = rewordedDay(), root = await mount(date, {}); addClassList(); toPick(root);
+  ctx.mock.timers.enable({ apis: ['setTimeout'] }); finish(root, ctx); ctx.mock.timers.reset();
+  const base = talkWords.why.replace('{topic}', t('v2talk.topic.work')).replace('{slot}', t('today.slot.evening'));
+  const why = attr(talk(root), 'data-block', 'why').textContent;
+  assert.ok(why.includes(base), why);
+});
+
 // A date in 2026 on which the drawer gives this thing.
 function dayWith(thing) {
   for (let t = Date.UTC(2026, 0, 1); t < Date.UTC(2026, 11, 31); t += 86400000) {

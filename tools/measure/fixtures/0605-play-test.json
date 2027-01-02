@@ -1,0 +1,73 @@
+{
+ "rows": {
+  "web/screens/v2-today-talk.js": {
+   "reverse": [
+    [
+     "// Inside \"about {topic}\" sentences the money tile label reads twice over, so a short name goes in.\nconst topicWord = topic => t(topic === 'money' ? 'v2talk.topicShortMoney' : TOPIC_KEYS[topic]);\n",
+     "",
+     1
+    ],
+    [
+     "copy('shuffle.think', { topic: topicWord(state.topic) })",
+     "copy('shuffle.think', { topic: t(TOPIC_KEYS[state.topic]) })",
+     1
+    ],
+    [
+     "{ topic: round.topic ? topicWord(round.topic) : '' }",
+     "{ topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }",
+     1
+    ],
+    [
+     "        // A day wording of \"why\" can name a score; without a birth date there is none, so the base sentence is used.\n        : round.topic ? copy(model.why, { topic: t(TOPIC_KEYS[round.topic]), slot: round.slot ? slotName(round.slot) : t('v2talk.allDay') }, true) : copy('why.none'),\n",
+     "        : round.topic ? copy(model.why, { topic: t(TOPIC_KEYS[round.topic]), slot: round.slot ? slotName(round.slot) : t('v2talk.allDay') }) : copy('why.none'),\n",
+     1
+    ]
+   ]
+  },
+  "web/app.js": {
+   "reverse": [
+    ["      dateLabel: monthDayLabel(h.date),\n", "      dateLabel: h.date || '',\n", 1]
+   ]
+  },
+  "web/screens/room-create.js": {
+   "reverse": [
+    ["class=\"room-create__submit\" aria-label=\"${c.creating ? t('party.creating') : t('party.create')}\" aria-busy=", "class=\"room-create__submit\" aria-busy=", 1]
+   ]
+  },
+  "i18n/ko.json": {
+   "reverse": [
+    ["    \"topicShortMoney\": \"돈\",\n    \"topicReply\": \"{topic}에 마음이 쓰여요.\",\n", "    \"topicReply\": \"{topic}에 마음이 쓰여요.\",\n", 1]
+   ]
+  },
+  "i18n/en.json": {
+   "reverse": [
+    ["    \"topicShortMoney\": \"Money matters\",\n    \"topicReply\": \"I'm concerned about {topic}.\",\n", "    \"topicReply\": \"I'm concerned about {topic}.\",\n", 1]
+   ]
+  },
+  "i18n/ja.json": {
+   "reverse": [
+    ["    \"topicShortMoney\": \"お金のこと\",\n    \"topicReply\": \"{topic}が気になります。\",\n", "    \"topicReply\": \"{topic}が気になります。\",\n", 1]
+   ]
+  },
+  "i18n/ru.json": {
+   "reverse": [
+    ["    \"topicShortMoney\": \"Денежные вопросы\",\n    \"topicReply\": \"Меня беспокоит: {topic}.\",\n", "    \"topicReply\": \"Меня беспокоит: {topic}.\",\n", 1]
+   ]
+  },
+  "i18n/vi.json": {
+   "reverse": [
+    ["    \"topicShortMoney\": \"Tiền bạc\",\n    \"topicReply\": \"Tôi bận tâm về {topic}.\",\n", "    \"topicReply\": \"Tôi bận tâm về {topic}.\",\n", 1]
+   ]
+  },
+  "i18n/zh-Hans.json": {
+   "reverse": [
+    ["    \"topicShortMoney\": \"金钱相关的事\",\n    \"topicReply\": \"我最在意的是{topic}。\",\n", "    \"topicReply\": \"我最在意的是{topic}。\",\n", 1]
+   ]
+  },
+  "tools/copy-plain.baseline.json": {
+   "reverse": [
+    ["      \"/v2talk/topic/rest\": \"label\",\n      \"/v2talk/topicShortMoney\": \"label\",\n", "      \"/v2talk/topic/rest\": \"label\",\n", 1]
+   ]
+  }
+ }
+}

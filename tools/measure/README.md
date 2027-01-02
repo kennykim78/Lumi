@@ -673,6 +673,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0603-help-lines.test.mjs` | Exact reversal; unregistered edits rejected | current sources | source checks | |
 | `0604-ko-age-name.mjs` | 2027-01-02 two Korean age lines use the Korean service name; reversed inside 0603; no new digests | `fixtures/0604-ko-age-name.json` | exact registered lines | no screen check |
 | `0604-ko-age-name.test.mjs` | Exact reversal; unregistered edits rejected | current sources | source checks | |
+| `0605-play-test.mjs` | 2027-01-02 play-test fixes (short money topic, birthless reason, home date, create button name); reversed inside 0604; no new digests | `fixtures/0605-play-test.json` | exact registered lines | no screen check |
+| `0605-play-test.test.mjs` | Exact reversal; unregistered edits rejected | current sources | source checks | |
 | `0591-device-country.mjs` | 12/30 plan step 5: country follows the device region when more than one language is released; zh-Hans is sent as zh; reversed inside 0578 before 0590; no new digests | fixtures/0591-device-country.json | exact registered blocks | no screen check |
 | `0589-locale-list.mjs` | 12/30 plan step 3: one locale list and Korean fallback; reversed inside 0578 before 0588; no new digests | fixtures/0589-locale-list.json | exact registered blocks | no screen check |
 | `0588-seat7-ring.mjs` | 12/29 the 8-10 seat ring also at 7 seats; reversed inside 0578 before 0587; no new digests | fixtures/0588-seat7-ring.json | exact registered blocks | no screen check |

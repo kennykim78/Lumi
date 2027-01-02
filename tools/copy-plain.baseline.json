@@ -21747,6 +21747,7 @@
       "/v2talk/topic/money": "label",
       "/v2talk/topic/body": "label",
       "/v2talk/topic/rest": "label",
+      "/v2talk/topicShortMoney": "label",
       "/v2talk/topicReply": "sentence",
       "/v2talk/whenQuestion": "sentence",
       "/v2talk/whenReply": "sentence",

@@ -2072,6 +2072,7 @@
       "body": "体調",
       "rest": "休憩時間"
     },
+    "topicShortMoney": "お金のこと",
     "topicReply": "{topic}が気になります。",
     "whenQuestion": "一日のうちで、いつがいちばん気になりますか？下から時間を押してください。",
     "whenReply": "{slot}の時間が気になります。",

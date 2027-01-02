@@ -20,6 +20,8 @@ import { SEASON_TOOLS } from '../seasonTool.js';
 import { EVENTS, track } from '../analytics.js';
 
 const TOPIC_KEYS = { people: 'v2talk.topic.people', work: 'v2talk.topic.work', money: 'v2talk.topic.money', body: 'v2talk.topic.body', rest: 'v2talk.topic.rest' };
+// Inside "about {topic}" sentences the money tile label reads twice over, so a short name goes in.
+const topicWord = topic => t(topic === 'money' ? 'v2talk.topicShortMoney' : TOPIC_KEYS[topic]);
 const SLOT_KEYS = { morning: 'today.slot.morning', afternoon: 'today.slot.afternoon', evening: 'today.slot.evening', night: 'today.slot.night' };
 const LABEL_KEYS = { answer: 'v2talk.answer', reason: 'v2talk.reason', obstacle: 'v2talk.obstacle', size: 'v2talk.sizeTitle', timeline: 'v2talk.timeline', todo: 'v2talk.todoTitle', why: 'v2talk.why', unchanged: 'v2talk.unchanged' };
 // Blocks that hold one chart, and the order of the engine's elements and star-sign elements.
@@ -553,7 +555,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       // Birthless: the topic and time. With a saju day: the day's basis, drawn once its line exists.
       // 「사주를 먼저 보는 날」 is true only on a saju-basis day.
       why: !model.noScore ? (daily.charts?.basis === 'saju' && has(model.why) ? copy(model.why) : null)
-        : round.topic ? copy(model.why, { topic: t(TOPIC_KEYS[round.topic]), slot: round.slot ? slotName(round.slot) : t('v2talk.allDay') }) : copy('why.none'),
+        // A day wording of "why" can name a score; without a birth date there is none, so the base sentence is used.
+        : round.topic ? copy(model.why, { topic: t(TOPIC_KEYS[round.topic]), slot: round.slot ? slotName(round.slot) : t('v2talk.allDay') }, true) : copy('why.none'),
       unchanged: copy(model.unchanged), last: copy(model.last),
     };
     const folded = has('fold.more') ? model.folded : [];
@@ -681,7 +684,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         card.style.transform = `translate(${k * 8 - 44}px,${((k * 5) % 12) * 6 - 32}px) rotate(${k * 9 - 50}deg)`;
       });
       if (taps > 1) hint.textContent = copy('shuffle.enough');
-      else if (state.topic) hint.textContent = copy('shuffle.think', { topic: t(TOPIC_KEYS[state.topic]) });
+      else if (state.topic) hint.textContent = copy('shuffle.think', { topic: topicWord(state.topic) });
       done.disabled = false;
     }, 'v2-talk__pile');
     pile.setAttribute('aria-label', t('v2talk.shuffle'));
@@ -847,7 +850,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.
   const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);
   function toolEcho(round) {
-    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');
+    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? topicWord(round.topic) : '' }, dayTool()), 'v2-talk__tool-echo');
   }
   function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }
   // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).

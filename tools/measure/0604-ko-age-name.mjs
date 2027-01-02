@@ -2,6 +2,7 @@
 // and savedPeople.js no longer sends a name-only person to the server.
 // Newest layer, reversed inside 0603. Exact registered lines with their exact count; no new digests.
 import { readFileSync } from 'node:fs';
+import { beforePlayTest } from './0605-play-test.mjs';
 
 export const koAgeNameLayer = JSON.parse(readFileSync(new URL('./fixtures/0604-ko-age-name.json', import.meta.url), 'utf8'));
 
@@ -15,6 +16,7 @@ function revertValues(node, key, now, old) {
 }
 
 export function beforeKoAgeName(file, source) {
+  source = beforePlayTest(file, source); // 0605 (newer layer) comes first.
   const row = koAgeNameLayer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {

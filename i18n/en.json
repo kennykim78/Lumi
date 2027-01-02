@@ -2072,6 +2072,7 @@
       "body": "How my body feels",
       "rest": "Time to rest"
     },
+    "topicShortMoney": "Money matters",
     "topicReply": "I'm concerned about {topic}.",
     "whenQuestion": "What part of the day concerns you most? Tap a time below.",
     "whenReply": "I'm concerned about the {slot}.",

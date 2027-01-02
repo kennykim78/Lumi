@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeLegalTranslation, legalTranslationLayer } from './0600-legal-translation.mjs';
+import { beforePlayTest } from './0605-play-test.mjs';
 
-const read = (file) => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const read = (file) => beforePlayTest(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
 
 test('0600 reverses exact blocks, rejects unregistered edits and adds no digests', () => {
   for (const [file, row] of Object.entries(legalTranslationLayer.rows)) {
