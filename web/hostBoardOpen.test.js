@@ -355,3 +355,35 @@ test('a past meetup compares my own pair with a saved person, and skips a name t
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('the host reloads the board: card order and opened cards are still there in the same tab', async () => {
+  const { ctx, page } = await hostRoom({ play: false });
+  try {
+    await page.locator('[data-act="openBoard"]').click();
+    const options = page.locator('[data-group-order]');
+    await options.first().waitFor();
+    for (const option of (await options.all()).reverse()) await option.click();
+    const order = () => page.locator('[data-group-order]').evaluateAll((all) => all.map((b) => b.textContent));
+    const chosen = await order();
+    await page.locator('.entry-group__start').click();
+    const back = page.locator('.board-queue__back:not([data-opened])').first();
+    if (await back.count()) await back.click(); else await page.locator('.board-queue__open').first().click();
+    const shown = () => page.locator('.board-queue__item:not([hidden])').allTextContents();
+    await page.waitForFunction(() => document.querySelector('.board-queue__item:not([hidden])'));
+    const before = await shown();
+    assert.equal(before.length, 1, 'one card opened');
+
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('.board-queue__item:not([hidden])'), null, { timeout: 15000 });
+    assert.deepEqual(await shown(), before, 'the opened card is still open');
+    assert.equal(await page.locator('.entry-group').isHidden(), true, 'no second "start"');
+    assert.deepEqual(await order(), chosen, 'the chosen card order is kept');
+    const keys = await page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('lumi:board:')));
+    assert.equal(keys.length, 1, 'kept for this tab, under the prefix "delete my data" clears');
+
+    await page.evaluate((key) => sessionStorage.setItem(key, '{broken'), keys[0]);
+    await page.reload();
+    await page.locator('.entry-group__start').waitFor();
+    assert.equal(await page.locator('.board-queue__item:not([hidden])').count(), 0, 'unreadable state = start over, as before');
+  } finally { await ctx.close(); }
+});

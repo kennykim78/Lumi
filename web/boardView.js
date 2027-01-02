@@ -594,6 +594,30 @@ function hasLongName(board, labels) {
 }
 
 /**
+ * The host's card session (opened cards, card order, star line) kept while the tab is open, so a reload does not start over.
+ * The "lumi:" prefix puts it in the existing "delete my data" sweep. Anything unreadable reads as nothing kept.
+ */
+function tabKeep(memKey, memberCount) {
+  if (memKey == null) return null;
+  const tabKey = `lumi:board:${memKey}:${memberCount}`;
+  const ids = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string'))] : []);
+  const read = {
+    queue: (v) => v && { opened: ids(v.opened), gate: v.gate, picks: Number.isInteger(v.picks) && v.picks > 0 ? v.picks : 0 },
+    entry: (v) => v && { order: ids(v.order), started: v.started === true },
+    star: (v) => v && ids(v),
+  };
+  let kept = {};
+  try { kept = JSON.parse(sessionStorage.getItem(tabKey)) || {}; } catch { /* nothing kept */ }
+  return {
+    get: (part) => read[part](kept[part]) || undefined,
+    set(part, value) {
+      kept[part] = value;
+      try { sessionStorage.setItem(tabKey, JSON.stringify(kept)); } catch { /* memory only, as before */ }
+    },
+  };
+}
+
+/**
  * 보드 섹션 렌더. V6-1 콤프 3d 재배치: (무드 헤더)→오늘의 케미 1위 강조 카드→자리 추천(seating ring)
  * →나머지 역할 카드→(랭킹)→전체 공유. 카드 kind SSOT·공유 라벨·onShareTap 경로 무변경(표시 재배치만).
  * @param {object} board ChemistryBoard(computeBoard 결과)
@@ -873,8 +897,9 @@ export function BoardView(board, labels, onShare) {
     /* 큐 상태 → 보임 반영. 상태는 여기 로컬이다(board · 시드 · 서버 무접촉). */
     /* ★D-B1(0430 · FX-B) — 같은 방 · 같은 시드로 다시 서면(공유 갔다 옴) 기기 메모리에서 진행을 복원한다. 새로고침 = 처음부터(알려진 한계 · 저장 0). */
     const memKey = queueMemoryKey(board);
-    const entryOrder = entryEnabled ? createGroupEntryOrder(t, qItems, qWrap, memKey) : null;
-    const state = entryOrder ? entryOrder.state : createQueueState(qItems, recallQueue(memKey));
+    const tab = labels.keepInTab ? tabKeep(memKey, people.length) : null;
+    const entryOrder = entryEnabled ? createGroupEntryOrder(t, qItems, qWrap, memKey, tab) : null;
+    const state = entryOrder ? entryOrder.state : createQueueState(qItems, recallQueue(memKey) ?? tab?.get('queue'));
     let panel = null;
     /* ★R4-14b(행 9) — 새로 보이게 된 카드 하나에만 플립 3박자. 첫 동기화(아무것도 안 열림)엔 0 · 앞 카드의 플립은 끝낸다.
      *   순수 표시 — `board` · 시드 · 서버 무접촉. `labels.motion` 은 시험이 스케줄러를 주입하는 자리다. */
@@ -893,7 +918,7 @@ export function BoardView(board, labels, onShare) {
     // Star joining sits at the very bottom of the board (approved P5 page, part 1); one phone, two people or more.
     // Off with the card backs below until long names wrap as drawn.
     const groupParts = flag('v2GroupParts') === true;
-    const star = groupParts && people.length > 1 ? createStarJoin(t, people, memKey) : null;
+    const star = groupParts && people.length > 1 ? createStarJoin(t, people, memKey, tab) : null;
     if (star) wrap.appendChild(star);
     const pickNames = flag('v2GroupParts') === true ? people.map((p) => p.nickname) : [];
     const opened = pickNames.length ? document.createElement('div') : null;
@@ -922,6 +947,7 @@ export function BoardView(board, labels, onShare) {
        *   게이트로 가려진 카드(villain 「넘길게요」)도 isShown 이 거짓이라 안 센다. 계산은 엔진 · 이 줄은 모으기만 한다(타이브레이크 0 · rng 0). */
       if (seal) seal.update(state, { last: lastCardOwner(qItems.filter((it) => it.card && state.isShown(it.id)).map((it) => it.card)) });
       rememberQueue(memKey, state);
+      tab?.set('queue', state.snapshot());
       // The host and guest screens add their end-of-session parts after the board; CSS hides those while open.
       if (entryOrder) wrap.setAttribute('data-session', !entryOrder.pending() && (state.act() === 3 || sealedNow()) ? 'done' : 'open');
     };

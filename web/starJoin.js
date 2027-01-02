@@ -27,7 +27,7 @@ const mk = (tag, cls, text) => {
  * @param {string|null} memoryKey same key as the card queue, so the line survives a route re-entry
  * @returns {HTMLElement}
  */
-export function createStarJoin(t, people, memoryKey) {
+export function createStarJoin(t, people, memoryKey, tab = null) {
   const total = people.length;
   // The approved circle holds eight stars at 360 px. Nine to twelve (the room limit) overlap on it,
   // so larger groups use a taller oval.
@@ -58,7 +58,7 @@ export function createStarJoin(t, people, memoryKey) {
   const lineBox = tall ? ' preserveAspectRatio="none"' : '';
   const lineStroke = crowded ? 'stroke-width="3.5" vector-effect="non-scaling-stroke"' : 'stroke-width="1.2"';
   const known = new Set(people.map((p) => p.id));
-  let chain = ((memoryKey != null && chains.get(memoryKey)) || []).filter((id) => known.has(id));
+  let chain = ((memoryKey != null && chains.get(memoryKey)) || tab?.get('star') || []).filter((id) => known.has(id));
 
   const el = mk('section', 'board-star');
   el.appendChild(mk('h3', 'board-star__title', t('board.starJoin.title')));
@@ -105,6 +105,7 @@ export function createStarJoin(t, people, memoryKey) {
     note.hidden = !done;
     again.hidden = !done;
     if (memoryKey != null) chains.set(memoryKey, [...chain]);
+    tab?.set('star', chain);
   }
   update();
   return el;

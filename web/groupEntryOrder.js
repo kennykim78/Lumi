@@ -20,7 +20,7 @@ const element = (tag, cls, text) => {
 };
 
 /** Reorders already-rendered queue entries; each item retains its original id and card. */
-export function createGroupEntryOrder(t, items, wraps, memoryKey) {
+export function createGroupEntryOrder(t, items, wraps, memoryKey, tab = null) {
   ensureEntryStyles();
   const seating = wraps.find(node => node.className.split(' ').includes('v2-group-result__seating'));
   if (seating) {
@@ -29,12 +29,12 @@ export function createGroupEntryOrder(t, items, wraps, memoryKey) {
     items.push({ id: 'entry-seating', spicy: false, el: seating, card: null });
   }
   const groups = GROUPS.filter(group => items.some(item => groupOf(item) === group.id));
-  const remembered = memoryKey == null ? null : memory.get(memoryKey);
+  const remembered = memoryKey == null ? null : memory.get(memoryKey) ?? tab?.get('entry');
   let chosen = (remembered?.order || []).filter(id => groups.some(group => group.id === id));
   let started = remembered?.started === true;
   const order = () => [...chosen, ...groups.map(group => group.id).filter(id => !chosen.includes(id))];
   const orderedItems = () => order().flatMap(id => items.filter(item => groupOf(item) === id));
-  let queue = createQueueState(orderedItems(), recallQueue(memoryKey));
+  let queue = createQueueState(orderedItems(), recallQueue(memoryKey) ?? tab?.get('queue'));
   const state = {
     get gate() { return queue.gate; },
     snapshot: () => queue.snapshot(),
@@ -105,6 +105,7 @@ export function createGroupEntryOrder(t, items, wraps, memoryKey) {
         queue = createQueueState(orderedItems(), queue.snapshot());
         started = true;
         if (memoryKey != null) memory.set(memoryKey, { order: order(), started });
+        tab?.set('entry', { order: order(), started });
         update();
         // With face-down cards the first person picks one (approved P5 page, part 2): Start opens none.
         if (!isClosed() && controls[0]?.getAttribute?.('data-picks') !== '') state.openNext();

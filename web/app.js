@@ -6908,6 +6908,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
           locale: getLanguage(),
           // R4-14a(플래그 boardQueue · 기본 꺼짐) — 꺼짐이면 이 키가 **아예 없다**(보드 화면 바이트 동일).
           ...(flag('boardQueue') ? { queue: true } : {}),
+          keepInTab: true, // the host's card session survives a reload (Kenny 01/02 A4)
           // R6d(플래그 boardSeal · 기본 꺼짐 · 호스트 기기만) — 꺼짐이면 이 키가 **아예 없다**. 「오늘은 여기까지」 = 위 T4 기록에 봉인 {n, at} 하나(이름 0 · 서버 0) · 마지막을 열면 거둔다.
           // S-1(0434 SEAL-TOP) `last.nameOf` = 마지막 카드의 주인 이름 풀이(랭킹·좌석과 같은 표시명 파생 · 화면에만 — 콜백 인자·저장분에 이름 0).
           ...(flag('boardSeal') ? { seal: { sealed: !!(getHistory(latestRoom.id) || {}).seal, last: { nameOf: seatNameOf }, onSeal: (n) => markSealed(latestRoom.id, { n, at: Date.now() }), onUnseal: () => unseal(latestRoom.id), ...(releasedSealRec ? { released: { agg: { traitKey: releasedSealRec.agg.traitKey, n: releasedSealRec.agg.n, total: releasedSealRec.agg.total, majority: releasedSealRec.agg.majority }, onOpen: () => unseal(releasedSealRec.roomId) } } : {}) } } : {}),
