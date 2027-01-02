@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforePlayTest, playTestLayer } from './0605-play-test.mjs';
+import { beforeKennyDecisions } from './0606-kenny-0102.mjs';
 
-const read = (file) => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const read = (file) => beforeKennyDecisions(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
 
 test('0605 reverses the exact play-test lines and leaves unregistered edits alone', () => {
   for (const [file, row] of Object.entries(playTestLayer.rows)) {

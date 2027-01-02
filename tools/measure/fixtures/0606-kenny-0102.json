@@ -1,0 +1,109 @@
+{
+ "rows": {
+  "web/app.js": {
+   "reverse": [
+    [
+     "          keepInTab: true, // the host's card session survives a reload (Kenny 01/02 A4)\n",
+     "",
+     1
+    ],
+    [
+     "    ...(person ? {} : { calendar: selfBirthCalendar() }), // add only: the same solar/lunar choice as my birth date (A11)\n",
+     "",
+     1
+    ],
+    [
+     "// 0449 §5-4: join.js와 키 계약. 매 부팅에 키를 지우고 1:1 궁합 진입 값만 폼 마운트까지 메모리에 둔다.\n",
+     "// 0449 §5-4: join.js와 키 계약. 매 부팅에 키를 지우고 오늘 진입 값만 폼 마운트까지 메모리에 둔다.\n",
+     1
+    ],
+    [
+     "    if (getSelfBirth() || (location.hash || '').split('?')[0] !== '#/couple') {\n",
+     "    if (getSelfBirth() || (location.hash || '').split('?')[0] !== '#/today') {\n",
+     1
+    ],
+    [
+     "  // A guest who confirmed their age without a birth date reaches this form from the 1:1 birth gate.\n  const prefill = edit ? edit.prefill ?? _joinSelfPrefill : _joinSelfPrefill;\n  _joinSelfPrefill = null;\n",
+     "  const prefill = edit ? edit.prefill : _joinSelfPrefill;\n  if (!edit) _joinSelfPrefill = null;\n",
+     1
+    ]
+   ]
+  },
+  "web/boardView.js": {
+   "reverse": [
+    [
+     "/**\n * The host's card session (opened cards, card order, star line) kept while the tab is open, so a reload does not start over.\n * The \"lumi:\" prefix puts it in the existing \"delete my data\" sweep. Anything unreadable reads as nothing kept.\n */\nfunction tabKeep(memKey, memberCount) {\n  if (memKey == null) return null;\n  const tabKey = `lumi:board:${memKey}:${memberCount}`;\n  const ids = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string'))] : []);\n  const read = {\n    queue: (v) => v && { opened: ids(v.opened), gate: v.gate, picks: Number.isInteger(v.picks) && v.picks > 0 ? v.picks : 0 },\n    entry: (v) => v && { order: ids(v.order), started: v.started === true },\n    star: (v) => v && ids(v),\n  };\n  let kept = {};\n  try { kept = JSON.parse(sessionStorage.getItem(tabKey)) || {}; } catch { /* nothing kept */ }\n  return {\n    get: (part) => read[part](kept[part]) || undefined,\n    set(part, value) {\n      kept[part] = value;\n      try { sessionStorage.setItem(tabKey, JSON.stringify(kept)); } catch { /* memory only, as before */ }\n    },\n  };\n}\n\n",
+     "",
+     1
+    ],
+    [
+     "    const tab = labels.keepInTab ? tabKeep(memKey, people.length) : null;\n    const entryOrder = entryEnabled ? createGroupEntryOrder(t, qItems, qWrap, memKey, tab) : null;\n    const state = entryOrder ? entryOrder.state : createQueueState(qItems, recallQueue(memKey) ?? tab?.get('queue'));\n",
+     "    const entryOrder = entryEnabled ? createGroupEntryOrder(t, qItems, qWrap, memKey) : null;\n    const state = entryOrder ? entryOrder.state : createQueueState(qItems, recallQueue(memKey));\n",
+     1
+    ],
+    [
+     "    const star = groupParts && people.length > 1 ? createStarJoin(t, people, memKey, tab) : null;\n",
+     "    const star = groupParts && people.length > 1 ? createStarJoin(t, people, memKey) : null;\n",
+     1
+    ],
+    [
+     "      tab?.set('queue', state.snapshot());\n",
+     "",
+     1
+    ]
+   ]
+  },
+  "web/groupEntryOrder.js": {
+   "reverse": [
+    [
+     "export function createGroupEntryOrder(t, items, wraps, memoryKey, tab = null) {\n",
+     "export function createGroupEntryOrder(t, items, wraps, memoryKey) {\n",
+     1
+    ],
+    [
+     "  const remembered = memoryKey == null ? null : memory.get(memoryKey) ?? tab?.get('entry');\n",
+     "  const remembered = memoryKey == null ? null : memory.get(memoryKey);\n",
+     1
+    ],
+    [
+     "  let queue = createQueueState(orderedItems(), recallQueue(memoryKey) ?? tab?.get('queue'));\n",
+     "  let queue = createQueueState(orderedItems(), recallQueue(memoryKey));\n",
+     1
+    ],
+    [
+     "        tab?.set('entry', { order: order(), started });\n",
+     "",
+     1
+    ]
+   ]
+  },
+  "web/starJoin.js": {
+   "reverse": [
+    [
+     "export function createStarJoin(t, people, memoryKey, tab = null) {\n",
+     "export function createStarJoin(t, people, memoryKey) {\n",
+     1
+    ],
+    [
+     "  let chain = ((memoryKey != null && chains.get(memoryKey)) || tab?.get('star') || []).filter((id) => known.has(id));\n",
+     "  let chain = ((memoryKey != null && chains.get(memoryKey)) || []).filter((id) => known.has(id));\n",
+     1
+    ],
+    [
+     "    tab?.set('star', chain);\n",
+     "",
+     1
+    ]
+   ]
+  },
+  "web/join.js": {
+   "reverse": [
+    [
+     "  const appBridge = () => { location.href = appUrlFor('#/couple'); }; // 1:1 match (Kenny 01/02 A8.7)\n",
+     "  const appBridge = () => { location.href = appUrlFor('#/today'); };\n",
+     1
+    ]
+   ]
+  }
+ }
+}

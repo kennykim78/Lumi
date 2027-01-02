@@ -1,6 +1,7 @@
 // 2027-01-02 play-test rows A8.1, A8.2, A8.5 and the room-create button name (A13).
 // Newest layer, reversed inside 0604. Exact registered lines with their exact count; no new digests.
 import { readFileSync } from 'node:fs';
+import { beforeKennyDecisions } from './0606-kenny-0102.mjs';
 
 export const playTestLayer = JSON.parse(readFileSync(new URL('./fixtures/0605-play-test.json', import.meta.url), 'utf8'));
 
@@ -13,6 +14,7 @@ function dropAdded(node) {
 }
 
 export function beforePlayTest(file, source) {
+  source = beforeKennyDecisions(file, source);
   const row = playTestLayer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {
