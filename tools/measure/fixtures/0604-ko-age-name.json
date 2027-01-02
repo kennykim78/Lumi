@@ -1,5 +1,14 @@
 {
  "rows": {
+  "web/savedPeople.js": {
+   "reverse": [
+    [
+     "  if (opts.local === true) return saved;\n  // The server keeps no name-only people (save.php answers 400 invalid_birth), so do not send one.\n  if (!hasFullBirth(saved.birth)) return saved;\n",
+     "  if (opts.local === true) return saved;\n",
+     1
+    ]
+   ]
+  },
   "i18n/ko.json": {
    "reverse": [
     [

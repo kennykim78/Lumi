@@ -1,4 +1,5 @@
-// 2027-01-02 (Kenny 01/02 error check) the two Korean age lines call the service by its Korean name, like the other lines.
+// 2027-01-02 (Kenny 01/02 error check) the two Korean age lines call the service by its Korean name, like the other lines,
+// and savedPeople.js no longer sends a name-only person to the server.
 // Newest layer, reversed inside 0603. Exact registered lines with their exact count; no new digests.
 import { readFileSync } from 'node:fs';
 
