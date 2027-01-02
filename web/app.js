@@ -7304,6 +7304,7 @@ function peopleAddForm(onDone, opts = {}) {
     hourOptions: buildHourOptions(),
     pickerLabels: buildBirthPickerLabels(),
     pickerFoldOnDone: true,
+    ...(person ? {} : { calendar: selfBirthCalendar() }), // add only: the same solar/lunar choice as my birth date (A11)
     ...(person && typeof person.birthHour === 'number' ? { hourValue: person.birthHour } : {}),
   });
   if (person) input.fill({ birth: person.birth || '', nickname: person.nickname || '' });

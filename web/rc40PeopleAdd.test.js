@@ -64,7 +64,10 @@ async function snapshot(page) {
       nickname:style(q('.person-group input:not([inputmode])')),hint:style(scroll.querySelector('p')),
       label:style(q('.field__label')),buttons:[...dock.children].map(e=>[e.textContent,...style(e)]),
       radius:getComputedStyle(sheet).borderTopLeftRadius,background:getComputedStyle(sheet).backgroundColor,
-      small:controls.filter(e=>{const b=e.getBoundingClientRect();return b.width<47.99||b.height<47.99;}).map(e=>[e.className,e.textContent,rect(e)]),
+      small:controls.filter(e=>{const b=e.getBoundingClientRect();let w=b.width,h=b.height;
+        // .tap-hit draws a smaller box on purpose; its ::after is the touch target (base.css).
+        if(e.matches('.tap-hit')){const a=getComputedStyle(e,'::after');w=Math.max(w,parseFloat(a.width)||0);h=Math.max(h,parseFloat(a.height)||0);}
+        return w<47.99||h<47.99;}).map(e=>[e.className,e.textContent,rect(e)]),
       calendar:!!q('.birth-picker__track,.birth-picker--self'),expanded:q('.birth-picker__toggle').getAttribute('aria-expanded'),
       pending:!q('.birth-picker__pending').hidden && !!q('.birth-picker__pending').getClientRects().length,
       text:[head.textContent,dock.textContent],formNote:!q('.form-note').hidden,
@@ -119,7 +122,7 @@ test('PA1 정본 16상태: 이름 우선·보이는 추가·고정 크롬·48px�
         rows.keyboard=await snapshot(page);
         if(!n)await artifact(page,`keyboard-${lang}-${width}`);
         for(const row of Object.values(rows)) {
-          assert.equal(row.overflow,false);assert.deepEqual(row.small,[]);assert.equal(row.calendar,false);
+          assert.equal(row.overflow,false);assert.deepEqual(row.small,[]);assert.equal(row.calendar,lang==='ko'); // solar/lunar choice where a lunar table exists (Kenny 01/02 A11)
           assert.equal(row.radius,'28px');assert.deepEqual(row.nickname.slice(0,2),['16px','24px']);
           assert.deepEqual(row.label.slice(0,2),['14px','18px']);assert.deepEqual(row.hint.slice(0,2),['13px','18px']);
           assert.deepEqual(row.buttons.map(b=>b[0]),[dict[lang].common.cancel,dict[lang].people.addSave]);
@@ -256,4 +259,28 @@ test('PA3 공용 BirthInput 기본 순서/피커와 다른 bottomSheet 동작 �
     assert.deepEqual(state.labels,[dict.ko.birth.label,dict.ko.birth.nickname]);assert.equal(state.expanded,'true');
     assert.equal(state.className,'feedback-sheet');assert.equal(state.overflow,'auto');assert.equal(state.title,dict.ko.people.addTitle);
   } finally {await context.close();await browser.close();}
+});
+
+test('PA5 add a person with a lunar birth date: saved and sent as the solar day · bad lunar day saves nothing · edit unchanged', async () => {
+  const browser = await chromium.launch();
+  const { context, page, requests, errors } = await open(browser);
+  try {
+    await add(page); await page.locator('.feedback-sheet.is-open').waitFor();
+    const solar = page.locator('.person-group [data-value="solar"]'), lunar = page.locator('.person-group [data-value="lunar"]');
+    assert.equal(await solar.getAttribute('aria-checked'), 'true', 'solar is chosen first, as on my own birth date');
+    await lunar.click();
+    await page.locator('.person-group input[inputmode]').fill('19950831');
+    const save = page.getByRole('button', { name: dict.ko.people.addSave, exact: true });
+    await save.click();
+    assert.equal((await stored(page)).length, 1, 'no lunar day 31: nothing saved');
+    await page.locator('.person-group input[inputmode]').fill('19950815');
+    await save.click(); await gone(page);
+    const saved = (await stored(page)).find((p) => p.id !== 'rc40-person');
+    assert.equal(saved.birth, '1995-09-09', 'Chuseok 1995');
+    await page.waitForFunction(() => location.hash.startsWith('#/people/'));
+    assert.deepEqual(requests.map((r) => JSON.parse(r.body || '{}')).filter((r) => r.id).map((r) => r.birth), ['1995-09-09']);
+    await page.locator('[data-act="edit-person"]').first().click(); await page.locator('.feedback-sheet.is-open').waitFor();
+    assert.equal(await page.locator('.feedback-sheet [data-value="lunar"]').count(), 0, 'editing keeps the form it had');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); await browser.close(); }
 });

@@ -385,13 +385,14 @@ test('R6 settings reopen — row label · lunar text · lunar picked · leap ans
   assert.deepEqual(s.editor.leap, [`${KO.onboarding.leapNo}:false`, `${KO.onboarding.leapYes}:true`, `${KO.onboarding.leapUnknown}:false`]);
 });
 
-test('R7 the other four have no calendar choice · no direct digitsToISO read of the self field', { skip: SKIP }, async () => {
+test('R7 of the other four only add-person has the calendar choice · no direct digitsToISO read of the self field', { skip: SKIP }, async () => {
   const o = (await walk()).others;
   assert.deepEqual(Object.keys(o).sort(), ['couple date', 'join.html', 'party', 'people add']);
   let pickersSeen = 0;
   for (const [id, x] of Object.entries(o)) {
-    assert.equal(x.tracks, 0, `${id} 달력 고르기`);
-    assert.equal(x.self, 0, `${id} 「나」 칸 꼴`);
+    const lunar = id === 'people add' ? 1 : 0; // Kenny 01/02 A11
+    assert.equal(x.tracks, lunar, `${id} 달력 고르기`);
+    assert.equal(x.self, lunar, `${id} 「나」 칸 꼴`);
     pickersSeen += x.pickers;
   }
   assert.ok(pickersSeen >= 2, `대조군 — 피커가 실제로 섰다(${pickersSeen})`);
