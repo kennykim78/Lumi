@@ -424,6 +424,8 @@ export function savePerson(input = {}, opts = {}) {
 
   // ★R6c: `opts.local === true` = 서버 백업 없이 로컬에만(Replay 「이 멤버 저장」 — 이름만인 제3자 항목은 서버로 안 보낸다). 기본 = 그대로.
   if (opts.local === true) return saved;
+  // The server keeps no name-only people (save.php answers 400 invalid_birth), so do not send one.
+  if (!hasFullBirth(saved.birth)) return saved;
 
   // best-effort 서버 백업(owner=anonId). 실패해도 로컬 성공 불변.
   bestEffortSync({

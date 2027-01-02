@@ -226,7 +226,8 @@ test('PA2 실제 저장/오류/닫기: 기존 저장 모양·선입력 강요 0�
         }
         assert.deepEqual(errors,[]);
         const create=requests.map(r=>JSON.parse(r.body||'{}')).filter(r=>r.id);
-        assert.equal(create.length,['name','birth','full'].includes(mode)?1:0);
+        // A name-only person stays on the device: the server keeps none, so no create is sent.
+        assert.equal(create.length,['birth','full'].includes(mode)?1:0);
         for(const body of create)assert.deepEqual(Object.keys(body).sort(),['ownerId','id','nickname','birth','relation'].sort(),'생시/태그는 목 API 본문에도 유입 0');
         if(OUT)await writeFile(`${OUT}/flow-${mode}.json`,JSON.stringify({people:await stored(page),requests,errors},null,2));
       } finally {await context.close();}

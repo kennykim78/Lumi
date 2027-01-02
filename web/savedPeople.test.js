@@ -159,6 +159,12 @@ test('delete best-effort POST 는 동일 로컬 id 를 서버로 전송(서버 �
   assert.ok(deleteCall.body.ownerId, 'ownerId 포함');
 });
 
+test('a name-only person is kept on the device and no create is sent', () => {
+  const saved = savePerson({ nickname: '이름만', birth: '', relation: 'friend' });
+  assert.ok(listPeople().some((p) => p.id === saved.id));
+  assert.equal(globalThis.fetch.calls.filter((c) => /action=create/.test(c.url)).length, 0);
+});
+
 /* ── best-effort throw 0: fetch 실패해도 로컬 진실원 유지 ─────────────── */
 
 test('fetch reject 해도 savePerson throw 0 · 로컬 저장 유지', async () => {

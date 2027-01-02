@@ -125,7 +125,8 @@ test('R23 ★qa-C RP-i — savePerson 의 opts.local 은 `=== true` 엄격 비�
       const calls = [];
       globalThis.fetch = (...a) => { calls.push(a); return Promise.resolve({ ok: true }); };
       P.clearPeople();
-      P.savePerson({ nickname: `L-${String(local)}`, birth: '' }, local === undefined ? {} : { local });
+      // With a birthday: a name-only person is never sent, whatever opts.local says.
+      P.savePerson({ nickname: `L-${String(local)}`, birth: '1995-06-06' }, local === undefined ? {} : { local });
       assert.equal(calls.length, want, `local=${JSON.stringify(local)} → 서버 요청 ${calls.length} (기대 ${want})`);
     }
   } finally { globalThis.fetch = realFetch; delete globalThis.localStorage; P.clearPeople(); }
