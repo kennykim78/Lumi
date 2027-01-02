@@ -39,7 +39,7 @@
     "nameHint": "부르는 이름 (기본 '나')",
     "cta": "시작하기",
     "trust": "입력한 정보는 이 기기에만 저장돼요",
-    "tooYoung": "Yeona는 만 {age}세 이상만 이용할 수 있어요",
+    "tooYoung": "연아는 만 {age}세 이상만 이용할 수 있어요",
     "birthRequired": "생년월일을 넣어 주세요",
     "nameRow": "부르는 이름",
     "hourRow": "태어난 시",
@@ -1765,7 +1765,7 @@
   },
   "ageGate": {
     "title": "잠깐, 나이를 확인해요",
-    "body": "Yeona는 만 {age}세 이상만 이용할 수 있어요",
+    "body": "연아는 만 {age}세 이상만 이용할 수 있어요",
     "confirm": "만 {age}세 이상이에요",
     "decline": "아직 아니에요",
     "blocked": "조금 더 자란 뒤에 다시 만나요"
